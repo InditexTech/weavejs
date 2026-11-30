@@ -91,6 +91,7 @@
 * Additional information
 * xref:main:release-notes/index.adoc[Release notes]
 ** xref:main:release-notes/index.adoc#v5x[v5.x]
+*** xref:main:release-notes/5.11.0.adoc[v5.11.0]
 *** xref:main:release-notes/5.10.0.adoc[v5.10.0]
 *** xref:main:release-notes/5.9.0.adoc[v5.9.0]
 *** xref:main:release-notes/5.8.0.adoc[v5.8.0]

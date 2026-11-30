@@ -278,6 +278,7 @@ Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc
 | main:release-notes/5.2.2.adoc | `code/CHANGELOG.md` (`[5.2.2]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.2.2 |
 | main:release-notes/5.4.1.adoc | `code/CHANGELOG.md` (`[5.4.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.1 |
 | main:release-notes/5.7.1.adoc | `code/CHANGELOG.md` (`[5.7.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.7.1 |
+| main:release-notes/5.11.0.adoc | `code/CHANGELOG.md` (`[5.11.0]` section), seeded with `.github/scripts/release-notes-seed.mjs`; drafted by hand from PRs #1314 and #1315 | released in 5.11.0 |
 | main:release-notes/5.10.0.adoc | `code/CHANGELOG.md` (`[5.10.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.10.0 |
 | main:release-notes/4.1.1.adoc | `code/CHANGELOG.md` (`[4.1.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 4.1.1 |
 | main:release-notes/3.9.1.adoc | `code/CHANGELOG.md` (`[3.9.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 3.9.1 |
