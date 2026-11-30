@@ -133,7 +133,7 @@ An erase that leaves more than one stretch of a stroke visible cuts it into piec
 * A stretch of the line shorter than a screen pixel between two cuts is not kept as a piece.
 * A stroke with nothing left to see is removed in the same step.
 * When the stroke is moved, rotated, put in a group or resized, the erasures and the cuts follow it.
-* The box of a stroke with erasures is the box of what is left, so the frame of a selection, snapping, aligning and the area the stroke can be picked in follow what shows.
+* The selection frame follows each piece's remaining ink without extra padding. Click the ink to select a piece; a click in the erased area does not select it. See xref:sdk:api-reference/nodes/stroke.adoc#the-box-of-a-stroke[The box of a stroke].
 * All the pieces of one gesture are written in one transaction, so one undo restores the stroke.
 
 == Known limitations

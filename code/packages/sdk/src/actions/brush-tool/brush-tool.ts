@@ -1391,10 +1391,13 @@ export class WeaveBrushToolAction extends WeaveAction {
       this.activeProfile.pressure
     );
 
+    const sw = tempStroke.getAttrs().strokeWidth ?? 1;
+    const finalX = box.width === 0 ? box.x - sw / 2 : box.x;
+    const finalY = box.height === 0 ? box.y - sw / 2 : box.y;
     newStrokeElements = newStrokeElements.map((point) => ({
       ...point,
-      x: point.x - box.x,
-      y: point.y - box.y,
+      x: point.x - finalX,
+      y: point.y - finalY,
     }));
 
     // The zoom is only needed when the tolerance or the fit is in screen pixels.
@@ -1434,24 +1437,21 @@ export class WeaveBrushToolAction extends WeaveAction {
 
     this.getTraceSink()?.onStrokeEnd({
       beforeFinalize: newStrokeElements.map((p) => ({
-        x: p.x + box.x,
-        y: p.y + box.y,
+        x: p.x + finalX,
+        y: p.y + finalY,
         pressure: p.pressure,
       })),
       finalPoints: compressedPoints.map((p) => ({
-        x: p.x + box.x,
-        y: p.y + box.y,
+        x: p.x + finalX,
+        y: p.y + finalY,
         pressure: p.pressure,
       })),
-      strokeWidth: tempStroke.getAttrs().strokeWidth ?? 1,
+      strokeWidth: sw,
       finalizeMs: performance.now() - finalizeStart,
     });
 
-    const sw = tempStroke.getAttrs().strokeWidth ?? 1;
     const finalWidth = Math.max(box.width, sw);
     const finalHeight = Math.max(box.height, sw);
-    const finalX = box.width === 0 ? box.x - sw / 2 : box.x;
-    const finalY = box.height === 0 ? box.y - sw / 2 : box.y;
 
     tempStroke.setAttrs({
       width: finalWidth,

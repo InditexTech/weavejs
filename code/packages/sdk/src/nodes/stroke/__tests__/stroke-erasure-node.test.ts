@@ -62,6 +62,26 @@ const hitRect = (shape: Konva.Shape) => {
 const inkBox = (shape: Konva.Shape) =>
   shape.getClientRect({ skipTransform: true });
 
+function withDrawnShapes(
+  shapes: Konva.Shape[],
+  check: (stage: Konva.Stage) => void
+) {
+  const stage = new Konva.Stage({
+    container: document.createElement('div'),
+    width: 350,
+    height: 200,
+  });
+  try {
+    const layer = new Konva.Layer();
+    stage.add(layer);
+    layer.add(...shapes);
+    layer.draw();
+    check(stage);
+  } finally {
+    stage.destroy();
+  }
+}
+
 describe('the box of a stroke with erasures', () => {
   it('is the same as without them while nothing is erased', () => {
     expect(inkBox(make({ erasures: [] }).shape)).toEqual(inkBox(make().shape));
@@ -78,8 +98,10 @@ describe('the box of a stroke with erasures', () => {
     const box = inkBox(shape);
     expect(box.x).toBeCloseTo(-12, 6);
     expect(box.y).toBeCloseTo(-12, 6);
-    expect(box.width).toBeGreaterThan(190);
-    expect(box.width).toBeLessThan(205);
+    const lineLength = Math.hypot(200, 60);
+    const alongToEdge = Math.sqrt(30 ** 2 - 12 ** 2);
+    const rightEdge = 200 - (alongToEdge * 200 - 12 * 60) / lineLength;
+    expect(box.x + box.width).toBeCloseTo(rightEdge, 0);
     expect(box.height).toBeLessThan(84);
   });
 
@@ -127,14 +149,12 @@ describe('the area a stroke with erasures can be picked in', () => {
     expect(hitRect(make().shape)).toEqual([0, 0, 200, 60]);
   });
 
-  it('is that of what is left, with the width of the stroke round it', () => {
+  it('picks the trimmed stroke only where there is still ink', () => {
     const { shape } = make({ erasures: [disc(200, 60, 30)] });
-    const [x, y, width, height] = hitRect(shape);
-    expect(x).toBeCloseTo(-12, 6);
-    expect(y).toBeCloseTo(-12, 6);
-    expect(width).toBeGreaterThan(190);
-    expect(width).toBeLessThan(205);
-    expect(height).toBeLessThan(84);
+    withDrawnShapes([shape], (stage) => {
+      expect(stage.getIntersection({ x: 200, y: 110 })).toBe(shape);
+      expect(stage.getIntersection({ x: 290, y: 137 })).toBeNull();
+    });
   });
 });
 
@@ -204,26 +224,20 @@ describe('what is dragged', () => {
 describe('a piece of a stroke', () => {
   // the stroke runs from (0, 0) to (200, 60): x = 100 is halfway along it
   const middle = { x: 100, y: 30, at: 0.5 };
+  const cutOffsetX = (12 * 60) / Math.hypot(200, 60);
 
   it('is the box of its own stretch, to the left of its cut', () => {
     const { shape } = make({ visibleRange: { end: middle } });
     const box = inkBox(shape);
     expect(box.x).toBeCloseTo(-12, 0);
-    expect(box.x + box.width).toBeCloseTo(112, 0);
+    expect(box.x + box.width).toBeCloseTo(middle.x + cutOffsetX, 0);
   });
 
   it('is the box of its own stretch, to the right of its cut', () => {
     const { shape } = make({ visibleRange: { start: middle } });
     const box = inkBox(shape);
-    expect(box.x).toBeCloseTo(88, 0);
+    expect(box.x).toBeCloseTo(middle.x - cutOffsetX, 0);
     expect(box.x + box.width).toBeCloseTo(212, 0);
-  });
-
-  it('can be picked where it shows, and not over the stretch of its neighbour', () => {
-    const { shape } = make({ visibleRange: { end: middle } });
-    const [x, , width] = hitRect(shape);
-    expect(x).toBeCloseTo(-12, 0);
-    expect(x + width).toBeCloseTo(112, 0);
   });
 
   it('keeps its stretch when it is saved', () => {
@@ -238,5 +252,55 @@ describe('a piece of a stroke', () => {
     expect(shape.getAttrs().visibleRange).toEqual({
       end: { x: 200, y: 60, at: 0.5 },
     });
+  });
+});
+
+describe('clipped ink', () => {
+  const strokeElements = [
+    { x: 20, y: 80, pressure: 0.2 },
+    { x: 220, y: 80, pressure: 0.2 },
+  ];
+  const erasures: WeaveStrokeErasure[] = [
+    { shape: 'square', axes: [12, 0, 0, 12], points: [120, 40, 120, 120] },
+  ];
+  const cut = { x: 120, y: 80, at: 0.5 };
+  const makePiece = (range: { start: typeof cut } | { end: typeof cut }) =>
+    make({
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 40,
+      strokeWidth: 40,
+      strokeElements,
+      erasures,
+      visibleRange: range,
+    }).shape;
+
+  it('uses the rendered width and the eraser edge for each selection box', () => {
+    const left = makePiece({ end: cut });
+    const right = makePiece({ start: cut });
+    expect(inkBox(left)).toEqual({ x: 16, y: 76, width: 92, height: 8 });
+    expect(inkBox(right)).toEqual({ x: 132, y: 76, width: 92, height: 8 });
+    expect(
+      left.getClientRect({ skipTransform: true, skipStroke: true })
+    ).toEqual(inkBox(left));
+  });
+
+  it('picks the two sides independently and misses the gap and old padding', () => {
+    const left = makePiece({ end: cut });
+    const right = makePiece({ start: cut });
+    withDrawnShapes([left, right], (stage) => {
+      expect(stage.getIntersection({ x: 60, y: 80 })).toBe(left);
+      expect(stage.getIntersection({ x: 180, y: 80 })).toBe(right);
+      expect(stage.getIntersection({ x: 120, y: 80 })).toBeNull();
+      expect(stage.getIntersection({ x: 60, y: 89 })).toBeNull();
+    });
+  });
+
+  it('updates the box when the width of the ink changes', () => {
+    const left = makePiece({ end: cut });
+    expect(inkBox(left).height).toBe(8);
+    left.strokeWidth(20);
+    expect(inkBox(left)).toEqual({ x: 18, y: 78, width: 90, height: 4 });
   });
 });

@@ -7,6 +7,7 @@ import { arcLengths } from './width-context';
 import {
   isCovered,
   slicesOf,
+  type WeaveErasureBounds,
   type WeaveErasureClipContext,
   type WeaveErasureHole,
 } from './erasure';
@@ -311,6 +312,26 @@ export type WeaveCutPlane = { x: number; y: number; nx: number; ny: number };
  * union, and a little wider than the ink.
  */
 export type WeaveKeepRegion = { polygons: number[][] };
+
+export function keepRegionBounds({
+  polygons,
+}: WeaveKeepRegion): WeaveErasureBounds | null {
+  let x = Infinity;
+  let y = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  for (const polygon of polygons) {
+    for (let i = 0; i < polygon.length; i += 2) {
+      x = Math.min(x, polygon[i]);
+      y = Math.min(y, polygon[i + 1]);
+      right = Math.max(right, polygon[i]);
+      bottom = Math.max(bottom, polygon[i + 1]);
+    }
+  }
+  return polygons.length
+    ? { x, y, width: right - x, height: bottom - y }
+    : null;
+}
 
 /**
  * The vertices of a line that keep it within `tolerance`, in position and in

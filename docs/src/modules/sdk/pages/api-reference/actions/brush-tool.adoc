@@ -325,8 +325,8 @@ bounds that, whatever the mode.
 
 By default a saved stroke is kept within a quarter of a screen pixel of the stroke as it was drawn. The tool's
 `finalizeMaxDeviationPx` sets how much, in screen pixels, for a thin line, and a profile can set its own with
-`finalize.maxDeviationPx` (empty uses the tool's). `0` saves what the finishing step leaves, as releases before this setting did,
-point for point; the legacy golden gestures of the SDK are run with it at `0`.
+`finalize.maxDeviationPx` (empty uses the tool's). `0` disables additional refinement and saves what the finishing step leaves.
+A single tap stays centered on the pointer position, and padding a straight horizontal or vertical stroke's box does not move its ink, even with refinement disabled.
 
 How it works:
 

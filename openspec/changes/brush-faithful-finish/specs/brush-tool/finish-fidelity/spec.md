@@ -19,7 +19,7 @@ The system SHALL keep the stroke it saves when the pointer is released within a 
 
 #### Scenario: Earlier behaviour
 - **WHEN** the tool's bound is 0 and a profile leaves its own empty
-- **THEN** the saved stroke is what the finishing step leaves, as in the previous release
+- **THEN** the extra fidelity pass is disabled and the finishing step determines the saved point list
 
 #### Scenario: Same bound at any zoom
 - **WHEN** the same gesture is drawn at 30% and at 200% zoom
@@ -28,6 +28,10 @@ The system SHALL keep the stroke it saves when the pointer is released within a 
 #### Scenario: Instruments
 - **WHEN** an instrument is selected and a stroke is drawn
 - **THEN** the saved stroke is held to the bound the profile or the tool gives, like any other
+
+#### Scenario: Dot or straight stroke
+- **WHEN** the brush saves a tap or an exactly horizontal or vertical stroke
+- **THEN** padding its box does not shift the ink: the dot stays centered on the pointer position, and the line stays on its drawn axis, even with refinement disabled
 
 ### Requirement: The bound is for thin lines
 The system SHALL allow a broad stroke to move by up to 5% of its drawn width, never less than the bound and never more than four times it, because a shift that is a visible part of a hairline is not on a broad stroke. The width SHALL be the median width the stroke is drawn with.

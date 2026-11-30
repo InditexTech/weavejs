@@ -56,7 +56,7 @@ The stroke node SHALL support a local erase mask: a list of erasures in the node
 - **THEN** the stroke is drawn as it is saved
 
 ### Requirement: The box and the pick area follow what is left
-When a stroke has saved erasures, its box in its own space (what a frame, snapping, aligning, fitting and an export read) SHALL be that of what is left to see, and the area it can be picked in SHALL be that box with the width of the stroke round it. Erasing only the middle of a stroke SHALL leave both as they were. A stroke with nothing left to see SHALL keep its box. The local erase mask SHALL NOT change either.
+When a stroke has saved erasures or is a piece of a split stroke, its box in its own space SHALL enclose the clipped ink, without extra padding from its nominal stroke width. Its pick area SHALL follow the clipped outline, not the box around it. A stroke with nothing left to see SHALL keep its original box. The local erase mask SHALL NOT change either.
 
 #### Scenario: End erased
 - **WHEN** the end of a stroke is erased
@@ -64,10 +64,14 @@ When a stroke has saved erasures, its box in its own space (what a frame, snappi
 
 #### Scenario: Middle erased
 - **WHEN** only the middle of a stroke is erased
-- **THEN** its frame and its pick area are those of the whole stroke
+- **THEN** its frame still encloses both ends and a click on the erased ink does not pick it
+
+#### Scenario: Thin ink after a cut
+- **WHEN** a pressure-sensitive stroke is split and its visible ink is narrower than its configured stroke width
+- **THEN** each piece has a frame around its own ink and cannot be picked through the gap or unused width
 
 #### Scenario: Erasures change
-- **WHEN** an erasure is added or the zoom changes
+- **WHEN** an erasure is added, the outline changes, or the zoom changes
 - **THEN** the box is worked out again, and otherwise it is kept
 
 ### Requirement: A resize moves the erasures with the stroke

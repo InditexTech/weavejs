@@ -40,7 +40,7 @@ See proposal.md for motivation. Facts from the code that shape the approach:
 
 **D5. Seeds.** The width variation of a stroke is seeded from `seedId`, else `exportSourceId` (the export clones), else `id`. A piece takes the seed of the stroke it came from, so its variation is the same as before the cut. This is the only change to the three places that seeded from `exportSourceId ?? id`.
 
-**D6. Box and pick area.** The box of a stroke with a visible range is the box of the stretch it shows; its pick area is that box with half the stroke width all round. A stroke with erasures and no range keeps the box of what is left, as before. A piece's frame, snapping and export crop follow its stretch.
+**D6. Box and pick area.** Both trimmed strokes and split pieces use the clipped outline for picking. To compute their bounds, the node measures that same outline on a bounded, reusable canvas and caches the result until the outline, clipping, or zoom changes. No nominal stroke width is added to the measured box. This keeps frames, snapping, and export crops close to the visible ink, including thin pressure-sensitive lines and the cut ends. Untouched strokes keep their original bounds and picking behavior.
 
 **D7. Resize.** `scaleReset` scales the erasures and the cut points with the points by the same factors; a circle takes the mean of the two scales, a square follows exactly. The position of a cut along the line (`at`) does not change under a uniform scale.
 

@@ -44,4 +44,4 @@
 
 - [x] 7.1 Run the sdk test suite, typecheck and lint and verify all pass
 - [x] 7.2 Add documentation ledger rows in `AGENTS.md` for the new and changed pages and verify they match the pages
-- [ ] 7.3 Verify in Brush Lab that every instrument draws and that, with no instrument and the lock off, drawing is unchanged
+- [x] 7.3 Verify in Brush Lab that every instrument draws with its saved look and that, with no instrument selected, Shift leaves the pointer path unchanged and the stroke saves with no look

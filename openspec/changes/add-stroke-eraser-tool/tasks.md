@@ -17,7 +17,7 @@
 
 - [x] 3.1 Draw the stroke inside the clips of its saved erasures and of the local mask, in every draw path, drawing exactly as before when none reaches the ink, and verify pixel tests with a real canvas
 - [x] 3.2 Add the non-serialized erase mask attribute to the stroke node, keep it out of `serialize`, and verify a serialize test
-- [x] 3.3 Make the box of a stroke with saved erasures that of what is left, and the area it can be picked in that box with the width of the stroke round it, and verify tests with real Konva
+- [x] 3.3 Make the box and pick area of a stroke with saved erasures follow the clipped ink, and verify tests with real Konva
 - [x] 3.4 Scale the erasures in `scaleReset` with the points, and verify tests for a uniform and an uneven resize and for a stroke without erasures
 - [x] 3.5 Document the saved field, the local mask, the box and the pick area in the stroke node API reference, and verify the docs build
 
@@ -38,15 +38,15 @@
 - [x] 5.4 Stroke node: draw a piece's stretch with its keep region before the erasure clips, the box and pick area of a piece, `getVisibleWindow` and `getPiecePlan`, the cuts scaled by `scaleReset`, and `seedId` for the variation (`seedOf`); verify box, pick, save and resize tests, and pixel tests that the pieces together draw the stroke as it is drawn whole for every look, for every brush instrument at three zooms, with dash, with variance seeded and not, cut again, resized, and for a line that crosses itself
 - [x] 5.5 Tool: the commit writes each changed stroke as its pieces, in one transaction: the first keeps the id and place, the others are added after it with new ids and the seed of the stroke, each keeps the erasures that reach its ink, and a stroke with nothing left is removed; verify tool tests for the split, the undo step, the order of the pieces, a second cut, an end trim, several strokes in one transaction, locks and failures
 - [x] 5.6 Export the cut and range types from the SDK entry point
-- [x] 5.7 Check in a browser with the playground: a stroke cut in the middle becomes two strokes with straight cut edges and a gap of the eraser's diameter, undo gives one stroke and redo two, and there are no page errors
+- [x] 5.7 Check in the playground and Showcase: erase across a Brush stroke with a circle and square, select and move one piece independently, resize and erase it again, and verify undo and redo of the split
 
 ## 6. Docs, specs and integration
 
 - [x] 6.1 Write the API reference page `sdk:api-reference/actions/stroke-eraser-tool.adoc` and the build page `main:build/actions/stroke-eraser-tool.adoc` for the pieces and the documented limits, and add the visible range section to the stroke node page
 - [x] 6.2 Add the ledger rows for the new module in `AGENTS.md`, and verify `docouture doctor` passes
 - [x] 6.3 Update the OpenSpec change (proposal, design, specs and tasks) to the split model, and verify `openspec validate add-stroke-eraser-tool --strict` passes
-- [ ] 6.4 Update the body of issue #1313 to describe the pieces and the documented limits
-- [ ] 6.5 Run the SDK test suite, lint, type check and the docs build, then make one signed commit and push once
+- [x] 6.4 Update the body of issue #1313 to describe the pieces and the documented limits
+- [x] 6.5 Run the SDK test suite, lint, type check and the docs build, then make one signed commit and push once
 
 ## 7. Review follow-ups
 
@@ -54,3 +54,4 @@
 - [x] 7.2 Catch failures of the write inside the lock callback, take the previews off and log, and verify tests that no lock is held after a failed write and that the next erase works
 - [x] 7.3 Skip a stroke as a target while its last erase is landing, and verify tests for a quick second erase and for a host that never answers
 - [x] 7.4 Look along the centerline, not only at its points, to decide whether the eraser reaches the ink and what is left, which a straight stroke of two points showed in a browser, and verify tests at the unit level and through the action
+- [x] 7.5 Verify in Showcase that a cut piece's selection frame hugs its ink, and verify with Konva that the gap and former padding cannot select either piece

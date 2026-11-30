@@ -253,16 +253,17 @@ stroke.getVisibleExtent(konvaStrokeNode);
 stroke.getVisibleExtent(konvaStrokeNode, extraErasures, 0.5);
 ----
 
-Works out which places along the centerline still have some of their width showing once the saved erasures, and the ones given, are out. mono:[bounds] is the box of the centerline that is left, with a step of it on each side (the box of the ink is that with the stroke width added all round), and mono:[empty] is true when nothing shows. It returns mono:[null] when the stroke has no points.
+Estimates which places along the centerline still have some of their width showing after saved and additional erasures. mono:[bounds] is the approximate box of that centerline, with a sample on each side. It is not the measured box of the clipped ink. mono:[empty] is true when no sampled ink remains. The method returns mono:[null] when the stroke has no points.
 
 * The line is looked at along its length, no more than twice mono:[resolution] apart, also in a long straight stretch between two points, and across its width at mono:[resolution]; by default half a screen pixel.
-* A place is given up only when every sample across its width is inside an erasure, so the box is never smaller than what shows, and a sliver that shows is never taken for nothing.
+* The estimate excludes a location only when every sample across its width lies inside an erasure.
 
 === The box of a stroke
 
-The box of a stroke is the box of its points widened by half of mono:[strokeWidth] on every side. That is the most the line is drawn away from them, so the frames of a selection and of a hover, snapping, aligning and fitting to the screen surround a thick line, its round ends included, and the frame of a hover and the frame of a selection are the same.
+The box of an untouched stroke includes its points and half of mono:[strokeWidth] on each side. This leaves room for the ink, including round ends. A line drawn thinner than mono:[strokeWidth] may have some space between the ink and its frame.
 
 * mono:[getClientRect] of the node gives it, also to a caller that leaves the stroke of a node out of its box: the mono:[stroke] of this node is its ink, not a border.
 * The mono:[width] and mono:[height] of the node are still those of the box of the points, and are saved as they were.
-* A line drawn thinner than mono:[strokeWidth], as a pen is at speed, has a little room between it and the frame.
-* Once the stroke has erasures the box is that of what is left to see (see above), so the frames, snapping, aligning, fitting and the crop of an export follow what shows, and the area the stroke can be picked in is that box with the stroke width round it. Erasing only the middle of a stroke leaves both as they were. A stroke with nothing left to see keeps the box it had. The box is worked out once and kept until the erasures, the geometry or the zoom change.
+* For an erased stroke or a split piece, the box follows the rendered ink after clipping. The configured stroke width is not added as padding, so the selection and hover frames stay close to the ink, including thin strokes and cut ends. Snapping, alignment, fitting, and export cropping use the same box.
+* Click the remaining ink to pick an erased stroke. An erased gap or empty space inside its box does not select it. The temporary erase mask does not change the box or pick area.
+* A stroke with no remaining ink keeps its original box. Otherwise, the measured box is cached until the outline, clipping, or zoom changes.

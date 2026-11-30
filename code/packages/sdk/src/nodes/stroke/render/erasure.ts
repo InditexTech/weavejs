@@ -336,9 +336,8 @@ export type WeaveVisibleExtent = {
   /** Nothing of the stroke is left to see. */
   empty: boolean;
   /**
-   * The box of the centerline that is left, with a step of it on each side: the
-   * box of the ink is this one with the width of the stroke added all round. Null
-   * when there is nothing left.
+   * The approximate box of the surviving centerline, with a step on each side.
+   * This is not the measured box of the clipped ink. Null when nothing is left.
    */
   bounds: WeaveErasureBounds | null;
 };

@@ -155,8 +155,8 @@ exports[`brush tool legacy golden gestures > records the same points for mouse-t
     "strokeElements": [
       {
         "pressure": 0.5,
-        "x": 0,
-        "y": 0,
+        "x": 0.5,
+        "y": 0.5,
       },
     ],
     "width": 1,

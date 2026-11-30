@@ -21,7 +21,10 @@ import {
   STROKE_ERASER_TOOL_STATE,
 } from '../constants';
 import { SELECTION_TOOL_ACTION_NAME } from '../../selection-tool/constants';
-import { createBrushInstruments } from '../../brush-tool/tunables/presets';
+import {
+  createBrushInstruments,
+  resolveBrushLookPatch,
+} from '../../brush-tool/tunables/presets';
 import type { WeaveStrokeErasure } from '@/nodes/stroke/render/erasure';
 
 type Op =
@@ -1245,7 +1248,7 @@ describe('strokes of every brush instrument', () => {
             y: 10 * k,
             step: k,
             attrs: {
-              look: instrument.look,
+              look: resolveBrushLookPatch(instrument.look),
               ...instrument.props,
             },
           });
