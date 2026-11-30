@@ -405,8 +405,51 @@ brush.setForcedProfile("pen.desktop");
 
 == Instruments
 
-An *instrument* is a named pen: the stroke look, the opacity and blend mode of new strokes and the input-profile settings, applied together
-with one call. Nothing changes until an application selects one; with no instrument the tool behaves exactly as in earlier releases.
+An *instrument* is a named pen preset that sets the look, opacity, blend mode, and input profiles for new strokes.
+By default, the brush uses legacy capture and no custom look, with <<Keeping the saved line faithful,saved-line fidelity>> still enabled.
+
+The previews show different mouse gestures at the same configured stroke width (18) and zoom (100%).
+The upper Pencil stroke was drawn more slowly than the lower one. The Highlighter sample shows how two yellow strokes blend where they overlap.
+
+[cols="1,2,3"]
+|===
+| Instrument | Preview | Character
+
+| Pencil +
+mono:[pencil]
+| image:brush-instruments/pencil.png["Two pencil strokes of the same curve with a wider slow stroke above a thinner fast stroke",width=256]
+| A fine line that thins with mouse or touch speed. Pens keep their own pressure. Finished with mono:[dpPressure].
+
+| Pen +
+mono:[pen]
+| image:brush-instruments/pen.png["A smooth variable-width pen loop with a short rounded end",width=256]
+| A smooth line with a rounded end taper of half the stroke width (at least 2 px). One Euro smoothing with mono:[dCutoff] `12` follows fast motion; mono:[bezierFit] finishes the stroke.
+
+| Brush +
+mono:[brush]
+| image:brush-instruments/brush.png["A full curved brush stroke that swells in the middle and tapers at both ends",width=256]
+| A soft line that swells and tapers at both ends, with subtle width variation. The base minimum is 40% of the stroke width before taper and variance. The tapers are 0.75 and 1.5 stroke widths long and use the default blunt shape. Uses the Pen's speed filter cutoff and mono:[bezierFit].
+
+| Fountain pen +
+mono:[fountainPen]
+| image:brush-instruments/fountain-pen.png["A fountain pen zigzag with alternating thin and thick diagonals",width=256]
+| Thick across the nib and thin along it (mono:[nibAngle] `-45`, mono:[nibContrast] `0.7`). Uses the Pen's mouse profile and curve fitting.
+
+| Fineliner +
+mono:[fineliner]
+| image:brush-instruments/fineliner.png["A wavy fineliner stroke that stays the same thin width through every bend",width=256]
+| A thin, uniform line with round ends.
+
+| Marker +
+mono:[marker]
+| image:brush-instruments/marker.png["A broad opaque marker stroke stepping upward with round ends",width=256]
+| A broad line with round ends that thins by up to 12% with mouse or touch speed. A 6-screen-pixel pulled string smooths it; mono:[dpPressure] finishes it.
+
+| Highlighter +
+mono:[highlighter]
+| image:brush-instruments/highlighter.png["Two translucent yellow highlighter strokes with a darker overlap",width=256]
+| A broad, uniform line with round ends, opacity `0.75`, and the `multiply` blend mode. An 8-screen-pixel pulled string smooths it.
+|===
 
 [cols="2*"]
 |===
@@ -415,19 +458,6 @@ with one call. Nothing changes until an application selects one; with no instrum
 | mono:[setInstrument(id)] | Selects an instrument. Returns `{ applied, errors }`; an unknown id changes nothing.
 | mono:[getInstrument()] | The selected instrument, `custom` when its look or a profile was changed on its own afterwards, or `null`.
 | mono:[getInstruments()] | The ids that can be selected.
-|===
-
-[cols="2*"]
-|===
-| Instrument | Character
-
-| mono:[pencil] | A thin line that gets thinner the faster it is drawn with a mouse or a finger; a pen keeps its own pressure. Finished with mono:[dpPressure].
-| mono:[pen] | A smooth line of changing width with a short rounded end: the taper is half a stroke width long (at least 2 px), so the end is not a needle. Follows a fast stroke closely (One Euro filter with mono:[dCutoff] `12`) and is fitted to a curve with mono:[bezierFit] when the stroke ends.
-| mono:[brush] | A soft line that swells and tapers at both ends, with a little variation in width along the way. It is never thinner than 40% of its width, even at speed, and the tapers are 0.75 and 1.5 stroke widths long with the default shape, which ends blunt. Follows a fast stroke closely like the mono:[pen] and is fitted to a curve with mono:[bezierFit].
-| mono:[fountainPen] | A line whose width follows the angle between its direction and a fixed nib (mono:[nibAngle] `-45`, mono:[nibContrast] `0.7`): thick across the nib, thin along it. Follows the speed of a mouse like the mono:[pen], and is fitted to a curve.
-| mono:[fineliner] | A thin line of constant width with round ends.
-| mono:[marker] | A broad smooth line with round ends that thins by 12% at speed with a mouse or a finger. Smoothed with a pulled string of 6 screen pixels, which keeps the line within that distance of the pen at any pace. Finished with mono:[dpPressure].
-| mono:[highlighter] | A broad smooth line of constant width with round ends, opacity `0.75` and the `multiply` blend mode, so it darkens what it crosses. Smoothed with a pulled string of 8 screen pixels.
 |===
 
 [source,ts]
