@@ -69,73 +69,50 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
   }
 
   private getNodeRectInfo(node: Konva.Node) {
-    const stage = node.getStage();
-    if (!stage) return null;
+    if (!node.getStage()) return null;
 
-    const clone = node.clone();
-
-    const localBox = clone.getClientRect({
-      skipTransform: true,
-    });
-
-    const transform = clone.getAbsoluteTransform();
-
-    // Compute the four absolute corners of the box
-    const corners = [
-      { x: localBox.x, y: localBox.y },
-      { x: localBox.x + localBox.width, y: localBox.y },
-      { x: localBox.x + localBox.width, y: localBox.y + localBox.height },
-      { x: localBox.x, y: localBox.y + localBox.height },
-    ].map((p) => transform.point(p));
+    // Konva clones do not retain the node's custom bounds methods.
+    const localBox = node.getClientRect({ skipTransform: true });
+    const transform = node.getAbsoluteTransform(node.getParent() ?? undefined);
+    const origin = transform.point({ x: localBox.x, y: localBox.y });
 
     return {
-      x: corners[0].x,
-      y: corners[0].y,
-      width: localBox.width * clone.scaleX(),
-      height: localBox.height * clone.scaleY(),
-      rotation: clone.rotation(),
+      ...origin,
+      width: localBox.width * node.scaleX(),
+      height: localBox.height * node.scaleY(),
+      rotation: node.rotation(),
     };
   }
 
   private getNodeInfo(node: Konva.Node) {
     const info = this.getNodeRectInfo(node);
+    if (!info) return null;
 
-    let containerCompensationX = 0;
-    let containerCompensationY = 0;
-
-    if (info) {
-      const parent = node.getParent();
-      // Is a Container (frame)
-      if (node.getAttrs().nodeId) {
-        const realParent = this.instance
-          .getStage()
-          .findOne(`#${node.getAttrs().nodeId}`);
-        if (realParent) {
-          info.x += realParent.x();
-          info.y += realParent.y();
-        }
+    const parent = node.getParent();
+    // Is a Container (frame)
+    if (node.getAttrs().nodeId) {
+      const realParent = this.instance
+        .getStage()
+        .findOne(`#${node.getAttrs().nodeId}`);
+      if (realParent) {
+        info.x += realParent.x();
+        info.y += realParent.y();
       }
-      // Its parent is a Container (frame)
-      if (parent && parent.getAttrs().nodeId) {
-        const realParent = this.instance
-          .getStage()
-          .findOne(`#${parent.getAttrs().nodeId}`);
-        if (realParent) {
-          info.x += realParent.x();
-          info.y += realParent.y();
-          containerCompensationX =
-            realParent.getAttrs().containerCompensationX ?? 0;
-          containerCompensationY =
-            realParent.getAttrs().containerCompensationY ?? 0;
-        }
+    }
+    // Its parent is a Container (frame)
+    if (parent && parent.getAttrs().nodeId) {
+      const realParent = this.instance
+        .getStage()
+        .findOne(`#${parent.getAttrs().nodeId}`);
+      if (realParent) {
+        info.x += realParent.x();
+        info.y += realParent.y();
+        info.x += realParent.getAttrs().containerCompensationX ?? 0;
+        info.y += realParent.getAttrs().containerCompensationY ?? 0;
       }
     }
 
-    return {
-      ...info,
-      x: info?.x + containerCompensationX,
-      y: info?.y + containerCompensationY,
-    };
+    return info;
   }
 
   createSelectionHalo(node: Konva.Node): void {

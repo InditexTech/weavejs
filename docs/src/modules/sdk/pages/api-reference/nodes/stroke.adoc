@@ -260,10 +260,10 @@ Estimates which places along the centerline still have some of their width showi
 
 === The box of a stroke
 
-The box of an untouched stroke includes its points and half of mono:[strokeWidth] on each side. This leaves room for the ink, including round ends. A line drawn thinner than mono:[strokeWidth] may have some space between the ink and its frame.
+The box of a stroke follows its rendered ink, including pressure, tapers, caps, and the visible parts of a dash pattern. Selection frames, hover frames, and multi-selection halos use this box without adding the configured stroke width as padding. The frame is still rectangular, so it can contain empty space around a bend.
 
 * mono:[getClientRect] of the node gives it, also to a caller that leaves the stroke of a node out of its box: the mono:[stroke] of this node is its ink, not a border.
 * The mono:[width] and mono:[height] of the node are still those of the box of the points, and are saved as they were.
-* For an erased stroke or a split piece, the box follows the rendered ink after clipping. The configured stroke width is not added as padding, so the selection and hover frames stay close to the ink, including thin strokes and cut ends. Snapping, alignment, fitting, and export cropping use the same box.
-* Click the remaining ink to pick an erased stroke. An erased gap or empty space inside its box does not select it. The temporary erase mask does not change the box or pick area.
-* A stroke with no remaining ink keeps its original box. Otherwise, the measured box is cached until the outline, clipping, or zoom changes.
+* An untouched multi-point stroke can be picked on the ink or within three screen pixels of it. Empty space farther away, even inside the frame, does not select it. An untouched dot retains its larger click target while its frame follows its diameter.
+* For an erased stroke or a split piece, the box follows the rendered ink after clipping. Click the remaining ink to select it; an erased gap does not select either piece. The temporary erase mask does not change the box or pick area.
+* Snapping, alignment, fitting, and export cropping use the same box. If clipping leaves no ink, the stroke keeps its unclipped box. Bounds are cached until the outline, clipping, or zoom changes.

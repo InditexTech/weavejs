@@ -4,11 +4,49 @@
 
 import Konva from 'konva';
 import type { WeaveErasureBounds } from './erasure';
+import type { PathContext } from './round-outline';
 
 const MAX_SIDE = 1024;
 const SAMPLES_PER_SCREEN_PX = 2;
 
 let scratch: HTMLCanvasElement | undefined;
+
+/** Measures the polygons and full circles emitted by the unclipped stroke renderer. */
+export function measureOutlineBounds(
+  draw: (ctx: PathContext) => void
+): WeaveErasureBounds | null {
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+  const include = (x: number, y: number) => {
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
+  };
+
+  draw({
+    fillStyle: '#000',
+    beginPath() {},
+    closePath() {},
+    fill() {},
+    moveTo: include,
+    lineTo: include,
+    arc(x, y, radius) {
+      include(x - radius, y - radius);
+      include(x + radius, y + radius);
+    },
+  });
+
+  const width = right - left;
+  const height = bottom - top;
+  return width > 0 &&
+    height > 0 &&
+    [left, top, width, height].every(Number.isFinite)
+    ? { x: left, y: top, width, height }
+    : null;
+}
 
 function pixelBounds(
   rgba: Uint8ClampedArray,

@@ -33,7 +33,8 @@ import {
   variationAt,
 } from './render/width-context';
 import { drawRoundOutline, type PathContext } from './render/round-outline';
-import { measureInkBounds } from './render/ink-bounds';
+import { drawHitOutline } from './render/hit-outline';
+import { measureInkBounds, measureOutlineBounds } from './render/ink-bounds';
 import {
   clipOutHoles,
   holeReaches,
@@ -113,7 +114,7 @@ export class WeaveStrokeNode extends WeaveNode {
     }
   >();
 
-  private readonly erasedBoundsCache = new WeakMap<
+  private readonly inkBoundsCache = new WeakMap<
     Konva.Shape,
     { inputs: unknown[]; bounds: WeaveErasureBounds | null }
   >();
@@ -911,11 +912,10 @@ export class WeaveStrokeNode extends WeaveNode {
     );
   }
 
-  private erasedInkBounds(shape: Konva.Shape): WeaveErasureBounds | null {
+  private inkBounds(shape: Konva.Shape): WeaveErasureBounds | null {
     const attrs = shape.getAttrs();
     const points: WeaveStrokePoint[] | undefined = attrs.strokeElements;
-    if (!points?.length || (!attrs.erasures && !attrs.visibleRange))
-      return null;
+    if (!points?.length) return null;
 
     const scale = this.screenScale(shape);
     const inputs = [
@@ -931,20 +931,23 @@ export class WeaveStrokeNode extends WeaveNode {
       this.seedOf(attrs),
       scale,
     ];
-    const cached = this.erasedBoundsCache.get(shape);
+    const cached = this.inkBoundsCache.get(shape);
     if (cached && inputs.every((value, i) => value === cached.inputs[i])) {
       return cached.bounds;
     }
 
     const clips = this.getStrokeClips(shape, points, false);
-    const bounds = clips
+    const clippedBounds = clips
       ? measureInkBounds(
           (clips.keep && keepRegionBounds(clips.keep)) ?? clips.area,
           scale,
           (ctx) => this.drawClippedStroke(ctx, shape, points, clips, '#000')
         )
       : null;
-    this.erasedBoundsCache.set(shape, { inputs, bounds });
+    const bounds =
+      clippedBounds ??
+      measureOutlineBounds((ctx) => this.drawBody(ctx, shape, points));
+    this.inkBoundsCache.set(shape, { inputs, bounds });
     return bounds;
   }
 
@@ -1131,6 +1134,12 @@ export class WeaveStrokeNode extends WeaveNode {
       this.drawClippedStroke(ctx, shape, points, clips, shape.colorKey);
       return;
     }
+    if (points && points.length > 1) {
+      drawHitOutline(ctx, shape.colorKey, (path) =>
+        this.drawBody(path, shape, points, shape.colorKey)
+      );
+      return;
+    }
 
     ctx.beginPath();
     ctx.rect(0, 0, shape.width(), shape.height());
@@ -1152,15 +1161,14 @@ export class WeaveStrokeNode extends WeaveNode {
     this.setupDefaultNodeAugmentation(stroke);
 
     stroke.getSelfRect = () =>
-      this.erasedInkBounds(stroke) ??
-      Konva.Shape.prototype.getSelfRect.call(stroke);
+      this.inkBounds(stroke) ?? Konva.Shape.prototype.getSelfRect.call(stroke);
 
-    // Measured bounds already include the ink. Konva's stroke padding is only
-    // needed for the unmeasured box used by untouched or fully erased strokes.
+    // Ink bounds already include the drawn width. Only the fallback box needs
+    // Konva's stroke padding.
     stroke.getClientRect = (config) =>
       Konva.Shape.prototype.getClientRect.call(stroke, {
         ...config,
-        skipStroke: this.erasedInkBounds(stroke) !== null,
+        skipStroke: this.inkBounds(stroke) !== null,
       });
 
     const defaultTransformerProperties = this.defaultGetTransformerProperties(

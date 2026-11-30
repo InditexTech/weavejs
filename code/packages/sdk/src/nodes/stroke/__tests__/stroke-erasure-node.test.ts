@@ -47,18 +47,6 @@ const disc = (x: number, y: number, radius: number): WeaveStrokeErasure => ({
   points: [x, y],
 });
 
-const hitRect = (shape: Konva.Shape) => {
-  const rects: number[][] = [];
-  const ctx = {
-    beginPath: () => undefined,
-    rect: (...args: number[]) => rects.push(args),
-    closePath: () => undefined,
-    fillStrokeShape: () => undefined,
-  };
-  shape.hitFunc()(ctx as never, shape);
-  return rects[0];
-};
-
 const inkBox = (shape: Konva.Shape) =>
   shape.getClientRect({ skipTransform: true });
 
@@ -145,8 +133,11 @@ describe('the box of a stroke with erasures', () => {
 });
 
 describe('the area a stroke with erasures can be picked in', () => {
-  it('is its box without them', () => {
-    expect(hitRect(make().shape)).toEqual([0, 0, 200, 60]);
+  it('ignores a local erase mask for picking', () => {
+    const { shape } = make({ eraseMask: [disc(100, 30, 30)] });
+    withDrawnShapes([shape], (stage) => {
+      expect(stage.getIntersection({ x: 200, y: 110 })).toBe(shape);
+    });
   });
 
   it('picks the trimmed stroke only where there is still ink', () => {
@@ -292,6 +283,7 @@ describe('clipped ink', () => {
     withDrawnShapes([left, right], (stage) => {
       expect(stage.getIntersection({ x: 60, y: 80 })).toBe(left);
       expect(stage.getIntersection({ x: 180, y: 80 })).toBe(right);
+      expect(stage.getIntersection({ x: 109, y: 80 })).toBeNull();
       expect(stage.getIntersection({ x: 120, y: 80 })).toBeNull();
       expect(stage.getIntersection({ x: 60, y: 89 })).toBeNull();
     });
