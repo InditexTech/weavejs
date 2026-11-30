@@ -16,7 +16,7 @@ import type {
 } from './types';
 
 export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
-  private config!: WeaveNodesMultiSelectionFeedbackConfig;
+  private readonly config!: WeaveNodesMultiSelectionFeedbackConfig;
   protected selectedHalos!: Record<string, Konva.Rect>;
 
   onRender: undefined;

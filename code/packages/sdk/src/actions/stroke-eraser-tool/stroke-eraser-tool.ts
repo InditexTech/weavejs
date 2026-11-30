@@ -445,13 +445,7 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
     try {
       const changes = this.planChanges(all, handler);
 
-      // a preview that is not written has nothing to wait for
-      const written = new Set(changes.map((c) => c.target));
-      for (const target of all) {
-        if (!written.has(target) && target.chains.length > 0) {
-          handler.setEraseMask(target.node, null);
-        }
-      }
+      this.clearUnwrittenMasks(all, changes, handler);
       if (changes.length === 0) return;
 
       // Armed before the write: the host may render it at once, and a preview
@@ -484,15 +478,40 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
 
       if (!done) {
         for (const stop of stops) stop();
-        for (const { target } of changes) {
-          handler.setEraseMask(target.node, null);
-        }
+        this.unmask(
+          changes.map((c) => c.target),
+          handler
+        );
       }
     } catch (error) {
       this.getLogger()?.error({ error }, 'The stroke eraser could not write');
       for (const stop of stops) stop();
-      for (const target of all) handler.setEraseMask(target.node, null);
+      this.unmask(all, handler);
     }
+  }
+
+  private unmask(
+    targets: Iterable<{ node: Konva.Node }>,
+    handler: NonNullable<
+      ReturnType<WeaveStrokeEraserToolAction['strokeHandler']>
+    >
+  ): void {
+    for (const target of targets) handler.setEraseMask(target.node, null);
+  }
+
+  // a preview that is not written has nothing to wait for
+  private clearUnwrittenMasks(
+    all: { node: Konva.Node; chains: unknown[] }[],
+    changes: { target: unknown }[],
+    handler: NonNullable<
+      ReturnType<WeaveStrokeEraserToolAction['strokeHandler']>
+    >
+  ): void {
+    const written = new Set(changes.map((c) => c.target));
+    this.unmask(
+      all.filter((t) => !written.has(t) && t.chains.length > 0),
+      handler
+    );
   }
 
   /**

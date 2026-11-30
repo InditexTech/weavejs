@@ -135,7 +135,7 @@ export function arcOfCut(
 
   if (groups.length === 0) return 0;
 
-  const hint = cut.at * arcs[arcs.length - 1];
+  const hint = cut.at * arcs.at(-1)!;
   const gap = (g: { from: number; to: number }) =>
     hint < g.from ? g.from - hint : Math.max(0, hint - g.to);
 
@@ -187,7 +187,7 @@ export function sliceLine(
   from: number,
   to: number
 ): WeaveRenderedLine {
-  if (from <= 0 && to >= arcs[arcs.length - 1]) return line;
+  if (from <= 0 && to >= arcs.at(-1)!) return line;
 
   const { centerline, halfWidths } = line;
   const at = (s: number) => {
@@ -248,7 +248,7 @@ function planeAt(
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = Math.hypot(dx, dy);
-  if (!(length > 1e-9)) return null;
+  if (Number.isNaN(length) || length <= 1e-9) return null;
   return {
     x: a.x + dx * t,
     y: a.y + dy * t,
@@ -267,7 +267,7 @@ export function windowOf(
   tolerance: number
 ): WeaveVisibleWindow {
   const arcs = arcLengths(line.centerline);
-  const total = arcs[arcs.length - 1] ?? 0;
+  const total = arcs.at(-1) ?? 0;
   const whole: WeaveVisibleWindow = {
     line,
     from: 0,
@@ -276,7 +276,8 @@ export function windowOf(
     restricted: false,
     planes: [],
   };
-  if (!range || line.centerline.length < 2 || !(total > 0)) return whole;
+  if (!range || line.centerline.length < 2 || Number.isNaN(total) || total <= 0)
+    return whole;
 
   const { centerline } = line;
   const from = range.start
@@ -285,7 +286,7 @@ export function windowOf(
   const to = range.end
     ? arcOfCut(centerline, arcs, range.end, tolerance)
     : total;
-  if (!(to - from > 1e-9)) return whole;
+  if (Number.isNaN(to - from) || to - from <= 1e-9) return whole;
 
   const planes: WeaveCutPlane[] = [];
   const start = range.start ? planeAt(line, arcs, from, 1) : null;
@@ -526,7 +527,7 @@ export function planPieces(
   slices.forEach((slice, i) => {
     if (isCovered(slice, holes, resolution)) return;
     const run = runs.at(-1);
-    if (run && run.last === i - 1) run.last = i;
+    if (run?.last === i - 1) run.last = i;
     else runs.push({ first: i, last: i });
   });
 
