@@ -1,0 +1,47 @@
+AGENTS.md
+  s_eb312353457cb7::t_da5fb6de99d53c 131-133
+code/packages/sdk/src/actions/stroke-eraser-tool/__tests__/stroke-eraser-tool.test.ts
+  s_eb312353457cb7::t_534e0f9d461f7d 266-275,763,780-784,786-787,791-804,994-1032,1157-1158,1162-1166,1260-1262,1266,1271-1273
+code/packages/sdk/src/actions/stroke-eraser-tool/stroke-eraser-tool.ts
+  s_eb312353457cb7::t_85efc4fef5987f 6,21,27-31,70-73,76-86,387-390,401-402,411,413-414,419-420,498-504,508-510,512,517-547
+code/packages/sdk/src/index.common.ts
+  s_eb312353457cb7::t_f4ffe386841cc1 94-97
+code/packages/sdk/src/nodes/stroke/__tests__/shared/stroke-render.helpers.ts
+  s_eb312353457cb7::t_06bba28a5111ad 17-18
+code/packages/sdk/src/nodes/stroke/__tests__/stroke-erasure-node.test.ts
+  s_eb312353457cb7::t_eb3a51f5aa205b 203-242
+code/packages/sdk/src/nodes/stroke/__tests__/stroke-pieces.test.ts
+  s_eb312353457cb7::t_49a8748a833553 1-419
+code/packages/sdk/src/nodes/stroke/render/__tests__/visible-range.test.ts
+  s_eb312353457cb7::t_9c2f404953d5ea 1-492
+code/packages/sdk/src/nodes/stroke/render/erasure.ts
+  s_eb312353457cb7::t_471c5b5b0626db 346-357,366,380,385,387-392,395,403,415,427,518
+code/packages/sdk/src/nodes/stroke/render/visible-range.ts
+  s_eb312353457cb7::t_9cfc641a4df309 1-534
+code/packages/sdk/src/nodes/stroke/stroke.ts
+  s_eb312353457cb7::t_26771d67b942af 47-57,77-79,108,116-132,569-582,645,721,813,857-858,862,868-908,918-919,930,943,996-1003,1007-1008,1046-1102,1111-1119,1124-1132,1224,1235-1244
+docs/src/modules/main/pages/build/actions/stroke-eraser-tool.adoc
+  s_eb312353457cb7::t_bce122f87b88ba 98,102
+docs/src/modules/sdk/pages/api-reference/actions/stroke-eraser-tool.adoc
+  s_eb312353457cb7::t_2c30a6f1a6564c 123,125-129,133,135-137,141-143
+docs/src/modules/sdk/pages/api-reference/nodes/stroke.adoc
+  s_eb312353457cb7::t_6d1c0dee1d9ee6 209-225
+openspec/changes/add-stroke-eraser-tool/specs/stroke-node/rendering/spec.md
+  s_eb312353457cb7::t_da00c5a266c040 83-108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8f43a68c73592fe6054e56dd58ec6c22bc4bb974",
+  "prompts": {},
+  "sessions": {
+    "s_eb312353457cb7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de76a07f5ffepcUsScFaMsGPkT",
+        "model": "claude-haiku-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
