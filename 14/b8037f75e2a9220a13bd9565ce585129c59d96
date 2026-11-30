@@ -1,0 +1,47 @@
+AGENTS.md
+  s_483d62c6242f9c::t_4bdae7e4d015ed 164-166
+code/package-lock.json
+  s_dfc240c2f721e6::t_0f409dccbea426 18075-18079
+code/packages/store-websockets/src/server/__tests__/websockets-server.test.ts
+  s_dfc240c2f721e6::t_174c157f273ca2 12-13,23,61,122-123,126,129-142
+code/packages/store-websockets/src/server/horizontal-sync-handler/redis/__tests__/redis-client.test.ts
+  s_dfc240c2f721e6::t_34c70fddada340 9,21,36,40,50-51,68,71-72,75,78,109-144,174,183,196,208,220,232,250,259,272,284,296,308,325,330,335,341,345-350
+code/packages/store-websockets/src/server/horizontal-sync-handler/redis/__tests__/redis-loader.test.ts
+  s_dfc240c2f721e6::t_adf5b099b47c84 1-73
+code/packages/store-websockets/src/server/horizontal-sync-handler/redis/client.ts
+  s_483d62c6242f9c::t_5e636be8cc2229 10,20-21,36-38,46,94,141,148
+code/packages/store-websockets/src/server/horizontal-sync-handler/redis/loader.ts
+  s_dfc240c2f721e6::t_7582299f784612 1-56
+code/packages/store-websockets/tsdown.config.ts
+  s_dfc240c2f721e6::t_9d57187932e6af 20,30
+docs/src/modules/store-websockets/pages/api-reference/server/weave-websockets-server.adoc
+  s_483d62c6242f9c::t_92030a6e8e59c1 44,55-69
+docs/src/modules/store-websockets/pages/index.adoc
+  s_483d62c6242f9c::t_b36c061620ee49 29-44
+docs/src/modules/store-websockets/pages/setup.adoc
+  s_483d62c6242f9c::t_e42ab0d64e59e1 12-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "14b8037f75e2a9220a13bd9565ce585129c59d96",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_dfc240c2f721e6": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd2d0d8f9ffeXLVw7xmGWZNcWd",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
