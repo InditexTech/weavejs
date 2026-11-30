@@ -145,24 +145,11 @@ function makeNode(opts: {
     getAttrs: vi.fn().mockReturnValue(parentAttrs),
   };
 
-  const cloneAttrs: R = { id: opts.id ?? 'node-1' };
-  if (opts.nodeId) cloneAttrs['nodeId'] = opts.nodeId;
-
   const localBox = {
     x: opts.x ?? 10,
     y: opts.y ?? 20,
     width: opts.width ?? 100,
     height: opts.height ?? 50,
-  };
-
-  const cloneMock = {
-    getClientRect: vi.fn().mockReturnValue(localBox),
-    getAbsoluteTransform: vi.fn().mockReturnValue({
-      point: vi.fn().mockImplementation((p: { x: number; y: number }) => ({ x: p.x, y: p.y })),
-    }),
-    scaleX: vi.fn().mockReturnValue(opts.scaleX ?? 1),
-    scaleY: vi.fn().mockReturnValue(opts.scaleY ?? 1),
-    rotation: vi.fn().mockReturnValue(opts.rotation ?? 0),
   };
 
   const nodeAttrs: R = { id: opts.id ?? 'node-1' };
@@ -172,8 +159,13 @@ function makeNode(opts: {
     getAttrs: vi.fn().mockReturnValue(nodeAttrs),
     getStage: vi.fn().mockReturnValue(opts.nullStage ? null : {}),
     getParent: vi.fn().mockReturnValue(parent),
-    clone: vi.fn().mockReturnValue(cloneMock),
-    _cloneMock: cloneMock,
+    getClientRect: vi.fn().mockReturnValue(localBox),
+    getAbsoluteTransform: vi.fn().mockReturnValue({
+      point: vi.fn().mockImplementation((p: { x: number; y: number }) => ({ x: p.x, y: p.y })),
+    }),
+    scaleX: vi.fn().mockReturnValue(opts.scaleX ?? 1),
+    scaleY: vi.fn().mockReturnValue(opts.scaleY ?? 1),
+    rotation: vi.fn().mockReturnValue(opts.rotation ?? 0),
     _parent: parent,
   };
 }
@@ -370,6 +362,7 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
       expect(weave._selectionLayer.add).toHaveBeenCalledWith(createdRect);
       expect(createdRect.moveToBottom).toHaveBeenCalled();
       expect(plugin.getSelectedHalos()['node-abc']).toBe(createdRect);
+      expect(node.getAbsoluteTransform).toHaveBeenCalledWith(node._parent);
     });
 
     it('TC-14: custom config → Rect uses overridden stroke/fill/strokeWidth', async () => {
@@ -700,7 +693,10 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
 
       // Build node manually with null parent
       const localBox = { x: 0, y: 0, width: 50, height: 50 };
-      const cloneMock = {
+      const node = {
+        getAttrs: vi.fn().mockReturnValue({ id: 'orphan-node' }),
+        getStage: vi.fn().mockReturnValue({}),
+        getParent: vi.fn().mockReturnValue(null),
         getClientRect: vi.fn().mockReturnValue(localBox),
         getAbsoluteTransform: vi.fn().mockReturnValue({
           point: vi.fn().mockImplementation((p: { x: number; y: number }) => p),
@@ -708,13 +704,6 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
         scaleX: vi.fn().mockReturnValue(1),
         scaleY: vi.fn().mockReturnValue(1),
         rotation: vi.fn().mockReturnValue(0),
-      };
-      const nodeAttrs = { id: 'orphan-node' };
-      const node = {
-        getAttrs: vi.fn().mockReturnValue(nodeAttrs),
-        getStage: vi.fn().mockReturnValue({}),
-        getParent: vi.fn().mockReturnValue(null),
-        clone: vi.fn().mockReturnValue(cloneMock),
       };
 
       plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
@@ -795,22 +784,18 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
       expect(typeof rectAttrs['y']).toBe('number');
     });
 
-    it('TC-41: createSelectionHalo with node.getStage() returning null → getNodeRectInfo returns null (stage absent branch)', async () => {
+    it('TC-41: does not create a halo for a detached node', async () => {
       const Konva = await import('konva');
       vi.mocked(Konva.default.Rect).mockClear();
       mockRectInstances = [];
 
       const { plugin } = setupPlugin();
-      // Node whose getStage() returns null — exercises the `if (!stage) return null` branch in getNodeRectInfo
       const node = makeNode({ id: 'no-stage-node', nullStage: true });
 
       plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
 
-      // The Rect is still created (getNodeInfo returns a truthy object even when info is null),
-      // but the stage-null branch in getNodeRectInfo is now exercised.
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-      // Halo key is stored
-      expect(plugin.getSelectedHalos()['no-stage-node']).toBeDefined();
+      expect(Konva.default.Rect).not.toHaveBeenCalled();
+      expect(plugin.getSelectedHalos()['no-stage-node']).toBeUndefined();
     });
   });
 });

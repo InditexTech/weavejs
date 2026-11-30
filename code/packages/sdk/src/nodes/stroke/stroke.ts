@@ -32,7 +32,44 @@ import {
   strokeSeed,
   variationAt,
 } from './render/width-context';
-import { drawRoundOutline } from './render/round-outline';
+import { drawRoundOutline, type PathContext } from './render/round-outline';
+import { drawHitOutline } from './render/hit-outline';
+import { measureInkBounds, measureOutlineBounds } from './render/ink-bounds';
+import {
+  clipOutHoles,
+  holeReaches,
+  holesOfAll,
+  readErasures,
+  scaleErasure,
+  visibleExtent,
+  type WeaveErasureBounds,
+  type WeaveErasureClipContext,
+  type WeaveErasureHole,
+  type WeaveStrokeErasure,
+  type WeaveVisibleExtent,
+} from './render/erasure';
+import {
+  clipToKeepRegion,
+  keepRegionBounds,
+  keepRegionOf,
+  planPieces,
+  readVisibleRange,
+  scaleRange,
+  windowOf,
+  type WeaveKeepRegion,
+  type WeavePiecePlan,
+  type WeaveVisibleWindow,
+} from './render/visible-range';
+
+type StrokeDrawingContext = PathContext &
+  WeaveErasureClipContext &
+  Pick<Context, 'save' | 'restore'>;
+
+type StrokeClips = {
+  area: WeaveErasureBounds;
+  holes: WeaveErasureHole[];
+  keep: WeaveKeepRegion | null;
+};
 
 export class WeaveStrokeNode extends WeaveNode {
   private readonly config: WeaveStrokeProperties;
@@ -52,6 +89,52 @@ export class WeaveStrokeNode extends WeaveNode {
   private static readonly VARIANCE_WAVELENGTH_MIN = 6;
   /** Distance, in canvas units, over which the direction of travel is read for a nib, at least. */
   private static readonly NIB_WINDOW_MIN = 4;
+  /** How far, in screen pixels, where a piece may draw reaches beyond its ink, and how closely it follows the line. */
+  private static readonly KEEP_MARGIN_PX = 2;
+  private static readonly KEEP_TOLERANCE_PX = 0.5;
+
+  private readonly legacyGeometryCache = new WeakMap<
+    WeaveStrokePoint[],
+    {
+      length: number;
+      last: WeaveStrokePoint | undefined;
+      baseW: number;
+      geometry: { centerline: WeaveStrokePoint[]; halfWidths: number[] };
+    }
+  >();
+
+  /** The area the ink of each stroke can be in, kept while its points and width are the same. */
+  private readonly inkAreaCache = new WeakMap<
+    WeaveStrokePoint[],
+    {
+      length: number;
+      last: WeaveStrokePoint | undefined;
+      strokeWidth: number;
+      area: WeaveErasureBounds;
+    }
+  >();
+
+  private readonly inkBoundsCache = new WeakMap<
+    Konva.Shape,
+    { inputs: unknown[]; bounds: WeaveErasureBounds | null }
+  >();
+
+  /** Where each piece of a stroke may draw, kept while nothing it depends on changes. */
+  private readonly keepCache = new WeakMap<
+    object,
+    {
+      points: WeaveStrokePoint[];
+      length: number;
+      last: WeaveStrokePoint | undefined;
+      baseW: number;
+      look: unknown;
+      preview: WeaveStrokeLook | null;
+      seed: number;
+      range: unknown;
+      bucket: number;
+      region: WeaveKeepRegion | null;
+    }
+  >();
 
   private readonly lookGeometryCache = new WeakMap<
     WeaveStrokePoint[],
@@ -84,6 +167,11 @@ export class WeaveStrokeNode extends WeaveNode {
         last = pts[i];
       }
     }
+    // The line reaches its last point. Without this a dense stroke stopped up
+    // to `minDist` short of it, and a sparser one with the same shape did not,
+    // so the end of a stroke moved, with its taper, when its points were reduced.
+    const end = pts.at(-1)!;
+    if (last !== end) result.push(end);
     return result;
   }
 
@@ -207,7 +295,7 @@ export class WeaveStrokeNode extends WeaveNode {
   }
 
   private drawRoundCap(
-    ctx: Konva.Context,
+    ctx: PathContext,
     a: WeaveStrokePoint,
     b: WeaveStrokePoint,
     color: string | CanvasGradient
@@ -235,7 +323,7 @@ export class WeaveStrokeNode extends WeaveNode {
    * 1.76px; byte-identical on long, gently-curved strokes).
    */
   private drawDashPolygon(
-    ctx: Konva.Context,
+    ctx: PathContext,
     leftSide: WeaveStrokePoint[],
     rightSide: WeaveStrokePoint[],
     color: string | CanvasGradient,
@@ -286,8 +374,49 @@ export class WeaveStrokeNode extends WeaveNode {
     this.drawRoundCap(ctx, capEndL!, capEndR!, color);
   }
 
+  /** The centerline of a stroke without a look: resampled points joined by the spline. */
+  private buildLegacyCenterline(pts: WeaveStrokePoint[]): WeaveStrokePoint[] {
+    const filtered = this.resamplePoints(pts, this.config.resamplingSpacing);
+    return this.getSplinePoints(filtered, this.config.splineResolution);
+  }
+
+  /**
+   * The centerline and half-widths of a stroke without a look. The last result
+   * of each stroke is kept and reused while its points and width are the same,
+   * as for a stroke with a look, so a redraw does not build it again.
+   */
+  private legacyGeometry(
+    pts: WeaveStrokePoint[],
+    baseW: number
+  ): { centerline: WeaveStrokePoint[]; halfWidths: number[] } {
+    const last = pts.at(-1);
+    const cached = this.legacyGeometryCache.get(pts);
+    if (
+      cached?.length === pts.length &&
+      cached.last === last &&
+      cached.baseW === baseW
+    ) {
+      return cached.geometry;
+    }
+
+    const centerline = this.buildLegacyCenterline(pts);
+    const geometry = {
+      centerline,
+      halfWidths: centerline.map((p) =>
+        Math.max((baseW * p.pressure) / 2, 0.5)
+      ),
+    };
+    this.legacyGeometryCache.set(pts, {
+      length: pts.length,
+      last,
+      baseW,
+      geometry,
+    });
+    return geometry;
+  }
+
   private drawRibbonWithDash(
-    ctx: Konva.Context,
+    ctx: PathContext,
     pts: WeaveStrokePoint[],
     baseW: number,
     color: string | CanvasGradient,
@@ -305,16 +434,12 @@ export class WeaveStrokeNode extends WeaveNode {
       return;
     }
 
-    const filtered = this.resamplePoints(pts, this.config.resamplingSpacing);
-    const centerline = this.getSplinePoints(
-      filtered,
-      this.config.splineResolution
-    );
+    const { centerline, halfWidths } = this.legacyGeometry(pts, baseW);
 
     this.drawCenterlineRibbon(
       ctx,
       centerline,
-      (_i, p) => Math.max((baseW * p.pressure) / 2, 0.5),
+      (i) => halfWidths[i],
       color,
       dash,
       false
@@ -326,7 +451,7 @@ export class WeaveStrokeNode extends WeaveNode {
    * `halfWidth` gives the half-width at each centerline point.
    */
   private drawCenterlineRibbon(
-    ctx: Konva.Context,
+    ctx: PathContext,
     centerline: WeaveStrokePoint[],
     halfWidth: (index: number, point: WeaveStrokePoint) => number,
     color: string | CanvasGradient,
@@ -447,6 +572,20 @@ export class WeaveStrokeNode extends WeaveNode {
     for (const layer of layers) layer?.batchDraw();
   }
 
+  /**
+   * What the variation of the width along a stroke is seeded from: the stroke
+   * the line was cut from, for a piece of a stroke that was erased through, so
+   * that it is the same as before the cut; otherwise the export a stroke is the
+   * clone of, or the stroke itself.
+   */
+  private seedOf(attrs: {
+    seedId?: unknown;
+    exportSourceId?: unknown;
+    id?: unknown;
+  }): number {
+    return strokeSeed(attrs.seedId ?? attrs.exportSourceId ?? attrs.id);
+  }
+
   /** Screen pixels per canvas unit at a shape. */
   private screenScale(shape: Konva.Shape): number {
     const scale = shape.getAbsoluteScale?.().x;
@@ -509,7 +648,7 @@ export class WeaveStrokeNode extends WeaveNode {
     baseW: number,
     scale: number
   ): { centerline: WeaveStrokePoint[]; halfWidths: number[] } {
-    const seed = strokeSeed(shape.getAttrs().id);
+    const seed = this.seedOf(shape.getAttrs());
     const key = JSON.stringify([
       look,
       baseW,
@@ -519,7 +658,7 @@ export class WeaveStrokeNode extends WeaveNode {
       pts.at(-1),
     ]);
     const cached = this.lookGeometryCache.get(pts);
-    if (cached && cached.key === key) return cached.geometry;
+    if (cached?.key === key) return cached.geometry;
 
     const centerline = this.buildLookCenterline(look, scale, pts);
 
@@ -570,7 +709,7 @@ export class WeaveStrokeNode extends WeaveNode {
    * the legacy ribbon or the round one.
    */
   private drawRibbonWithLook(
-    ctx: Context,
+    ctx: PathContext,
     shape: Konva.Shape,
     look: WeaveStrokeLook,
     pts: WeaveStrokePoint[],
@@ -585,7 +724,7 @@ export class WeaveStrokeNode extends WeaveNode {
       const r = halfWidthAt(look, baseW, pt.pressure, Infinity, Infinity, {
         variation:
           (look.variance ?? 0) > 0
-            ? variationAt(strokeSeed(shape.getAttrs().id), 0, 1)
+            ? variationAt(this.seedOf(shape.getAttrs()), 0, 1)
             : undefined,
       });
       ctx.beginPath();
@@ -627,14 +766,242 @@ export class WeaveStrokeNode extends WeaveNode {
     );
   }
 
-  private drawShape(ctx: Context, shape: Konva.Shape) {
-    const strokeElements: WeaveStrokePoint[] = shape.getAttrs().strokeElements;
+  /**
+   * The centerline of a stroke and the half-width at each of its points, as
+   * they are drawn now: with the look in force (the saved one, or the viewer
+   * preview) or as a legacy ribbon, at the current zoom. `ends` tells whether
+   * the start and end are round or cut square. Coordinates are in the node's
+   * own space. `null` when the stroke has no points. `override` asks for the
+   * geometry the stroke would have with other points, or another look, instead
+   * of its own: a look of `null` is the legacy ribbon.
+   */
+  getRenderedGeometry(
+    shape: Konva.Node,
+    override?: { points?: WeaveStrokePoint[]; look?: unknown }
+  ): {
+    centerline: WeaveStrokePoint[];
+    halfWidths: number[];
+    ends: 'round' | 'flat';
+  } | null {
+    const attrs = shape.getAttrs();
+    const pts: WeaveStrokePoint[] | undefined =
+      override?.points ?? attrs.strokeElements;
+    if (!pts || pts.length === 0) return null;
 
-    if (strokeElements?.length === 0) {
-      return;
+    const baseW = attrs.strokeWidth ?? 1;
+    const look =
+      override?.look !== undefined
+        ? readStrokeLook(override.look)
+        : this.resolveLook(shape as Konva.Shape);
+
+    if (!look) {
+      if (pts.length < 2) {
+        return {
+          centerline: [...pts],
+          halfWidths: pts.map((p) => Math.max((baseW * p.pressure) / 2, 0.5)),
+          ends: 'round',
+        };
+      }
+      return { ...this.legacyGeometry(pts, baseW), ends: 'round' };
     }
 
-    const color = shape.getAttrs().stroke ?? 'black';
+    // the legacy outline always closes its ends with round caps
+    const ends =
+      look.outline === 'legacy'
+        ? 'round'
+        : look.ends ?? WEAVE_STROKE_LOOK_OPTIONAL_DEFAULTS.ends;
+
+    if (pts.length < 2) {
+      const pt = pts[0];
+      const r = halfWidthAt(look, baseW, pt.pressure, Infinity, Infinity, {
+        variation:
+          (look.variance ?? 0) > 0
+            ? variationAt(this.seedOf(attrs), 0, 1)
+            : undefined,
+      });
+      return { centerline: [pt], halfWidths: [r], ends };
+    }
+
+    const { centerline, halfWidths } = this.lookGeometry(
+      shape as Konva.Shape,
+      look,
+      pts,
+      baseW,
+      this.screenScale(shape as Konva.Shape)
+    );
+    return { centerline, halfWidths, ends };
+  }
+
+  /**
+   * Hides part of a stroke on this screen only while a drag with the eraser
+   * goes on: what the given erasures cover (in the node's own space) is not
+   * drawn. Nothing is saved or sent to other users, and it is left out when
+   * the node is serialized. `null` draws the stroke as it is saved again. What
+   * the eraser saves is the `erasures` attribute.
+   */
+  setEraseMask(shape: Konva.Node, mask: WeaveStrokeErasure[] | null): void {
+    shape.setAttr('eraseMask', mask && mask.length > 0 ? mask : undefined);
+    shape.getLayer()?.batchDraw();
+  }
+
+  getEraseMask(shape: Konva.Node): WeaveStrokeErasure[] | null {
+    return shape.getAttrs().eraseMask ?? null;
+  }
+
+  /**
+   * What is left to see of a stroke once its saved erasures and the `extra`
+   * ones are out: the box of the centerline that still shows, or that nothing
+   * does. `resolution` is how closely, in the node's units, the width of the
+   * stroke is checked; by default half a screen pixel. `null` when the stroke
+   * has no points.
+   */
+  getVisibleExtent(
+    shape: Konva.Node,
+    extra: WeaveStrokeErasure[] = [],
+    resolution?: number
+  ): WeaveVisibleExtent | null {
+    const visible = this.getVisibleWindow(shape);
+    if (!visible) return null;
+
+    const erasures = [...readErasures(shape.getAttrs().erasures), ...extra];
+    return visibleExtent(
+      visible.line,
+      holesOfAll(erasures),
+      resolution ?? 0.5 / this.screenScale(shape as Konva.Shape)
+    );
+  }
+
+  /**
+   * The part of the rendered line that a stroke shows: all of it, or, for a
+   * piece of a stroke that was erased through, the stretch between its cuts.
+   * `null` when the stroke has no points.
+   */
+  getVisibleWindow(shape: Konva.Node): WeaveVisibleWindow | null {
+    const geometry = this.getRenderedGeometry(shape);
+    if (!geometry) return null;
+
+    return windowOf(
+      geometry,
+      readVisibleRange(shape.getAttrs().visibleRange),
+      1 / this.screenScale(shape as Konva.Shape)
+    );
+  }
+
+  /**
+   * What erasing the `extra` erasures from a stroke would leave of it: how many
+   * separate stretches of its line still show, and the range of the piece each
+   * one becomes, in the order of the line. Two stretches are apart where the
+   * erased area covers the whole width of the stroke. A stretch that is under
+   * a screen pixel long is not kept. `null` when the stroke has no points.
+   */
+  getPiecePlan(
+    shape: Konva.Node,
+    extra: WeaveStrokeErasure[] = [],
+    resolution?: number
+  ): WeavePiecePlan | null {
+    const visible = this.getVisibleWindow(shape);
+    if (!visible) return null;
+
+    const attrs = shape.getAttrs();
+    const erasures = [...readErasures(attrs.erasures), ...extra];
+    return planPieces(
+      visible,
+      holesOfAll(erasures),
+      resolution ?? 0.5 / this.screenScale(shape as Konva.Shape),
+      readVisibleRange(attrs.visibleRange)
+    );
+  }
+
+  private inkBounds(shape: Konva.Shape): WeaveErasureBounds | null {
+    const attrs = shape.getAttrs();
+    const points: WeaveStrokePoint[] | undefined = attrs.strokeElements;
+    if (!points?.length) return null;
+
+    const scale = this.screenScale(shape);
+    const inputs = [
+      points,
+      points.length,
+      points.at(-1),
+      attrs.erasures,
+      attrs.visibleRange,
+      attrs.strokeWidth,
+      attrs.dash,
+      attrs.look,
+      this.previewLook,
+      this.seedOf(attrs),
+      scale,
+    ];
+    const cached = this.inkBoundsCache.get(shape);
+    if (cached && inputs.every((value, i) => value === cached.inputs[i])) {
+      return cached.bounds;
+    }
+
+    const clips = this.getStrokeClips(shape, points, false);
+    const clippedBounds = clips
+      ? measureInkBounds(
+          (clips.keep && keepRegionBounds(clips.keep)) ?? clips.area,
+          scale,
+          (ctx) => this.drawClippedStroke(ctx, shape, points, clips, '#000')
+        )
+      : null;
+    const bounds =
+      clippedBounds ??
+      measureOutlineBounds((ctx) => this.drawBody(ctx, shape, points));
+    this.inkBoundsCache.set(shape, { inputs, bounds });
+    return bounds;
+  }
+
+  /**
+   * The area all the ink of a stroke is in, in its own space: its points and
+   * the width of the stroke all round, which no width of a look goes past.
+   */
+  private inkArea(
+    pts: WeaveStrokePoint[],
+    strokeWidth: number
+  ): WeaveErasureBounds {
+    const last = pts.at(-1);
+    const cached = this.inkAreaCache.get(pts);
+    if (
+      cached?.length === pts.length &&
+      cached.last === last &&
+      cached.strokeWidth === strokeWidth
+    ) {
+      return cached.area;
+    }
+
+    let x1 = Infinity;
+    let y1 = Infinity;
+    let x2 = -Infinity;
+    let y2 = -Infinity;
+    for (const p of pts) {
+      x1 = Math.min(x1, p.x);
+      y1 = Math.min(y1, p.y);
+      x2 = Math.max(x2, p.x);
+      y2 = Math.max(y2, p.y);
+    }
+    const pad = strokeWidth + 2;
+    const area = {
+      x: x1 - pad,
+      y: y1 - pad,
+      width: x2 - x1 + 2 * pad,
+      height: y2 - y1 + 2 * pad,
+    };
+    this.inkAreaCache.set(pts, {
+      length: pts.length,
+      last,
+      strokeWidth,
+      area,
+    });
+    return area;
+  }
+
+  /** Draws the stroke with its look, or as the legacy ribbon, in full. */
+  private drawBody(
+    ctx: PathContext,
+    shape: Konva.Shape,
+    strokeElements: WeaveStrokePoint[],
+    color: string | CanvasGradient = shape.getAttrs().stroke ?? 'black'
+  ) {
     const strokeWidth = shape.getAttrs().strokeWidth ?? 1;
     const dash = shape.getAttrs().dash ?? [];
 
@@ -655,6 +1022,131 @@ export class WeaveStrokeNode extends WeaveNode {
     this.drawRibbonWithDash(ctx, strokeElements, strokeWidth, color, dash);
   }
 
+  /**
+   * Where a piece of a stroke that was erased through may draw: the stretch of
+   * the line between its cuts, a little wider than the ink. `null` for a stroke
+   * that draws all of its line.
+   */
+  private keepRegion(shape: Konva.Shape): WeaveKeepRegion | null {
+    const attrs = shape.getAttrs();
+    const range = readVisibleRange(attrs.visibleRange);
+    const pts: WeaveStrokePoint[] | undefined = attrs.strokeElements;
+    if (!range || !pts || pts.length === 0) return null;
+
+    const scale = this.screenScale(shape);
+    const bucket = Math.round(Math.log2(scale) * 2);
+    const last = pts.at(-1);
+    const baseW = attrs.strokeWidth ?? 1;
+    const seed = this.seedOf(attrs);
+
+    const cached = this.keepCache.get(shape);
+    if (
+      cached?.points === pts &&
+      cached.length === pts.length &&
+      cached.last === last &&
+      cached.baseW === baseW &&
+      cached.look === attrs.look &&
+      cached.preview === this.previewLook &&
+      cached.seed === seed &&
+      cached.range === attrs.visibleRange &&
+      cached.bucket === bucket
+    ) {
+      return cached.region;
+    }
+
+    const visible = this.getVisibleWindow(shape);
+    const region = visible?.restricted
+      ? keepRegionOf(
+          visible.line,
+          visible.planes,
+          WeaveStrokeNode.KEEP_MARGIN_PX / scale,
+          WeaveStrokeNode.KEEP_TOLERANCE_PX / scale
+        )
+      : null;
+
+    this.keepCache.set(shape, {
+      points: pts,
+      length: pts.length,
+      last,
+      baseW,
+      look: attrs.look,
+      preview: this.previewLook,
+      seed,
+      range: attrs.visibleRange,
+      bucket,
+      region,
+    });
+    return region;
+  }
+
+  private getStrokeClips(
+    shape: Konva.Shape,
+    points: WeaveStrokePoint[],
+    includePreview: boolean
+  ): StrokeClips | null {
+    const attrs = shape.getAttrs();
+    const mask = includePreview ? attrs.eraseMask : undefined;
+    if (!attrs.visibleRange && !attrs.erasures && !mask) return null;
+
+    const keep = this.keepRegion(shape);
+    const area = this.inkArea(points, attrs.strokeWidth ?? 1);
+    const holes = holesOfAll([
+      ...readErasures(attrs.erasures),
+      ...readErasures(mask),
+    ]).filter((hole) => holeReaches(hole, area));
+    return keep || holes.length > 0 ? { area, holes, keep } : null;
+  }
+
+  private drawClippedStroke(
+    ctx: StrokeDrawingContext,
+    shape: Konva.Shape,
+    points: WeaveStrokePoint[],
+    { area, holes, keep }: StrokeClips,
+    color?: string | CanvasGradient
+  ): void {
+    ctx.save();
+    try {
+      if (keep) clipToKeepRegion(ctx, keep);
+      clipOutHoles(ctx, area, holes);
+      this.drawBody(ctx, shape, points, color);
+    } finally {
+      ctx.restore();
+    }
+  }
+
+  private drawShape(ctx: Context, shape: Konva.Shape): void {
+    const points: WeaveStrokePoint[] | undefined =
+      shape.getAttrs().strokeElements;
+    if (!points?.length) return;
+
+    const clips = this.getStrokeClips(shape, points, true);
+    if (clips) this.drawClippedStroke(ctx, shape, points, clips);
+    else this.drawBody(ctx, shape, points);
+  }
+
+  private drawHitShape(ctx: Context, shape: Konva.Shape): void {
+    const points: WeaveStrokePoint[] | undefined =
+      shape.getAttrs().strokeElements;
+    const clips = points?.length
+      ? this.getStrokeClips(shape, points, false)
+      : null;
+    if (points && clips) {
+      this.drawClippedStroke(ctx, shape, points, clips, shape.colorKey);
+      return;
+    }
+    if (points && points.length > 1) {
+      drawHitOutline(ctx, shape.colorKey, (path) =>
+        this.drawBody(path, shape, points, shape.colorKey)
+      );
+      return;
+    }
+
+    ctx.beginPath();
+    ctx.rect(0, 0, shape.width(), shape.height());
+    ctx.closePath();
+    ctx.fillStrokeShape(shape);
+  }
+
   onRender(props: WeaveElementAttributes): WeaveElementInstance {
     const stroke = new Konva.Shape({
       ...props,
@@ -663,16 +1155,21 @@ export class WeaveStrokeNode extends WeaveNode {
         this.drawShape(ctx, shape);
       },
       dashEnabled: false,
-      hitFunc: (context, shape) => {
-        context.beginPath();
-        context.rect(0, 0, shape.width(), shape.height());
-        context.closePath();
-        // important Konva method that fill and stroke shape from its properties
-        context.fillStrokeShape(shape);
-      },
+      hitFunc: (ctx, shape) => this.drawHitShape(ctx, shape),
     });
 
     this.setupDefaultNodeAugmentation(stroke);
+
+    stroke.getSelfRect = () =>
+      this.inkBounds(stroke) ?? Konva.Shape.prototype.getSelfRect.call(stroke);
+
+    // Ink bounds already include the drawn width. Only the fallback box needs
+    // Konva's stroke padding.
+    stroke.getClientRect = (config) =>
+      Konva.Shape.prototype.getClientRect.call(stroke, {
+        ...config,
+        skipStroke: this.inkBounds(stroke) !== null,
+      });
 
     const defaultTransformerProperties = this.defaultGetTransformerProperties(
       this.config.transform
@@ -725,8 +1222,28 @@ export class WeaveStrokeNode extends WeaveNode {
       };
       newPoints.push(point);
     }
+    const erasures = readErasures(strokeNode.getAttrs().erasures);
+    const range = readVisibleRange(strokeNode.getAttrs().visibleRange);
     strokeNode.setAttrs({
       strokeElements: newPoints,
+      // what was erased stays where it was erased
+      ...(erasures.length > 0
+        ? {
+            erasures: erasures.map((erasure) =>
+              scaleErasure(erasure, strokeNode.scaleX(), strokeNode.scaleY())
+            ),
+          }
+        : {}),
+      // and a piece keeps the same stretch of the line
+      ...(range
+        ? {
+            visibleRange: scaleRange(
+              range,
+              strokeNode.scaleX(),
+              strokeNode.scaleY()
+            ),
+          }
+        : {}),
     });
 
     node.width(Math.max(5, node.width() * node.scaleX()));
@@ -747,6 +1264,7 @@ export class WeaveStrokeNode extends WeaveNode {
     delete cleanedAttrs.hitFunc;
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.dragBoundFunc;
+    delete cleanedAttrs.eraseMask;
 
     return {
       key: attrs.id ?? '',

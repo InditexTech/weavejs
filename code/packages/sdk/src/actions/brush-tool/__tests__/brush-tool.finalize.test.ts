@@ -160,7 +160,35 @@ describe('finalize modes through the brush tool', () => {
     };
     for (const mode of ['dp', 'dpPressure', 'bezierFit', 'none']) {
       const r = runGesture(tap, config({ mode, tolerance: 1, toleranceUnit: 'screen' }));
-      expect(r.persisted!.strokeElements.length, mode).toBe(1);
+      expect(absolute(r), mode).toEqual([{ x: 40, y: 40, pressure: 0.5 }]);
     }
+  });
+
+  it.each([
+    { direction: 'horizontal', end: { x: 80, y: 40 } },
+    { direction: 'vertical', end: { x: 40, y: 80 } },
+  ])('does not shift a $direction line when its box is padded', ({ end }) => {
+    const r = runGesture(
+      {
+        name: 'straight line',
+        steps: [
+          {
+            type: 'down',
+            t: 0,
+            x: 40,
+            y: 40,
+            pressure: 0.5,
+            pointerType: 'pen',
+          },
+          { type: 'move', t: 20, ...end, pressure: 0.5, pointerType: 'pen' },
+          { type: 'up', t: 40 },
+        ],
+      },
+      config({ mode: 'dp' })
+    );
+    expect(absolute(r)).toEqual([
+      { x: 40, y: 40, pressure: 0.5 },
+      { ...end, pressure: 0.5 },
+    ]);
   });
 });

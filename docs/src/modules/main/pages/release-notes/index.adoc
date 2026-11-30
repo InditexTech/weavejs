@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
+=== xref:main:release-notes/5.11.0.adoc[v5.11.0]
+
+_November 30, 2026_ — Drawing pens and Shift line lock for the brush, and a stroke eraser that cuts strokes into pieces.
+
 === xref:main:release-notes/5.10.0.adoc[v5.10.0]
 
 _November 23, 2026_ — README link fix and Dependabot security fixes.
