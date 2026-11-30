@@ -1,0 +1,25 @@
+AGENTS.md
+  s_eb312353457cb7::t_7004413b34db06 281
+docs/src/modules/main/nav.adoc
+  s_eb312353457cb7::t_95bb2ed4c143ba 94
+docs/src/modules/main/pages/release-notes/5.11.0.adoc
+  s_eb312353457cb7::t_e774d0c738f731 1-42
+docs/src/modules/main/pages/release-notes/index.adoc
+  s_eb312353457cb7::t_13eb45409d1147 9-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "37106ae61cf71fbbdcb80e47c1a158b4ca4f142c",
+  "prompts": {},
+  "sessions": {
+    "s_eb312353457cb7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de76a07f5ffepcUsScFaMsGPkT",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
