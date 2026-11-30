@@ -7,7 +7,7 @@ import type {
   WeaveStoreHorizontalSyncRedisConfig,
   WeaveStoreOnSyncHandleConnectionStatusChangeEvent,
 } from '@inditextech/weave-types';
-import Redis from 'ioredis';
+import { loadIoredis, type WeaveRedisClient } from './loader';
 
 export class WeaveHorizontalSyncHandlerRedis {
   private server: WeaveWebsocketsServer;
@@ -17,8 +17,8 @@ export class WeaveHorizontalSyncHandlerRedis {
     port: 6379,
     keyPrefix: 'weave:sync-room:',
   };
-  private pubClient: Redis | null = null;
-  private subClient: Redis | null = null;
+  private pubClient: WeaveRedisClient | null = null;
+  private subClient: WeaveRedisClient | null = null;
 
   constructor(
     server: WeaveWebsocketsServer,
@@ -32,10 +32,10 @@ export class WeaveHorizontalSyncHandlerRedis {
         ...this.config,
         ...config,
       };
-    }
 
-    this.initPubClient();
-    this.initSubClient();
+      this.initPubClient();
+      this.initSubClient();
+    }
   }
 
   isEnabledPubSub(): boolean {
@@ -43,6 +43,7 @@ export class WeaveHorizontalSyncHandlerRedis {
   }
 
   initPubClient(): void {
+    const Redis = loadIoredis();
     this.pubClient = new Redis(this.config);
 
     this.server.emitEvent<WeaveStoreOnSyncHandleConnectionStatusChangeEvent>(
@@ -90,6 +91,7 @@ export class WeaveHorizontalSyncHandlerRedis {
   }
 
   initSubClient(): void {
+    const Redis = loadIoredis();
     this.subClient = new Redis(this.config);
 
     this.server.emitEvent<WeaveStoreOnSyncHandleConnectionStatusChangeEvent>(
@@ -136,14 +138,14 @@ export class WeaveHorizontalSyncHandlerRedis {
     });
   }
 
-  getPubClient(): Redis {
+  getPubClient(): WeaveRedisClient {
     if (!this.pubClient) {
       throw new Error('Pub client not initialized');
     }
     return this.pubClient;
   }
 
-  getSubClient(): Redis {
+  getSubClient(): WeaveRedisClient {
     if (!this.subClient) {
       throw new Error('Sub client not initialized');
     }

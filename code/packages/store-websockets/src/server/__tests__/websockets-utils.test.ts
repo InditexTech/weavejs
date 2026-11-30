@@ -21,19 +21,6 @@ import * as awarenessProtocol from 'y-protocols/awareness';
 // Mock heavy dependencies before importing the module under test
 // ---------------------------------------------------------------------------
 
-vi.mock('ioredis', () => {
-  const Redis = vi.fn().mockImplementation(() => {
-    const emitter = new EventEmitter();
-    return {
-      on: emitter.on.bind(emitter),
-      emit: emitter.emit.bind(emitter),
-      publish: vi.fn().mockResolvedValue(0),
-      subscribe: vi.fn().mockResolvedValue(null),
-    };
-  });
-  return { default: Redis };
-});
-
 vi.mock('ws', () => ({
   WebSocketServer: vi.fn().mockImplementation(() => ({
     on: vi.fn(),

@@ -61,7 +61,6 @@
   },
   "devDependencies": {
     "@types/express": "^5.0.1",
-    "@types/ioredis": "^4.28.10",
     "@types/koa": "^2.15.0",
     "@types/lodash.debounce": "^4.0.9",
     "@types/node": "^22.15.3",
@@ -86,6 +85,11 @@
     "ioredis": ">= 5.6.1",
     "konva": "10.0.2",
     "yjs": "13.6.27"
+  },
+  "peerDependenciesMeta": {
+    "ioredis": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=18.12",

@@ -9,8 +9,8 @@ import EventEmitter from 'node:events';
 // Mock heavy server-side dependencies before importing the module under test
 // ---------------------------------------------------------------------------
 
-// Mock ioredis so Redis constructor never opens a real connection
-vi.mock('ioredis', () => {
+// Mock the ioredis loader so Redis constructor never opens a real connection
+vi.mock('../horizontal-sync-handler/redis/loader', () => {
   const Redis = vi.fn().mockImplementation(function () {
     const emitter = new EventEmitter();
     return {
@@ -20,7 +20,7 @@ vi.mock('ioredis', () => {
       subscribe: vi.fn().mockResolvedValue(null),
     };
   });
-  return { default: Redis };
+  return { loadIoredis: vi.fn(() => Redis) };
 });
 
 // Mock ws so WebSocketServer never opens a real socket
@@ -58,6 +58,7 @@ vi.mock('../websockets-utils', () => ({
 
 import { WeaveWebsocketsServer } from '../websockets-server';
 import { getYDoc, setServer } from '../websockets-utils';
+import { loadIoredis } from '../horizontal-sync-handler/redis/loader';
 import http from 'node:http';
 
 // ---------------------------------------------------------------------------
@@ -118,11 +119,27 @@ describe('2 — Constructor', () => {
       horizontalSyncHandlerConfig: { type: 'redis', config: { host: 'localhost', port: 6379, keyPrefix: 'weave:' } },
     });
     expect(server.getHorizontalSyncHandler()).toBeDefined();
+    expect(server.getHorizontalSyncHandler().isEnabledPubSub()).toBe(true);
+    expect(loadIoredis).toHaveBeenCalled();
   });
 
-  it('2.4 horizontalSyncHandlerConfig undefined → still creates sync handler (default branch)', () => {
+  it('2.4 horizontalSyncHandlerConfig undefined → creates a disabled sync handler without loading ioredis', () => {
     const server = makeServer();
     expect(server.getHorizontalSyncHandler()).toBeDefined();
+    expect(server.getHorizontalSyncHandler().isEnabledPubSub()).toBe(false);
+    expect(loadIoredis).not.toHaveBeenCalled();
+  });
+
+  it('2.8 horizontalSyncHandlerConfig with ioredis not installed → the constructor throws', () => {
+    const error = new Error('Redis horizontal sync requires the "ioredis" package.');
+    vi.mocked(loadIoredis).mockImplementationOnce(() => {
+      throw error;
+    });
+    expect(() =>
+      makeServer({
+        horizontalSyncHandlerConfig: { type: 'redis', config: { host: 'localhost', port: 6379, keyPrefix: 'weave:' } },
+      })
+    ).toThrow(error);
   });
 
   it('2.7 horizontalSyncHandlerConfig non-redis type with config → default branch with defined config', () => {
