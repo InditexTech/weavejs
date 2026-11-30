@@ -72,7 +72,7 @@
 
 <title>Brush tuning | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/brush-tuning/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/brush-tuning/">
     <link rel="prev" href="../brush-tool/">
     <link rel="next" href="../comment-tool/">
     <meta name="description" content="Settings, presets and scenarios that tune how the brush tool captures and draws strokes">
@@ -100,7 +100,7 @@
           <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-menu"></use></svg></span>
         </span>
       </button>
-      <a class="header-toolbar__brand" href="../../../../../5.10.0/">
+      <a class="header-toolbar__brand" href="../../../../../5.11.0/">
         <img class="header-toolbar__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="header-toolbar__product-name dt-text dt-text--label-l-high">Weave.js</span>
       </a>
@@ -124,10 +124,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tuning/">
-      <span class="version__label">5.10.0</span>
+    <a class="version" href="../../../../../5.11.0/sdk/api-reference/actions/brush-tuning/">
+      <span class="version__label">5.11.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tuning/">
+      <span class="version__label">5.10.0</span>
+    </a>
     <a class="version" href="../../../../../5.9.0/sdk/api-reference/actions/brush-tuning/">
       <span class="version__label">5.9.0</span>
     </a>
@@ -273,7 +276,7 @@
   </div>
 
 <div class="side-menu__brand">
-  <a class="side-menu__brand-link" href="../../../../../5.10.0/">
+  <a class="side-menu__brand-link" href="../../../../../5.11.0/">
     <img class="side-menu__brand-logo" src="../../../../../_/product-logo.png" width="40" height="40" alt="">
     <span class="side-menu__brand-title dt-text dt-text--title-m">Weave.js</span>
   </a>
@@ -1043,6 +1046,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
+        href="../stroke-eraser-tool/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">WeaveStrokeEraserToolAction</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
         href="../stroke-tool/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">WeaveStrokeToolAction</span></span>
       </a>
@@ -1146,10 +1158,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tuning/">
-      <span class="version__label">5.10.0</span>
+    <a class="version" href="../../../../../5.11.0/sdk/api-reference/actions/brush-tuning/">
+      <span class="version__label">5.11.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tuning/">
+      <span class="version__label">5.10.0</span>
+    </a>
     <a class="version" href="../../../../../5.9.0/sdk/api-reference/actions/brush-tuning/">
       <span class="version__label">5.9.0</span>
     </a>
@@ -1488,6 +1503,14 @@ found in a partial profile or look; an empty list means the patch is valid.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">One Euro speed coefficient: higher removes more lag at high speed.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">stabilizer.dCutoff</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0.1 to 60</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Hz</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">capture</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">stabilizer.radiusPx</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">0 to 40</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">4</code></p></td>
@@ -1558,6 +1581,14 @@ found in a partial profile or look; an empty list means the patch is valid.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">px</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">capture</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Spacing of the points a fitted curve is resampled to. (advanced)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">finalize.maxDeviationPx</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 to 5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">tool-level value</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">px</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">capture</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level <code class="dt-mono">finalizeMaxDeviationPx</code> (0.25). 0 keeps the result of the finishing step as it is.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">touchGuard.waitMs</code></p></td>
@@ -1729,7 +1760,7 @@ found in a partial profile or look; an empty list means the patch is valid.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">0</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">px</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">draw</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Distance over which the end narrows; 0 for none.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">width.easing</code></p></td>
@@ -2194,7 +2225,7 @@ it under a new id and change the copy. Custom presets live in memory: the applic
 <footer class="site-footer">
   <div class="dt-grid-layout dt-grid-layout--with-margin site-footer__grid">
     <div class="dt-grid-layout__item site-footer__col site-footer__brand">
-      <a class="site-footer__brand-link" href="../../../../../5.10.0/">
+      <a class="site-footer__brand-link" href="../../../../../5.11.0/">
         <img class="site-footer__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="dt-text dt-text--label-l-high">Weave.js</span>
       </a>

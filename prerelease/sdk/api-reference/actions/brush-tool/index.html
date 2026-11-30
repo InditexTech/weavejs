@@ -72,7 +72,7 @@
 
 <title>WeaveBrushToolAction | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/brush-tool/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/brush-tool/">
     <link rel="prev" href="../align-nodes-tool/">
     <link rel="next" href="../brush-tuning/">
     <meta name="description" content="Paint freeform strokes on the canvas">
@@ -100,7 +100,7 @@
           <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-menu"></use></svg></span>
         </span>
       </button>
-      <a class="header-toolbar__brand" href="../../../../../5.10.0/">
+      <a class="header-toolbar__brand" href="../../../../../5.11.0/">
         <img class="header-toolbar__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="header-toolbar__product-name dt-text dt-text--label-l-high">Weave.js</span>
       </a>
@@ -124,10 +124,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tool/">
-      <span class="version__label">5.10.0</span>
+    <a class="version" href="../../../../../5.11.0/sdk/api-reference/actions/brush-tool/">
+      <span class="version__label">5.11.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tool/">
+      <span class="version__label">5.10.0</span>
+    </a>
     <a class="version" href="../../../../../5.9.0/sdk/api-reference/actions/brush-tool/">
       <span class="version__label">5.9.0</span>
     </a>
@@ -273,7 +276,7 @@
   </div>
 
 <div class="side-menu__brand">
-  <a class="side-menu__brand-link" href="../../../../../5.10.0/">
+  <a class="side-menu__brand-link" href="../../../../../5.11.0/">
     <img class="side-menu__brand-logo" src="../../../../../_/product-logo.png" width="40" height="40" alt="">
     <span class="side-menu__brand-title dt-text dt-text--title-m">Weave.js</span>
   </a>
@@ -1043,6 +1046,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
+        href="../stroke-eraser-tool/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">WeaveStrokeEraserToolAction</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
         href="../stroke-tool/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">WeaveStrokeToolAction</span></span>
       </a>
@@ -1146,10 +1158,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tool/">
-      <span class="version__label">5.10.0</span>
+    <a class="version" href="../../../../../5.11.0/sdk/api-reference/actions/brush-tool/">
+      <span class="version__label">5.11.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.10.0/sdk/api-reference/actions/brush-tool/">
+      <span class="version__label">5.10.0</span>
+    </a>
     <a class="version" href="../../../../../5.9.0/sdk/api-reference/actions/brush-tool/">
       <span class="version__label">5.9.0</span>
     </a>
@@ -1281,6 +1296,8 @@ to create a smooth, continuous path—perfect for sketching, annotating, or free
 <pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveBrushToolActionProperties</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  interpolationSteps</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Number of steps for interpolation</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  simplifyTolerance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Douglas-Peucker tolerance applied on stroke finalize</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  finalizeMaxDeviationPx</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Largest px difference between the stroke as drawn and as saved</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  catchUpMs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Time the end of a stabilized stroke takes to reach the pen</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  input</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveBrushInputConfig</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Input profiles, see "Input profiles"</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
 <span class="line"></span>
@@ -1379,7 +1396,21 @@ to create a smooth, continuous path—perfect for sketching, annotating, or free
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">0.5</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Tolerance, in canvas units, of the Douglas-Peucker simplification applied once when a stroke is finalized. While a stroke is being drawn every recorded sample is rendered; on release the point list is simplified before being persisted, so this value governs how much fidelity a finished stroke gives up. Lower values keep a finished stroke closer to the path drawn, at the cost of more points stored per stroke.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tolerance, in canvas units, of the Douglas-Peucker simplification applied once when a stroke is finalized. While a stroke is being drawn every recorded sample is rendered; on release the point list is simplified before being persisted, so this value governs how much fidelity a finished stroke gives up. Lower values keep a finished stroke closer to the path drawn, at the cost of more points stored per stroke. See also <code class="dt-mono">finalizeMaxDeviationPx</code>, which bounds the difference as the stroke is drawn.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">finalizeMaxDeviationPx</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">0.25</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Largest difference, in screen pixels, between a stroke as it was drawn and as it is saved, for a thin line. A profile can set its own with <code class="dt-mono">finalize.maxDeviationPx</code>. <code class="dt-mono">0</code> saves what the finishing step leaves, as releases before this setting did. See <a href="#keeping-the-saved-line-faithful">Keeping the saved line faithful</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">catchUpMs</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">90</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Time, in milliseconds, the end of a stabilized stroke takes to glide to the pen&#8217;s position when the pointer is released, before the stroke is saved. <code class="dt-mono">0</code> completes it at once. See <a href="#stabilizing-the-pen-position">Stabilizing the pen position</a>.</p></td>
 </tr>
 </tbody>
 </table></div></div>
@@ -1505,13 +1536,13 @@ point. Without any <code>input</code> configuration, strokes are recorded exactl
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">stabilizer</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">type</code> <code>none</code> | <code>oneEuro</code> | <code>pulledString</code> | <code>streamline</code>; <code class="dt-mono">minCutoff</code>; <code class="dt-mono">beta</code>; <code class="dt-mono">radiusPx</code>; <code class="dt-mono">amount</code>; <code class="dt-mono">zoomAware</code>; <code class="dt-mono">catchUpOnEnd</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">type</code> <code>none</code> | <code>oneEuro</code> | <code>pulledString</code> | <code>streamline</code>; <code class="dt-mono">minCutoff</code>; <code class="dt-mono">beta</code>; <code class="dt-mono">dCutoff</code>; <code class="dt-mono">radiusPx</code>; <code class="dt-mono">amount</code>; <code class="dt-mono">zoomAware</code>; <code class="dt-mono">catchUpOnEnd</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>none</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">finalize</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">mode</code> <code>dp</code> | <code>dpPressure</code> | <code>bezierFit</code> | <code>none</code>; <code class="dt-mono">tolerance</code>; <code class="dt-mono">toleranceUnit</code> <code>canvas</code> | <code>screen</code>; <code class="dt-mono">pressureWeight</code>; <code class="dt-mono">resampleSpacingPx</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dp</code>, the tool-level <code class="dt-mono">simplifyTolerance</code>, <code>canvas</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">mode</code> <code>dp</code> | <code>dpPressure</code> | <code>bezierFit</code> | <code>none</code>; <code class="dt-mono">tolerance</code>; <code class="dt-mono">toleranceUnit</code> <code>canvas</code> | <code>screen</code>; <code class="dt-mono">pressureWeight</code>; <code class="dt-mono">resampleSpacingPx</code>; <code class="dt-mono">maxDeviationPx</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>dp</code>, the tool-level <code class="dt-mono">simplifyTolerance</code>, <code>canvas</code>, the tool-level <code class="dt-mono">finalizeMaxDeviationPx</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">touchGuard</code></p></td>
@@ -1766,8 +1797,40 @@ from it.</p>
 it off they are canvas units, and a stroke drawn zoomed out is smoothed more strongly on screen than one drawn zoomed in.</p>
 </div>
 <div class="paragraph">
-<p>A stabilized stroke lags behind the pen. With <code>stabilizer.catchUpOnEnd</code> on, the stroke is completed at the position where the
+<p>A stabilized stroke lags behind the pen: by a few px with the <code>pulledString</code> leash or a One Euro filter with a quick speed filter
+(see <code>stabilizer.dCutoff</code>), and by 15 px or more at the pace of a quick stroke with the other settings. With <code>stabilizer.catchUpOnEnd</code> on, the stroke is completed at the position where the
 pen was lifted. With it off the stroke ends where the stabilizer had reached.</p>
+</div>
+<div class="paragraph">
+<p>The stroke is completed along the way the pen went since the point of its path nearest to the end of the line, not with a straight
+segment. A straight segment has a direction the pen never went in, and a nib or a taper, which follow the direction and the end of
+the line, would draw it as a different stroke. The way is moved by what the line was off it, less and less, so it is exact at the
+last position. If the pen has not been kept long enough to reach back to the line (more than about 32 screen pixels, or 64
+samples), the stroke is completed with a straight segment.</p>
+</div>
+<div class="paragraph">
+<p>When the pen lifts, the end of the line glides along that way over the tool&#8217;s <code>catchUpMs</code> (90 ms by default), fast at first and
+slowing as it arrives, and the stroke is saved when it has. The points saved are the same as if it had been saved at once. The stroke is
+saved at once, with no glide, when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>catchUpMs</code> is <code>0</code>,</p>
+</li>
+<li>
+<p>the line is less than 1.5 screen pixels from the pen, or the stroke has no stabilizer,</p>
+</li>
+<li>
+<p>the next stroke starts, or the tool is left, while it glides,</p>
+</li>
+<li>
+<p>the browser has no animation frames.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The stroke reaches the document up to <code>catchUpMs</code> after the pointer lifts. The pointer moving after it lifted does not change the stroke.</p>
 </div>
 <div class="sect3">
 <h4 id="tuning-the-one-euro-filter"><a class="anchor" href="#tuning-the-one-euro-filter"></a>Tuning the One Euro filter</h4>
@@ -1792,6 +1855,14 @@ and add more lag.</p>
 <div class="paragraph">
 <p>A slow-speed jitter problem means <code>minCutoff</code> is too high; a high-speed lag problem means <code>beta</code> is too low. With <code>beta: 0</code> the
 filter is a plain low-pass filter and lags by about <code>speed / (2 * pi * minCutoff)</code>: at 400 px/s and 1 Hz that is 64 px.</p>
+</div>
+<div class="paragraph">
+<p>The filter measures the speed through a low-pass filter of its own, whose cutoff is <code>stabilizer.dCutoff</code> (1 Hz by default).
+That is slow: a stroke that starts fast, or turns, is followed with the smoothing of a slow one for the first 100 to 200 ms,
+and the line lags 15 px or more, which shows when the pen is lifted. Raise <code>dCutoff</code> to 8 to 15 to measure the speed quickly. The line
+then keeps within a few px of the pen at any pace, and a slow stroke is smoothed as before. Measured with a mouse, <code>minCutoff</code> <code>4</code>
+and <code>beta</code> <code>0.04</code>: 15 px of lag at the end of a quick stroke with <code>dCutoff</code> <code>1</code>, 4 px with <code>12</code>; and the line strays 1 px from the path the pen
+followed, where it strayed 4 px. The pen, the fountain pen and the brush use <code>12</code>.</p>
 </div>
 </div>
 </div>
@@ -1842,11 +1913,74 @@ setting gives the same on-screen fidelity at every zoom level. <code>finalize.pr
 <i class="fa icon-note" title="Note"></i>
 </td>
 <td class="content">
-<code>bezierFit</code> changes the stroke a little when the pen lifts, because the live stroke shows the recorded points and the
-saved stroke is the fitted curve. Keep the tolerance small, or use a stabilizer while drawing, to keep that change small.
+The finishing step reduces the points, and the stroke is then drawn through fewer points, so the line can move when the
+pointer is released, and the width with it. <code>bezierFit</code> and a large tolerance move it more. <a href="#keeping-the-saved-line-faithful">Keeping the saved line faithful</a>
+bounds that, whatever the mode.
 </td>
 </tr>
 </table>
+</div>
+<div class="sect3">
+<h4 id="keeping-the-saved-line-faithful"><a class="anchor" href="#keeping-the-saved-line-faithful"></a>Keeping the saved line faithful</h4>
+<div class="paragraph">
+<p>By default a saved stroke is kept within a quarter of a screen pixel of the stroke as it was drawn. The tool&#8217;s
+<code>finalizeMaxDeviationPx</code> sets how much, in screen pixels, for a thin line, and a profile can set its own with
+<code>finalize.maxDeviationPx</code> (empty uses the tool&#8217;s). <code>0</code> disables additional refinement and saves what the finishing step leaves.
+A single tap stays centered on the pointer position, and padding a straight horizontal or vertical stroke&#8217;s box does not move its ink, even with refinement disabled.</p>
+</div>
+<div class="paragraph">
+<p>How it works:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The result of the finishing step is drawn, and compared with the stroke as it was drawn, the way strokes are drawn: the
+largest distance between the two lines, or between their widths, counts. A result within the bound is saved as it is. A finishing
+step of <code>none</code> is left as it is, since it keeps every point.</p>
+</li>
+<li>
+<p>Otherwise the stroke is rebuilt from the drawn points. It starts from a coarse pressure-aware simplification and adds, pass
+after pass, the drawn point nearest to each place where the saved line is farthest from the drawn one, until none is. Points
+are added only where the line needs them, so a smooth stroke stays small. This also replaces a fitted curve that overshoots
+the drawn line, which <code>bezierFit</code> does now and then.</p>
+</li>
+<li>
+<p>Where the lines part even though the points there are already as close as they come, as at a sharp turn, the drawn points
+around the place are kept.</p>
+</li>
+<li>
+<p>If no set of points matches, or the work takes longer than 80 ms, every drawn point is kept. The saved stroke then looks
+exactly as it did.</p>
+</li>
+<li>
+<p>The bound is in screen pixels, at the zoom in force when the stroke ends, so it looks the same at every zoom level.</p>
+</li>
+<li>
+<p>It is the bound for a thin line. A broad stroke may move by 5% of its width, never less than the bound and at most four times it,
+because a shift that is a visible part of a hairline is not on a 20 px stroke.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>What it costs: the stroke is saved with as many points as the bound needs, never more than were drawn. A smooth, stabilized
+stroke needs about as many as <code>dpPressure</code> leaves. One drawn with a mouse, whose positions are whole pixels, needs more, up to about
+five times the points the default finishing step leaves for a hairline, since the wobble of the drawn line is part of what is
+kept. A broad stroke needs fewer. Raise the bound, or set it to <code>0</code>, to save fewer points.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Measured through the brush tool and the stroke renderer, with the bound off between 2 and 54% of the ink of a stroke
+visibly changes on release for the instruments, and 5 to 13% for the brush with no instrument, depending on the width of the
+line; with the default bound it is 1 to 4% for both.
+</td>
+</tr>
+</table>
+</div>
 </div>
 </div>
 <div class="sect2">
@@ -1948,9 +2082,71 @@ A change applies from the <strong>next</strong> stroke; a stroke in progress kee
 <h2 id="instruments"><a class="anchor" href="#instruments"></a>Instruments</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>An <strong>instrument</strong> is a named pen: the stroke look, the opacity and blend mode of new strokes and the input-profile settings, applied together
-with one call. Nothing changes until an application selects one; with no instrument the tool behaves exactly as in earlier releases.</p>
+<p>An <strong>instrument</strong> is a named pen preset that sets the look, opacity, blend mode, and input profiles for new strokes.
+By default, the brush uses legacy capture and no custom look, with <a href="#keeping-the-saved-line-faithful">saved-line fidelity</a> still enabled.</p>
 </div>
+<div class="paragraph">
+<p>The previews show different mouse gestures at the same configured stroke width (18) and zoom (100%).
+The upper Pencil stroke was drawn more slowly than the lower one. The Highlighter sample shows how two yellow strokes blend where they overlap.</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 33.3333%;">
+<col style="width: 50.0001%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Instrument</th>
+<th class="tableblock halign-left valign-top">Preview</th>
+<th class="tableblock halign-left valign-top">Character</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pencil<br>
+<code class="dt-mono">pencil</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/pencil.png" alt="Two pencil strokes of the same curve with a wider slow stroke above a thinner fast stroke" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A fine line that thins with mouse or touch speed. Pens keep their own pressure. Finished with <code class="dt-mono">dpPressure</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pen<br>
+<code class="dt-mono">pen</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/pen.png" alt="A smooth variable-width pen loop with a short rounded end" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A smooth line with a rounded end taper of half the stroke width (at least 2 px). One Euro smoothing with <code class="dt-mono">dCutoff</code> <code>12</code> follows fast motion; <code class="dt-mono">bezierFit</code> finishes the stroke.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Brush<br>
+<code class="dt-mono">brush</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/brush.png" alt="A full curved brush stroke that swells in the middle and tapers at both ends" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A soft line that swells and tapers at both ends, with subtle width variation. The base minimum is 40% of the stroke width before taper and variance. The tapers are 0.75 and 1.5 stroke widths long and use the default blunt shape. Uses the Pen&#8217;s speed filter cutoff and <code class="dt-mono">bezierFit</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fountain pen<br>
+<code class="dt-mono">fountainPen</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/fountain-pen.png" alt="A fountain pen zigzag with alternating thin and thick diagonals" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thick across the nib and thin along it (<code class="dt-mono">nibAngle</code> <code>-45</code>, <code class="dt-mono">nibContrast</code> <code>0.7</code>). Uses the Pen&#8217;s mouse profile and curve fitting.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fineliner<br>
+<code class="dt-mono">fineliner</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/fineliner.png" alt="A wavy fineliner stroke that stays the same thin width through every bend" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A thin, uniform line with round ends.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Marker<br>
+<code class="dt-mono">marker</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/marker.png" alt="A broad opaque marker stroke stepping upward with round ends" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A broad line with round ends that thins by up to 12% with mouse or touch speed. A 6-screen-pixel pulled string smooths it; <code class="dt-mono">dpPressure</code> finishes it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Highlighter<br>
+<code class="dt-mono">highlighter</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="image"><img src="../../../_images/brush-instruments/highlighter.png" alt="Two translucent yellow highlighter strokes with a darker overlap" width="256"></span></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A broad, uniform line with round ends, opacity <code>0.75</code>, and the <code>multiply</code> blend mode. An 8-screen-pixel pulled string smooths it.</p></td>
+</tr>
+</tbody>
+</table></div></div>
 <div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
 <colgroup>
 <col style="width: 50%;">
@@ -1974,48 +2170,6 @@ with one call. Nothing changes until an application selects one; with no instrum
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">getInstruments()</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The ids that can be selected.</p></td>
-</tr>
-</tbody>
-</table></div></div>
-<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
-<colgroup>
-<col style="width: 50%;">
-<col style="width: 50%;">
-</colgroup>
-<thead>
-<tr>
-<th class="tableblock halign-left valign-top">Instrument</th>
-<th class="tableblock halign-left valign-top">Character</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">pencil</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A thin line that gets thinner the faster it is drawn with a mouse or a finger; a pen keeps its own pressure. Finished with <code class="dt-mono">dpPressure</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">pen</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A smooth line of changing width with a tapered end, fitted to a curve with <code class="dt-mono">bezierFit</code> when the stroke ends.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">brush</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A soft line that swells and tapers at both ends, with a little variation in width along the way. The tapers are 1.5 and 3 stroke widths long, fitted to a curve with <code class="dt-mono">bezierFit</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">fountainPen</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A line whose width follows the angle between its direction and a fixed nib (<code class="dt-mono">nibAngle</code> <code>-45</code>, <code class="dt-mono">nibContrast</code> <code>0.7</code>): thick across the nib, thin along it. Follows the speed of a mouse like the <code class="dt-mono">pen</code>, and is fitted to a curve.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">fineliner</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A thin line of constant width with round ends.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">marker</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A broad line with flat ends that thins by 12% at speed with a mouse or a finger. Finished with <code class="dt-mono">dpPressure</code>.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">highlighter</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A broad line of constant width with flat ends, opacity <code>0.75</code> and the <code>multiply</code> blend mode, so it darkens what it crosses.</p></td>
 </tr>
 </tbody>
 </table></div></div>
@@ -2077,6 +2231,8 @@ A stroke drawn with a look that a release before instruments does not know is dr
 <pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> BRUSH_TOOL_DEFAULT_CONFIG</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  interpolationSteps:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 10</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  simplifyTolerance:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 0.5</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  finalizeMaxDeviationPx:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 0.25</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  catchUpMs:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 90</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  input:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    forceProfile:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    profiles:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
@@ -2158,7 +2314,7 @@ A stroke drawn with a look that a release before instruments does not know is dr
 <footer class="site-footer">
   <div class="dt-grid-layout dt-grid-layout--with-margin site-footer__grid">
     <div class="dt-grid-layout__item site-footer__col site-footer__brand">
-      <a class="site-footer__brand-link" href="../../../../../5.10.0/">
+      <a class="site-footer__brand-link" href="../../../../../5.11.0/">
         <img class="site-footer__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="dt-text dt-text--label-l-high">Weave.js</span>
       </a>
