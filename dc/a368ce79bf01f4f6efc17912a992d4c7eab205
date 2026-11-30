@@ -1,0 +1,37 @@
+openspec/specs/brush-tool/finish-fidelity/spec.md
+  s_eb312353457cb7::t_93cca61b099843 1-102
+openspec/specs/brush-tool/input-profiles/spec.md
+  s_eb312353457cb7::t_b83e0cf24b4a9d 42,45,48-51
+openspec/specs/brush-tool/instruments/spec.md
+  s_eb312353457cb7::t_8be1052b5527db 1-62
+openspec/specs/brush-tool/pen-feel/spec.md
+  s_eb312353457cb7::t_3ec85014fc1a1d 1-63
+openspec/specs/brush-tool/pressure-sampling/spec.md
+  s_eb312353457cb7::t_b9302e027e3c12 77-95
+openspec/specs/brush-tool/shift-lock/spec.md
+  s_eb312353457cb7::t_9d03c9aa958da9 1-36
+openspec/specs/brush-tool/tunables/spec.md
+  s_eb312353457cb7::t_389f8d74773a0a 54-68
+openspec/specs/docs-demos/coverage/spec.md
+  s_eb312353457cb7::t_e3652de4a6c02a 1-65
+openspec/specs/docs-demos/live-demos/spec.md
+  s_eb312353457cb7::t_b84923f103ba4b 1-102
+openspec/specs/stroke-node/rendering/spec.md
+  s_eb312353457cb7::t_59b4a6d6be24ab 8,12,70,80-87,98-272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dca368ce79bf01f4f6efc17912a992d4c7eab205",
+  "prompts": {},
+  "sessions": {
+    "s_eb312353457cb7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de76a07f5ffepcUsScFaMsGPkT",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
