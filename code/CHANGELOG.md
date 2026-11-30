@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.11.0] - 2026-11-30
+
+### Added
+
+- [#1313](https://github.com/InditexTech/weavejs/issues/1313) Add stroke eraser tool that erases part of a stroke
+- [#1312](https://github.com/InditexTech/weavejs/issues/1312) Add drawing pens and Shift line lock to the brush tool
+
 ## [5.10.0] - 2026-11-23
 
 ### Changed
@@ -2013,7 +2020,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.10.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.11.0...HEAD
+
+[5.11.0]: https://github.com/InditexTech/weavejs/compare/5.10.0...5.11.0
 
 [5.10.0]: https://github.com/InditexTech/weavejs/compare/5.9.0...5.10.0
 
