@@ -263,6 +263,16 @@ const distanceToPolyline = (
   return best;
 };
 
+/** The props of a stroke with what is particular to one piece left out. */
+const sharedProps = (props: Record<string, unknown>) => {
+  const rest = { ...props };
+  delete rest['id'];
+  delete rest['erasures'];
+  delete rest['visibleRange'];
+  delete rest['seedId'];
+  return rest;
+};
+
 const updateOf = (ops: Op[], id: string) =>
   ops.find((o) => o.type === 'update' && o.element.key === id) as
     | Extract<Op, { type: 'update' }>
@@ -750,7 +760,7 @@ describe('commit', () => {
     expect(world.transactions.count).toBe(1);
   });
 
-  it('saves what was erased on the stroke, and changes nothing else of it', async () => {
+  it('cuts a stroke across the middle in two: the left keeps the id, the right is a new stroke', async () => {
     const { action, world, cancel, drag } = make({ config: { size: 12 } });
     const stroke = world.addStroke({
       id: 's',
@@ -767,16 +777,31 @@ describe('commit', () => {
     action.trigger(cancel);
     await drag(50, -20, 40);
 
-    // one write, an update of the stroke: no new stroke, nothing moved in the order
-    expect(world.ops).toHaveLength(1);
-    expect(world.ops[0].type).toBe('update');
-    expect(addsOf(world.ops)).toHaveLength(0);
-    expect(world.order).toEqual(['s']);
+    // one step: an update of the stroke and one new stroke after it
+    expect(world.transactions.count).toBe(1);
+    expect(world.ops.map((o) => o.type)).toEqual(['update', 'add']);
+    expect(world.order).toHaveLength(2);
+    expect(world.order[0]).toBe('s');
 
-    const { erasures, ...rest } = updateOf(world.ops, 's')!.element.props;
+    const { erasures, visibleRange, ...rest } = updateOf(world.ops, 's')!
+      .element.props;
     expect(rest).toEqual(before);
     expect(rest).not.toHaveProperty('eraseMask');
     expect(erasures).toHaveLength(1);
+    // the left part: the stretch of the line up to the eraser
+    expect(visibleRange).toHaveProperty('end');
+    expect(visibleRange).not.toHaveProperty('start');
+
+    const [added] = addsOf(world.ops);
+    const piece = added.element.props;
+    expect(added.element.key).not.toBe('s');
+    expect(piece.id).toBe(added.element.key);
+    expect(sharedProps(piece)).toEqual(sharedProps(before));
+    // the right part: from the eraser on, drawn with the seed of the stroke it came from
+    expect(piece.seedId).toBe('s');
+    expect(piece.visibleRange).toHaveProperty('start');
+    expect(piece.visibleRange).not.toHaveProperty('end');
+    expect(piece.erasures).toHaveLength(1);
   });
 
   it('saves the path of the eraser in the space of the stroke', async () => {
@@ -966,6 +991,45 @@ describe('commit', () => {
     expect(e.points).toEqual([50, -26, 50, 34]);
   });
 
+  it('cuts a piece again, and the three pieces stay in the order of the line', async () => {
+    const { action, world, cancel, drag } = make({ config: { size: 12 } });
+    const stroke = world.addStroke({ id: 's' });
+    action.trigger(cancel);
+
+    await drag(25, -20, 40);
+    // the host renders what was written: the stroke, and the piece added after it
+    stroke.setAttrs(updateOf(world.ops, 's')!.element.props);
+    const [added] = addsOf(world.ops);
+    world.mainLayer.add(
+      new Konva.Shape({
+        ...(added.element.props as Konva.ShapeConfig),
+        name: 'node',
+        sceneFunc: () => {},
+      })
+    );
+
+    await drag(75, -20, 40);
+
+    expect(world.transactions.count).toBe(2);
+    expect(world.order).toHaveLength(3);
+    expect(world.order[0]).toBe('s');
+    expect(world.ops.slice(-2).map((o) => o.type)).toEqual(['update', 'add']);
+  });
+
+  it('trims the end of a stroke in place, without a new stroke', async () => {
+    const { action, world, cancel, down, up } = make({ config: { size: 20 } });
+    world.addStroke({ id: 's' });
+    action.trigger(cancel);
+
+    down(100, 10);
+    await up(100, 10);
+
+    expect(world.ops.map((o) => o.type)).toEqual(['update']);
+    expect(world.order).toEqual(['s']);
+    const { visibleRange } = updateOf(world.ops, 's')!.element.props;
+    expect(visibleRange).toBeUndefined();
+  });
+
   it('removes a stroke the eraser covers completely', async () => {
     const { action, world, cancel, down, move, up } = make({
       config: { size: 300 },
@@ -1090,11 +1154,16 @@ describe('commit', () => {
     await up(50, 100);
 
     expect(world.transactions.count).toBe(1);
-    expect(world.transactions.opsInside[0]).toBe(3);
+    // each stroke is cut in two: an update and an add for each
+    expect(world.transactions.opsInside[0]).toBe(6);
     expect(world.locks).toHaveLength(1);
     expect(world.locks[0].operation).toBe(STROKE_ERASER_MUTEX_OPERATION);
     expect([...world.locks[0].nodeIds].sort()).toEqual(['a', 'b', 'c']);
-    expect(world.order).toEqual(['a', 'b', 'c']);
+    expect(world.order.filter((k) => ['a', 'b', 'c'].includes(k))).toEqual([
+      'a',
+      'b',
+      'c',
+    ]);
   });
 
   it('writes nothing, and removes the preview, when the lock is refused', async () => {
@@ -1188,15 +1257,20 @@ describe('strokes of every brush instrument', () => {
           move(50 * k, 40 * k);
           await up(50 * k, 40 * k);
 
-          expect(world.ops).toHaveLength(1);
-          const { erasures, ...rest } = updateOf(world.ops, 's')!.element.props;
+          expect(world.ops.map((o) => o.type)).toEqual(['update', 'add']);
+          const { erasures, visibleRange, ...rest } = updateOf(world.ops, 's')!
+            .element.props;
           // every point, the look and every other attribute: exactly as they were
           expect(rest).toEqual(before);
           expect(erasures).toHaveLength(1);
+          expect(visibleRange).toHaveProperty('end');
           expect((erasures as { radius: number }[])[0].radius).toBeCloseTo(
             12 * k,
             9
           );
+          // and the piece on the other side of the eraser has the same look
+          const [added] = addsOf(world.ops);
+          expect(sharedProps(added.element.props)).toEqual(sharedProps(before));
         }
       );
     }

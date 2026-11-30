@@ -91,6 +91,10 @@ export type {
   WeaveStrokeSquareErasure,
   WeaveVisibleExtent,
 } from './nodes/stroke/render/erasure';
+export type {
+  WeaveStrokeCut,
+  WeaveStrokeVisibleRange,
+} from './nodes/stroke/render/visible-range';
 export { WeaveStrokeSingleNode } from './nodes/stroke-single/stroke-single';
 export * from './nodes/stroke-single/constants';
 export * from './nodes/stroke-single/types';

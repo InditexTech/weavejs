@@ -200,3 +200,43 @@ describe('what is dragged', () => {
     expect(node.getEraseMask(shape)).toBeNull();
   });
 });
+
+describe('a piece of a stroke', () => {
+  // the stroke runs from (0, 0) to (200, 60): x = 100 is halfway along it
+  const middle = { x: 100, y: 30, at: 0.5 };
+
+  it('is the box of its own stretch, to the left of its cut', () => {
+    const { shape } = make({ visibleRange: { end: middle } });
+    const box = inkBox(shape);
+    expect(box.x).toBeCloseTo(-12, 0);
+    expect(box.x + box.width).toBeCloseTo(112, 0);
+  });
+
+  it('is the box of its own stretch, to the right of its cut', () => {
+    const { shape } = make({ visibleRange: { start: middle } });
+    const box = inkBox(shape);
+    expect(box.x).toBeCloseTo(88, 0);
+    expect(box.x + box.width).toBeCloseTo(212, 0);
+  });
+
+  it('can be picked where it shows, and not over the stretch of its neighbour', () => {
+    const { shape } = make({ visibleRange: { end: middle } });
+    const [x, , width] = hitRect(shape);
+    expect(x).toBeCloseTo(-12, 0);
+    expect(x + width).toBeCloseTo(112, 0);
+  });
+
+  it('keeps its stretch when it is saved', () => {
+    const { node, shape } = make({ visibleRange: { end: middle } });
+    expect(node.serialize(shape).props.visibleRange).toEqual({ end: middle });
+  });
+
+  it('moves its cuts with the points when it is resized', () => {
+    const { node, shape } = make({ visibleRange: { end: middle } });
+    shape.scale({ x: 2, y: 2 });
+    node.scaleReset(shape);
+    expect(shape.getAttrs().visibleRange).toEqual({
+      end: { x: 200, y: 60, at: 0.5 },
+    });
+  });
+});

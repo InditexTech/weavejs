@@ -206,7 +206,23 @@ type WeaveStrokeErasure =
 * The erased areas may overlap. It works for strokes with no look, for the mono:[legacy] outline, and for the mono:[round] and mono:[freehand] outlines, with the widths, taper, variance, nib, dash and colour the stroke has.
 * An entry that is not well formed (no points, a radius that is not positive, numbers that are not finite) is left out, and the stroke is drawn with the rest. A stroke without erasures, or whose erasures do not reach it, is drawn exactly as before.
 * When the stroke is resized, its erasures are scaled with its points: the paths and the axes of a square along each axis, and the radius of a circle by the mean of the two scales.
-* A viewer of a release that does not know mono:[erasures] draws the stroke in full, and what was erased stays in the saved data of the stroke.
+* A viewer of a release that does not know mono:[erasures] draws the stroke in full, and what was erased stays in the saved data of the stroke. The same goes for mono:[visibleRange]: a viewer that does not know it draws each piece of a cut stroke in full.
+
+=== Visible range
+
+An erase that cuts a stroke in two leaves each piece with its own stretch of the line: the mono:[visibleRange] property names it by a cut at each end that is not the end of the stroke.
+
+[source,ts]
+----
+type WeaveStrokeCut = { x: number; y: number; at: number }; // at: from 0 to 1, along the line
+type WeaveStrokeVisibleRange = { start?: WeaveStrokeCut; end?: WeaveStrokeCut };
+----
+
+* mono:[x] and mono:[y] are the place of the cut in the space of the node, on the line of the stroke. mono:[at] is how far along the line the cut is, from 0 to 1; it tells the places apart where a line crosses itself.
+* A missing mono:[start] is the start of the line, a missing mono:[end] its end. A range that does not fit the line of the stroke is ignored, and the whole stroke is drawn.
+* The stretch is drawn with the look, width, taper, variance and dash of the whole stroke, so the pieces of a stroke drawn together draw what the stroke drew, to the edge of each cut and of the erasures.
+* The box and the pick area of a piece are those of its stretch. A resize scales the cut points with the points of the stroke.
+* A piece has a mono:[seedId], the id of the stroke it was cut from, which seeds the width variation: the pieces vary as the stroke did. A stroke without one is seeded by its own id.
 
 === Erase mask
 

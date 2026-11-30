@@ -120,22 +120,27 @@ instance.triggerAction("strokeEraserTool");
 
 === What is saved
 
-The stroke is not cut and does not become several strokes. What the eraser took off is saved on it, in its mono:[erasures] property (see xref:sdk:api-reference/nodes/stroke.adoc#erasures[erasures]): for each stretch of the drag over the stroke, the eraser and the path of its centre, in the space of the stroke.
+What the eraser took off is saved on the stroke, in its mono:[erasures] property (see xref:sdk:api-reference/nodes/stroke.adoc#erasures[erasures]): for each stretch of the drag over the stroke, the eraser and the path of its centre, in the space of the stroke.
 
-* The stroke keeps its id, its place in the stack, its points, its look, its colour, width, opacity, blend mode, dash and mono:[inputMeta], and its box: the only property that changes is mono:[erasures], which gets the new entries after the ones it had.
-* What is left is the stroke as it was drawn, to the edge of the eraser: an arc of the circle, the sides of the square, or, for a drag, the edge of the area swept. No round or square end is added where the stroke is erased, a corner of the ink next to the erase is as it was, and nothing outside the area the eraser covered changes. A drag at an angle across a line cuts it at that angle.
+An erase that leaves more than one stretch of a stroke visible cuts it into pieces, one stroke for each stretch:
+
+* The first piece keeps the id, the place in the stack, the points, the look, the colour, width, opacity, blend mode, dash and mono:[inputMeta] of the stroke. The other pieces are added right after it, with new ids and the same points, look and seed, so that together they draw what the stroke drew.
+* Each piece draws only its own stretch of the line, given by a mono:[visibleRange] (see xref:sdk:api-reference/nodes/stroke.adoc#visible-range[visible range]), and keeps only the erasures that reach its ink.
+* What is left is the stroke as it was drawn, to the edge of the eraser: an arc of the circle, the sides of the square, or, for a drag, the edge of the area swept. No round or square end is added where the stroke is erased, and nothing outside the area the eraser covered changes.
 * An eraser that is narrower than a stroke takes a channel out of it; one that does not cover the whole width leaves the part it did not cover.
 * The path of each stretch is reduced to a tenth of a screen pixel of the path of the drag, and its numbers are rounded, so a straight drag is saved as two points and a click as one.
 * A stroke is written only when the eraser reaches its ink, as far as its centerline and widths tell, so a drag that crosses the box of a diagonal line without touching it changes nothing.
+* A stretch of the line shorter than a screen pixel between two cuts is not kept as a piece.
 * A stroke with nothing left to see is removed in the same step.
-* When the stroke is moved, rotated, put in a group or resized, the erasures follow it.
-* The box of a stroke with erasures is the box of what is left, so the frame of a selection, snapping, aligning and the area the stroke can be picked in follow what shows; erasing only the middle of a stroke does not change them.
+* When the stroke is moved, rotated, put in a group or resized, the erasures and the cuts follow it.
+* The box of a stroke with erasures is the box of what is left, so the frame of a selection, snapping, aligning and the area the stroke can be picked in follow what shows.
+* All the pieces of one gesture are written in one transaction, so one undo restores the stroke.
 
 == Known limitations
 
-* *Older viewers.* A viewer of a release before this one does not know the mono:[erasures] property and draws the stroke in full, so the erased parts show again there. That includes a server-side render or an export made with an older release: use this release or a later one wherever the strokes are drawn.
-* *The erased ink stays in the data.* The stroke keeps all its points; the erase only hides what the eraser covered.
-* *One stroke.* A line cut in two is still one stroke: it is selected, moved and deleted as one, and its parts cannot be moved apart.
+* *Older viewers.* A viewer of a release before this one knows neither mono:[erasures] nor mono:[visibleRange], and draws each stroke in full: the erased parts show again, and each piece of a cut stroke is drawn in full over the others, so a translucent colour darkens. That includes a server-side render or an export made with an older release: use this release or a later one wherever the strokes are drawn.
+* *The data grows.* Each piece keeps all the points of its stroke, and the erased ink stays in the data.
+* *Pieces are separate strokes.* A line cut in two is two strokes: each is selected, moved and deleted on its own, and they are not joined again.
 * *Slivers.* The erase is exact, so an eraser that does not cover the whole width of a stroke, such as one of 24 pixels dragged along a line 22 pixels wide a pixel off its middle, leaves a sliver of the part it did not cover. Use a larger eraser.
 * *Concurrent erases.* If two users erase the same stroke within the time it takes the mutex lock to reach the other, one of the two erases can be lost: the last write wins. The lock is the mitigation.
 * *Uneven scale.* A stroke scaled differently on each axis keeps the eraser round in screen space only on average: the radius of a circle follows the mean scale. A square follows the scale exactly.

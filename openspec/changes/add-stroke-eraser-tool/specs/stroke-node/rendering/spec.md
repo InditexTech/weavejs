@@ -80,3 +80,29 @@ When the stroke bakes a resize into its points, it SHALL scale its erasures by t
 #### Scenario: Stretched
 - **WHEN** an erased stroke is stretched along one axis
 - **THEN** the paths and the axes of squares follow each axis, and a circle takes the mean of the two scales
+
+### Requirement: A visible range draws one stretch of the line
+A stroke with a `visibleRange` SHALL draw only the stretch of its rendered line between its cuts: the cut at the start, if it has one, and the cut at the end, if it has one; a missing cut is the end of the stroke. The stretch SHALL be drawn with the look, width, taper, variance, dash and colour of the whole stroke, to the edge of each cut and of the erasures, and the pieces of a stroke SHALL draw together what the stroke draws. A range that does not fit the line of the stroke SHALL be ignored, and the whole stroke drawn. The box and the pick area of the stroke SHALL be those of its stretch.
+
+#### Scenario: Left piece
+- **WHEN** a stroke has only an end cut
+- **THEN** it draws the line from its start to the cut, and nothing beyond
+
+#### Scenario: Right piece
+- **WHEN** a stroke has only a start cut
+- **THEN** it draws the line from the cut to its end
+
+#### Scenario: Pieces together
+- **WHEN** the pieces of a stroke are drawn together
+- **THEN** every pixel that the stroke draws is drawn by one of them, and no pixel is drawn by two of them except at antialiased edges
+
+#### Scenario: A range that does not fit
+- **WHEN** a stroke has a visible range whose cuts are not on its line
+- **THEN** the whole stroke is drawn
+
+### Requirement: A resize moves the cuts with the stroke
+When a resize bakes its scale into the points of a stroke, its cuts SHALL be scaled with them, by the same factors along each axis. The position of a cut along the line SHALL NOT change under a uniform scale.
+
+#### Scenario: Uniform resize of a piece
+- **WHEN** a piece is resized to twice its size
+- **THEN** its cut points are twice as far from the origin and the piece draws the same stretch of the line

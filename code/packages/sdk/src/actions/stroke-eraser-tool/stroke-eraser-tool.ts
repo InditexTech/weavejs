@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Konva from 'konva';
+import { v4 as uuidv4 } from 'uuid';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import type {
   WeaveElementAttributes,
@@ -17,11 +18,17 @@ import type { WeaveStrokeNode } from '@/nodes/stroke/stroke';
 import { WEAVE_STROKE_NODE_TYPE } from '@/nodes/stroke/constants';
 import {
   compactErasure,
+  holesOf,
   holesOfAll,
   readErasures,
   touchesInk,
   type WeaveStrokeErasure,
 } from '@/nodes/stroke/render/erasure';
+import {
+  windowOf,
+  type WeavePiecePlan,
+  type WeaveRenderedLine,
+} from '@/nodes/stroke/render/visible-range';
 import type { WeaveStageZoomPlugin } from '@/plugins/stage-zoom/stage-zoom';
 import {
   STROKE_ERASER_CURSOR_STYLE,
@@ -60,9 +67,22 @@ type PlannedChange = {
   target: EraseTarget;
   /** Everything erased of the stroke: what was saved, then what this drag added. */
   erasures: WeaveStrokeErasure[];
-  /** Nothing of the stroke is left to see. */
-  empty: boolean;
+  /** The stretches of the stroke that still show, each of which becomes a piece. */
+  plan: WeavePiecePlan;
+  /** One screen pixel, in the units of the node. */
+  pixel: number;
 };
+
+/** The erasures that reach the ink of a line: the others cannot change what it draws. */
+function erasuresReaching(
+  erasures: WeaveStrokeErasure[],
+  line: WeaveRenderedLine,
+  pixel: number
+): WeaveStrokeErasure[] {
+  return erasures.filter((erasure) =>
+    touchesInk(line, holesOf(erasure), pixel)
+  );
+}
 
 /** Frames a preview may wait for its node to take the committed erase, at most. */
 const HANDOVER_MAX_FRAMES = 30;
@@ -364,10 +384,10 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
   // ---- commit ------------------------------------------------------------
 
   /**
-   * What each stroke the drag reached becomes: its saved erasures with what the
-   * drag added, the path of each reduced to a tenth of a screen pixel. A stroke
-   * whose ink the eraser never touched is left out, and one with nothing left to
-   * see is marked to be removed.
+   * What each stroke the drag reached becomes: the stretches of its line that
+   * still show once the saved erasures and what the drag added are out, each
+   * with the erasures that reach it. A stroke whose ink the eraser never touched
+   * is left out.
    */
   private planChanges(
     targets: EraseTarget[],
@@ -378,8 +398,8 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
     for (const target of targets) {
       if (target.chains.length === 0 || !this.canErase(target.node)) continue;
 
-      const geometry = handler.getRenderedGeometry(target.node);
-      if (!geometry) continue;
+      const visible = handler.getVisibleWindow(target.node);
+      if (!visible) continue;
 
       // points are in the space of the node: one screen pixel is this much of it
       const scale = target.node.getAbsoluteScale().x;
@@ -388,15 +408,16 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
       const added = target.chains.map((chain) =>
         compactErasure(chain, STROKE_ERASER_PATH_TOLERANCE_PX * pixel)
       );
-      if (!touchesInk(geometry, holesOfAll(added), pixel)) continue;
+      if (!touchesInk(visible.line, holesOfAll(added), pixel)) continue;
 
-      const extent = handler.getVisibleExtent(target.node, added);
-      if (!extent) continue;
+      const plan = handler.getPiecePlan(target.node, added);
+      if (!plan) continue;
 
       changes.push({
         target,
         erasures: [...readErasures(target.node.getAttrs().erasures), ...added],
-        empty: extent.empty,
+        plan,
+        pixel,
       });
     }
 
@@ -474,22 +495,56 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
     }
   }
 
-  private writeChange({ target, erasures, empty }: PlannedChange): void {
+  /**
+   * Writes a stroke as its pieces. The first keeps the stroke's id and place; the
+   * others are added after it with new ids and the seed of the stroke, so that
+   * together they draw what the stroke drew. Each keeps the erasures that reach
+   * its ink. A stroke with nothing left to see is removed.
+   */
+  private writeChange({ target, erasures, plan, pixel }: PlannedChange): void {
     const handler = this.strokeHandler();
     if (!handler) return;
 
-    const serialized = handler.serialize(target.node as WeaveElementInstance);
+    const node = target.node;
+    const serialized = handler.serialize(node as WeaveElementInstance);
+    const id = serialized.key;
 
-    if (empty) {
+    if (plan.pieces.length === 0) {
       this.instance.removeNodeNT(serialized);
       return;
     }
 
-    const element: WeaveStateElement = {
-      ...serialized,
-      props: { ...serialized.props, erasures },
-    };
-    this.instance.updateNodeNT(element);
+    const full = handler.getRenderedGeometry(node);
+    if (!full) return;
+
+    const { parent, index } = this.instance.getNode(id);
+    const parentId = parent?.key ?? 'mainLayer';
+
+    plan.pieces.forEach((range, i) => {
+      const key = i === 0 ? id : uuidv4();
+      const props: WeaveStateElement['props'] = {
+        ...serialized.props,
+        id: key,
+      };
+      delete props['visibleRange'];
+      if (range.start || range.end) props['visibleRange'] = range;
+      if (i > 0) props['seedId'] = serialized.props['seedId'] ?? id;
+
+      const kept = erasuresReaching(
+        erasures,
+        windowOf(full, range, pixel).line,
+        pixel
+      );
+      delete props['erasures'];
+      if (kept.length > 0) props['erasures'] = kept;
+
+      const element: WeaveStateElement = { ...serialized, key, props };
+      if (i === 0) {
+        this.instance.updateNodeNT(element);
+      } else {
+        this.instance.addNodeNT(element, parentId, { index: index + i });
+      }
+    });
   }
 
   /**

@@ -14,6 +14,8 @@ export type StrokeAttrs = {
   look?: unknown;
   eraseMask?: unknown;
   erasures?: unknown;
+  visibleRange?: unknown;
+  seedId?: string;
   id?: string;
   exportSourceId?: string;
 };

@@ -4,10 +4,10 @@
 
 See proposal.md for motivation. Facts from the code that shape the approach:
 
-- A `stroke` node stores `strokeElements` (`{x, y, pressure}`) relative to its own `x, y`, with `width`/`height` equal to the points' bounding box (at least the stroke width). The area it can be picked in is that rectangle.
+- A `stroke` node stores `strokeElements` (`{x, y, pressure}`) relative to its own `x, y`, with `width`/`height` equal to the points' bounding box (at least the stroke width). Its area of pick is that rectangle.
 - Rendering goes through three paths: the legacy ribbon with no look, the legacy ribbon with a look, and the round outline. A stroke with no look is what the brush draws by default, and what every document made before looks has.
-- `lookGeometry()` returns `{centerline, halfWidths}` for a look, cached per `strokeElements` array identity plus a key of look, width, zoom, id seed and point count. Strokes without a look use `getSplinePoints` on resampled points. A stroke that the brush saved often has very few points: a straight line is two.
-- Tapers, `variance` (seeded from the node id and distance) and the dash pattern depend on the stroke as a whole, so a stroke that is split is drawn a little differently from the one it came from.
+- `lookGeometry()` returns `{centerline, halfWidths}` for a look, cached per `strokeElements` array identity plus a key of look, width, zoom, seed and point count. A stroke that the brush saved often has very few points: a straight line is two.
+- Tapers, `variance` (seeded from the stroke's seed and arc length) and the dash pattern depend on the stroke as a whole, so a piece of a stroke must be drawn from the whole stroke's points, not from its own.
 - `scaleReset` is the only place besides the brush that writes the points of a stroke: it bakes a resize into them.
 - `eraserTool` is click-only and removes whole nodes.
 
@@ -15,61 +15,52 @@ See proposal.md for motivation. Facts from the code that shape the approach:
 
 **Goals:**
 - What is left of an erased stroke is the stroke as it was drawn, to the edge of the eraser.
+- A line cut in two becomes two independent strokes that can be selected, moved and deleted one by one, as in the drawing tools that split on erase.
 - Preview and result come from the same drawing code, so they cannot disagree.
 - One undo step and one transaction per gesture.
 - A circle or a square, switched at any time.
 
 **Non-Goals:**
 - Erasing other node types, `stroke-single`, or part of a node of any kind other than `stroke`.
-- Splitting a stroke into several nodes. The format leaves room for it later.
+- Joining pieces back into one stroke.
 - Conflict resolution beyond the mutex.
 - Changing `eraserTool` or the brush tool.
 
 ## Decisions
 
-**D1. A stroke is not cut: what was erased is saved on it.** The stroke keeps its points, look, id, box and place in the stack, and gets an optional `erasures` list. Each entry is one stretch of a drag over it, in the space of the stroke: `{shape: 'circle', radius, points}` or `{shape: 'square', axes, points}`, with `points` the path of the centre as x, y, x, y, ...; `axes` are the vectors from the centre to the middle of two neighbouring sides, which keeps a square exact when the node is rotated or scaled into a parallelogram.
-- Alternative: split the stroke into pieces, as the first version of this change did. Rejected: a piece's end can only be a round cap or a square cut, and either one changes what is left (a cap removes the corners of the ink, a square cut leaves a different edge from the eraser's, and a diagonal drag cuts at an angle no end can follow). Pieces also bring effects that no erase should have: the width variation (seeded from the id and distance) and the dash pattern change, the curve through the points ends differently near a cut, and the points had to be reduced again and kept within a bound of the line.
-- Alternative: keep pieces and add a clip at each cut end. Rejected: a thin eraser along the edge of a broad stroke bites without cutting the centerline, so pieces would need clips in the middle too; that is the same format plus the splitting.
-- Trade-off: viewers of a release before this one do not know `erasures` and draw the stroke in full; what was erased stays in the saved data; and a stroke cut in two is still one node, so its halves cannot be moved apart.
+**D1. Erasures are saved on the stroke; a stroke cut in two becomes pieces.** The stroke keeps its points and gets an optional `erasures` list: each entry is one stretch of a drag over it, in the space of the stroke, `{shape: 'circle', radius, points}` or `{shape: 'square', axes, points}`. `axes` are the vectors from the centre to the middle of two neighbouring sides, which keeps a square exact when the node is rotated or scaled into a parallelogram.
+- When the erasures leave more than one stretch of the line visible, each stretch becomes a piece: a node with the same points, look, width and colour, and an optional `visibleRange` naming its stretch by one cut at each end that is not the end of the stroke. The first piece keeps the stroke's id and place; the others are added after it with new ids.
+- Alternatives rejected: (a) cutting the points into pieces that each end in a cap (v1 of this change): a cap changes what is left, a square cut leaves a different edge from the eraser's, and tapers, variance and the dash pattern depend on the whole line, so a piece would not draw what the stroke drew; (b) one node that keeps all the pieces under a mask (v2 of this change): the halves cannot be selected or moved apart, which is what drawing tools that split are expected to do.
 
-**D2. The saved path is small.** At commit the path of each stretch is reduced (Douglas-Peucker) so that no sample is farther than a tenth of a screen pixel from it (the size of the node's unit at the zoom of the commit), and its numbers are rounded to a thousandth of a unit. A straight drag is two points and a click is one. What follows the eraser's edge by less than that is not visible, since an anti-aliased edge is blurrier.
+**D2. Cuts.** A cut is a place of the line where the erasures cover the whole width of the stroke. The line is sampled every screen pixel and across its width at half a screen pixel. Each cut is placed in the middle of its gap. Each cut stores its point in the space of the stroke and its position along the line as a fraction `at`, which tells apart the places of a line that crosses itself. A stretch shorter than one screen pixel is not kept as a piece.
 
-**D3. Erasures are clipped out with nested even-odd clips.** `drawShape` draws the stroke as it always did, inside one clip for each step of each erasure: a path of the ink area and the hole (a capsule for a circle, the hull of two squares for a square), clipped even-odd, so what is left is outside the hole. Clips nest, so overlapping holes need no union. Holes that do not reach the area of the ink are left out, and a stroke that no hole reaches is drawn exactly as before, with the same calls. `holesOf` keeps the holes of an erasure until it changes, and `readErasures` checks what was saved once, so a malformed entry from another client or release never stops a stroke from drawing.
-- Measured, in Chrome with the real round-outline code at a pixel ratio of 2: a mask that touches nothing draws exactly as without it, and a hole gives the same pixels as the alternative; 12 strokes with 20 holes each draw in 1.1 ms (0.85 without), 60 in 3.8 ms (3.9 without), one stroke with 800 holes in 2.1 ms and with 2000 in 5.7 ms.
-- Alternative: draw the stroke to a scratch canvas, fill the holes with `destination-out` and draw that back. Same pixels (within 1/255 of a direct draw), but 60 strokes took 9.2 ms, and it needs the transform of the context, a scratch canvas for each backend and a different handling of blend modes. Rejected for the cost and the complexity.
-- Alternative: one even-odd path for a whole drag. Rejected: the sweeps of a drag overlap, and even-odd would show the overlaps again.
+**D3. What a piece draws (the keep region).** A piece draws its own stretch of the rendered line, with the same look, width and dash as the stroke. The region it may draw in is built from the piece's simplified line (Douglas-Peucker with a tolerance of half a screen pixel, in position and width): a polygon for each step, `half-width + 2 px` wide, and a 32-sided disc at each vertex so that the joins are covered. A disc whose centre is within its own radius of a cut is trimmed by the plane of that cut. Trimming only near cuts is what keeps the rest of a stroke that comes back across a cut plane. The erasures are then clipped out as before, so the edge is the eraser's.
 
-**D4. The preview is the same drawing.** While the pointer is down, the erasures being made are set, in the space of each stroke, in a non-serialized `eraseMask` attribute that `drawShape` reads together with `erasures`. The path of a stretch grows by one point for each sample, and the stretch goes on while the eraser is the same and the step starts where the last one ended; a change of zoom or shape starts a new one. When the host has rendered the saved erase (the node fires `erasuresChange`) the preview is cleared, so there is no frame in which the stroke is whole.
+**D4. Commit.** One `stateTransactional` for the whole gesture. Each stroke the drag touched is planned with `getPiecePlan`: its stretches are computed from its own window (its visible range) and all its erasures; the first piece updates the stroke, the others are added with `addNodeNT`, in the order of the line. A piece keeps only the erasures whose area reaches its own ink. Nothing left to see removes the stroke. Re-erasing a piece splits only within its own stretch, and the cuts it already had stay.
 
-**D5. The commit writes one update for each stroke.** In one `stateTransactional` under a mutex lock on the changed node ids: each stroke gets `{...serialized.props, erasures: [...saved, ...added]}`, or is removed when nothing is left to see. A stroke whose ink the eraser never touched is left out: `touchesInk` looks along the centerline, at steps no longer than a screen pixel and also within a long straight stretch, for a hole within the half-width of it, and a margin of a pixel. Looking only at the points of the centerline missed the middle of a straight stroke, which has two.
+**D5. Seeds.** The width variation of a stroke is seeded from `seedId`, else `exportSourceId` (the export clones), else `id`. A piece takes the seed of the stroke it came from, so its variation is the same as before the cut. This is the only change to the three places that seeded from `exportSourceId ?? id`.
 
-**D6. What is left to see.** `visibleExtent` looks along the centerline at steps of one screen pixel, takes samples across the width at the same distance and gives up a place only when every sample is inside a hole. That is conservative: a sliver that the samples cannot see stays, and the box that comes out is never smaller than what shows. It decides whether a stroke is removed and gives the box of what is left, computed once for the saved erasures and kept until they, the geometry or the zoom change.
+**D6. Box and pick area.** The box of a stroke with a visible range is the box of the stretch it shows; its pick area is that box with half the stroke width all round. A stroke with erasures and no range keeps the box of what is left, as before. A piece's frame, snapping and export crop follow its stretch.
 
-**D7. The box and the pick area follow it.** The node's own rectangle stays in the saved width and height, as does the whole stroke, but `getSelfRect` is that of what is left once there are saved erasures, so the frame of a selection or a hover, snapping, aligning, fitting and an export's crop follow what shows; the area the stroke can be picked in is that rectangle with the width of the stroke round it. The local mask does not change either.
+**D7. Resize.** `scaleReset` scales the erasures and the cut points with the points by the same factors; a circle takes the mean of the two scales, a square follows exactly. The position of a cut along the line (`at`) does not change under a uniform scale.
 
-**D8. A resize moves the erasures with the points.** `scaleReset` scales the path and the axes of each erasure by the scale it bakes into the points, and the radius of a circle by the mean of the two scales (the same convention that converts the eraser into the node's space). Rotation and position need nothing: erasures are in the space of the node.
+**D8. Size, shape and ring.** Unchanged: the settings are read at each sample, the ring follows `updateProps`, and a square is converted exactly into the node's space.
 
-**D9. Size, shape and ring.** The settings are read at each sample from the props of the action, with values that are not valid replaced by the defaults. `updateProps` rebuilds the ring when the tool is in use, so a change of size or shape shows at once. The extent of a swept square along each axis is its half side, so the same bounds test serves for both shapes. For a node that is rotated or scaled, a circle is converted with the mean scale and a square exactly.
+**D9. Preview.** While the pointer is down, the erasures being made are set in the non-serialized `eraseMask` attribute, drawn with the saved ones. The preview is released when the host has rendered the saved erase (`erasuresChange` on the node), or after a bounded number of frames.
 
-**D10. Scope filter is `nodeType === 'stroke'`.** `stroke-single` stores flat number arrays with no pressure or look, and is a different model. `isEraser` has no render semantics, so those strokes are erased like any other.
+**D10. Failure, touch and locks.** Unchanged from the previous decisions: the write runs in a callback that catches its own errors, the mutex lock is always released, the previews are taken off on failure; `touch-action: none` while the tool is active; a locked stroke, or one locked by another user, is skipped.
 
-**D11. A stroke is not a target while its last erase is landing.** The host renders the written state asynchronously. A new erase over that stroke would put a mask on a node that is about to have new erasures. The node is skipped as a target until it has taken the write, or the wait (30 frames) is over.
-
-**D12. Finger and pen.** `touch-action: none` is set on the stage container while the tool is active and put back, as the brush does. The pointer that began the erase is the only one that counts; a pinch drops it.
-
-**D13. Failure.** The write runs inside a callback that catches its own errors, so the mutex lock is always released; the previews and the waits are then taken off, the failure is logged, and the action is ready for the next erase.
-
-**D14. Known, documented effects:** viewers of earlier releases draw the stroke in full; erased ink stays in the data; concurrent erases within the mutex latency can lose one; an eraser that does not cover the whole width of a stroke leaves a sliver of the rest, which is what such an eraser takes off and no more.
+**D11. Known, documented effects.** A viewer of an earlier release does not know `erasures` or `visibleRange`, so it draws each stroke in full: an erased part shows again, and each piece of a split stroke is drawn in full over the others (a translucent colour darkens). Each piece holds all the points of its stroke, so the data grows with the number of pieces. What was erased stays in the saved data. Two users erasing the same stroke within the mutex propagation latency can lose one erase. An eraser that does not cover the whole width of a stroke leaves a sliver of what it did not cover.
 
 ## Risks / Trade-offs
 
-- [Drawing cost of a stroke with many holes: one clip for each] → holes that do not reach the stroke are left out, the path of a drag is reduced at commit, and the measure in D3 shows a few milliseconds at hundreds of holes.
-- [A host that renders with an older SDK shows the erased parts] → documented; the erase needs this release or a later one wherever a stroke is drawn, including a server-side render.
-- [Clip edges differ between backends] → the three draw paths are covered by pixel tests with a real canvas, and a hole gives the same edge as a direct fill in the browser measure.
-- [The box of a stroke with erasures is computed] → once, and kept; it never gives less than what shows.
-- [Resizing a stroke stretched unevenly bends a circular hole] → the radius follows the mean scale, as the eraser's conversion does; a square follows exactly.
-- [A stroke saved by another client with malformed erasures] → `readErasures` leaves out what is not valid, and the stroke is drawn with the rest.
+- [Older viewers draw each piece in full] → documented; the split needs this release or a later one wherever strokes are drawn, including a server-side render.
+- [Data grows with the number of pieces, since each keeps the points] → typical strokes have a few pieces and about a hundred points; a later change can trim the points of a piece that has no taper, variance or dash.
+- [Drawing cost of a stroke with many holes or pieces] → holes that do not reach the stroke are left out, paths are reduced at commit, and pieces that are shorter than a pixel are not kept; the keep region is cached per stroke.
+- [Clip edges differ between backends by a few levels of alpha] → the pixel tests count a visible difference as more than 24 levels and allow edge noise on at most 1% of drawn pixels; real gaps are far larger.
+- [A stroke with several passes of the eraser over its ends] → each cut is placed where the erasures cover the full width, so a pass that leaves a sliver keeps the stroke whole rather than cutting it.
+- [A stroke saved by another client with malformed fields] → `readErasures` and `readVisibleRange` leave out what is not valid; the stroke is drawn with the rest.
 
 ## Migration Plan
 
-Additive. No migration: one optional field is added to stroke data, the action is opt-in per host, and removing the action leaves documents valid.
+Additive. No migration: optional fields are added to stroke data, the action is opt-in per host, and removing the action leaves documents valid.

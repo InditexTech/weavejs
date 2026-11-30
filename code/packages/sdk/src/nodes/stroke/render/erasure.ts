@@ -343,8 +343,18 @@ export type WeaveVisibleExtent = {
   bounds: WeaveErasureBounds | null;
 };
 
-/** A place on the centerline, with the width of the stroke there and the direction across it. */
-type Slice = { x: number; y: number; h: number; nx: number; ny: number };
+/**
+ * A place on the centerline, with the width of the stroke there, the direction
+ * across it and how far along the line it is.
+ */
+export type Slice = {
+  x: number;
+  y: number;
+  h: number;
+  nx: number;
+  ny: number;
+  s: number;
+};
 
 /** Most places that are looked at for one stroke, however long it is. */
 const MAX_SLICES = 20000;
@@ -353,7 +363,7 @@ const MAX_SLICES = 20000;
  * Places along the centerline, no farther apart than `step`, also within a long
  * straight stretch between two points.
  */
-function slicesOf(
+export function slicesOf(
   geometry: { centerline: WeaveStrokePoint[]; halfWidths: number[] },
   step: number
 ): Slice[] {
@@ -367,18 +377,22 @@ function slicesOf(
         h: halfWidths[0],
         nx: 0,
         ny: 0,
+        s: 0,
       },
     ];
   }
 
-  let total = 0;
+  const along = [0];
   for (let i = 1; i < n; i++) {
-    total += Math.hypot(
-      centerline[i].x - centerline[i - 1].x,
-      centerline[i].y - centerline[i - 1].y
+    along.push(
+      along[i - 1] +
+        Math.hypot(
+          centerline[i].x - centerline[i - 1].x,
+          centerline[i].y - centerline[i - 1].y
+        )
     );
   }
-  const spacing = Math.max(step, total / MAX_SLICES, 1e-9);
+  const spacing = Math.max(step, along[n - 1] / MAX_SLICES, 1e-9);
 
   const out: Slice[] = [];
   for (let i = 0; i < n - 1; i++) {
@@ -386,7 +400,7 @@ function slicesOf(
     const b = centerline[i + 1];
     const dx = b.x - a.x;
     const dy = b.y - a.y;
-    const length = Math.hypot(dx, dy);
+    const length = along[i + 1] - along[i];
     const nx = length > 0 ? -dy / length : 0;
     const ny = length > 0 ? dx / length : 0;
     const k = Math.max(1, Math.ceil(length / spacing));
@@ -398,6 +412,7 @@ function slicesOf(
         h: halfWidths[i] + (halfWidths[i + 1] - halfWidths[i]) * t,
         nx,
         ny,
+        s: along[i] + length * t,
       });
     }
   }
@@ -409,6 +424,7 @@ function slicesOf(
     h: halfWidths[n - 1],
     nx: last.nx,
     ny: last.ny,
+    s: along[n - 1],
   });
   return out;
 }
@@ -499,7 +515,7 @@ function samplesAcross(slice: Slice, resolution: number): XY[] {
 }
 
 /** Whether the whole width of a place on the centerline is inside the holes. */
-function isCovered(
+export function isCovered(
   slice: Slice,
   holes: WeaveErasureHole[],
   resolution: number
