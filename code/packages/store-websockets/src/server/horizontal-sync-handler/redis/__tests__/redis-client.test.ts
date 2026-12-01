@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EventEmitter from 'node:events';
 
 // ---------------------------------------------------------------------------
-// Mock ioredis before importing the module under test
+// Mock the ioredis loader before importing the module under test
 // ---------------------------------------------------------------------------
 
 type MockRedisInstance = {
@@ -18,7 +18,7 @@ type MockRedisInstance = {
 
 const mockRedisInstances: MockRedisInstance[] = [];
 
-vi.mock('ioredis', () => {
+vi.mock('../loader', () => {
   const Redis = vi.fn().mockImplementation(function () {
     const emitter = new EventEmitter();
     const instance: MockRedisInstance = {
@@ -33,10 +33,11 @@ vi.mock('ioredis', () => {
     mockRedisInstances.push(instance);
     return instance;
   });
-  return { default: Redis };
+  return { loadIoredis: vi.fn(() => Redis) };
 });
 
 import { WeaveHorizontalSyncHandlerRedis } from '../client';
+import { loadIoredis } from '../loader';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -45,6 +46,8 @@ import { WeaveHorizontalSyncHandlerRedis } from '../client';
 function makeMockServer() {
   return { emitEvent: vi.fn() };
 }
+
+const CONFIG = { host: 'localhost', port: 6379, keyPrefix: 'weave:' };
 
 beforeEach(() => {
   mockRedisInstances.length = 0;
@@ -62,19 +65,17 @@ describe('1 — Constructor without config', () => {
     expect(handler.isEnabledPubSub()).toBe(false);
   });
 
-  it('1.2 initPubClient and initSubClient are called', () => {
+  it('1.2 ioredis is not loaded and no Redis clients are created', () => {
     const server = makeMockServer();
     const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
-    // Two Redis instances created: one for pub, one for sub
-    expect(mockRedisInstances).toHaveLength(2);
+    expect(loadIoredis).not.toHaveBeenCalled();
+    expect(mockRedisInstances).toHaveLength(0);
   });
 
-  it('1.3 emits onPubClientStatusChange and onSubClientStatusChange with connecting', () => {
+  it('1.3 emits no client status events', () => {
     const server = makeMockServer();
     const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
-    const calls = server.emitEvent.mock.calls.map((c) => c[0]);
-    expect(calls).toContain('onPubClientStatusChange');
-    expect(calls).toContain('onSubClientStatusChange');
+    expect(server.emitEvent).not.toHaveBeenCalled();
   });
 });
 
@@ -105,6 +106,42 @@ describe('2 — Constructor with config', () => {
       })
     ).not.toThrow();
   });
+
+  it('2.3 loads ioredis and creates the pub and sub clients', () => {
+    const server = makeMockServer();
+    const _handler = new WeaveHorizontalSyncHandlerRedis(
+      server as never,
+      CONFIG
+    );
+    expect(loadIoredis).toHaveBeenCalled();
+    expect(mockRedisInstances).toHaveLength(2);
+  });
+
+  it('2.4 creates the clients with the merged config', () => {
+    const Redis = vi.mocked(loadIoredis)();
+    const _handler = new WeaveHorizontalSyncHandlerRedis(
+      makeMockServer() as never,
+      { host: 'my-redis', port: 6381, keyPrefix: 'my:prefix:' }
+    );
+    expect(Redis).toHaveBeenCalledTimes(2);
+    expect(Redis).toHaveBeenCalledWith({
+      host: 'my-redis',
+      port: 6381,
+      keyPrefix: 'my:prefix:',
+    });
+  });
+
+  it('2.5 throws when ioredis is not installed and creates no clients', () => {
+    const error = new Error('Redis horizontal sync requires "ioredis"');
+    vi.mocked(loadIoredis).mockImplementationOnce(() => {
+      throw error;
+    });
+    expect(
+      () =>
+        new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never, CONFIG)
+    ).toThrow(error);
+    expect(mockRedisInstances).toHaveLength(0);
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -134,7 +171,7 @@ describe('3 — isEnabledPubSub()', () => {
 describe('4 — initPubClient() Redis event handlers', () => {
   it('4.1 emits onPubClientStatusChange { status: "connecting" } on construction', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     expect(server.emitEvent).toHaveBeenCalledWith(
       'onPubClientStatusChange',
       { status: 'connecting' }
@@ -143,7 +180,7 @@ describe('4 — initPubClient() Redis event handlers', () => {
 
   it('4.2 Redis error event → emits { status: "error", error }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const pubClient = mockRedisInstances[0];
     const err = new Error('connection refused');
     server.emitEvent.mockClear();
@@ -156,7 +193,7 @@ describe('4 — initPubClient() Redis event handlers', () => {
 
   it('4.3 Redis end event → emits { status: "end" }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const pubClient = mockRedisInstances[0];
     server.emitEvent.mockClear();
     pubClient.emit('end');
@@ -168,7 +205,7 @@ describe('4 — initPubClient() Redis event handlers', () => {
 
   it('4.4 Redis reconnecting event → emits { status: "reconnecting", delay }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const pubClient = mockRedisInstances[0];
     server.emitEvent.mockClear();
     pubClient.emit('reconnecting', 1000);
@@ -180,7 +217,7 @@ describe('4 — initPubClient() Redis event handlers', () => {
 
   it('4.5 Redis connect event → emits { status: "connect" }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const pubClient = mockRedisInstances[0];
     server.emitEvent.mockClear();
     pubClient.emit('connect');
@@ -192,7 +229,7 @@ describe('4 — initPubClient() Redis event handlers', () => {
 
   it('4.6 Redis ready event → emits { status: "ready" }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const pubClient = mockRedisInstances[0];
     server.emitEvent.mockClear();
     pubClient.emit('ready');
@@ -210,7 +247,7 @@ describe('4 — initPubClient() Redis event handlers', () => {
 describe('5 — initSubClient() Redis event handlers', () => {
   it('5.1 emits onSubClientStatusChange { status: "connecting" } on construction', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     expect(server.emitEvent).toHaveBeenCalledWith(
       'onSubClientStatusChange',
       { status: 'connecting' }
@@ -219,7 +256,7 @@ describe('5 — initSubClient() Redis event handlers', () => {
 
   it('5.2 Redis error event → emits { status: "error", error }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const subClient = mockRedisInstances[1];
     const err = new Error('sub error');
     server.emitEvent.mockClear();
@@ -232,7 +269,7 @@ describe('5 — initSubClient() Redis event handlers', () => {
 
   it('5.3 Redis end event → emits { status: "end" }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const subClient = mockRedisInstances[1];
     server.emitEvent.mockClear();
     subClient.emit('end');
@@ -244,7 +281,7 @@ describe('5 — initSubClient() Redis event handlers', () => {
 
   it('5.4 Redis reconnecting event → emits { status: "reconnecting", delay }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const subClient = mockRedisInstances[1];
     server.emitEvent.mockClear();
     subClient.emit('reconnecting', 500);
@@ -256,7 +293,7 @@ describe('5 — initSubClient() Redis event handlers', () => {
 
   it('5.5 Redis connect event → emits { status: "connect" }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const subClient = mockRedisInstances[1];
     server.emitEvent.mockClear();
     subClient.emit('connect');
@@ -268,7 +305,7 @@ describe('5 — initSubClient() Redis event handlers', () => {
 
   it('5.6 Redis ready event → emits { status: "ready" }', () => {
     const server = makeMockServer();
-    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never);
+    const _handler = new WeaveHorizontalSyncHandlerRedis(server as never, CONFIG);
     const subClient = mockRedisInstances[1];
     server.emitEvent.mockClear();
     subClient.emit('ready');
@@ -285,24 +322,30 @@ describe('5 — initSubClient() Redis event handlers', () => {
 
 describe('6 — getPubClient() / getSubClient()', () => {
   it('6.1 getPubClient() returns the Redis instance after init', () => {
-    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never);
+    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never, CONFIG);
     expect(handler.getPubClient()).toBeDefined();
   });
 
   it('6.2 getSubClient() returns the Redis instance after init', () => {
-    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never);
+    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never, CONFIG);
     expect(handler.getSubClient()).toBeDefined();
   });
 
   it('6.3 getPubClient() throws when pubClient is null (defensive guard)', () => {
-    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never);
+    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never, CONFIG);
     (handler as never as { pubClient: null }).pubClient = null;
     expect(() => handler.getPubClient()).toThrow('Pub client not initialized');
   });
 
   it('6.4 getSubClient() throws when subClient is null (defensive guard)', () => {
-    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never);
+    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never, CONFIG);
     (handler as never as { subClient: null }).subClient = null;
+    expect(() => handler.getSubClient()).toThrow('Sub client not initialized');
+  });
+
+  it('6.5 getPubClient() / getSubClient() throw when sync is not configured', () => {
+    const handler = new WeaveHorizontalSyncHandlerRedis(makeMockServer() as never);
+    expect(() => handler.getPubClient()).toThrow('Pub client not initialized');
     expect(() => handler.getSubClient()).toThrow('Sub client not initialized');
   });
 });

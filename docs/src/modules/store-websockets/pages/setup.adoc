@@ -9,6 +9,9 @@
 * https://www.npmjs.com/package/ws[ws] package
 * https://www.npmjs.com/package/y-protocols[y-protocols] package
 * https://www.npmjs.com/package/yjs[yjs] package
+* https://www.npmjs.com/package/ioredis[ioredis] package, only to sync several instances of
+the server through Redis with `horizontalSyncHandlerConfig`. It is an optional peer
+dependency: npm doesn't install it, and browser applications never need it.
 
 === Frontend-side dependencies
 

@@ -41,7 +41,7 @@ const websocketsServer = new WeaveWebsocketsServer(params: WeaveWebsocketsServer
 | mono:[extractRoomId] | mono:[ExtractRoomId] | label:green[Required] |  | A function that receives as parameter the request and must return the room id to connect to
 | mono:[persistRoom] | mono:[PersistRoom] |  |  | Weave.js Store to use to handle the real-time communication
 | mono:[fetchRoom] | mono:[FetchRoom] |  |  | Child nodes to render
-| mono:[horizontalSyncHandlerConfig] | mono:[WeaveStoreHorizontalSyncConfig] |  |  | The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed.
+| mono:[horizontalSyncHandlerConfig] | mono:[WeaveStoreHorizontalSyncConfig] |  |  | The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed. Requires the optional `ioredis` package to be installed.
 | mono:[initialState] | mono:[initialState] |  | mono:[defaultInitialState] | Array of nodes to register and use by the instance
 |===
 
@@ -50,6 +50,21 @@ const websocketsServer = new WeaveWebsocketsServer(params: WeaveWebsocketsServer
 ====
 For production, we recommend deploying using the `horizontalSyncHandlerConfig`
 setup.
+====
+
+.Redis horizontal sync needs ioredis
+[NOTE]
+====
+`ioredis` is an optional peer dependency of the package: npm doesn't install it, and it
+doesn't warn when it is missing. Install it with `npm install ioredis` when you set
+`horizontalSyncHandlerConfig`. If it is missing, the constructor throws an error that names
+the package to install.
+
+If you don't set `horizontalSyncHandlerConfig`, the server doesn't load `ioredis` and
+doesn't open any Redis connection.
+
+The package loads `ioredis` at runtime from your `node_modules`. If you bundle your
+server, keep `ioredis` external.
 ====
 
 == Methods

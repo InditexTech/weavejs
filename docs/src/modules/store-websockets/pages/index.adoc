@@ -26,6 +26,22 @@ First lets install the necessary dependencies on the backend-side:
 npm install canvas ws y-protocols yjs @inditextech/weave-store-websockets
 ----
 
+.Scaling horizontally with Redis
+[NOTE]
+====
+To sync several instances of the server through Redis, set `horizontalSyncHandlerConfig`
+and install the `ioredis` package too. It is an optional peer dependency, so npm doesn't
+install it for you:
+
+[source,shell]
+----
+npm install ioredis
+----
+
+Without `horizontalSyncHandlerConfig` the server doesn't need `ioredis` and doesn't open
+any Redis connection.
+====
+
 === Server setup
 Then setup your server as needed, here you have an example of a simple Express.js server,
 where we setup the *WeaveWebsocketsServer* class and the persistence is handled on the file system:
