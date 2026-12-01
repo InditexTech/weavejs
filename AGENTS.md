@@ -239,6 +239,7 @@ Page metadata for agents: pages can declare `:page-kind:` (`node`, `action`, `pl
 | main:build/actions/ellipse-tool.adoc (demo) | `docs/demos/src/demos/ellipse-tool/*`; behavior shown follows `code/packages/sdk/src/actions/ellipse-tool/ellipse-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/polygon-tool.adoc (demo) | `docs/demos/src/demos/polygon-tool/*`; behavior shown follows `code/packages/sdk/src/actions/polygon-tool/polygon-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/regular-polygon-tool.adoc (demo) | `docs/demos/src/demos/regular-polygon-tool/*`; behavior shown follows `code/packages/sdk/src/actions/regular-polygon-tool/regular-polygon-tool.ts` | docs site only, not tied to a release |
+| main:weave-mcp.adoc | `code/packages/weave-mcp/src/*`, `code/packages/weave-mcp/README.md` | unreleased (5.13.0) |
 | main:use-with-ai.adoc | `docs/extensions/agent-artifacts/*`, `code/packages/create-frontend-app/src/create-app.ts`, `code/packages/create-backend-app/src/create-app.ts`, `code/packages/sdk/skills/*` | unreleased (5.13.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |

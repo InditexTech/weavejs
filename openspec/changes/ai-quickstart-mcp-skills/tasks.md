@@ -21,7 +21,7 @@
 - [x] 3.3 Implement version resolution (lockfile, installed SDK, own version, latest-stable fallback with a visible notice) with tests for each case; verify the scenarios in `specs/ai-docs/mcp-server`
 - [x] 3.4 Implement the tools `search_docs`, `get_page`, `list_deprecated`, `release_notes`, `list_versions` over stdio; verify with an MCP client test that each tool is listed and answers from a fixture
 - [x] 3.5 Implement `get_symbol` reading the installed `.d.ts` and joining the docs page through the manifest `symbols`; verify it returns the declaration and page for `WeaveRectangleToolAction` and degrades to docs only when no types are installed
-- [ ] 3.6 Write the package README and the "Weave.js MCP" docs page (tool list, version resolution, cache, no telemetry, project-level config) and add it to the nav and AGENTS.md ledger; verify the docs build exits 0
+- [x] 3.6 Write the package README and the "Weave.js MCP" docs page (tool list, version resolution, cache, no telemetry, project-level config) and add it to the nav and AGENTS.md ledger; verify the docs build exits 0
 - [ ] 3.7 Verify per-agent setup snippets against each agent's own documentation (Claude Code, OpenCode, and the third agent chosen) and add them, plus the "ask your AI to add it" prompt, to the MCP page; verify each snippet works by registering the built package in that agent and listing its tools
 
 ## 4. Docs and quickstart skill

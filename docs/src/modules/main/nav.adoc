@@ -6,6 +6,7 @@
 * Getting started
 * xref:main:requirements.adoc[Requirements]
 * xref:main:quickstart.adoc[Quickstart]
+* xref:main:weave-mcp.adoc[Weave.js MCP]
 * xref:main:manual-installation/index.adoc[Manual Installation]
 ** xref:main:manual-installation/backend.adoc[Set up the backend]
 ** xref:main:manual-installation/frontend/index.adoc[Frontend]
