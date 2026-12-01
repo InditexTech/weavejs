@@ -8,7 +8,7 @@
 - [x] 1.4 Move the skills validator and its tests to `.github/scripts/` (frontmatter checks plus a check that every cited `main/...` path exists in a built manifest); verify `node --test .github/scripts/check-skills.test.mjs` passes and the check fails on a skill that cites a missing page
 - [x] 1.5 Fix `reuse lint` by adding `CONTEXT.md` and `skills/**` to the agents-files annotation in `REUSE.toml`; verify `reuse lint` reports no missing files
 - [x] 1.6 Skills listing hygiene: mark `weave-demos` internal, re-add `stageshow` through `npx skills add` so the lock records it, fix or remove `agent/skills/docouture-*` (no `name`, duplicates of `.agents/skills`), and add an allowlist guard test over the repository skill listing; verify the guard passes and fails when an unflagged contributor skill is added, and `npx skills add . --list` shows no skipped-skill warnings
-- [ ] 1.7 Commit the ai-first-docs work in chunks (hygiene, TSDoc and SDK README, extension and build wiring, page metadata, evals, skills, openspec) so each commit builds; verify the docs build exits 0 and `npm run verify` checks for the SDK pass at the last commit
+- [x] 1.7 Commit the ai-first-docs work in chunks (hygiene, TSDoc and SDK README, extension and build wiring, page metadata, evals, skills, openspec) so each commit builds; verify the docs build exits 0 and `npm run verify` checks for the SDK pass at the last commit
 
 ## 2. Issue alignment
 
@@ -16,11 +16,11 @@
 
 ## 3. MCP package
 
-- [ ] 3.1 Scaffold `code/packages/weave-mcp` (package.json with lockstep version and `bin`, tsdown build, Nx `verify`, license headers) and add it to the package lists in CONTRIBUTING, copilot-instructions, codeql config, REUSE.toml and sonar properties; verify `npm run build` and `verify` for the package pass and `reuse lint` is clean
-- [ ] 3.2 Implement the `_agent` adapter (versions, manifest, chunks, pages) with per-version caching and tests against a fixture site and against a real local docs build; verify cached versions are not refetched in a test
-- [ ] 3.3 Implement version resolution (lockfile, installed SDK, own version, latest-stable fallback with a visible notice) with tests for each case; verify the scenarios in `specs/ai-docs/mcp-server`
-- [ ] 3.4 Implement the tools `search_docs`, `get_page`, `list_deprecated`, `release_notes`, `list_versions` over stdio; verify with an MCP client test that each tool is listed and answers from a fixture
-- [ ] 3.5 Implement `get_symbol` reading the installed `.d.ts` and joining the docs page through the manifest `symbols`; verify it returns the declaration and page for `WeaveRectangleToolAction` and degrades to docs only when no types are installed
+- [x] 3.1 Scaffold `code/packages/weave-mcp` (package.json with lockstep version and `bin`, tsdown build, Nx `verify`, license headers) and add it to the package lists in CONTRIBUTING, copilot-instructions, codeql config, REUSE.toml and sonar properties; verify `npm run build` and `verify` for the package pass and `reuse lint` is clean
+- [x] 3.2 Implement the `_agent` adapter (versions, manifest, chunks, pages) with per-version caching and tests against a fixture site and against a real local docs build; verify cached versions are not refetched in a test
+- [x] 3.3 Implement version resolution (lockfile, installed SDK, own version, latest-stable fallback with a visible notice) with tests for each case; verify the scenarios in `specs/ai-docs/mcp-server`
+- [x] 3.4 Implement the tools `search_docs`, `get_page`, `list_deprecated`, `release_notes`, `list_versions` over stdio; verify with an MCP client test that each tool is listed and answers from a fixture
+- [x] 3.5 Implement `get_symbol` reading the installed `.d.ts` and joining the docs page through the manifest `symbols`; verify it returns the declaration and page for `WeaveRectangleToolAction` and degrades to docs only when no types are installed
 - [ ] 3.6 Write the package README and the "Weave.js MCP" docs page (tool list, version resolution, cache, no telemetry, project-level config) and add it to the nav and AGENTS.md ledger; verify the docs build exits 0
 - [ ] 3.7 Verify per-agent setup snippets against each agent's own documentation (Claude Code, OpenCode, and the third agent chosen) and add them, plus the "ask your AI to add it" prompt, to the MCP page; verify each snippet works by registering the built package in that agent and listing its tools
 
