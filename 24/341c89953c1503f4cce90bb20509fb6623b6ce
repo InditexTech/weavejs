@@ -1,0 +1,63 @@
+docs/antora-playbook.local.yml
+  s_5ebee654ad00be::t_98ce90c1dba097 106-107
+docs/antora-playbook.yml
+  s_5ebee654ad00be::t_92f8ded104e2cb 172-177
+docs/extensions/agent-artifacts/index.js
+  s_483d62c6242f9c::t_6ff5e26bfeb20f 1-77
+docs/extensions/agent-artifacts/lib/chunks.js
+  s_5ebee654ad00be::t_f3508b6e33f65a 1-68
+docs/extensions/agent-artifacts/lib/generate.js
+  s_5ebee654ad00be::t_eb0c55a68b9601 1-219
+docs/extensions/agent-artifacts/lib/kinds.js
+  s_5ebee654ad00be::t_4de8a1aafb9b64 1-63
+docs/extensions/agent-artifacts/lib/links.js
+  s_5ebee654ad00be::t_8ac74a16f39c7b 1-45
+docs/extensions/agent-artifacts/lib/markdown.js
+  s_5ebee654ad00be::t_85af1ddc634878 1-39
+docs/extensions/agent-artifacts/lib/metadata.js
+  s_5ebee654ad00be::t_b11952ee2584b7 1-81
+docs/extensions/agent-artifacts/test/chunks.test.js
+  s_483d62c6242f9c::t_4c4ccf39fc5219 1-43
+docs/extensions/agent-artifacts/test/generate.test.js
+  s_5ebee654ad00be::t_5c2480f83a8712 1-181
+docs/extensions/agent-artifacts/test/helpers.js
+  s_483d62c6242f9c::t_d2db7e15075a9a 1-40
+docs/extensions/agent-artifacts/test/kinds.test.js
+  s_483d62c6242f9c::t_8de214ec7363e9 1-53
+docs/extensions/agent-artifacts/test/links.test.js
+  s_5ebee654ad00be::t_681d1f6821159f 1-47
+docs/extensions/agent-artifacts/test/markdown.test.js
+  s_483d62c6242f9c::t_ab33c87591c6c7 1-43
+docs/extensions/agent-artifacts/test/metadata.test.js
+  s_5ebee654ad00be::t_f24a6f42297256 1-69
+docs/extensions/agent-artifacts/test/register.test.js
+  s_5ebee654ad00be::t_c02bc03558f667 1-66
+docs/package-lock.json
+  s_5ebee654ad00be::t_f2a5fd47d6df90 10,18-19
+docs/package.json
+  s_5ebee654ad00be::t_62b95c2b664f7d 17,27-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "24341c89953c1503f4cce90bb20509fb6623b6ce",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
