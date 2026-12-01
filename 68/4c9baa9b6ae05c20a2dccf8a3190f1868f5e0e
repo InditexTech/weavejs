@@ -1,0 +1,127 @@
+docs/evals/results/2026-12-01-baseline-haiku.md
+  s_5ebee654ad00be::t_d9822aa3c117cb 1-24
+docs/evals/lib/search.mjs
+  s_5ebee654ad00be::t_3730f14501124b 1-84
+docs/evals/fixture/skeleton/tsconfig.json
+  s_5ebee654ad00be::t_7c0c71d96c6032 1-15
+docs/evals/lib/instructions.mjs
+  s_5ebee654ad00be::t_b2c3edda9f8a92 1-44
+docs/evals/tasks/known-good/redis-horizontal-sync.ts
+  s_483d62c6242f9c::t_65ec6e55d410a1 1-12
+docs/evals/README.md
+  s_5ebee654ad00be::t_f7965ea22a6a6a 1-65
+docs/evals/lib/configs.mjs
+  s_5ebee654ad00be::t_2a7e599e3978ab 1-102
+docs/evals/package.json
+  s_5ebee654ad00be::t_5148a8477e9464 1-29
+docs/evals/runner/report.mjs
+  s_5ebee654ad00be::t_726c8e52cbdd0b 1-22
+docs/evals/tasks/known-good/ssr-export.ts
+  s_5ebee654ad00be::t_27fa93529601b4 1-50
+docs/evals/retrieval/config.json
+  s_5ebee654ad00be::t_a87babcaa34b22 1
+docs/evals/retrieval/check.mjs
+  s_5ebee654ad00be::t_4d1428fe7f1bce 1-49
+docs/evals/tasks/known-good/frame-edge.ts
+  s_483d62c6242f9c::t_7ffe7adc3dc047 1-8
+docs/evals/results/2026-12-01-channels-haiku.md
+  s_5ebee654ad00be::t_d827a51253364f 1-24
+docs/evals/tasks/known-good/stroke-eraser.ts
+  s_483d62c6242f9c::t_4dbe4a8d77350a 1-22
+docs/evals/lib/report.test.mjs
+  s_5ebee654ad00be::t_63fe2e12679e3f 1-60
+docs/evals/fixture/skeleton/src/base.ts
+  s_5ebee654ad00be::t_aef51c047016b1 1-35
+docs/evals/lib/report.mjs
+  s_5ebee654ad00be::t_0a0c6e51eea197 1-68
+docs/.gitignore
+  s_5ebee654ad00be::t_a7ddf1dc327e62 6
+docs/evals/retrieval/questions.json
+  s_5ebee654ad00be::t_14f969f352024b 1-322
+docs/evals/runner/run.mjs
+  s_5ebee654ad00be::t_53fc6d99638d5b 1-162
+docs/evals/tasks/known-good/brush-instrument.ts
+  s_483d62c6242f9c::t_97af5b6402986a 1-15
+docs/evals/lib/checks.test.mjs
+  s_5ebee654ad00be::t_9dfcd645c98723 1-34
+docs/evals/results/2026-12-01-confirm-sonnet.json
+  s_a810b838c257a7::t_3c172c043395a6 1-2208
+docs/evals/results/2026-12-01-retrieval.json
+  s_5ebee654ad00be::t_12c0e35023bfb9 1-29
+docs/evals/package-lock.json
+  s_5ebee654ad00be::t_05085e6b973105 1-622
+docs/evals/tasks/known-good/polygon-hexagon.ts
+  s_483d62c6242f9c::t_b03bde06f4e236 1-9
+docs/evals/tasks/known-good/sticky-note.ts
+  s_483d62c6242f9c::t_e9b243ff611878 1-13
+docs/evals/lib/retrieval.test.mjs
+  s_5ebee654ad00be::t_62af2ef32371b4 1-64
+docs/evals/lib/checks.mjs
+  s_5ebee654ad00be::t_2ee26f2f6a4d96 1-61
+docs/evals/tasks/tasks.mjs
+  s_483d62c6242f9c::t_70c62eb05055cb 1-122
+docs/evals/decisions/TEMPLATE.md
+  s_5ebee654ad00be::t_cd03f4c8a59bbb 1-28
+docs/evals/results/2026-12-01-confirm-sonnet.md
+  s_5ebee654ad00be::t_506f81ab78ca54 1-23
+docs/evals/lib/workspace.mjs
+  s_5ebee654ad00be::t_552dd0b075eb79 1-32
+docs/evals/lib/retrieval.mjs
+  s_5ebee654ad00be::t_e6a2bd9fb313d7 1-58
+docs/evals/tasks/known-good/text-v2-rich.ts
+  s_483d62c6242f9c::t_ac5cc4c83ef2a0 1-16
+docs/evals/fixture/skeleton/package.json
+  s_5ebee654ad00be::t_2443e205445e94 1-14
+docs/evals/lib/server.mjs
+  s_5ebee654ad00be::t_670ea1a3aeb855 1-31
+docs/evals/results/2026-12-01-baseline-haiku.json
+  s_483d62c6242f9c::t_af9b692892cb86 1-951
+docs/evals/tasks/grade-known-good.mjs
+  s_5ebee654ad00be::t_659c18d75da7d0 1-39
+docs/evals/lib/configs.test.mjs
+  s_5ebee654ad00be::t_c5966f442c4027 1-91
+docs/evals/decisions/2026-12-01-no-package.md
+  s_5ebee654ad00be::t_a07dc8c4f42d42 1-54
+docs/evals/tasks/known-good/image-flip.ts
+  s_483d62c6242f9c::t_3a11d170176e0e 1-11
+docs/evals/lib/grade.mjs
+  s_5ebee654ad00be::t_b91d0712765516 1-32
+docs/evals/lib/search-cli.mjs
+  s_5ebee654ad00be::t_9c6cbeb5d6b497 1-21
+docs/evals/tasks/known-good/sticky-note-native-label.ts
+  s_483d62c6242f9c::t_5347393a16b321 1-9
+docs/evals/results/2026-12-01-channels-haiku.json
+  s_5ebee654ad00be::t_c6c3ed58241b2f 1-3648
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "684c9baa9b6ae05c20a2dccf8a3190f1868f5e0e",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_a810b838c257a7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dce321deeffeeOax7eExC6R6Cm",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
