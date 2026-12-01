@@ -1,0 +1,95 @@
+= Use Weave.js with AI
+:description: Give AI coding agents the Weave.js documentation that matches the version you installed
+
+AI coding agents write Weave.js code from their training data, which is almost always older than the version you installed.
+Weave.js ships regularly, so an agent working from memory can suggest APIs that were removed, or miss tools and nodes that exist today.
+This page lists what Weave.js gives an agent so it reads the documentation for your version instead.
+
+== The version rule
+
+Always point the agent at the documentation for the version of `@inditextech/weave-sdk` your project has installed.
+
+* The `prerelease` documentation describes unreleased code. Do not use it for an installed release.
+* Documentation is published after a version reaches npm, so a very recent release may not have its documentation yet. In that case use the latest stable version and read its xref:main:release-notes/index.adoc[release notes] for what changed.
+* Only versions built with this feature publish the `_agent` files described below. For older versions, only the HTML pages exist.
+
+== What is published
+
+Every documented version publishes agent-ready files next to the HTML pages. The base URL is `https://inditextech.github.io/weavejs`.
+
+[cols="2,3"]
+|===
+| File | What it is
+
+| `/_agent/index.md`
+| The agent index: a page list of the latest stable version, grouped by module, with every link pointing to the Markdown page. Release notes are left out. Start here.
+
+| `/_agent/versions.json`
+| Every published version, which one is the latest stable release, and which are prereleases.
+
+| `/<version>/_agent/pages/<module>/<page>.md`
+| The Markdown rendition of a documentation page, with its code blocks and their language. It is much smaller than the HTML page.
+
+| `/<version>/_agent/manifest.json`
+| Every page of that version with its title, description, module, kind (`node`, `action`, `plugin`, `store`, `guide`, `reference`, `release-notes` or `overview`), the version that introduced it (`since`), whether it is deprecated and what replaces it, and the exported names it documents (`symbols`).
+
+| `/<version>/_agent/chunks.jsonl`
+| One record per page section, code included, for tools that search the documentation.
+|===
+
+Every file describes only its own version, and every URL inside it points to that same version.
+
+== Scaffolded apps
+
+Apps created with `create-weave-frontend-app` or `create-weave-backend-app` include an `AGENTS.md` and a `CLAUDE.md` that points to it.
+The `AGENTS.md` contains a block, delimited by `BEGIN:weave-agent-rules` and `END:weave-agent-rules` comments, that tells the agent:
+
+* which Weave.js version the project uses and to prefer the documentation over memory,
+* where the Markdown pages of that version are, with an index of them,
+* which APIs are deprecated,
+* which skill to load for which task.
+
+The scaffolder asks whether to generate these files, and you can decline.
+The block is regenerated between its markers only, so anything else you write in `AGENTS.md` is kept.
+
+== Existing projects
+
+For a project that was not scaffolded, add a short note to its `AGENTS.md` (or `CLAUDE.md`) with your installed version:
+
+[source,markdown]
+----
+## Weave.js
+
+This project uses @inditextech/weave-sdk <version>. Your training data about Weave.js
+is likely out of date. Before writing Weave.js code, read the matching documentation
+instead of relying on memory:
+
+- Agent index: https://inditextech.github.io/weavejs/_agent/index.md
+- Pages of this version: https://inditextech.github.io/weavejs/<version>/_agent/pages/
+- Deprecated APIs are marked in the manifest: https://inditextech.github.io/weavejs/<version>/_agent/manifest.json
+----
+
+== Skills
+
+The `@inditextech/weave-sdk` package ships short workflow skills under `skills/`, so they match the installed version.
+A skill describes a procedure and points to the documentation for the facts.
+
+[cols="2,3"]
+|===
+| Skill | Use it to
+
+| `weave-custom-node`
+| Create a custom node.
+
+| `weave-upgrade`
+| Upgrade between Weave.js versions.
+
+| `weave-debug-sync`
+| Diagnose store and synchronization problems.
+
+| `weave-ssr-export`
+| Render and export a room on the server.
+|===
+
+Each skill is at `node_modules/@inditextech/weave-sdk/skills/<name>/SKILL.md`.
+The block in a scaffolded app's `AGENTS.md` lists them with the task each one applies to.
