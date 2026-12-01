@@ -1,5 +1,6 @@
 = WeaveConnectedUsersPlugin
 :description: Get an structure with information about the connected users
+:page-symbols: WeaveConnectedUsersPlugin
 
 == Overview
 

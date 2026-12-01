@@ -1,5 +1,7 @@
 = WeavePolygonNode
 :description: Polygon node API Reference
+:page-symbols: WeavePolygonNode
+:page-since: 5.0.0
 
 == Overview
 

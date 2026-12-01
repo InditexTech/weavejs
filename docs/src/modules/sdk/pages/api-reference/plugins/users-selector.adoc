@@ -1,5 +1,6 @@
 = WeaveUsersSelectionPlugin
 :description: Showcase what the users are selecting on the canvas
+:page-symbols: WeaveUsersSelectionPlugin
 
 == Overview
 

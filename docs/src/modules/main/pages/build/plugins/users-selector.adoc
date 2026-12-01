@@ -1,5 +1,6 @@
 = Users Selector
 :description: Showcase the selection of the users on the canvas
+:page-symbols: WeaveUsersSelectionPlugin
 
 image::plugins/users-selector-poster-light.png[Two teammates each select a rectangle and the selection only appears after each cursor arrives and clicks,width=960,height=540,role="weave-demo weave-demo--users-selector"]
 == Introduction

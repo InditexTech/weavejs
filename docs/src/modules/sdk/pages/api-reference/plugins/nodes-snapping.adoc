@@ -1,5 +1,6 @@
 = WeaveNodesSnappingPlugin
 :description: Allow to snap nodes to guides and to themselves
+:page-symbols: WeaveNodesSnappingPlugin
 
 == Overview
 

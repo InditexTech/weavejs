@@ -1,5 +1,6 @@
 = WeaveStageGridPlugin
 :description: Renders a reference grid behind the nodes layer
+:page-symbols: WeaveStageGridPlugin
 
 == Overview
 

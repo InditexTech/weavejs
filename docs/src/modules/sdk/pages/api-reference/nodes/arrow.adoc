@@ -1,5 +1,8 @@
 = WeaveArrowNode (deprecated)
 :description: Ellipse node API Reference
+:page-symbols: WeaveArrowNode
+:page-since: 0.22.0
+:page-deprecated:
 
 == Overview
 

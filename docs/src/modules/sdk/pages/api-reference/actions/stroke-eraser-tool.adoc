@@ -1,5 +1,7 @@
 = WeaveStrokeEraserToolAction
 :description: Erase part of a brush stroke by dragging over it
+:page-symbols: WeaveStrokeEraserToolAction
+:page-since: 5.11.0
 
 == Overview
 

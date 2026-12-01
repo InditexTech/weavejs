@@ -1,5 +1,6 @@
 = WeaveImageToolAction
 :description: Add an image to the canvas
+:page-symbols: WeaveImageToolAction
 
 == Overview
 

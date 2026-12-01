@@ -1,5 +1,6 @@
 = Standalone
 :description: Store that just renders a Weave.js room, useful for server-side image exporting
+:page-symbols: WeaveStoreStandalone
 
 image::stores/standalone-store-poster-light.png[Room data goes into the standalone store which renders it and an image comes out,width=960,height=540,role="weave-demo weave-demo--standalone-store"]
 

@@ -1,5 +1,7 @@
 = WeaveTextV2Node
 :description: Text node with native on-canvas editing API Reference
+:page-symbols: WeaveTextV2Node
+:page-since: 5.7.0
 
 == Overview
 

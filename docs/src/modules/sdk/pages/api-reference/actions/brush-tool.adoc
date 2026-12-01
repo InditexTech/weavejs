@@ -1,5 +1,6 @@
 = WeaveBrushToolAction
 :description: Paint freeform strokes on the canvas
+:page-symbols: WeaveBrushToolAction
 
 == Overview
 

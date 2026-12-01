@@ -1,5 +1,6 @@
 = WebSockets
 :description: Store that uses the WebSockets API as the transport layer
+:page-symbols: WeaveStoreWebsockets, WeaveWebsocketsServer
 
 image::stores/websockets-store-poster-light.png[A rectangle dragged in client A sends an update through the WebSocket server and moves in client B,width=960,height=540,role="weave-demo weave-demo--websockets-store"]
 

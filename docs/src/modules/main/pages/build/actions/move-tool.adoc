@@ -1,5 +1,6 @@
 = Move Tool
 :description: Activate the panning or movement of the canvas
+:page-symbols: WeaveMoveToolAction
 
 image::actions/move-tool-poster-light.png[The Move tool is picked in the toolbar then the canvas is dragged and pans with its nodes and grid,width=960,height=540,role="weave-demo weave-demo--move-tool"]
 == Introduction

@@ -1,5 +1,9 @@
 = WeaveRegularPolygonNode (deprecated)
 :description: Ellipse node API Reference
+:page-symbols: WeaveRegularPolygonNode
+:page-since: 0.23.0
+:page-deprecated:
+:page-replaced-by: sdk:api-reference/nodes/polygon.adoc
 
 .Deprecated
 [WARNING]

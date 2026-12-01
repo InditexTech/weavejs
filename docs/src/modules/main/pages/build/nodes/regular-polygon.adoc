@@ -1,5 +1,9 @@
 = Regular Polygon (deprecated)
 :description: Draw a regular polygon on the canvas
+:page-symbols: WeaveRegularPolygonNode
+:page-since: 0.23.0
+:page-deprecated:
+:page-replaced-by: main:build/nodes/polygon.adoc
 
 .Deprecated
 [WARNING]

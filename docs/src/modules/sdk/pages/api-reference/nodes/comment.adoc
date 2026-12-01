@@ -1,5 +1,7 @@
 = WeaveCommentNode
 :description: Comment node API Reference
+:page-symbols: WeaveCommentNode
+:page-since: 0.60.0
 
 == Overview
 

@@ -1,5 +1,6 @@
 = Copy & Paste Nodes
 :description: Activate support to copy and paste the nodes
+:page-symbols: WeaveCopyPasteNodesPlugin
 
 image::plugins/copy-paste-nodes-poster-light.png[A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor,width=960,height=540,role="weave-demo weave-demo--copy-paste-nodes"]
 == Introduction

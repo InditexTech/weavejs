@@ -1,5 +1,6 @@
 = Stage Keyboard Move
 :description: Activates moving elements with shift + keyboard arrows
+:page-symbols: WeaveStageKeyboardMovePlugin
 
 image::plugins/stage-keyboard-move-poster-light.png[A selected rectangle moves in instant steps with Shift and the arrow keys,width=960,height=540,role="weave-demo weave-demo--stage-keyboard-move"]
 

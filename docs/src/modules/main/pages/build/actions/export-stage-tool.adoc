@@ -1,5 +1,6 @@
 = Export Stage Tool
 :description: Export the entire stage (all nodes) node as an image
+:page-symbols: WeaveExportStageToolAction
 
 image::actions/export-stage-tool-poster-light.png[The Export stage button of the app toolbar exports the whole stage then the downloaded image is opened in the OS and shows both nodes,width=960,height=540,role="weave-demo weave-demo--export-stage-tool"]
 == Introduction

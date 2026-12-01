@@ -1,5 +1,6 @@
 = WeaveStoreStandalone
 :description: API reference for the WeaveStoreStandalone class
+:page-symbols: WeaveStoreStandalone
 
 == Overview
 

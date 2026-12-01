@@ -1,5 +1,6 @@
 = WeaveNodesDistanceSnappingPlugin
 :description: Allow to snap nodes to distance guides among peers nodes of a target node
+:page-symbols: WeaveNodesDistanceSnappingPlugin
 
 == Overview
 

@@ -1,5 +1,7 @@
 = WeaveMeasureNode
 :description: Measure node API Reference
+:page-symbols: WeaveMeasureNode
+:page-since: 2.11.0
 
 == Overview
 

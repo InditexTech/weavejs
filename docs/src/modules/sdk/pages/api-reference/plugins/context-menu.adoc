@@ -1,5 +1,6 @@
 = WeaveContextMenuPlugin
 :description: Trigger a contextual menu on the canvas
+:page-symbols: WeaveContextMenuPlugin
 
 == Overview
 

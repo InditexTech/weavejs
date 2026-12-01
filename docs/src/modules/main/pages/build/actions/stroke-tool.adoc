@@ -1,5 +1,6 @@
 = Stroke Tool
 :description: Add a simple line to the canvas
+:page-symbols: WeaveStrokeToolAction
 
 image::actions/stroke-tool-poster-light.png[A single stroke with a round tip and an arrow tip is drawn on the canvas with the Stroke tool and is then selected with its end handles,width=960,height=540,role="weave-demo weave-demo--stroke-tool"]
 == Introduction

@@ -1,5 +1,7 @@
 = WeavePenToolAction (deprecated)
 :description: Add line segments to the canvas
+:page-symbols: WeavePenToolAction
+:page-deprecated:
 
 == Overview
 

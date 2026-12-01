@@ -1,5 +1,6 @@
 = WeaveGroupNode
 :description: Group node API Reference
+:page-symbols: WeaveGroupNode
 
 == Overview
 

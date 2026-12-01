@@ -1,5 +1,6 @@
 = WeaveMoveToolAction
 :description: Activate the panning or movement of the canvas
+:page-symbols: WeaveMoveToolAction
 
 == Overview
 

@@ -1,5 +1,7 @@
 = Stage minimap
 :description: Renders a minimap from the main stage
+:page-symbols: WeaveStageMinimapPlugin
+:page-since: 0.61.0
 
 image::plugins/stage-minimap-poster-light.png[Dragging the canvas moves the visible region outlined on the minimap in the corner,width=960,height=540,role="weave-demo weave-demo--stage-minimap"]
 

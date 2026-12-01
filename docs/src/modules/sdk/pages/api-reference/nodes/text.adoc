@@ -1,5 +1,6 @@
 = WeaveTextNode
 :description: Text node API Reference
+:page-symbols: WeaveTextNode
 
 == Overview
 

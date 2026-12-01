@@ -1,5 +1,7 @@
 = WeaveCommentToolAction
 :description: Let users add comments to a (x,y) position of the stage.
+:page-symbols: WeaveCommentToolAction
+:page-since: 0.60.0
 
 == Overview
 

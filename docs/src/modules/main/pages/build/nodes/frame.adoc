@@ -1,5 +1,6 @@
 = Frame
 :description: Canvas-in-canvas element
+:page-symbols: WeaveFrameNode
 
 image::nodes/frame-poster-light.png[An element is dragged into a frame that highlights and the frame is then selected by its title and by its border and moved with everything inside,width=960,height=540,role="weave-demo weave-demo--frame"]
 The Frame node is a container-like visual element used to group and organize other

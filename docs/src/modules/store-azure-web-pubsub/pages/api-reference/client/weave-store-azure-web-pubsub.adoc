@@ -1,5 +1,6 @@
 = WeaveStoreAzureWebPubsub
 :description: API reference for WeaveStoreAzureWebPubsub class
+:page-symbols: WeaveStoreAzureWebPubsub
 
 == Overview
 

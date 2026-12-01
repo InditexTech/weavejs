@@ -1,5 +1,6 @@
 = WeaveFitToSelectionToolAction
 :description: Set the zoom level so all the selected nodes are entirely visible on the screen
+:page-symbols: WeaveFitToSelectionToolAction
 
 == Overview
 

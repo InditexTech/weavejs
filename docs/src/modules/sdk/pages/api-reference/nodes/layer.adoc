@@ -1,5 +1,6 @@
 = WeaveLayerNode
 :description: Layer node API Reference
+:page-symbols: WeaveLayerNode
 
 == Overview
 

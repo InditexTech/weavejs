@@ -1,5 +1,6 @@
 = WeaveStrokeToolAction
 :description: Add a single segment stroke to the canvas
+:page-symbols: WeaveStrokeToolAction
 
 == Overview
 

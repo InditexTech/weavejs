@@ -1,5 +1,7 @@
 = WeaveStarToolAction
 :description: Add a star to the canvas
+:page-symbols: WeaveStarToolAction
+:page-since: 0.22.0
 
 == Overview
 

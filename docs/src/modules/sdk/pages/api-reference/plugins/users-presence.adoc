@@ -1,5 +1,7 @@
 = WeaveUsersPresencePlugin
 :description: Showcase what users are doing in real-time on the canvas
+:page-symbols: WeaveUsersPresencePlugin
+:page-since: 2.13.0
 
 == Overview
 

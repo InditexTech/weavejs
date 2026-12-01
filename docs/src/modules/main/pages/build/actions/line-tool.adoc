@@ -1,5 +1,7 @@
 = Line Tool (deprecated)
 :description: Add a simple line to the canvas
+:page-symbols: WeaveLineToolAction
+:page-deprecated:
 
 image::actions/line-tool-poster-light.png[A line is created on the canvas: the Line tool is picked in the toolbar and used with the crosshair and the new node is selected with its end handles,width=960,height=540,role="weave-demo weave-demo--line-tool"]
 == Introduction

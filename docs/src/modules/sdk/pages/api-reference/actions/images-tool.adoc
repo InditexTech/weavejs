@@ -1,5 +1,7 @@
 = WeaveImagesToolAction
 :description: Add multiple image to the canvas
+:page-symbols: WeaveImagesToolAction
+:page-since: 3.2.0
 
 == Overview
 

@@ -1,5 +1,6 @@
 = WeaveSelectionToolAction
 :description: Activate the selection of canvas nodes
+:page-symbols: WeaveSelectionToolAction
 
 == Overview
 
