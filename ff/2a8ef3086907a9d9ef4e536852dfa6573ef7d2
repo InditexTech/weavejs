@@ -1,0 +1,41 @@
+.agents/skills/stageshow/SKILL.md
+  s_5ebee654ad00be::t_3e4de9012b6339 6
+.agents/skills/weave-demos/SKILL.md
+  s_5ebee654ad00be::t_03e8fa122bb17d 4-5
+.github/scripts/check-skills-listing.mjs
+  s_5ebee654ad00be::t_71ee9e5252a2d0 1-75
+.github/scripts/check-skills-listing.test.mjs
+  s_5ebee654ad00be::t_9a25eb6d07cd13 1-74
+.github/scripts/check-skills.mjs
+  s_5ebee654ad00be::t_d0a4b3c08e15a7 1-88
+.github/scripts/check-skills.test.mjs
+  s_5ebee654ad00be::t_02794146ad84ab 1-78
+.github/scripts/skills-allowlist.json
+  s_5ebee654ad00be::t_771c9e99447b68 1-11
+REUSE.toml
+  s_5ebee654ad00be::t_26954e18742fbf 55-56
+skills/weave-custom-node/SKILL.md
+  s_5ebee654ad00be::t_adcc275e2acade 2-3,6,8,10,12-16,18,20-28,30,32-34,36
+skills/weave-debug-sync/SKILL.md
+  s_5ebee654ad00be::t_7d766ba8425555 1-4,6,8,10,12-20,22,24
+skills/weave-ssr-export/SKILL.md
+  s_5ebee654ad00be::t_34dace71b2f15c 1-22
+skills/weave-upgrade/SKILL.md
+  s_5ebee654ad00be::t_12e6b28c2181a1 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ff2a8ef3086907a9d9ef4e536852dfa6573ef7d2",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
