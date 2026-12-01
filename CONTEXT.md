@@ -1,0 +1,23 @@
+# Weave.js context
+
+Domain language for contributors. The user-facing counterparts are the docs glossary and architecture pages.
+
+## Language
+
+**Weave instance**: The runtime object (`Weave`) that owns a stage, the registered nodes, actions and plugins, and a store connection.
+
+**Node**: A canvas building block (rectangle, text, image, frame, sticky note, ...) with its own rendering and interaction hooks. Custom nodes extend `WeaveNode`.
+
+**Action**: A user-interaction handler (a tool such as rectangle-tool or selection-tool) that runs while active and changes the document through the instance. Custom actions extend `WeaveAction`.
+
+**Plugin**: An extension that adds canvas behavior or rendering without touching the core (zoom, snapping, selection, presence). Custom plugins extend `WeavePlugin`.
+
+**Store**: The shared-state transport abstraction (WebSockets, Azure Web PubSub, Standalone) that keeps the room's document in sync.
+
+**Room**: The collaborative session: users, shared canvas state, presence and awareness are scoped to it.
+
+**Stage**: The root node of the canvas tree that structures layers and elements.
+
+**CRDT**: The conflict-free replicated data type model (Yjs) underlying real-time sync.
+
+**Agent artifacts**: The Markdown pages, chunks, manifest and page index the docs build publishes under `_agent/` for coding agents.

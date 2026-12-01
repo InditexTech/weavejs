@@ -104,6 +104,8 @@ npx skills@latest add InditexTech/docouture --all
 
 Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc` page, whatever the release type** (major, minor, patch or hotfix); never only majors. Write the page in the same change that cuts or prepares the release, seeding it with `node .github/scripts/release-notes-seed.mjs X.Y.Z --write` and then editing it. The **current major** lists every one of its versions. **Older majors** keep their `N.0.0` page, their minors with user-facing changes and only their *last patch*; when a new major ships, drop the previous major's other patch pages from the nav and the index (the files can stay). Every major is a `vN.x` menu in `nav.adoc` and a `== N.x` section in the index, newest first. Add a ledger row for each new page. Releases cut before this pattern that have no page (5.2.0, 5.5.0, other patches and minors with no user-facing change) are listed only in the Changelog.
 
+Page metadata for agents: pages can declare `:page-kind:` (`node`, `action`, `plugin`, `store`, `guide`, `reference`, `release-notes` or `overview`; defaulted from the module and path, so declare it only where the default is wrong), `:page-since:` (the version that introduced the feature), `:page-deprecated:` with an optional `:page-replaced-by:` (the page ID of the replacement, e.g. `main:build/nodes/polygon.adoc`) and `:page-symbols:` (comma-separated exported names the page documents). Every page whose title says "(deprecated)" must declare `:page-deprecated:`. They feed the manifest the docs build publishes under `_agent/` (`docs/extensions/agent-artifacts`); an unknown kind, an unknown replacement or a "(deprecated)" title without the attribute fails the docs build.
+
 <!-- maintained by the docouture-documenting-changes skill — do not hand-edit structure, only content -->
 
 | doc page          | derived from          | status |
@@ -237,6 +239,7 @@ Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc
 | main:build/actions/ellipse-tool.adoc (demo) | `docs/demos/src/demos/ellipse-tool/*`; behavior shown follows `code/packages/sdk/src/actions/ellipse-tool/ellipse-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/polygon-tool.adoc (demo) | `docs/demos/src/demos/polygon-tool/*`; behavior shown follows `code/packages/sdk/src/actions/polygon-tool/polygon-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/regular-polygon-tool.adoc (demo) | `docs/demos/src/demos/regular-polygon-tool/*`; behavior shown follows `code/packages/sdk/src/actions/regular-polygon-tool/regular-polygon-tool.ts` | docs site only, not tied to a release |
+| main:use-with-ai.adoc | `docs/extensions/agent-artifacts/*`, `code/packages/create-frontend-app/src/create-app.ts`, `code/packages/create-backend-app/src/create-app.ts`, `code/packages/sdk/skills/*` | unreleased (5.13.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |
