@@ -72,7 +72,7 @@
 
 <title>Overview | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.11.0/store-websockets/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.12.0/store-websockets/">
     <link rel="prev" href="../react/api-reference/hooks/use-weave/">
     <link rel="next" href="setup/">
     <meta name="description" content="Getting started with Weave.js Websockets store">
@@ -100,7 +100,7 @@
           <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../_/img/icons.svg#icon-menu"></use></svg></span>
         </span>
       </button>
-      <a class="header-toolbar__brand" href="../../5.11.0/">
+      <a class="header-toolbar__brand" href="../../5.12.0/">
         <img class="header-toolbar__logo" src="../../_/product-logo.png" width="24" height="24" alt="">
         <span class="header-toolbar__product-name dt-text dt-text--label-l-high">Weave.js</span>
       </a>
@@ -124,10 +124,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../5.11.0/store-websockets/">
-      <span class="version__label">5.11.0</span>
+    <a class="version" href="../../5.12.0/store-websockets/">
+      <span class="version__label">5.12.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../5.11.0/store-websockets/">
+      <span class="version__label">5.11.0</span>
+    </a>
     <a class="version" href="../../5.10.0/store-websockets/">
       <span class="version__label">5.10.0</span>
     </a>
@@ -276,7 +279,7 @@
   </div>
 
 <div class="side-menu__brand">
-  <a class="side-menu__brand-link" href="../../5.11.0/">
+  <a class="side-menu__brand-link" href="../../5.12.0/">
     <img class="side-menu__brand-logo" src="../../_/product-logo.png" width="40" height="40" alt="">
     <span class="side-menu__brand-title dt-text dt-text--title-m">Weave.js</span>
   </a>
@@ -437,10 +440,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../5.11.0/store-websockets/">
-      <span class="version__label">5.11.0</span>
+    <a class="version" href="../../5.12.0/store-websockets/">
+      <span class="version__label">5.12.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../5.11.0/store-websockets/">
+      <span class="version__label">5.11.0</span>
+    </a>
     <a class="version" href="../../5.10.0/store-websockets/">
       <span class="version__label">5.10.0</span>
     </a>
@@ -555,6 +561,32 @@ shared-state.</p>
 <div class="content">
 <pre class="shiki highlight"><code data-lang="shell"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">npm</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> install</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> canvas</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> ws</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> y-protocols</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> yjs</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> @inditextech/weave-store-websockets</span></span></span></code></pre>
 </div>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Scaling horizontally with Redis</div>
+<div class="paragraph">
+<p>To sync several instances of the server through Redis, set <code>horizontalSyncHandlerConfig</code>
+and install the <code>ioredis</code> package too. It is an optional peer dependency, so npm doesn&#8217;t
+install it for you:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="shell"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">npm</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> install</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> ioredis</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Without <code>horizontalSyncHandlerConfig</code> the server doesn&#8217;t need <code>ioredis</code> and doesn&#8217;t open
+any Redis connection.</p>
+</div>
+</td>
+</tr>
+</table>
 </div>
 </div>
 <div class="sect2">
@@ -859,7 +891,7 @@ the connection when the user tries to join a room. This is done:</p>
 <footer class="site-footer">
   <div class="dt-grid-layout dt-grid-layout--with-margin site-footer__grid">
     <div class="dt-grid-layout__item site-footer__col site-footer__brand">
-      <a class="site-footer__brand-link" href="../../5.11.0/">
+      <a class="site-footer__brand-link" href="../../5.12.0/">
         <img class="site-footer__logo" src="../../_/product-logo.png" width="24" height="24" alt="">
         <span class="dt-text dt-text--label-l-high">Weave.js</span>
       </a>

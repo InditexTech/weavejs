@@ -72,7 +72,7 @@
 
 <title>WeaveWebsocketsServer | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.11.0/store-websockets/api-reference/server/weave-websockets-server/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.12.0/store-websockets/api-reference/server/weave-websockets-server/">
     <link rel="prev" href="../../../setup/">
     <link rel="next" href="../../client/weave-store-websockets/">
     <meta name="description" content="API reference for the WeaveWebsocketsServer class">
@@ -100,7 +100,7 @@
           <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-menu"></use></svg></span>
         </span>
       </button>
-      <a class="header-toolbar__brand" href="../../../../../5.11.0/">
+      <a class="header-toolbar__brand" href="../../../../../5.12.0/">
         <img class="header-toolbar__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="header-toolbar__product-name dt-text dt-text--label-l-high">Weave.js</span>
       </a>
@@ -124,10 +124,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.11.0/store-websockets/api-reference/server/weave-websockets-server/">
-      <span class="version__label">5.11.0</span>
+    <a class="version" href="../../../../../5.12.0/store-websockets/api-reference/server/weave-websockets-server/">
+      <span class="version__label">5.12.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.11.0/store-websockets/api-reference/server/weave-websockets-server/">
+      <span class="version__label">5.11.0</span>
+    </a>
     <a class="version" href="../../../../../5.10.0/store-websockets/api-reference/server/weave-websockets-server/">
       <span class="version__label">5.10.0</span>
     </a>
@@ -276,7 +279,7 @@
   </div>
 
 <div class="side-menu__brand">
-  <a class="side-menu__brand-link" href="../../../../../5.11.0/">
+  <a class="side-menu__brand-link" href="../../../../../5.12.0/">
     <img class="side-menu__brand-logo" src="../../../../../_/product-logo.png" width="40" height="40" alt="">
     <span class="side-menu__brand-title dt-text dt-text--title-m">Weave.js</span>
   </a>
@@ -437,10 +440,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.11.0/store-websockets/api-reference/server/weave-websockets-server/">
-      <span class="version__label">5.11.0</span>
+    <a class="version" href="../../../../../5.12.0/store-websockets/api-reference/server/weave-websockets-server/">
+      <span class="version__label">5.12.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.11.0/store-websockets/api-reference/server/weave-websockets-server/">
+      <span class="version__label">5.11.0</span>
+    </a>
     <a class="version" href="../../../../../5.10.0/store-websockets/api-reference/server/weave-websockets-server/">
       <span class="version__label">5.10.0</span>
     </a>
@@ -623,7 +629,7 @@ it across all connected clients.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">WeaveStoreHorizontalSyncConfig</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed. Requires the optional <code>ioredis</code> package to be installed.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">initialState</code></p></td>
@@ -645,6 +651,32 @@ it across all connected clients.</p>
 <div class="paragraph">
 <p>For production, we recommend deploying using the <code>horizontalSyncHandlerConfig</code>
 setup.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Redis horizontal sync needs ioredis</div>
+<div class="paragraph">
+<p><code>ioredis</code> is an optional peer dependency of the package: npm doesn&#8217;t install it, and it
+doesn&#8217;t warn when it is missing. Install it with <code>npm install ioredis</code> when you set
+<code>horizontalSyncHandlerConfig</code>. If it is missing, the constructor throws an error that names
+the package to install.</p>
+</div>
+<div class="paragraph">
+<p>If you don&#8217;t set <code>horizontalSyncHandlerConfig</code>, the server doesn&#8217;t load <code>ioredis</code> and
+doesn&#8217;t open any Redis connection.</p>
+</div>
+<div class="paragraph">
+<p>The package loads <code>ioredis</code> at runtime from your <code>node_modules</code>. If you bundle your
+server, keep <code>ioredis</code> external.</p>
 </div>
 </td>
 </tr>
@@ -821,7 +853,7 @@ hat defines the <code>defaultInitialState</code> function.</p>
 <footer class="site-footer">
   <div class="dt-grid-layout dt-grid-layout--with-margin site-footer__grid">
     <div class="dt-grid-layout__item site-footer__col site-footer__brand">
-      <a class="site-footer__brand-link" href="../../../../../5.11.0/">
+      <a class="site-footer__brand-link" href="../../../../../5.12.0/">
         <img class="site-footer__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="dt-text dt-text--label-l-high">Weave.js</span>
       </a>
