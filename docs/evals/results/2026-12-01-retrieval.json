@@ -1,0 +1,29 @@
+{
+  "site": "/Users/jesusmpc/inditex/weavejs/docs/build/site",
+  "version": "prerelease",
+  "floor": 0.85,
+  "questions": 39,
+  "hitAt1": 0.5641025641025641,
+  "hitAt3": 0.9487179487179487,
+  "mrr": 0.7414529914529914,
+  "misses": [
+    {
+      "id": "which-store",
+      "question": "Which store should I choose for my app?",
+      "top": [
+        "main:release-notes/5.3.0.adoc",
+        "main:quickstart.adoc",
+        "main:architecture.adoc"
+      ]
+    },
+    {
+      "id": "upgrade-text-v2-release",
+      "question": "In which version did native text editing arrive?",
+      "top": [
+        "main:build/nodes/text-v2.adoc",
+        "main:build/nodes/text.adoc",
+        "sdk:api-reference/nodes/text.adoc"
+      ]
+    }
+  ]
+}

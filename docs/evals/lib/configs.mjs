@@ -1,0 +1,102 @@
+// SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+//
+// SPDX-License-Identifier: Apache-2.0
+
+import { cpSync, existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { compactIndex, renderBlock } from './instructions.mjs'
+import { EVALS_ROOT, writeWorkspaceFile } from './workspace.mjs'
+
+const SKILLS_DIR = resolve(EVALS_ROOT, '../../skills')
+
+function loadArtifacts(site, version) {
+  const dir = join(site, version, '_agent')
+  return { dir, manifest: JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8')) }
+}
+
+function putDocsOnDisk(workspace, { site, version }, searchable) {
+  const { dir, manifest } = loadArtifacts(site, version)
+  cpSync(join(dir, 'pages'), join(workspace, '.weave-docs', 'pages'), { recursive: true })
+  if (searchable) {
+    for (const file of ['chunks.jsonl', 'manifest.json']) cpSync(join(dir, file), join(workspace, '.weave-docs', file))
+    cpSync(join(EVALS_ROOT, 'lib', 'search.mjs'), join(workspace, '.weave-docs', 'search-lib.mjs'))
+    cpSync(join(EVALS_ROOT, 'lib', 'search-cli.mjs'), join(workspace, '.weave-docs', 'search.mjs'))
+  }
+  return manifest
+}
+
+function agentsMd({ manifest, version, searchable, skills }) {
+  const deprecated = manifest.pages.filter((page) => page.deprecated).map((page) => page.title.replace(/ \(deprecated\)$/, ''))
+  return renderBlock({
+    version,
+    root: '.weave-docs',
+    index: compactIndex(manifest.pages),
+    deprecated,
+    skills,
+    searchCommand: searchable ? 'node .weave-docs/search.mjs' : undefined,
+  })
+}
+
+function skillList() {
+  if (!existsSync(SKILLS_DIR)) return []
+  return readdirSync(SKILLS_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => ({ name: entry.name, task: entry.name, path: `.agents/skills/${entry.name}/SKILL.md` }))
+}
+
+/**
+ * The channel configurations compared by the evals. Each one prepares a workspace.
+ *   baseline         the documentation as it is today, with no guidance
+ *   markdown-index   published Markdown pages and the agent index, fetched over HTTP
+ *   docs-on-disk     the pages unpacked in the project, with an instruction block (S1)
+ *   docs-search      docs-on-disk plus a search command over the chunks
+ *   docs-search-skills  docs-search plus the shipped workflow skills
+ */
+export const CONFIGS = {
+  baseline: {
+    description: 'No docs, no guidance',
+    prepare() {},
+  },
+  'markdown-index': {
+    description: 'Markdown pages and the agent index over HTTP',
+    needsServer: true,
+    prepare(workspace, { serverUrl, version }) {
+      writeWorkspaceFile(
+        workspace,
+        'AGENTS.md',
+        [
+          '## Weave.js: your training data is out of date for this version',
+          '',
+          `This project uses @inditextech/weave-sdk ${version}. Before writing Weave.js code, read the documentation instead of relying on memory.`,
+          `Agent index (Markdown pages of the latest stable version): ${serverUrl}/_agent/index.md`,
+          `Pages of this version: ${serverUrl}/${version}/_agent/pages/<module>/<page>.md`,
+          'Fetch pages with curl.',
+          '',
+        ].join('\n')
+      )
+    },
+  },
+  'docs-on-disk': {
+    description: 'Docs on disk with an instruction block',
+    prepare(workspace, context) {
+      const manifest = putDocsOnDisk(workspace, context, false)
+      writeWorkspaceFile(workspace, 'AGENTS.md', agentsMd({ manifest, version: context.version, searchable: false, skills: [] }))
+    },
+  },
+  'docs-search': {
+    description: 'Docs on disk plus a search command',
+    prepare(workspace, context) {
+      const manifest = putDocsOnDisk(workspace, context, true)
+      writeWorkspaceFile(workspace, 'AGENTS.md', agentsMd({ manifest, version: context.version, searchable: true, skills: [] }))
+    },
+  },
+  'docs-search-skills': {
+    description: 'Docs on disk, a search command and the workflow skills',
+    prepare(workspace, context) {
+      const manifest = putDocsOnDisk(workspace, context, true)
+      const skills = skillList()
+      for (const skill of skills) cpSync(join(SKILLS_DIR, skill.name), join(workspace, '.agents', 'skills', skill.name), { recursive: true })
+      writeWorkspaceFile(workspace, 'AGENTS.md', agentsMd({ manifest, version: context.version, searchable: true, skills }))
+    },
+  },
+}
