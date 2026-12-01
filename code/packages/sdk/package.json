@@ -5,6 +5,18 @@
   "license": "Apache-2.0",
   "author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>",
   "homepage": "https://inditextech.github.io/weavejs/latest/sdk/",
+  "keywords": [
+    "weave",
+    "weavejs",
+    "collaborative",
+    "real-time",
+    "canvas",
+    "konva",
+    "yjs",
+    "crdt",
+    "whiteboard",
+    "sdk"
+  ],
   "repository": {
     "url": "git+https://github.com/InditexTech/weavejs.git"
   },
@@ -42,6 +54,7 @@
     "build": "npm run types:check && tsdown",
     "bump:snapshot": "npm version $npm_package_version.$(date \"+%s\")",
     "check": "echo \"Monorepo test script\" && exit 0",
+    "check:tsdoc": "node --test scripts/check-tsdoc.test.mjs && node scripts/check-tsdoc.mjs",
     "dev": "tsdown --watch",
     "dev:test": "vitest --passWithNoTests --coverage",
     "dist:tag": "npm dist-tag add \"$(jq -r .name package.json)@$(jq -r .version package.json)\" \"$PR_TAG\" --registry=\"$NPM_PUBLISHING_REGISTRY\" --verbose",
@@ -56,7 +69,7 @@
     "test": "vitest --passWithNoTests --coverage --watch=false",
     "types:check": "tsc --noEmit",
     "unpublish": "npm unpublish --force",
-    "verify": "npm run lint && npm run test && npm run build",
+    "verify": "npm run lint && npm run check:tsdoc && npm run test && npm run build",
     "version:development": "npm version $(npm version minor)-SNAPSHOT",
     "version:release": "npm version $RELEASE_VERSION -m \"[npm-scripts] prepare release $RELEASE_VERSION\" --tag-version-prefix \"\""
   },

@@ -174,6 +174,17 @@ export const augmentKonvaNodeClass = (
   };
 };
 
+/**
+ * Base class for every node handler. A node handler renders one node type on
+ * the canvas (`onRender`), reacts to state updates (`onUpdate`), and
+ * serializes instances back to state. Extend it to create a custom node and
+ * register it in the `nodes` configuration of {@link Weave}.
+ *
+ * The base class provides default selection, dragging, hover, lock,
+ * visibility and serialization behavior.
+ *
+ * @see https://inditextech.github.io/weavejs/latest/sdk/api-reference/nodes/node/
+ */
 export abstract class WeaveNode implements WeaveNodeBase {
   protected instance!: Weave;
   protected nodeType!: string;
@@ -181,6 +192,15 @@ export abstract class WeaveNode implements WeaveNodeBase {
   protected logger!: Logger;
   protected previousPointer!: string | null;
 
+  /**
+   * Binds the handler to a Weave instance, creates its logger and runs
+   * {@link WeaveNode.onRegister}. Called by the instance when the node is
+   * registered.
+   *
+   * @param instance - The Weave instance.
+   * @returns A promise that resolves to this handler once `onRegister`
+   *   completes.
+   */
   async register(instance: Weave): Promise<WeaveNode> {
     this.instance = instance;
     this.logger = this.instance.getChildLogger(this.getNodeType());
@@ -192,14 +212,30 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return this;
   }
 
+  /**
+   * Returns the node type this handler manages (the `nodeType` stored in the
+   * state).
+   *
+   * @returns The node type.
+   */
   getNodeType(): string {
     return this.nodeType;
   }
 
+  /**
+   * Returns the logger of this handler.
+   *
+   * @returns The logger.
+   */
   getLogger(): Logger {
     return this.logger;
   }
 
+  /**
+   * Returns the nodes selection plugin, if registered.
+   *
+   * @returns The plugin, or `undefined`.
+   */
   getSelectionPlugin(): WeaveNodesSelectionPlugin | undefined {
     const selectionPlugin =
       this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
@@ -207,10 +243,21 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return selectionPlugin;
   }
 
+  /**
+   * Tells whether the selection tool is the active action.
+   *
+   * @returns `true` if selecting.
+   */
   isSelecting(): boolean {
     return this.instance.getActiveAction() === SELECTION_TOOL_ACTION_NAME;
   }
 
+  /**
+   * Tells whether a paste operation is in progress. Always `false` if the
+   * copy and paste plugin is not registered.
+   *
+   * @returns `true` if pasting.
+   */
   isPasting(): boolean {
     const copyPastePlugin =
       this.instance.getPlugin<WeaveCopyPasteNodesPlugin>('copyPasteNodes');
@@ -222,6 +269,14 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return false;
   }
 
+  /**
+   * Installs the default Weave behaviors on a Konva node instance:
+   * transformer properties, allowed anchors, mouse pointer, hover and
+   * selection hooks and no-op position, crop and flip hooks. Custom nodes
+   * call it from `onRender` and override what they need.
+   *
+   * @param node - The Konva node to augment.
+   */
   setupDefaultNodeAugmentation(node: Konva.Node): void {
     const defaultTransformerProperties = this.defaultGetTransformerProperties();
 
@@ -369,6 +424,12 @@ export abstract class WeaveNode implements WeaveNodeBase {
     }
   }
 
+  /**
+   * Tells whether a node is currently selected.
+   *
+   * @param ele - The node instance.
+   * @returns `true` if it is among the selected nodes.
+   */
   isNodeSelected(ele: Konva.Node): boolean {
     const selectionPlugin =
       this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
@@ -385,6 +446,13 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return false;
   }
 
+  /**
+   * Bakes the node's scale into its width and height (minimum 5) and resets
+   * the scale to 1. Used after a transform.
+   *
+   * @param node - The node instance.
+   * @param scaleCustom - Scale to apply instead of the node's own scale.
+   */
   scaleReset(node: Konva.Node, scaleCustom?: { x: number; y: number }): void {
     const scale = scaleCustom ?? node.scale();
 
@@ -464,6 +532,15 @@ export abstract class WeaveNode implements WeaveNodeBase {
     selectionPlugin.getHoverTransformer().nodes([]);
   }
 
+  /**
+   * Registers the default interaction handlers on a node instance: draggable
+   * only while selected and unlocked, hover feedback, selection state, drag
+   * and transform handling, and scale reset after a transform.
+   *
+   * @param node - The node instance.
+   * @param options - `performScaleReset` (default `true`) controls whether
+   *   the scale is baked into width and height after a transform.
+   */
   setupDefaultNodeEvents(
     node: Konva.Node,
     options: { performScaleReset: boolean } = { performScaleReset: true }
@@ -1095,6 +1172,15 @@ export abstract class WeaveNode implements WeaveNodeBase {
     }
   }
 
+  /**
+   * Default mouse-over handler that shows the hover feedback when the node
+   * can be targeted. It does nothing while the move tool is active, while
+   * Ctrl or Cmd is pressed or while pasting.
+   *
+   * @param e - The Konva mouse event.
+   * @param node - The node under the pointer.
+   * @returns `true` if the event should not bubble further.
+   */
   handleMouseOver(e: KonvaEventObject<MouseEvent>, node: Konva.Node): boolean {
     const stage = this.instance.getStage();
 
@@ -1216,6 +1302,12 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return cancelBubble;
   }
 
+  /**
+   * Default mouse-out handler that hides the hover feedback.
+   *
+   * @param e - The Konva mouse event.
+   * @param node - The node the pointer left.
+   */
   handleMouseout(e: KonvaEventObject<MouseEvent>, node: Konva.Node) {
     const isCtrlOrMetaPressed = e.evt?.ctrlKey || e.evt?.metaKey;
 
@@ -1231,6 +1323,14 @@ export abstract class WeaveNode implements WeaveNodeBase {
     }
   }
 
+  /**
+   * Builds the initial state element for a node of this type.
+   *
+   * @param key - Unique id for the node.
+   * @param props - Initial props. `id`, `nodeType` and an empty `children`
+   *   array are set.
+   * @returns The state element to pass to `addNode`.
+   */
   create(key: string, props: WeaveElementAttributes): WeaveStateElement {
     return {
       key,
@@ -1244,22 +1344,59 @@ export abstract class WeaveNode implements WeaveNodeBase {
     };
   }
 
+  /**
+   * Hook run when the handler is registered. Override it for asynchronous
+   * setup.
+   *
+   * @returns A promise that resolves when setup is done. Resolves immediately
+   *   by default.
+   */
   onRegister(): Promise<void> {
     return Promise.resolve();
   }
 
+  /**
+   * Optional hook run when the instance resets its registered handlers (for
+   * example when switching room). Override it to clear internal state.
+   */
   initialize?(): void;
 
+  /**
+   * Hook run after a node instance is added to the canvas. Does nothing by
+   * default.
+   *
+   * @param nodeInstance - The Konva instance that was added.
+   */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onAdd(nodeInstance: WeaveElementInstance): void {}
 
+  /**
+   * Creates the Konva instance for a node. Implement it in every node
+   * handler.
+   *
+   * @param props - The props stored in the state for this node.
+   * @returns The Konva group, layer or shape to draw.
+   */
   abstract onRender(props: WeaveElementAttributes): WeaveElementInstance;
 
+  /**
+   * Applies updated props to an existing node instance. Implement it in every
+   * node handler.
+   *
+   * @param nodeInstance - The existing Konva instance.
+   * @param nextProps - The new props from the state.
+   */
   abstract onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes
   ): void;
 
+  /**
+   * Hook run when a node instance is removed. By default removes the instance
+   * listeners and destroys the Konva instance.
+   *
+   * @param nodeInstance - The instance being removed.
+   */
   onDestroy(nodeInstance: WeaveElementInstance): void {
     this.removeNodeInstanceListeners(nodeInstance);
     nodeInstance.destroy();
@@ -1302,10 +1439,21 @@ export abstract class WeaveNode implements WeaveNodeBase {
     }
   }
 
+  /**
+   * Hook run when the Weave instance is destroyed or switches room. Does
+   * nothing by default; override it to release resources held by the handler.
+   */
   onDestroyInstance() {
     // Do nothing by default
   }
 
+  /**
+   * Converts a node instance back into a state element, dropping transient
+   * attributes (selection, mutex and drag state).
+   *
+   * @param instance - The Konva instance.
+   * @returns The state element, with an empty `children` array.
+   */
   serialize(instance: WeaveElementInstance): WeaveStateElement {
     const attrs = instance.getAttrs();
 
@@ -1331,6 +1479,12 @@ export abstract class WeaveNode implements WeaveNodeBase {
     };
   }
 
+  /**
+   * Makes a node visible and updates the shared state. Ignored if the
+   * instance is not of this handler's node type.
+   *
+   * @param instance - The node instance.
+   */
   show(instance: Konva.Node): void {
     if (instance.getAttrs().nodeType !== this.getNodeType()) {
       return;
@@ -1348,6 +1502,12 @@ export abstract class WeaveNode implements WeaveNodeBase {
     stage.container().style.cursor = 'default';
   }
 
+  /**
+   * Hides a node, removes it from the selection and updates the shared state.
+   * Ignored if the instance is not of this handler's node type.
+   *
+   * @param instance - The node instance.
+   */
   hide(instance: Konva.Node): void {
     if (instance.getAttrs().nodeType !== this.getNodeType()) {
       return;
@@ -1381,6 +1541,13 @@ export abstract class WeaveNode implements WeaveNodeBase {
     stage.container().style.cursor = 'default';
   }
 
+  /**
+   * Tells whether a node is visible. Nodes without a `visible` attribute are
+   * visible.
+   *
+   * @param instance - The node instance.
+   * @returns `true` if visible.
+   */
   isVisible(instance: Konva.Node): boolean {
     if (typeof instance.getAttrs().visible === 'undefined') {
       return true;
@@ -1388,6 +1555,13 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return instance.getAttrs().visible ?? false;
   }
 
+  /**
+   * Locks a node (it stops listening to events), removes it from the
+   * selection and updates the shared state. Ignored if the instance is not of
+   * this handler's node type.
+   *
+   * @param instance - The node instance.
+   */
   lock(instance: Konva.Node): void {
     if (instance.getAttrs().nodeType !== this.getNodeType()) {
       return;
@@ -1418,6 +1592,12 @@ export abstract class WeaveNode implements WeaveNodeBase {
     stage.container().style.cursor = 'default';
   }
 
+  /**
+   * Unlocks a node, restoring its previous listening state, and updates the
+   * shared state. Ignored if the instance is not of this handler's node type.
+   *
+   * @param instance - The node instance.
+   */
   unlock(instance: Konva.Node): void {
     if (instance.getAttrs().nodeType !== this.getNodeType()) {
       return;
@@ -1451,6 +1631,12 @@ export abstract class WeaveNode implements WeaveNodeBase {
     stage.container().style.cursor = 'default';
   }
 
+  /**
+   * Tells whether a node is locked.
+   *
+   * @param instance - The node instance.
+   * @returns `true` if locked.
+   */
   isLocked(instance: Konva.Node): boolean {
     let realInstance = instance;
     if (instance.getAttrs().nodeId === false) {
@@ -1484,6 +1670,13 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return nodesSelectionPlugin;
   }
 
+  /**
+   * Returns the offset between a node's stored position and its real drawn
+   * position. Zero by default; override it for nodes drawn with an offset.
+   *
+   * @param instance - The node state element.
+   * @returns The offset as `x` and `y`.
+   */
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   realOffset(instance: WeaveStateElement): Konva.Vector2d {
     return {
@@ -1496,6 +1689,11 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return this.instance.getRealSelectedNode(nodeTarget);
   }
 
+  /**
+   * Returns the multi-selection feedback plugin, if registered.
+   *
+   * @returns The plugin, or `undefined`.
+   */
   getNodesSelectionFeedbackPlugin() {
     const selectionFeedbackPlugin =
       this.instance.getPlugin<WeaveNodesMultiSelectionFeedbackPlugin>(
@@ -1504,6 +1702,11 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return selectionFeedbackPlugin;
   }
 
+  /**
+   * Returns the users presence plugin, if registered.
+   *
+   * @returns The plugin, or `undefined`.
+   */
   getUsersPresencePlugin() {
     const usersPresencePlugin =
       this.instance.getPlugin<WeaveUsersPresencePlugin>(
@@ -1512,10 +1715,23 @@ export abstract class WeaveNode implements WeaveNodeBase {
     return usersPresencePlugin;
   }
 
+  /**
+   * Tells whether nodes of this type load asynchronously (for example
+   * images). Async nodes are tracked until loaded. `false` by default.
+   *
+   * @returns `true` for asynchronous node types.
+   */
   getIsAsync(): boolean {
     return false;
   }
 
+  /**
+   * Returns a default state element (position 0,0, size 100x100, no rotation)
+   * with an `unknown` type, as a starting point.
+   *
+   * @param nodeId - Id for the node.
+   * @returns The default state element.
+   */
   static defaultState(nodeId: string): WeaveStateElement {
     return {
       key: nodeId,
@@ -1537,6 +1753,13 @@ export abstract class WeaveNode implements WeaveNodeBase {
     };
   }
 
+  /**
+   * Returns the Zod schema describing the base state of a node (key, type and
+   * common props such as position, scale, rotation and opacity). Extend it in
+   * custom nodes to describe their own props.
+   *
+   * @returns The base node schema.
+   */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   static getSchema(): z.ZodObject<any> {
     const baseNodeSchema = z.object({
