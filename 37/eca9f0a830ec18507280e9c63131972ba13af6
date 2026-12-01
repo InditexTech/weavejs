@@ -1,0 +1,71 @@
+.github/copilot-instructions.md
+  s_5ebee654ad00be::t_f4d6395d3fe028 61
+CONTRIBUTING.md
+  s_5ebee654ad00be::t_2e3e3fd0a24011 51
+code/package-lock.json
+  s_5ebee654ad00be::t_39fbcbdc42474e 3076-3087,3157-3160,3290-3329,6256-6272,9109-9129,9208,9247-9265,10124-10133,10472-10480,11180-11188,11310-11315,13533-13541,17701,17706-17714,18217-18258
+code/packages/weave-mcp/.eslintrc
+  s_5ebee654ad00be::t_8178e128d2f322 1-16
+code/packages/weave-mcp/.gitignore
+  s_5ebee654ad00be::t_b3005b8c49157f 1-29
+code/packages/weave-mcp/LICENSE
+  s_5ebee654ad00be::t_aad13ac571ad5f 1-73
+code/packages/weave-mcp/package.json
+  s_5ebee654ad00be::t_e00c7fe2c69650 1-83
+code/packages/weave-mcp/src/__tests__/fixture.ts
+  s_5ebee654ad00be::t_92375a44ce49c0 1-80
+code/packages/weave-mcp/src/__tests__/real-docs.test.ts
+  s_5ebee654ad00be::t_7ac7913dc00624 1-67
+code/packages/weave-mcp/src/__tests__/resolve.test.ts
+  s_5ebee654ad00be::t_c472ad2ab2453f 1-99
+code/packages/weave-mcp/src/__tests__/source.test.ts
+  s_5ebee654ad00be::t_bb64928a82e44d 1-61
+code/packages/weave-mcp/src/__tests__/symbols.test.ts
+  s_5ebee654ad00be::t_1e1798619add10 1-85
+code/packages/weave-mcp/src/__tests__/tools.test.ts
+  s_5ebee654ad00be::t_0fc365f43c30d7 1-141
+code/packages/weave-mcp/src/cli.ts
+  s_5ebee654ad00be::t_d34c4a67faeaf1 1-55
+code/packages/weave-mcp/src/index.ts
+  s_5ebee654ad00be::t_b895965cadb802 1-9
+code/packages/weave-mcp/src/resolve.ts
+  s_5ebee654ad00be::t_f8ddaf4d1d4582 1-97
+code/packages/weave-mcp/src/search.ts
+  s_5ebee654ad00be::t_1b212249e86408 1-102
+code/packages/weave-mcp/src/server.ts
+  s_5ebee654ad00be::t_32cb60eccb86c1 1-41
+code/packages/weave-mcp/src/source.ts
+  s_5ebee654ad00be::t_f2ee02d3d54515 1-118
+code/packages/weave-mcp/src/symbols.ts
+  s_5ebee654ad00be::t_aed62d32bb0536 1-89
+code/packages/weave-mcp/src/tools.ts
+  s_5ebee654ad00be::t_36a458eaa5dc93 1-252
+code/packages/weave-mcp/src/types.ts
+  s_5ebee654ad00be::t_25f08dcc01e7a9 1-53
+code/packages/weave-mcp/tsconfig.json
+  s_5ebee654ad00be::t_16f99f78a2886f 1-25
+code/packages/weave-mcp/tsdown.config.ts
+  s_5ebee654ad00be::t_9533b6f7154f65 1-19
+code/packages/weave-mcp/vitest.config.ts
+  s_5ebee654ad00be::t_bb70489d26ebc3 1-43
+code/packages/weave-mcp/vitest.setup.ts
+  s_5ebee654ad00be::t_fc5c9c22199484 1-20
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_1bea02e35caa72 11,19-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "37eca9f0a830ec18507280e9c63131972ba13af6",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
