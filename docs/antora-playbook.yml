@@ -169,3 +169,9 @@ antora:
     # not a redirect stub — once a first release tag exists.
     - require: '@inditextech/docouture-antora-extensions'
       duplicate_latest_version: true
+    # Agent-ready artifacts (per-page Markdown, chunks, manifest, version index
+    # and an agent index) under `_agent/`. Local extension, see
+    # extensions/agent-artifacts/index.js. It must stay AFTER docouture's: it
+    # reads the module titles nav-modules stamps on the same `navigationBuilt`
+    # event.
+    - require: ./extensions/agent-artifacts
