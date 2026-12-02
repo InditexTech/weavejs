@@ -1,0 +1,51 @@
+= Best practices
+:description: Rules that keep a Weave.js application correct, consistent and easy to upgrade
+:page-kind: guide
+:page-since: 5.13.0
+
+These rules come from the mistakes that are most common when building with Weave.js. They apply to every
+application, whether a person or an AI coding agent writes it. Each rule links to the page that explains it.
+
+== Pinned releases
+
+* Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
+* Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you.
+  The React package also needs a React `18.x` release from `18.2`. The xref:main:requirements.adoc[requirements] page has the full list.
+* Read the documentation of the release you installed, not the latest one. The xref:main:weave-mcp.adoc[Weave.js MCP] does it for your agent.
+* Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
+
+== One instance per canvas
+
+* Create the Weave.js instance, its store and its renderer together, when the canvas mounts, and call `destroy()` when it unmounts.
+  See xref:sdk:api-reference/weave/index.adoc[Weave].
+* Destroying an instance destroys its store's document, so never reuse a store. In React, create it inside the effect that starts Weave.js,
+  because StrictMode runs effects twice in development.
+* Pass a `renderer`. The React provider requires it.
+* Wait for the instance to be running (`onInstanceStatus`) and the room loaded (`onRoomLoaded`) before reading or changing the state.
+  See the xref:sdk:api-reference/weave/events.adoc[events].
+
+== Register what you use
+
+* Register the nodes, actions and plugins you need, and the ones they depend on. See
+  xref:main:build/actions/index.adoc#what-each-action-needs-registered[what each action needs registered].
+* Register one handler per node type. The Text node and the Text V2 node share the type `text`, so choose one.
+* The stage, layer and group nodes are always registered.
+
+== Change the state through the API
+
+* Add, update and remove nodes with `addNode`, `updateNode` and `removeNode`, not by changing Konva nodes directly.
+  See xref:sdk:api-reference/state-api/index.adoc[the state API].
+* Group several changes into one transaction with `stateTransactional` and the methods that end in `NT`.
+  A transaction is one undo step and one message to the other users.
+* Subscribe to events with `addEventListener` and remove the listener with `removeEventListener` when your component unmounts.
+
+== Stores and the browser
+
+* Import a store from its `client` entry in the browser and from its `server` entry on the server. The `canvas` package is needed only on the server.
+* To try Weave.js, start with the xref:main:build/stores/standalone-store.adoc[Standalone store]: no backend.
+* When the backend runs more than one instance, rooms need horizontal sync through Redis, which needs the optional `ioredis` package.
+
+== Server-side rendering
+
+* Set up a canvas backend before creating the instance, register every node type the room contains, and wait for the room and its images
+  to load before exporting. See xref:main:build/server-side-rendering.adoc[Server-side rendering].

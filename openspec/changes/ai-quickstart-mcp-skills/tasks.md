@@ -26,8 +26,8 @@
 
 ## 4. Docs and quickstart skill
 
-- [ ] 4.1 Document the Standalone store in the browser (the `/client` entry, correct dependencies) and add "Choosing a store" to the stores overview; verify the retrieval check no longer misses `which-store` and the docs build exits 0
-- [ ] 4.2 Add the best-practices page and a dependency matrix (including the shared `text` node type and per-action dependencies); verify the pages appear in the manifest with the intended `kind`
+- [x] 4.1 Document the Standalone store in the browser (the `/client` entry, correct dependencies) and add "Choosing a store" to the stores overview; verify the retrieval check no longer misses `which-store` and the docs build exits 0
+- [x] 4.2 Add the best-practices page and a dependency matrix (including the shared `text` node type and per-action dependencies); verify the pages appear in the manifest with the intended `kind`
 - [ ] 4.3 Put the Quickstart code in one Antora example file and add a CI-runnable type-check that installs workspace packages from `npm pack` tarballs; verify it passes and fails when a used API is renamed
 - [ ] 4.4 Rewrite the Quickstart as the three-step guide (MCP, skills, prompt, by-hand path, prerequisites including Node 22.20, pinned commands via `{page-component-version}`, in-memory limit) and align the README Quickstart; verify the docs build exits 0 and no page still references the generators except #1316's scope
 - [ ] 4.5 Write the `weave-quickstart` skill (clean-repo precondition, `./<app-name>`, exact pins, never a generic framework template, MCP tools or published Markdown, short static AGENTS.md block and CLAUDE.md pointer, self-removal) with the block template in `references/`; verify the skills validator passes and the cited paths exist

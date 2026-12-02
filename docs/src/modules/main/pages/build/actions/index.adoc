@@ -185,6 +185,52 @@ Automatically adjusts the zoom and position of the canvas to ensure all selected
 Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport, and then proceeds to export the viewport as an image.
 ====
 
+== What each action needs registered
+
+An action only works when the nodes and plugins it uses are registered on the same Weave instance.
+The most common ones:
+
+[cols="3,5"]
+|===
+| Action | Registered on the instance
+
+| xref:main:build/actions/selection-tool.adoc[Selection] and xref:main:build/actions/move-tool.adoc[Move]
+| xref:main:build/plugins/nodes-selection.adoc[Nodes selection] plugin
+
+| xref:main:build/actions/rectangle-tool.adoc[Rectangle]
+| xref:main:build/nodes/rectangle.adoc[Rectangle] node and the Nodes selection plugin
+
+| xref:main:build/actions/ellipse-tool.adoc[Ellipse]
+| xref:main:build/nodes/ellipse.adoc[Ellipse] node and the Nodes selection plugin
+
+| xref:main:build/actions/text-tool.adoc[Text]
+| The xref:main:build/nodes/text.adoc[Text] node or the xref:main:build/nodes/text-v2.adoc[Text V2] node, never both, and the Nodes selection plugin
+
+| xref:main:build/actions/frame-tool.adoc[Frame]
+| xref:main:build/nodes/frame.adoc[Frame] node and the Nodes selection plugin
+
+| xref:main:build/actions/image-tool.adoc[Image]
+| xref:main:build/nodes/image.adoc[Image] node and the Nodes selection plugin
+
+| xref:main:build/actions/sticky-note-tool.adoc[Sticky note]
+| xref:main:build/nodes/sticky-note.adoc[Sticky Note] node and the Nodes selection plugin
+
+| xref:main:build/actions/brush-tool.adoc[Brush] and xref:main:build/actions/stroke-eraser-tool.adoc[Stroke eraser]
+| xref:main:build/nodes/stroke.adoc[Stroke] node, the Nodes selection plugin and the xref:main:build/plugins/stage-zoom.adoc[Stage zoom] plugin
+
+| Zoom in, zoom out, fit to screen and fit to selection
+| Stage zoom plugin
+|===
+
+.One handler per node type
+[IMPORTANT]
+====
+A Weave instance keeps one handler for each node type. The Text node and the Text V2 node share the
+type `text`, so register only one of them.
+====
+
+Every action page lists its own dependencies in the "Dependencies" section.
+
 == Custom Actions
 
 Developers can also build their own *actions*, empowering this way their applications

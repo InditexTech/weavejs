@@ -89,6 +89,7 @@
 ** xref:main:build/stores/azure-web-pubsub-store.adoc[Azure Web PubSub]
 ** xref:main:build/stores/standalone-store.adoc[Standalone]
 * xref:main:build/server-side-rendering.adoc[Server-side rendering]
+* xref:main:build/best-practices.adoc[Best practices]
 * Additional information
 * xref:main:use-with-ai.adoc[Use Weave.js with AI]
 * xref:main:release-notes/index.adoc[Release notes]

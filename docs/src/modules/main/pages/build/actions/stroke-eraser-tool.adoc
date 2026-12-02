@@ -11,6 +11,14 @@ It does not replace the xref:main:build/actions/eraser-tool.adoc[Eraser Tool], w
 
 Only strokes are erased. Any other element under the eraser is left as it is, and so is a stroke that is locked or that another user is working on.
 
+== Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+* xref:main:build/nodes/stroke.adoc[Stroke] node, the strokes it erases
+* xref:main:build/plugins/nodes-selection.adoc[Nodes selection] plugin
+* xref:main:build/plugins/stage-zoom.adoc[Stage zoom] plugin
+
 == Usage
 
 === Import the Action

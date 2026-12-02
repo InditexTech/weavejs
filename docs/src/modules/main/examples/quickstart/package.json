@@ -1,0 +1,26 @@
+{
+  "name": "my-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@inditextech/weave-react": "{weave-version}",
+    "@inditextech/weave-renderer-konva-base": "{weave-version}",
+    "@inditextech/weave-sdk": "{weave-version}",
+    "@inditextech/weave-store-standalone": "{weave-version}",
+    "@inditextech/weave-types": "{weave-version}",
+    "konva": "10.0.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "yjs": "13.6.27"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "typescript": "5.7.3",
+    "vite": "6.4.5"
+  }
+}

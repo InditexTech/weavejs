@@ -1,13 +1,29 @@
 = Overview
 :description: Getting started with Weave.js Standalone store
 
-The Standalone Store is a store for Weave.js that directly render a Room passed to the store.
-Super useful when exporting server-side (mainly used this way), just pass the data of the room
-to export, render it, and then use the exporting utilities to generate the image of the room.
+The Standalone Store is a store for Weave.js with no network: it keeps a Room in memory and renders it.
+Use it as a local, single-user canvas in the browser, or on the server to render a saved room and
+export an image of it.
 
-== Usage
+== Usage in the browser
 
-Just use the store on a Weave instance on the server, to render it.
+Import it from the `client` entry and start with an empty room:
+
+[source,ts]
+----
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
+
+const store = new WeaveStoreStandalone(
+  { roomData: undefined },
+  { getUser: () => ({ id: "local-user", name: "Local user", email: "local@example.com" }) }
+);
+----
+
+See the xref:main:build/stores/standalone-store.adoc#browser[Standalone store guide] for the limits and for how to create it in React.
+
+== Usage on the server
+
+Use the store on a Weave instance on the server, to render a room.
 
 [source,ts]
 ----
