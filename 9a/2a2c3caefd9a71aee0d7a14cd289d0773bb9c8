@@ -1,0 +1,59 @@
+.github/workflows/docs-ai-checks.yml
+  s_5ebee654ad00be::t_18a1243a202589 8
+AGENTS.md
+  s_5ebee654ad00be::t_a8f254a0e80976 107,246
+docs/agents/issue-tracker.md
+  s_5ebee654ad00be::t_7491322f493853 35
+docs/evals/README.md
+  s_5ebee654ad00be::t_26d9811a0beb67 12,31,62
+docs/evals/lib/configs.mjs
+  s_5ebee654ad00be::t_1c1789ee5e92c1 73,84,94,117
+docs/evals/lib/configs.test.mjs
+  s_5ebee654ad00be::t_0d293cf8ca169f 62,65,101
+docs/evals/lib/instructions.mjs
+  s_483d62c6242f9c::t_5e077fc8a87f59 15
+docs/evals/lib/search-cli.mjs
+  s_483d62c6242f9c::t_bd07a8d9d01c54 20
+docs/evals/lib/search.mjs
+  s_483d62c6242f9c::t_c663421b9f8288 45
+docs/package-lock.json
+  s_5ebee654ad00be::t_c85fde2726bbf3 13-18,324-326,333,345-347,359-361,376-378,389-391,2082-2084,2465-2467,3471-3473
+docs/package.json
+  s_5ebee654ad00be::t_279942ac305c37 21-26
+docs/src/modules/main/pages/use-with-ai.adoc
+  s_5ebee654ad00be::t_62224b0b23d363 44-45,48,54,57
+openspec/changes/ai-quickstart-mcp-skills/specs/ai-docs/agent-artifacts/spec.md
+  s_5ebee654ad00be::t_4254a4682efa89 1-67
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_5a1de559f23b6f 49
+skills/weave-quickstart/SKILL.md
+  s_5ebee654ad00be::t_195e621a7cf1d4 22
+skills/weave-quickstart/references/agents-block.md
+  s_5ebee654ad00be::t_4038c609c98405 14
+skills/weave-upgrade/SKILL.md
+  s_5ebee654ad00be::t_1923b366baee15 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9a2a2c3caefd9a71aee0d7a14cd289d0773bb9c8",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
