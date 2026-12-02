@@ -58,12 +58,12 @@ The full walkthrough, with stores, plugins and every node and action, is in the 
 
 - Documentation site: <https://inditextech.github.io/weavejs/latest/>
 - SDK overview and API reference: <https://inditextech.github.io/weavejs/latest/sdk/>
-- Quickstart (scaffold a full app): `npx create-weave-frontend-app`
+- Quickstart (a local canvas with your AI coding agent): <https://inditextech.github.io/weavejs/latest/main/quickstart/>
 - Source and issues: <https://github.com/InditexTech/weavejs>
 
 ## Using AI coding agents
 
-Your training data is likely older than the version you install. Point the agent at the documentation for your installed version rather than relying on memory; the site publishes Markdown pages and an agent index (see "Use Weave.js with AI" in the docs). Apps scaffolded with `create-weave-frontend-app` and `create-weave-backend-app` ship an `AGENTS.md` that already does this.
+Your training data is likely older than the version you install. Point the agent at the documentation for your installed version rather than relying on memory. The [`@inditextech/weave-mcp`](https://inditextech.github.io/weavejs/latest/main/weave-mcp/) server gives it the docs and your installed type signatures, and the site publishes Markdown pages and an agent index (see "Use Weave.js with AI" in the docs).
 
 ## Contributing
 

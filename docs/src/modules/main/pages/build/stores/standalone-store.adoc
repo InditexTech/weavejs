@@ -42,8 +42,11 @@ like any other store.
 [IMPORTANT]
 ====
 Destroying a Weave.js instance disconnects its store, and the store destroys its document. A
-destroyed store cannot be reused. React StrictMode runs effects twice in development, so create the
-store (and the renderer) inside the effect each time, instead of keeping one in module scope.
+destroyed store cannot be reused, so create the store (and the renderer) inside the effect each time,
+instead of keeping one in module scope.
+
+In React StrictMode, development builds unmount the canvas before Weave.js has started, and Weave.js 5.12
+logs an error from `destroy()`. The Quickstart does not use StrictMode.
 ====
 
 The browser needs only the `konva` and `yjs` packages that every Weave.js package depends on. The

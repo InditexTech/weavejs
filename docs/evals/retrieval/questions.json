@@ -169,7 +169,7 @@
   },
   {
     "id": "quickstart",
-    "question": "How do I scaffold a collaborative canvas app quickly?",
+    "question": "How do I get a Weave.js canvas running quickly with an AI agent?",
     "answers": [
       "main:quickstart.adoc"
     ]

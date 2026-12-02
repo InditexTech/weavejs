@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Instruction block the docs-on-disk and search configurations give the agent. It stands in
-// for the block the scaffolders generate, so the evals measure the same guidance.
+// for the block the quickstart skill writes, so the evals measure the same guidance.
 
 export const BEGIN = '<!-- BEGIN:weave-agent-rules -->'
 export const END = '<!-- END:weave-agent-rules -->'

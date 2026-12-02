@@ -1,9 +1,13 @@
 = Use Weave.js with AI
 :description: Give AI coding agents the Weave.js documentation that matches the version you installed
+:page-kind: guide
+:page-since: 5.13.0
 
 AI coding agents write Weave.js code from their training data, which is almost always older than the version you installed.
 Weave.js ships regularly, so an agent working from memory can suggest APIs that were removed, or miss tools and nodes that exist today.
 This page lists what Weave.js gives an agent so it reads the documentation for your version instead.
+
+To start a new project with an agent, follow the xref:main:quickstart.adoc[Quickstart].
 
 == The version rule
 
@@ -13,7 +17,23 @@ Always point the agent at the documentation for the version of `@inditextech/wea
 * Documentation is published after a version reaches npm, so a very recent release may not have its documentation yet. In that case use the latest stable version and read its xref:main:release-notes/index.adoc[release notes] for what changed.
 * Only versions built with this feature publish the `_agent` files described below. For older versions, only the HTML pages exist.
 
-== What is published
+== Three channels
+
+[cols="1,3"]
+|===
+| Channel | What it gives the agent
+
+| xref:main:weave-mcp.adoc[Weave.js MCP]
+| A local server with tools that search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. The best channel when your agent supports MCP.
+
+| Published Markdown
+| The documentation as Markdown pages, for any agent that can read a URL. See below.
+
+| Skills
+| Short procedures for tasks that go wrong often: setting up a new app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See below.
+|===
+
+== Published Markdown
 
 Every documented version publishes agent-ready files next to the HTML pages. The base URL is `https://inditextech.github.io/weavejs`.
 
@@ -39,44 +59,27 @@ Every documented version publishes agent-ready files next to the HTML pages. The
 
 Every file describes only its own version, and every URL inside it points to that same version.
 
-== Scaffolded apps
-
-Apps created with `create-weave-frontend-app` or `create-weave-backend-app` include an `AGENTS.md` and a `CLAUDE.md` that points to it.
-The `AGENTS.md` contains a block, delimited by `BEGIN:weave-agent-rules` and `END:weave-agent-rules` comments, that tells the agent:
-
-* which Weave.js version the project uses and to prefer the documentation over memory,
-* where the Markdown pages of that version are, with an index of them,
-* which APIs are deprecated,
-* which skill to load for which task.
-
-The scaffolder asks whether to generate these files, and you can decline.
-The block is regenerated between its markers only, so anything else you write in `AGENTS.md` is kept.
-
-== Existing projects
-
-For a project that was not scaffolded, add a short note to its `AGENTS.md` (or `CLAUDE.md`) with your installed version:
-
-[source,markdown]
-----
-## Weave.js
-
-This project uses @inditextech/weave-sdk <version>. Your training data about Weave.js
-is likely out of date. Before writing Weave.js code, read the matching documentation
-instead of relying on memory:
-
-- Agent index: https://inditextech.github.io/weavejs/_agent/index.md
-- Pages of this version: https://inditextech.github.io/weavejs/<version>/_agent/pages/
-- Deprecated APIs are marked in the manifest: https://inditextech.github.io/weavejs/<version>/_agent/manifest.json
-----
-
 == Skills
 
-The `@inditextech/weave-sdk` package ships short workflow skills under `skills/`, so they match the installed version.
-A skill describes a procedure and points to the documentation for the facts.
+The Weave.js skills live in the repository and are installed with the https://github.com/vercel-labs/skills[skills CLI], which needs Node.js `22.20.0` or later.
+Install them in your project, pinned to the release you use:
+
+[source,bash,subs="attributes+"]
+----
+ifeval::["{page-component-version}" == "prerelease"]
+npx skills add InditexTech/weavejs --skill 'weave-*'
+endif::[]
+ifeval::["{page-component-version}" != "prerelease"]
+npx skills add InditexTech/weavejs@{page-component-version} --skill 'weave-*'
+endif::[]
+----
 
 [cols="2,3"]
 |===
 | Skill | Use it to
+
+| `weave-quickstart`
+| Set up a new local Weave.js app.
 
 | `weave-custom-node`
 | Create a custom node.
@@ -91,5 +94,21 @@ A skill describes a procedure and points to the documentation for the facts.
 | Render and export a room on the server.
 |===
 
-Each skill is at `node_modules/@inditextech/weave-sdk/skills/<name>/SKILL.md`.
-The block in a scaffolded app's `AGENTS.md` lists them with the task each one applies to.
+Skills describe procedures and point to the documentation for facts. Name the skill in your prompt, because agents do not always pick one on their own.
+
+== Existing projects
+
+The `weave-quickstart` skill writes a short block in the project's `AGENTS.md` that tells every future session which version the project uses and where to read its documentation.
+For a project that already exists, add the same block yourself, with your installed version in place of `<version>`:
+
+[source,markdown]
+----
+## Weave.js
+
+This project uses Weave.js <version> (`@inditextech/weave-sdk`). What you remember about Weave.js is likely out of date.
+Before writing Weave.js code, read the documentation of this version instead of relying on memory:
+
+- Use the Weave.js MCP tools when they are available: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_notes`.
+- Otherwise read the pages of this version at https://inditextech.github.io/weavejs/<version>/_agent/pages/<module>/<page>.md
+- Do not use APIs marked deprecated.
+----

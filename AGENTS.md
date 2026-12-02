@@ -190,7 +190,7 @@ Page metadata for agents: pages can declare `:page-kind:` (`node`, `action`, `pl
 | main:build/stores/azure-web-pubsub-store.adoc (demo) | `docs/demos/src/demos/azure-web-pubsub-store/*`; behavior shown follows `code/packages/store-azure-web-pubsub/` | docs site only, not tied to a release |
 | main:build/stores/standalone-store.adoc (demo) | `docs/demos/src/demos/standalone-store/*`; behavior shown follows `code/packages/store-standalone/` | docs site only, not tied to a release |
 | main:build/stores/index.adoc (demo) | `docs/demos/src/demos/stores-index/*`; behavior shown follows `code/packages/store-websockets/`, `code/packages/store-azure-web-pubsub/`, `code/packages/store-standalone/` | docs site only, not tied to a release |
-| main:quickstart.adoc (demo) | `docs/demos/src/demos/quickstart-app/*`; the showcase app scaffolded by `create-weave-frontend-app` | docs site only, not tied to a release |
+| main:quickstart.adoc (demo) | `docs/demos/src/demos/quickstart-app/*`; the showcase app scaffolded by `create-weave-frontend-app` | docs site only, not tied to a release. No longer shown on the Quickstart (it shows the old two-user room flow); kept until #1316 decides its fate |
 | main:manual-installation/frontend/enter-room-page.adoc (demo) | `docs/demos/src/demos/enter-room-page/*`; the Enter Room page of the manual installation | docs site only, not tied to a release |
 | main:manual-installation/frontend/room-page.adoc (demo) | `docs/demos/src/demos/room-page/*`; the Room page of the manual installation | docs site only, not tied to a release |
 | main:build/actions/move-tool.adoc (demo) | `docs/demos/src/demos/move-tool/*`; behavior shown follows `code/packages/sdk/src/actions/move-tool/move-tool.ts` | docs site only, not tied to a release |
@@ -243,7 +243,8 @@ Page metadata for agents: pages can declare `:page-kind:` (`node`, `action`, `pl
 | main:build/actions/index.adoc (what each action needs registered), main:build/actions/brush-tool.adoc and stroke-eraser-tool.adoc (dependencies) | `code/packages/sdk/src/actions/*/` (the `getNodeHandler` and `getPlugin` calls of each action) | unreleased (5.13.0) |
 | main:build/stores/standalone-store.adoc and main:build/stores/index.adoc (browser use, choosing a store), store-standalone setup and API pages | `code/packages/store-standalone/src/{store-standalone,index.client,types}.ts` | unreleased (5.13.0) |
 | main:weave-mcp.adoc | `code/packages/weave-mcp/src/*`, `code/packages/weave-mcp/README.md` | unreleased (5.13.0) |
-| main:use-with-ai.adoc | `docs/extensions/agent-artifacts/*`, `code/packages/create-frontend-app/src/create-app.ts`, `code/packages/create-backend-app/src/create-app.ts`, `code/packages/sdk/skills/*` | unreleased (5.13.0) |
+| main:use-with-ai.adoc | `docs/extensions/agent-artifacts/*`, `code/packages/weave-mcp/src/*`, `skills/*` | unreleased (5.13.0) |
+| main:quickstart.adoc (AI quickstart) | `docs/src/modules/main/examples/quickstart/*`, `skills/weave-quickstart/*`, `.github/scripts/check-quickstart.mjs` | unreleased (5.13.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |
