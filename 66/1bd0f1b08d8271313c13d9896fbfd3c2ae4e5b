@@ -1,0 +1,21 @@
+.github/workflows/code-npm_node-publish-release-and-snapshot.yml
+  s_21064194bc9145::t_d522d05a07d5e5 268-270,272-288,290,311,604-606,608-624,626
+.github/workflows/docs/code-npm_node-publish-release-and-snapshot.md
+  s_21064194bc9145::t_7ebc6c17459083 23-26,51,74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "661bd0f1b08d8271313c13d9896fbfd3c2ae4e5b",
+  "prompts": {},
+  "sessions": {
+    "s_21064194bc9145": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc89e9ef0ffeo036asw3IDACfH",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
