@@ -52,3 +52,13 @@ Caveats: 10 tasks, 3 to 5 repeats, one agent CLI. `brush-instrument` is the hard
 - Upstream: InditexTech/docouture#319 (multi-version `llms.txt`, fence language) and InditexTech/docouture#321 (publish the artifacts format, expose `html-to-markdown`).
 - Check the `brush-instrument` docs page for an unclear `setInstrument` example.
 - Add a retrieval question for `which-store` and the text-v2 release question that miss.
+
+## Update: the MCP is built by product decision
+
+The outcome above stands for the evidence it covers, but `@inditextech/weave-mcp` is built anyway, as a product decision: the AI-assisted Quickstart (issue #1320) wants one local server that gives any agent the docs of the installed version and exact signatures from its types. It is a local stdio server, tools only, with no hosting or telemetry. The decision rule is not the reason, so this is an override, not a reversal.
+
+The effect of the MCP is measured with the `mcp`, `skills` and `mcp-skills` configurations on the same tasks (now fourteen, including the from-scratch Quickstart and one task per workflow skill). Pass rate, tokens and cost with and without the MCP go in the table below once the runs exist; one Haiku pilot (`mcp-skills` on `custom-node`, 1 run) passed and used both the skill and the MCP tools, which is not a measurement.
+
+| Configuration | Model | Runs | Pass rate | Mean tokens | Mean cost |
+| --- | --- | --- | --- | --- | --- |
+| pending | | | | | |
