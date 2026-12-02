@@ -92,29 +92,29 @@ import { WeaveDragAndDropManager } from './managers/drag-and-drop';
  * @see https://inditextech.github.io/weavejs/latest/sdk/api-reference/weave/
  */
 export class Weave {
-  private id: string;
-  private emitter: Emittery;
+  private readonly id: string;
+  private readonly emitter: Emittery;
   private readonly hooks: Hookable;
-  private config: WeaveConfig;
-  private logger: WeaveLogger;
-  private moduleLogger: Logger;
-  private renderer: WeaveRenderer;
+  private readonly config: WeaveConfig;
+  private readonly logger: WeaveLogger;
+  private readonly moduleLogger: Logger;
+  private readonly renderer: WeaveRenderer;
   private initialized: boolean = false;
 
   private status: WeaveStatus = WEAVE_INSTANCE_STATUS.IDLE;
-  private setupManager: WeaveSetupManager;
-  private registerManager: WeaveRegisterManager;
-  private stateManager: WeaveStateManager;
-  private storeManager: WeaveStoreManager;
-  private stageManager: WeaveStageManager;
-  private groupsManager: WeaveGroupsManager;
-  private targetingManager: WeaveTargetingManager;
-  private cloningManager: WeaveCloningManager;
-  private fontsManager: WeaveFontsManager;
-  private zIndexManager: WeaveZIndexManager;
-  private pluginsManager: WeavePluginsManager;
-  private actionsManager: WeaveActionsManager;
-  private exportManager: WeaveExportManager;
+  private readonly setupManager: WeaveSetupManager;
+  private readonly registerManager: WeaveRegisterManager;
+  private readonly stateManager: WeaveStateManager;
+  private readonly storeManager: WeaveStoreManager;
+  private readonly stageManager: WeaveStageManager;
+  private readonly groupsManager: WeaveGroupsManager;
+  private readonly targetingManager: WeaveTargetingManager;
+  private readonly cloningManager: WeaveCloningManager;
+  private readonly fontsManager: WeaveFontsManager;
+  private readonly zIndexManager: WeaveZIndexManager;
+  private readonly pluginsManager: WeavePluginsManager;
+  private readonly actionsManager: WeaveActionsManager;
+  private readonly exportManager: WeaveExportManager;
   private readonly usersManager: WeaveUsersManager;
   private readonly mutexManager: WeaveMutexManager;
   private readonly asyncManager: WeaveAsyncManager;

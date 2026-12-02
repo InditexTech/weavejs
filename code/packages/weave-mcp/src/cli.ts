@@ -20,22 +20,25 @@ Usage: weave-mcp [options]
   --help, -h              Print this help
 `;
 
+const VALUE_FLAGS: Record<string, 'projectDir' | 'weaveVersion' | 'docsUrl' | 'cacheDir'> = {
+  '--project': 'projectDir',
+  '--weave-version': 'weaveVersion',
+  '--docs-url': 'docsUrl',
+  '--cache-dir': 'cacheDir',
+};
+
 function parse(argv: string[]): ServerOptions | 'help' | 'version' {
   const options: ServerOptions = {};
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
-    const value = (): string => {
-      const next = argv[(i += 1)];
-      if (next === undefined) throw new Error(`${flag} needs a value`);
-      return next;
-    };
     if (flag === '--help' || flag === '-h') return 'help';
     if (flag === '--version' || flag === '-v') return 'version';
-    else if (flag === '--project') options.projectDir = value();
-    else if (flag === '--weave-version') options.weaveVersion = value();
-    else if (flag === '--docs-url') options.docsUrl = value();
-    else if (flag === '--cache-dir') options.cacheDir = value();
-    else throw new Error(`Unknown option ${flag}`);
+    const key = VALUE_FLAGS[flag];
+    if (!key) throw new Error(`Unknown option ${flag}`);
+    i += 1;
+    const value = argv[i];
+    if (value === undefined) throw new Error(`${flag} needs a value`);
+    options[key] = value;
   }
   return options;
 }

@@ -21,23 +21,30 @@ function packageRank(name: string): number {
   return index === -1 ? PACKAGE_ORDER.length : index;
 }
 
+type DeclarationFile = { source: string; file: string; rank: number };
+
+/** The `.d.ts` files of the Weave.js packages of one `node_modules/@inditextech` folder. */
+function filesOfScope(scope: string, seen: Set<string>): DeclarationFile[] {
+  const files: DeclarationFile[] = [];
+  for (const name of readdirSync(scope)) {
+    if (!name.startsWith('weave-') || seen.has(name)) continue;
+    seen.add(name);
+    const dist = join(scope, name, 'dist');
+    if (!existsSync(dist)) continue;
+    for (const entry of readdirSync(dist).filter((candidate) => candidate.endsWith('.d.ts'))) {
+      files.push({ source: `@inditextech/${name}/dist/${entry}`, file: join(dist, entry), rank: packageRank(name) });
+    }
+  }
+  return files;
+}
+
 function declarationFiles(projectDir: string): { source: string; file: string }[] {
-  const files: { source: string; file: string; rank: number }[] = [];
+  const files: DeclarationFile[] = [];
   const seen = new Set<string>();
   let dir = resolve(projectDir);
   for (;;) {
     const scope = join(dir, 'node_modules', '@inditextech');
-    if (existsSync(scope)) {
-      for (const name of readdirSync(scope)) {
-        if (!name.startsWith('weave-') || seen.has(name)) continue;
-        seen.add(name);
-        const dist = join(scope, name, 'dist');
-        if (!existsSync(dist)) continue;
-        for (const entry of readdirSync(dist)) {
-          if (entry.endsWith('.d.ts')) files.push({ source: `@inditextech/${name}/dist/${entry}`, file: join(dist, entry), rank: packageRank(name) });
-        }
-      }
-    }
+    if (existsSync(scope)) files.push(...filesOfScope(scope, seen));
     const parent = dirname(dir);
     if (parent === dir) break;
     dir = parent;
@@ -68,7 +75,7 @@ function declarationEnd(text: string, start: number, keyword: string): number {
 }
 
 function escapeRegExp(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 /**
@@ -77,7 +84,7 @@ function escapeRegExp(text: string): string {
  */
 export function findDeclaration(projectDir: string, name: string): Declaration | undefined {
   if (!/^[A-Za-z_$][\w$]*$/.test(name)) return undefined;
-  const pattern = new RegExp(`^(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(class|interface|type|enum|const|function)\\s+${escapeRegExp(name)}\\b`, 'm');
+  const pattern = new RegExp(String.raw`^(?:export\s+)?(?:declare\s+)?(?:abstract\s+)?(class|interface|type|enum|const|function)\s+${escapeRegExp(name)}\b`, 'm');
   for (const { source, file } of declarationFiles(projectDir)) {
     if (statSync(file).size > MAX_FILE_BYTES) continue;
     const text = readFileSync(file, 'utf8');

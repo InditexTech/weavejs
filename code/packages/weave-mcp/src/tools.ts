@@ -5,10 +5,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { detectProjectVersion, resolveVersion, type Resolution } from './resolve';
-import { buildIndex, search, type SearchIndex } from './search';
+import { buildIndex, search, type SearchHit, type SearchIndex } from './search';
 import type { Artifacts } from './source';
 import { findDeclaration } from './symbols';
-import type { Manifest } from './types';
+import type { Manifest, ManifestPage, VersionEntry } from './types';
 
 export type ToolContext = {
   artifacts: Artifacts;
@@ -35,6 +35,29 @@ function header(resolution: Resolution): string {
   const lines = [`Weave.js documentation ${resolution.served}${resolution.fallback ? ' (fallback)' : ''}`];
   if (resolution.notice) lines.push(resolution.notice);
   return lines.join('\n');
+}
+
+function searchLine(hit: SearchHit, position: number): string {
+  const section = hit.section ? ` > ${hit.section}` : '';
+  return `${position + 1}. ${hit.title}${section}  [${hit.page}]\n   ${hit.url}\n   ${hit.snippet}`;
+}
+
+function documentedLine(page: ManifestPage): string {
+  const deprecated = page.deprecated ? ' (deprecated)' : '';
+  const since = page.since ? `, since ${page.since}` : '';
+  return `- ${page.title} [${page.id}]${deprecated}${since}`;
+}
+
+function versionLine(entry: VersionEntry): string {
+  const latest = entry.latest ? ' (latest stable)' : '';
+  const prerelease = entry.prerelease ? ' (prerelease)' : '';
+  return `- ${entry.version}${latest}${prerelease}`;
+}
+
+function originOf(source: Resolution['source']): string {
+  if (source === 'own') return 'no Weave.js installed here, using the version of this server';
+  const where = source === 'lockfile' ? 'lockfile' : 'installed packages';
+  return `from the project's ${where}`;
 }
 
 function semver(version: string): number[] | undefined {
@@ -102,7 +125,7 @@ export function registerTools(server: McpServer, context: ToolContext): void {
         const { resolution, index } = await load();
         const hits = search(await index(), query, limit ?? 5);
         if (!hits.length) return text(`${header(resolution)}\n\nNo page matches "${query}". Try other words, or list pages with list_versions and get_page.`);
-        const lines = hits.map((hit, i) => `${i + 1}. ${hit.title}${hit.section ? ` > ${hit.section}` : ''}  [${hit.page}]\n   ${hit.url}\n   ${hit.snippet}`);
+        const lines = hits.map(searchLine);
         return text(`${header(resolution)}\n\n${lines.join('\n\n')}\n\nRead a page with get_page using the id in brackets.`);
       } catch (error) {
         return failure(error);
@@ -158,7 +181,7 @@ export function registerTools(server: McpServer, context: ToolContext): void {
           parts.push('Not found in the installed types (no Weave.js package is installed in this project, or it does not export this name). Documentation only:');
         }
         if (pages.length) {
-          parts.push(`Documented in:\n${pages.map((page) => `- ${page.title} [${page.id}]${page.deprecated ? ' (deprecated)' : ''}${page.since ? `, since ${page.since}` : ''}`).join('\n')}`);
+          parts.push(`Documented in:\n${pages.map(documentedLine).join('\n')}`);
         }
         return text(parts.join('\n\n'));
       } catch (error) {
@@ -181,7 +204,10 @@ export function registerTools(server: McpServer, context: ToolContext): void {
         const idByUrl = new Map(manifest.pages.map((page) => [page.url.replace(/\/$/, ''), page.id]));
         const replacement = (url: string): string => idByUrl.get(url.replace(/\/$/, '')) ?? url;
         if (!deprecated.length) return text(`${header(resolution)}\n\nNothing is deprecated in this version.`);
-        const lines = deprecated.map((page) => `- ${page.title} [${page.id}] ${page.replacedBy ? `-> use ${replacement(page.replacedBy)}` : '-> no replacement named'}`);
+        const lines = deprecated.map((page) => {
+          const advice = page.replacedBy ? `-> use ${replacement(page.replacedBy)}` : '-> no replacement named';
+          return `- ${page.title} [${page.id}] ${advice}`;
+        });
         return text(`${header(resolution)}\n\nDeprecated, do not use in new code:\n${lines.join('\n')}`);
       } catch (error) {
         return failure(error);
@@ -214,8 +240,9 @@ export function registerTools(server: McpServer, context: ToolContext): void {
         const sections: string[] = [];
         let size = 0;
         const omitted: string[] = [];
-        for (const { page } of notes) {
-          const markdown = await context.artifacts.page(latest, page.id);
+        const pages = await Promise.all(notes.map(({ page }) => context.artifacts.page(latest, page.id)));
+        for (const [position, markdown] of pages.entries()) {
+          const { page } = notes[position];
           if (markdown === undefined) continue;
           if (size + markdown.length > MAX_RELEASE_NOTES_CHARS && sections.length) {
             omitted.push(page.id);
@@ -243,8 +270,8 @@ export function registerTools(server: McpServer, context: ToolContext): void {
       try {
         const { resolution } = await load();
         const versions = await context.artifacts.versions();
-        const lines = (versions?.versions ?? []).map((entry) => `- ${entry.version}${entry.latest ? ' (latest stable)' : ''}${entry.prerelease ? ' (prerelease)' : ''}`);
-        const origin = resolution.source === 'own' ? 'no Weave.js installed here, using the version of this server' : `from the project's ${resolution.source === 'lockfile' ? 'lockfile' : 'installed packages'}`;
+        const lines = (versions?.versions ?? []).map(versionLine);
+        const origin = originOf(resolution.source);
         return text(`${header(resolution)}\n\nProject version: ${resolution.requested} (${origin})\nServed: ${resolution.served}\n\nPublished versions:\n${lines.join('\n')}`);
       } catch (error) {
         return failure(error);

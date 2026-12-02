@@ -50,7 +50,31 @@ function docText(node) {
 
 /** True when a token of the comment starts with the docs link, so a link that merely mentions it does not count. */
 export function linksToDocs(text) {
-  return text.split(/[\s({<\[]+/).some((token) => token.startsWith(DOCS_LINK));
+  return text.split(/[\s({<[]+/).some((token) => token.startsWith(DOCS_LINK));
+}
+
+const DOCUMENTED_KINDS = [ts.isMethodDeclaration, ts.isPropertyDeclaration, ts.isGetAccessor, ts.isSetAccessor, ts.isConstructorDeclaration];
+
+function memberKey(member) {
+  if (ts.isConstructorDeclaration(member)) return 'constructor';
+  const prefix = hasModifier(member, ts.SyntaxKind.StaticKeyword) ? 'static ' : '';
+  return `${prefix}${member.name.getText()}`;
+}
+
+/**
+ * Accessor pairs and overloads share one doc comment: a name is documented
+ * when any of its declarations carries one.
+ */
+function collectDocumented(node) {
+  const documented = new Map();
+  for (const member of node.members) {
+    if (!isPublic(member) || !DOCUMENTED_KINDS.some((is) => is(member))) continue;
+    const key = memberKey(member);
+    const entry = documented.get(key) ?? { label: memberLabel(member), ok: false };
+    if (docText(member).length > 0) entry.ok = true;
+    documented.set(key, entry);
+  }
+  return documented;
 }
 
 /** Returns problems found in `source` for the class called `className`. */
@@ -67,27 +91,7 @@ export function checkClass(source, className, fileName = 'file.ts') {
       problems.push(`${className}: class doc comment must link to ${DOCS_LINK}...`);
     }
 
-    // Accessor pairs and overloads share one doc comment: a name is documented
-    // when any of its declarations carries one.
-    const documented = new Map();
-    for (const member of node.members) {
-      if (!isPublic(member)) continue;
-      if (
-        !ts.isMethodDeclaration(member) &&
-        !ts.isPropertyDeclaration(member) &&
-        !ts.isGetAccessor(member) &&
-        !ts.isSetAccessor(member) &&
-        !ts.isConstructorDeclaration(member)
-      ) {
-        continue;
-      }
-      const key = ts.isConstructorDeclaration(member)
-        ? 'constructor'
-        : `${hasModifier(member, ts.SyntaxKind.StaticKeyword) ? 'static ' : ''}${member.name.getText()}`;
-      const entry = documented.get(key) ?? { label: memberLabel(member), ok: false };
-      if (docText(member).length > 0) entry.ok = true;
-      documented.set(key, entry);
-    }
+    const documented = collectDocumented(node);
     for (const { label, ok } of documented.values()) {
       if (!ok) problems.push(`${className}.${label}: missing doc comment`);
     }

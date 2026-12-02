@@ -18,10 +18,7 @@ export function tokenize(text: string): string[] {
   for (const word of text.split(/[^A-Za-z0-9]+/)) {
     if (!word) continue;
     const whole = word.toLowerCase();
-    const parts = word
-      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-      .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
-      .split(' ');
+    const parts = word.split(/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/);
     const all = parts.length > 1 ? [whole, ...parts.map((part) => part.toLowerCase())] : [whole];
     for (const token of all) {
       if (STOPWORDS.has(token) || token.length < 2) continue;

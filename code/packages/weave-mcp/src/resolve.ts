@@ -7,6 +7,7 @@ import { dirname, join, resolve as resolvePath } from 'node:path';
 import type { VersionsFile } from './types';
 
 const SDK = '@inditextech/weave-sdk';
+const SDK_PATTERN = SDK.replace('/', String.raw`\/`);
 
 export type DetectedVersion = {
   version: string;
@@ -37,12 +38,12 @@ function lockfileVersion(dir: string): string | undefined {
   }
   const pnpmLock = join(dir, 'pnpm-lock.yaml');
   if (existsSync(pnpmLock)) {
-    const match = new RegExp(`${SDK.replace('/', '\\/')}(?:@|\\s*:\\s*\\n\\s*specifier:[^\\n]*\\n\\s*version:\\s*)([0-9][0-9A-Za-z.+-]*)`).exec(readFileSync(pnpmLock, 'utf8'));
+    const match = new RegExp(String.raw`${SDK_PATTERN}(?:@|\s*:\s*\n\s*specifier:[^\n]*\n\s*version:\s*)([0-9][0-9A-Za-z.+-]*)`).exec(readFileSync(pnpmLock, 'utf8'));
     if (match) return match[1];
   }
   const yarnLock = join(dir, 'yarn.lock');
   if (existsSync(yarnLock)) {
-    const match = new RegExp(`"?${SDK.replace('/', '\\/')}@[^\\n]*:\\n\\s+version:?\\s+"?([0-9][0-9A-Za-z.+-]*)"?`).exec(readFileSync(yarnLock, 'utf8'));
+    const match = new RegExp(String.raw`"?${SDK_PATTERN}@[^\n]*:\n\s+version:?\s+"?([0-9][0-9A-Za-z.+-]*)"?`).exec(readFileSync(yarnLock, 'utf8'));
     if (match) return match[1];
   }
   return undefined;
