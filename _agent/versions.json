@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "components": {
+    "ROOT": {
+      "title": "Weave.js",
+      "latest": "5.13.0",
+      "versions": [
+        {
+          "version": "prerelease",
+          "prerelease": true,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/prerelease/",
+          "llms": "https://inditextech.github.io/weavejs/prerelease/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/prerelease/_agent/manifest.json"
+        },
+        {
+          "version": "5.13.0",
+          "prerelease": false,
+          "latest": true,
+          "url": "https://inditextech.github.io/weavejs/5.13.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.13.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.13.0/_agent/manifest.json",
+          "alias": "https://inditextech.github.io/weavejs/latest/"
+        },
+        {
+          "version": "5.12.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.12.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.12.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.12.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.11.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.11.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.11.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.11.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.10.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.10.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.10.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.10.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.9.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.9.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.9.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.9.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.8.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.8.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.8.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.8.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.7.1",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.7.1/",
+          "llms": "https://inditextech.github.io/weavejs/5.7.1/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.7.1/_agent/manifest.json"
+        },
+        {
+          "version": "5.7.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.7.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.7.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.7.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.6.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.6.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.6.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.6.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.4.2",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.4.2/",
+          "llms": "https://inditextech.github.io/weavejs/5.4.2/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.4.2/_agent/manifest.json"
+        },
+        {
+          "version": "5.4.1",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.4.1/",
+          "llms": "https://inditextech.github.io/weavejs/5.4.1/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.4.1/_agent/manifest.json"
+        },
+        {
+          "version": "5.4.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.4.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.4.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.4.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.3.0",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.3.0/",
+          "llms": "https://inditextech.github.io/weavejs/5.3.0/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.3.0/_agent/manifest.json"
+        },
+        {
+          "version": "5.2.2",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.2.2/",
+          "llms": "https://inditextech.github.io/weavejs/5.2.2/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.2.2/_agent/manifest.json"
+        },
+        {
+          "version": "5.2.1",
+          "prerelease": false,
+          "latest": false,
+          "url": "https://inditextech.github.io/weavejs/5.2.1/",
+          "llms": "https://inditextech.github.io/weavejs/5.2.1/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.2.1/_agent/manifest.json"
+        }
+      ]
+    }
+  }
+}
