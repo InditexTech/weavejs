@@ -20,7 +20,7 @@ const page = (id: string, title: string, extra: Record<string, unknown> = {}): R
   id,
   title,
   module: id.split(':')[0],
-  kind: 'guide',
+  kind: null,
   url: `https://example.test/${id}`,
   markdown: `https://example.test/_agent/${id}`,
   ...extra,
@@ -32,24 +32,25 @@ export type FixtureSite = { dir: string; fetcher: Fetcher; calls: string[] };
 export function makeSite(): FixtureSite {
   const dir = tempDir('site');
   const versions = [
-    { component: 'ROOT', version: '5.12.0', prerelease: false, latest: true, url: 'x', manifest: 'x' },
-    { component: 'ROOT', version: '5.11.0', prerelease: false, latest: false, url: 'x', manifest: 'x' },
-    { component: 'ROOT', version: 'prerelease', prerelease: true, latest: false, url: 'x', manifest: 'x' },
+    { version: '5.12.0', prerelease: false, latest: true, url: 'x', manifest: 'x' },
+    { version: '5.11.0', prerelease: false, latest: false, url: 'x', manifest: 'x' },
+    { version: 'prerelease', prerelease: true, latest: false, url: 'x', manifest: 'x' },
   ];
-  write(dir, '_agent/versions.json', JSON.stringify({ schema: 1, versions }));
+  write(dir, '_agent/versions.json', JSON.stringify({ schemaVersion: 1, components: { ROOT: { title: 'Weave.js', latest: '5.12.0', versions } } }));
   for (const version of ['5.12.0', '5.11.0']) {
     const pages = [
-      page('main:build/nodes/sticky-note.adoc', 'Sticky Note', { kind: 'node', symbols: ['WeaveStickyNoteNode'], since: '5.9.0' }),
-      page('main:build/actions/rectangle-tool.adoc', 'Rectangle Tool', { kind: 'action', symbols: ['WeaveRectangleToolAction'] }),
-      page('main:build/actions/pen-tool.adoc', 'Pen Tool (deprecated)', { kind: 'action', deprecated: true, replacedBy: 'main:build/actions/brush-tool.adoc' }),
-      page('main:build/actions/line-tool.adoc', 'Line Tool (deprecated)', { kind: 'action', deprecated: true }),
-      page('main:release-notes/5.9.0.adoc', 'v5.9.0', { kind: 'release-notes' }),
-      page('main:release-notes/5.11.0.adoc', 'v5.11.0', { kind: 'release-notes' }),
-      page('main:release-notes/5.12.0.adoc', 'v5.12.0', { kind: 'release-notes' }),
+      page('main:build/nodes/sticky-note.adoc', 'Sticky Note', { symbols: ['WeaveStickyNoteNode'], since: '5.9.0' }),
+      page('main:build/actions/rectangle-tool.adoc', 'Rectangle Tool', { symbols: ['WeaveRectangleToolAction'] }),
+      page('main:build/actions/brush-tool.adoc', 'Brush Tool'),
+      page('main:build/actions/pen-tool.adoc', 'Pen Tool (deprecated)', { deprecated: true, replacedBy: 'https://example.test/main:build/actions/brush-tool.adoc' }),
+      page('main:build/actions/line-tool.adoc', 'Line Tool (deprecated)', { deprecated: true }),
+      page('main:release-notes/5.9.0.adoc', 'v5.9.0'),
+      page('main:release-notes/5.11.0.adoc', 'v5.11.0'),
+      page('main:release-notes/5.12.0.adoc', 'v5.12.0'),
     ];
-    write(dir, `${version}/_agent/manifest.json`, JSON.stringify({ schema: 1, version, prerelease: false, latest: version === '5.12.0', pages }));
+    write(dir, `${version}/_agent/manifest.json`, JSON.stringify({ schemaVersion: 1, component: 'ROOT', version, prerelease: false, pages }));
     const chunk = (pageId: string, title: string, section: string, content: string): string =>
-      JSON.stringify({ id: `${pageId}#x`, page: pageId, title, section, hierarchy: ['Framework'], module: 'main', kind: 'guide', url: `https://example.test/${pageId}#x`, content });
+      JSON.stringify({ id: `${pageId}#x`, page: pageId, title, heading: section, hierarchy: ['Framework'], module: 'main', kind: null, url: `https://example.test/${pageId}#x`, content });
     write(
       dir,
       `${version}/_agent/chunks.jsonl`,

@@ -31,7 +31,7 @@ describe.skipIf(!built)('against a real local docs build', () => {
     const artifacts = new Artifacts({ baseUrl: 'https://docs.test', fetcher });
     expect((await artifacts.versions())?.versions.some((entry) => entry.version === 'prerelease')).toBe(true);
     const manifest = await artifacts.manifest('prerelease');
-    expect(manifest?.schema).toBe(1);
+    expect(manifest?.schemaVersion).toBe(1);
     expect(manifest?.pages.length).toBeGreaterThan(200);
     expect((await artifacts.chunks('prerelease'))?.length).toBeGreaterThan(1000);
     const page = await artifacts.page('prerelease', 'main:build/nodes/sticky-note.adoc');

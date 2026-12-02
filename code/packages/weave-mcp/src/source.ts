@@ -5,7 +5,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import type { Chunk, Manifest, VersionsFile } from './types';
+import type { Chunk, Manifest, VersionEntry, VersionsFile } from './types';
 
 /** Returns the body of a URL, or `undefined` when it does not exist (404). Throws on other failures. */
 export type Fetcher = (url: string) => Promise<string | undefined>;
@@ -13,6 +13,26 @@ export type Fetcher = (url: string) => Promise<string | undefined>;
 export const DEFAULT_DOCS_URL: string = 'https://inditextech.github.io/weavejs';
 
 const HOUR_MS = 60 * 60 * 1000;
+const SUPPORTED_SCHEMA = 1;
+
+type PublishedVersions = {
+  schemaVersion: number;
+  components: Record<string, { latest?: string; versions: VersionEntry[] }>;
+};
+
+function checkSchema(file: string, schemaVersion: number | undefined): void {
+  if (schemaVersion !== SUPPORTED_SCHEMA) {
+    throw new Error(`The published ${file} has schema ${schemaVersion ?? 'unknown'}, this server reads schema ${SUPPORTED_SCHEMA}. Update @inditextech/weave-mcp.`);
+  }
+}
+
+/** The published file lists every component; Weave.js documents one, `ROOT`. */
+export function normalizeVersions(raw: PublishedVersions): VersionsFile {
+  checkSchema('versions.json', raw.schemaVersion);
+  const names = Object.keys(raw.components ?? {});
+  const name = names.includes('ROOT') ? 'ROOT' : names[0];
+  return { versions: name ? (raw.components[name]?.versions ?? []) : [] };
+}
 
 export function httpFetcher(): Fetcher {
   return async (url: string): Promise<string | undefined> => {
@@ -56,12 +76,15 @@ export class Artifacts {
 
   async versions(): Promise<VersionsFile | undefined> {
     const text = await this.read('_agent/versions.json', true);
-    return text ? (JSON.parse(text) as VersionsFile) : undefined;
+    return text ? normalizeVersions(JSON.parse(text) as PublishedVersions) : undefined;
   }
 
   async manifest(version: string): Promise<Manifest | undefined> {
     const text = await this.read(`${version}/_agent/manifest.json`, version === 'prerelease');
-    return text ? (JSON.parse(text) as Manifest) : undefined;
+    if (!text) return undefined;
+    const manifest = JSON.parse(text) as Manifest;
+    checkSchema('manifest.json', manifest.schemaVersion);
+    return manifest;
   }
 
   async chunks(version: string): Promise<Chunk[] | undefined> {
@@ -70,7 +93,10 @@ export class Artifacts {
     return text
       .split('\n')
       .filter(Boolean)
-      .map((line) => JSON.parse(line) as Chunk);
+      .map((line) => {
+        const { heading, ...chunk } = JSON.parse(line) as Chunk & { heading?: string | null };
+        return { ...chunk, section: heading ?? undefined } as Chunk;
+      });
   }
 
   /** Markdown of a page, by manifest id (`module:path/to/page.adoc`). */

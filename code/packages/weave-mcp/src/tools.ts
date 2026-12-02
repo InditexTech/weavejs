@@ -178,8 +178,10 @@ export function registerTools(server: McpServer, context: ToolContext): void {
       try {
         const { resolution, manifest } = await load();
         const deprecated = manifest.pages.filter((page) => page.deprecated);
+        const idByUrl = new Map(manifest.pages.map((page) => [page.url.replace(/\/$/, ''), page.id]));
+        const replacement = (url: string): string => idByUrl.get(url.replace(/\/$/, '')) ?? url;
         if (!deprecated.length) return text(`${header(resolution)}\n\nNothing is deprecated in this version.`);
-        const lines = deprecated.map((page) => `- ${page.title} [${page.id}] ${page.replacedBy ? `-> use ${page.replacedBy}` : '-> no replacement named'}`);
+        const lines = deprecated.map((page) => `- ${page.title} [${page.id}] ${page.replacedBy ? `-> use ${replacement(page.replacedBy)}` : '-> no replacement named'}`);
         return text(`${header(resolution)}\n\nDeprecated, do not use in new code:\n${lines.join('\n')}`);
       } catch (error) {
         return failure(error);

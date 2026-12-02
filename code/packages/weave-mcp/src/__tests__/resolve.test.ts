@@ -9,11 +9,10 @@ import type { VersionsFile } from '../types';
 import { tempDir, write } from './fixture';
 
 const versions: VersionsFile = {
-  schema: 1,
   versions: [
-    { component: 'ROOT', version: '5.12.0', prerelease: false, latest: true, url: '', manifest: '' },
-    { component: 'ROOT', version: '5.11.0', prerelease: false, latest: false, url: '', manifest: '' },
-    { component: 'ROOT', version: 'prerelease', prerelease: true, latest: false, url: '', manifest: '' },
+    { version: '5.12.0', prerelease: false, latest: true, url: '', manifest: '' },
+    { version: '5.11.0', prerelease: false, latest: false, url: '', manifest: '' },
+    { version: 'prerelease', prerelease: true, latest: false, url: '', manifest: '' },
   ],
 };
 

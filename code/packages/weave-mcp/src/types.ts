@@ -7,35 +7,36 @@ export type ManifestPage = {
   id: string;
   title: string;
   module: string;
-  kind: string;
+  kind?: string | null;
   url: string;
   markdown: string;
   description?: string;
-  since?: string;
+  since?: string | null;
   deprecated?: boolean;
-  replacedBy?: string;
+  /** URL of the replacing page, as published. */
+  replacedBy?: string | null;
   symbols?: string[];
 };
 
 export type Manifest = {
-  schema: number;
+  schemaVersion: number;
+  component?: string;
   version: string;
   prerelease: boolean;
-  latest: boolean;
   pages: ManifestPage[];
 };
 
 export type VersionEntry = {
-  component: string;
   version: string;
   prerelease: boolean;
   latest: boolean;
   url: string;
   manifest: string;
+  llms?: string;
 };
 
+/** The versions of the documented component, normalized from the published `versions.json`. */
 export type VersionsFile = {
-  schema: number;
   versions: VersionEntry[];
 };
 
@@ -44,10 +45,11 @@ export type Chunk = {
   id: string;
   page: string;
   title: string;
+  /** Heading of the section, from the published `heading`. */
   section?: string;
   hierarchy: string[];
   module: string;
-  kind: string;
+  kind?: string | null;
   url: string;
   content: string;
 };

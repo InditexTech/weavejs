@@ -11,9 +11,21 @@ describe('Artifacts', () => {
     const { fetcher } = makeSite();
     const artifacts = new Artifacts({ baseUrl: DOCS_URL, fetcher });
     expect((await artifacts.versions())?.versions.map((entry) => entry.version)).toEqual(['5.12.0', '5.11.0', 'prerelease']);
-    expect((await artifacts.manifest('5.12.0'))?.pages.length).toBe(7);
+    expect((await artifacts.manifest('5.12.0'))?.pages.length).toBe(8);
     expect((await artifacts.chunks('5.12.0'))?.length).toBe(2);
     expect(await artifacts.page('5.12.0', 'main:build/nodes/sticky-note.adoc')).toContain('Sticky notes for 5.12.0');
+  });
+
+  it('maps a published chunk heading to the section and keeps the manifest page URLs', async () => {
+    const { fetcher } = makeSite();
+    const artifacts = new Artifacts({ baseUrl: DOCS_URL, fetcher });
+    expect((await artifacts.chunks('5.12.0'))?.[0].section).toBe('Overview');
+  });
+
+  it('refuses a schema it does not know, with an upgrade hint', async () => {
+    const fetcher = async (url: string): Promise<string | undefined> =>
+      url.endsWith('_agent/versions.json') ? JSON.stringify({ schemaVersion: 2, components: {} }) : undefined;
+    await expect(new Artifacts({ baseUrl: DOCS_URL, fetcher }).versions()).rejects.toThrow(/schema 2.*Update @inditextech\/weave-mcp/);
   });
 
   it('returns undefined for a file that does not exist', async () => {
