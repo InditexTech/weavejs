@@ -37,6 +37,29 @@ function agentsMd({ manifest, version, searchable, skills }) {
   })
 }
 
+const MCP_CLI = resolve(EVALS_ROOT, '../../code/packages/weave-mcp/dist/cli.js')
+
+function putSkills(workspace) {
+  for (const entry of readdirSync(SKILLS_DIR, { withFileTypes: true })) {
+    if (entry.isDirectory()) cpSync(join(SKILLS_DIR, entry.name), join(workspace, '.agents', 'skills', entry.name), { recursive: true })
+  }
+}
+
+// Registers the built Weave.js MCP in the project's OpenCode configuration, serving the docs of the
+// local build (`prerelease`) from the eval's local server.
+function registerMcp(workspace, { serverUrl, version }) {
+  if (!existsSync(MCP_CLI)) throw new Error('Build the MCP first: `npm run build` in code/packages/weave-mcp')
+  const command = ['node', MCP_CLI, '--docs-url', serverUrl, '--weave-version', version, '--project', workspace, '--cache-dir', join(workspace, '.mcp-cache')]
+  writeWorkspaceFile(workspace, 'opencode.json', JSON.stringify({ mcp: { servers: { weave: { type: 'local', command } } } }, null, 2))
+}
+
+const MCP_AGENTS_MD = [
+  '## Weave.js: use the documentation MCP',
+  '',
+  'Before writing Weave.js code, use the Weave.js MCP tools (search_docs, get_page, get_symbol, list_deprecated, release_notes) instead of relying on memory.',
+  '',
+].join('\n')
+
 function skillList() {
   if (!existsSync(SKILLS_DIR)) return []
   return readdirSync(SKILLS_DIR, { withFileTypes: true })
@@ -88,6 +111,33 @@ export const CONFIGS = {
     prepare(workspace, context) {
       const manifest = putDocsOnDisk(workspace, context, true)
       writeWorkspaceFile(workspace, 'AGENTS.md', agentsMd({ manifest, version: context.version, searchable: true, skills: [] }))
+    },
+  },
+  skills: {
+    description: 'Markdown pages and the agent index, plus the Weave.js skills installed in the project',
+    needsServer: true,
+    skills: true,
+    prepare(workspace, context) {
+      CONFIGS['markdown-index'].prepare(workspace, context)
+      putSkills(workspace)
+    },
+  },
+  mcp: {
+    description: 'The Weave.js MCP registered in the project, no skills',
+    needsServer: true,
+    prepare(workspace, context) {
+      writeWorkspaceFile(workspace, 'AGENTS.md', MCP_AGENTS_MD)
+      registerMcp(workspace, context)
+    },
+  },
+  'mcp-skills': {
+    description: 'The Weave.js MCP registered in the project, plus the Weave.js skills',
+    needsServer: true,
+    skills: true,
+    prepare(workspace, context) {
+      writeWorkspaceFile(workspace, 'AGENTS.md', MCP_AGENTS_MD)
+      registerMcp(workspace, context)
+      putSkills(workspace)
     },
   },
   'docs-search-skills': {

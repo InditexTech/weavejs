@@ -18,7 +18,8 @@ export function typecheck(workspace) {
  * Grades a workspace without a human: the solution file must exist, type-check against the
  * installed SDK and pass the task's structural checks.
  */
-export function gradeWorkspace(workspace, task) {
+export async function gradeWorkspace(workspace, task) {
+  if (task.grade) return await task.grade(workspace)
   const solution = join(workspace, task.file)
   if (!existsSync(solution)) {
     return { pass: false, reason: `${task.file} was not written`, typecheck: { ok: false, output: '' }, checks: [] }

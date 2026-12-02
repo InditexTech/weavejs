@@ -89,3 +89,35 @@ describe('configurations', () => {
     assert.ok(existsSync(join(dir, 'AGENTS.md')))
   })
 })
+
+describe('skills and MCP configurations', () => {
+  const site = fakeSite()
+  const mcpBuilt = existsSync(new URL('../../../code/packages/weave-mcp/dist/cli.js', import.meta.url))
+
+  it('skills installs the Weave.js skills in the project and keeps the markdown guidance', () => {
+    const dir = workspace()
+    CONFIGS.skills.prepare(dir, context(site))
+    assert.ok(existsSync(join(dir, '.agents/skills/weave-quickstart/SKILL.md')))
+    assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /_agent\/index\.md/)
+    assert.equal(CONFIGS.skills.skills, true)
+  })
+
+  ;(mcpBuilt ? it : it.skip)('mcp registers the built server against the local docs and adds no skills', () => {
+    const dir = workspace()
+    CONFIGS.mcp.prepare(dir, { ...context(site), version: 'prerelease' })
+    const config = JSON.parse(readFileSync(join(dir, 'opencode.json'), 'utf8'))
+    const command = config.mcp.servers.weave.command
+    assert.equal(config.mcp.servers.weave.type, 'local')
+    assert.ok(command.includes('--docs-url') && command.includes('http://127.0.0.1:1'))
+    assert.ok(command.includes('--weave-version') && command.includes('prerelease'))
+    assert.ok(!existsSync(join(dir, '.agents/skills')))
+    assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /MCP tools/)
+  })
+
+  ;(mcpBuilt ? it : it.skip)('mcp-skills does both', () => {
+    const dir = workspace()
+    CONFIGS['mcp-skills'].prepare(dir, { ...context(site), version: 'prerelease' })
+    assert.ok(existsSync(join(dir, 'opencode.json')))
+    assert.ok(existsSync(join(dir, '.agents/skills/weave-upgrade/SKILL.md')))
+  })
+})

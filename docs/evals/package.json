@@ -9,7 +9,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "test": "node --test \"lib/**/*.test.mjs\"",
+    "test": "node --test \"lib/**/*.test.mjs\" \"tasks/**/*.test.mjs\"",
     "retrieval": "node retrieval/check.mjs",
     "tasks:known-good": "node tasks/grade-known-good.mjs",
     "run": "node runner/run.mjs",

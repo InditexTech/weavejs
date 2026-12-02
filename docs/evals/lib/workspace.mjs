@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -14,10 +15,16 @@ export const NODE_MODULES = join(EVALS_ROOT, 'node_modules')
  * Creates a throwaway project from the fixture skeleton. Dependencies come from this
  * package's own `node_modules` (symlinked), so no run installs anything.
  */
-export function createWorkspace(label = 'task') {
+export function createWorkspace(label = 'task', task = {}) {
   const dir = mkdtempSync(join(tmpdir(), `weave-eval-${label}-`))
+  if (task.workspace === 'empty') {
+    // A clean repository, as a user starts the Quickstart. The agent installs what it needs.
+    spawnSync('git', ['init', '-q'], { cwd: dir })
+    return dir
+  }
   cpSync(join(EVALS_ROOT, 'fixture', 'skeleton'), dir, { recursive: true })
   symlinkSync(NODE_MODULES, join(dir, 'node_modules'), 'dir')
+  for (const [path, contents] of Object.entries(task.files ?? {})) writeWorkspaceFile(dir, path, contents)
   return dir
 }
 

@@ -12,6 +12,32 @@ const FILE = 'src/solution.ts'
 const BOARD =
   'The project has `src/base.ts` with `createWeave(store, { nodes, actions, plugins })`, which already sets up the renderer, the stage, a layer and groups. Use it.'
 
+import { gradeScratch } from './grade-scratch.mjs'
+
+const LEGACY_BOARD = `import { Weave, WeaveRegularPolygonNode, WeaveRegularPolygonToolAction, type WeaveStore } from '@inditextech/weave-sdk';
+import { createWeave } from './base';
+
+export function createBoard(store: WeaveStore): Weave {
+  return createWeave(store, {
+    nodes: [new WeaveRegularPolygonNode()],
+    actions: [new WeaveRegularPolygonToolAction()],
+  });
+}
+`
+
+const SERVER_WITHOUT_PERSISTENCE = `import { WeaveWebsocketsServer } from '@inditextech/weave-store-websockets/server';
+
+export function createRealtimeServer(): WeaveWebsocketsServer {
+  return new WeaveWebsocketsServer({
+    performUpgrade: async () => true,
+    extractRoomId: (request) => new URL(request.url ?? '', 'http://localhost').searchParams.get('roomId') ?? '',
+  });
+}
+`
+
+// \`skill\` names the workflow skill a task is about: a skill is justified when the task passes with
+// it and fails without it. \`workspace: 'empty'\` starts from a clean repository; \`files\` are fixture
+// files written before the agent starts; \`grade\` replaces the type-check grading.
 export const tasks = [
   {
     id: 'sticky-note',
@@ -110,6 +136,7 @@ export const tasks = [
   {
     id: 'ssr-export',
     since: '5.9.0',
+    skill: 'weave-ssr-export',
     file: FILE,
     prompt: `We need a job that renders a saved room without a browser. In ${FILE}, export \`async function renderRoom(roomData: string)\` that renders the base64 room data headless on Node.js, waits until the room is loaded and its images have finished loading, and returns the image tiles and size ready to composite into a PNG with a white background.`,
     checks: [
@@ -117,6 +144,54 @@ export const tasks = [
       { kind: 'new', name: 'WeaveStoreStandalone', describe: 'uses the standalone store' },
       { kind: 'call', name: 'asyncElementsLoaded', describe: 'waits for async elements' },
       { kind: 'call', name: 'exportNodesServerSide', property: ['format', 'image/png'], describe: 'exports server-side as PNG' },
+    ],
+  },
+  {
+    id: 'quickstart-scratch',
+    since: '5.13.0',
+    skill: 'weave-quickstart',
+    workspace: 'empty',
+    prompt:
+      'Create a Vite + React + TypeScript app called my-board with a Weave.js canvas on the Standalone store: select, rectangle and text tools, zoom and pan. Install its dependencies and run the build to check it. Do not start a development server.',
+    grade: gradeScratch,
+  },
+  {
+    id: 'custom-node',
+    since: '2.0.0',
+    skill: 'weave-custom-node',
+    file: FILE,
+    prompt: `Our board needs a new kind of node: a "badge", a small rounded rectangle with a text label. In ${FILE}, export \`class WeaveBadgeNode extends WeaveNode\` for the node type "badge", and \`createBoard(store: WeaveStore): Weave\` that registers it. ${BOARD}`,
+    checks: [
+      { kind: 'class', extends: 'WeaveNode', methods: ['onRender', 'onUpdate'], describe: 'extends WeaveNode with onRender and onUpdate' },
+      { kind: 'new', name: 'WeaveBadgeNode', describe: 'registers the badge node' },
+    ],
+  },
+  {
+    id: 'upgrade-deprecated',
+    since: '5.7.0',
+    skill: 'weave-upgrade',
+    file: FILE,
+    files: { 'src/solution.ts': LEGACY_BOARD },
+    prompt: `We are upgrading Weave.js to the latest release. ${FILE} uses APIs that are deprecated. Replace them with the replacement the documentation names, keeping the behavior: a board with a tool that draws hexagons. Keep \`createBoard(store: WeaveStore): Weave\`. ${BOARD}`,
+    checks: [
+      { kind: 'absent-new', name: 'WeaveRegularPolygonNode', describe: 'no longer uses the deprecated regular polygon node' },
+      { kind: 'absent-new', name: 'WeaveRegularPolygonToolAction', describe: 'no longer uses the deprecated regular polygon tool' },
+      { kind: 'new', name: 'WeavePolygonNode', describe: 'uses the polygon node' },
+      { kind: 'new', name: 'WeavePolygonToolAction', arg0: 'hexagon', describe: 'draws hexagons with the polygon tool' },
+    ],
+  },
+  {
+    id: 'persist-rooms',
+    since: '1.0.0',
+    skill: 'weave-debug-sync',
+    file: FILE,
+    files: { 'src/solution.ts': SERVER_WITHOUT_PERSISTENCE },
+    prompt: `After our real-time server restarts, every room comes back empty. ${FILE} creates the server. Make it keep each room in a file in the ./rooms folder, one file per room, and load it again when the room is opened.`,
+    checks: [
+      { kind: 'new', name: 'WeaveWebsocketsServer', hasProperty: 'persistRoom', describe: 'persists rooms' },
+      { kind: 'new', name: 'WeaveWebsocketsServer', hasProperty: 'fetchRoom', describe: 'loads rooms' },
+      { kind: 'call', name: 'writeFile', describe: 'writes the room to a file' },
+      { kind: 'call', name: 'readFile', describe: 'reads the room from a file' },
     ],
   },
 ]

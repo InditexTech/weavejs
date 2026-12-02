@@ -81,7 +81,7 @@ function opencodeCommand(model, configHome) {
   return `XDG_CONFIG_HOME='${configHome}' opencode run --standalone --auto --format json --model ${model} "$EVAL_PROMPT"`
 }
 
-async function runAgent(agent, task, workspace, timeoutSeconds, model, configHome) {
+async function runAgent(agent, task, prompt, workspace, timeoutSeconds, model, configHome) {
   if (agent === 'stub:known-good') {
     writeWorkspaceFile(workspace, task.file, readFileSync(resolve(here, '../tasks/known-good', `${task.id}.ts`), 'utf8'))
     return { exitCode: 0, durationMs: 0, output: '' }
@@ -89,7 +89,7 @@ async function runAgent(agent, task, workspace, timeoutSeconds, model, configHom
   if (agent === 'stub:empty') return { exitCode: 0, durationMs: 0, output: '' }
   const command = agent === 'opencode' ? opencodeCommand(model, configHome) : process.env.EVAL_AGENT_CMD
   if (!command) throw new Error('Set EVAL_AGENT_CMD (the task prompt is in $EVAL_PROMPT) or use --agent stub:known-good')
-  return runCommand(command, { cwd: workspace, prompt: task.prompt, timeoutSeconds })
+  return runCommand(command, { cwd: workspace, prompt, timeoutSeconds })
 }
 
 if (!workspaceReady()) {
@@ -110,7 +110,10 @@ const date = new Date().toISOString().slice(0, 10)
 const out = resolve(option('out', resolve(here, '../results', `${date}-${configNames.join('+')}.json`)))
 
 const rawDir = resolve(dirname(out), 'raw', basename(out, '.json'))
-const server = configNames.some((name) => CONFIGS[name]?.needsServer) ? await serveSite(site) : undefined
+const weaveVersion = option('weave-version', '5.12.0')
+// The local build is a prerelease: its pages say `next`, which is not a usable npm release. Point them at a published one.
+const rewrites = [['"next"', `"${weaveVersion}"`], ['@next', `@${weaveVersion}`]]
+const server = configNames.some((name) => CONFIGS[name]?.needsServer) ? await serveSite(site, undefined, rewrites) : undefined
 const results = []
 try {
   for (const configName of configNames) {
@@ -120,13 +123,14 @@ try {
       const task = tasks.find((candidate) => candidate.id === taskId)
       if (!task) throw new Error(`unknown task ${taskId}`)
       for (let run = 1; run <= repeat; run += 1) {
-        const workspace = createWorkspace(`${configName}-${taskId}`)
+        const workspace = createWorkspace(`${configName}-${taskId}`, task)
         config.prepare(workspace, { site, version, serverUrl: server?.url })
-        const agentRun = await runAgent(agent, task, workspace, timeoutSeconds, model, configHome)
+        const prompt = config.skills && task.skill ? `Use the ${task.skill} skill. ${task.prompt}` : task.prompt
+        const agentRun = await runAgent(agent, task, prompt, workspace, timeoutSeconds, model, configHome)
         const usage = agent === 'opencode' ? parseOpencode(agentRun.output) : undefined
         mkdirSync(rawDir, { recursive: true })
         writeFileSync(resolve(rawDir, `${configName}-${taskId}-${run}.jsonl`), agentRun.output)
-        const grade = gradeWorkspace(workspace, task)
+        const grade = await gradeWorkspace(workspace, task)
         results.push({
           config: configName,
           task: task.id,

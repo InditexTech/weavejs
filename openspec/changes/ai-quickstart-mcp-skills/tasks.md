@@ -36,7 +36,7 @@
 
 ## 5. Evals and CI
 
-- [ ] 5.1 Add from-scratch quickstart tasks (graded by install, build and a run check), one workflow task per skill that fails without it, and an `mcp` configuration that registers the built server in the isolated agent config; verify the harness unit tests pass and known-good solutions pass the graders
+- [x] 5.1 Add from-scratch quickstart tasks (graded by install, build and a run check), one workflow task per skill that fails without it, and an `mcp` configuration that registers the built server in the isolated agent config; verify the harness unit tests pass and known-good solutions pass the graders
 - [ ] 5.2 Document the evals (commands, cost, reading the spread, regression rule) in `docs/evals/README.md` and the agent triggers in `docs/agents/issue-tracker.md` with a pointer in root `AGENTS.md`; verify `check-agents-refs` passes and the text matches the triggers in `specs/ai-docs/agent-eval-process`
 - [ ] 5.3 Add the new workflow (extension tests, retrieval floor, refs check, skills validator, guide type-check; no model calls) as a separate file; verify it passes on the PR and fails when hit@3 is forced below the floor in a test run
 - [ ] 5.4 Run the acceptance test manually: three agents from an empty directory follow the Quickstart with and without the MCP; record results under `docs/evals/results/` and iterate on the guide and skill until each build passes and a rectangle can be drawn
