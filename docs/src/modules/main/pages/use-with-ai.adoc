@@ -111,4 +111,5 @@ Before writing Weave.js code, read the documentation of this version instead of 
 - Use the Weave.js MCP tools when they are available: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_notes`.
 - Otherwise read the pages of this version at https://inditextech.github.io/weavejs/<version>/_agent/pages/<module>/<page>.md
 - Do not use APIs marked deprecated.
+- After writing or changing Weave.js code, run the project's type check or build and fix every error before you finish. Do not guess a signature: look it up with `get_symbol` or in the installed `.d.ts`.
 ----

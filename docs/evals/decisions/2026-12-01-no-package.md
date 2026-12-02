@@ -75,3 +75,16 @@ What the numbers say:
 - **Grading fix:** an agent that runs `npm install` replaces the shared `node_modules`, which made every type-check fail on a missing `@types/node`. Grading now restores it (`restoreNodeModules`) and `runner/regrade.mjs` re-graded the kept workspaces: 10 Sonnet verdicts changed from fail to pass (`ssr-export`, `redis-horizontal-sync`), none on Haiku. The table uses the corrected verdicts.
 
 The MCP stays by product decision. These results ask for a guidance change, not for removing it: the project guidance block and the skills should tell the agent to run the type check or build after writing Weave.js code and fix every error before finishing.
+
+### Follow-up: the verify line
+
+The guidance block, the `weave-ssr-export` and `weave-debug-sync` skills and both eval arms now say "after writing or changing Weave.js code, run the project's type check or build and fix every error before you finish". Only the two tasks that differed were re-run, both arms, 3 repeats per model (`results/2026-12-02-verify-line-haiku.json`, `results/2026-12-02-verify-line-sonnet.json`, $0.38 in total):
+
+| Configuration | Model | Runs | Pass rate | Mean tokens | Mean cost |
+| --- | --- | --- | --- | --- | --- |
+| skills | Haiku 5.5 | 6 | 83% | 453,224 | $0.007 |
+| mcp-skills | Haiku 5.5 | 6 | 100% | 161,458 | $0.003 |
+| skills | Sonnet 5.5 | 6 | 100% | 105,411 | $0.027 |
+| mcp-skills | Sonnet 5.5 | 6 | 100% | 74,546 | $0.026 |
+
+With the line, `brush-instrument` and `image-flip` pass in every MCP run on both models (before: 0% and 67%). The one failure is a no-MCP Haiku run that did not activate the brush tool. The runs are few (6 per cell), so read this as the gap closing, not as the MCP being better: the full 14-task table above was not repeated.

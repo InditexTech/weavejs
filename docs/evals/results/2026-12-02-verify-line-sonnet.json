@@ -1,0 +1,236 @@
+{
+  "run": {
+    "date": "2026-12-02",
+    "agent": "opencode",
+    "model": "github-copilot/claude-sonnet-5.5",
+    "site": "/Users/jesusmpc/inditex/weavejs/docs/build/site",
+    "version": "prerelease",
+    "repeat": 3,
+    "configs": [
+      "skills",
+      "mcp-skills"
+    ],
+    "tasks": [
+      "brush-instrument",
+      "image-flip"
+    ]
+  },
+  "results": [
+    {
+      "config": "skills",
+      "task": "brush-instrument",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 16054,
+      "usage": {
+        "input": 12,
+        "output": 934,
+        "reasoning": 0,
+        "cacheRead": 75556,
+        "cacheWrite": 19979,
+        "cost": 0.0259971,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-brush-instrument-riKsIk"
+    },
+    {
+      "config": "skills",
+      "task": "brush-instrument",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 13871,
+      "usage": {
+        "input": 8,
+        "output": 756,
+        "reasoning": 0,
+        "cacheRead": 25794,
+        "cacheWrite": 19367,
+        "cost": 0.0192404,
+        "steps": 4
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-brush-instrument-jp5wNK"
+    },
+    {
+      "config": "skills",
+      "task": "brush-instrument",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 32854,
+      "usage": {
+        "input": 14,
+        "output": 1234,
+        "reasoning": 49,
+        "cacheRead": 101513,
+        "cacheWrite": 20593,
+        "cost": 0.0320943,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-brush-instrument-ec2BXl"
+    },
+    {
+      "config": "skills",
+      "task": "image-flip",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 18631,
+      "usage": {
+        "input": 12,
+        "output": 934,
+        "reasoning": 127,
+        "cacheRead": 78927,
+        "cacheWrite": 40469,
+        "cost": 0.0273467,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-image-flip-phpzh8"
+    },
+    {
+      "config": "skills",
+      "task": "image-flip",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 33576,
+      "usage": {
+        "input": 12,
+        "output": 980,
+        "reasoning": 22,
+        "cacheRead": 71204,
+        "cacheWrite": 24040,
+        "cost": 0.0259994,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-image-flip-Cbu2Za"
+    },
+    {
+      "config": "skills",
+      "task": "image-flip",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 49168,
+      "usage": {
+        "input": 16,
+        "output": 1380,
+        "reasoning": 29,
+        "cacheRead": 107524,
+        "cacheWrite": 40978,
+        "cost": 0.0337019,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-image-flip-wsW0bp"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "brush-instrument",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 34533,
+      "usage": {
+        "input": 12,
+        "output": 1064,
+        "reasoning": 30,
+        "cacheRead": 58579,
+        "cacheWrite": 13291,
+        "cost": 0.025741899999999998,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-brush-instrument-W36zH9"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "brush-instrument",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 19095,
+      "usage": {
+        "input": 12,
+        "output": 1218,
+        "reasoning": 16,
+        "cacheRead": 59732,
+        "cacheWrite": 13594,
+        "cost": 0.0272647,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-brush-instrument-m4XqaY"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "brush-instrument",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 21297,
+      "usage": {
+        "input": 12,
+        "output": 1141,
+        "reasoning": 0,
+        "cacheRead": 58819,
+        "cacheWrite": 12989,
+        "cost": 0.0262509,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-brush-instrument-VJ7EGi"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "image-flip",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 14150,
+      "usage": {
+        "input": 12,
+        "output": 757,
+        "reasoning": 24,
+        "cacheRead": 52181,
+        "cacheWrite": 12148,
+        "cost": 0.0217221,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-image-flip-UgfrMW"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "image-flip",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 18226,
+      "usage": {
+        "input": 14,
+        "output": 1060,
+        "reasoning": 56,
+        "cacheRead": 69957,
+        "cacheWrite": 11287,
+        "cost": 0.0268387,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-image-flip-smxli1"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "image-flip",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 14717,
+      "usage": {
+        "input": 14,
+        "output": 955,
+        "reasoning": 25,
+        "cacheRead": 67585,
+        "cacheWrite": 10689,
+        "cost": 0.0252565,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-image-flip-9DQuWW"
+    }
+  ]
+}

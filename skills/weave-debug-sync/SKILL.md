@@ -21,4 +21,4 @@ Find the cause before changing code. Read the documentation for the installed ve
 
 ## Report
 
-State the stage where it fails, the evidence (log line, status, config value) and the fix with the documentation page it comes from. Do not guess: if a step cannot be checked, say what is needed.
+If you changed code, run the project's type check or build and fix every error before you finish. State the stage where it fails, the evidence (log line, status, config value) and the fix with the documentation page it comes from. Do not guess: if a step cannot be checked, say what is needed.

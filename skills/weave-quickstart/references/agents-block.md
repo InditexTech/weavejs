@@ -13,6 +13,7 @@ Before writing Weave.js code, read the documentation of this version instead of 
 - Otherwise read the pages of this version at `https://inditextech.github.io/weavejs/<version>/_agent/pages/<module>/<page>.md`.
   The pages of a version are listed in `https://inditextech.github.io/weavejs/<version>/llms.txt`.
 - Do not use APIs marked deprecated.
+- After writing or changing Weave.js code, run the project's type check or build and fix every error before you finish. Do not guess a signature: look it up with `get_symbol` or in the installed `.d.ts`.
 - Keep every `@inditextech/weave-*` package on the same version, and keep the pinned `konva`, `yjs` and React versions.
 - Workflow skills: `npx skills add InditexTech/weavejs@<version> --skill 'weave-*'`.
 <!-- END:weave-agent-rules -->

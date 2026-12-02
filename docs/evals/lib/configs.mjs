@@ -53,10 +53,14 @@ function registerMcp(workspace, { serverUrl, version }) {
   writeWorkspaceFile(workspace, 'opencode.json', JSON.stringify({ mcp: { servers: { weave: { type: 'local', command } } } }, null, 2))
 }
 
+// The same sentence as the project guidance block of the quickstart skill, given to every arm that compares the MCP.
+const VERIFY_LINE = "After writing or changing Weave.js code, run the project's type check or build and fix every error before you finish."
+
 const MCP_AGENTS_MD = [
   '## Weave.js: use the documentation MCP',
   '',
   'Before writing Weave.js code, use the Weave.js MCP tools (search_docs, get_page, get_symbol, list_deprecated, release_notes) instead of relying on memory.',
+  VERIFY_LINE,
   '',
 ].join('\n')
 
@@ -94,6 +98,7 @@ export const CONFIGS = {
           `Index of the pages of this version: ${serverUrl}/${version}/llms.txt`,
           `Pages of this version: ${serverUrl}/${version}/_agent/pages/<module>/<page>.md`,
           'Fetch pages with curl.',
+          VERIFY_LINE,
           '',
         ].join('\n')
       )

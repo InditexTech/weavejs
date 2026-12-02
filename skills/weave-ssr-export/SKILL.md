@@ -19,4 +19,4 @@ The page `main/build/server-side-rendering.md` in the documentation for the inst
 
 ## Verify
 
-Run it on a saved room that has text, an image and a rectangle. Check the output image is not blank and that the process exits (a leaked instance keeps it alive).
+Run the project's type check or build and fix every error before you finish. Run it on a saved room that has text, an image and a rectangle. Check the output image is not blank and that the process exits (a leaked instance keeps it alive).
