@@ -1,0 +1,14 @@
+.github/workflows/code-npm_node-publish-release-and-snapshot.yml
+  h_60dbdffd2379c6 623-662,664,673
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1629074c896c1729737a64fd16e58b68e8d55770",
+  "prompts": {},
+  "humans": {
+    "h_60dbdffd2379c6": {
+      "author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
