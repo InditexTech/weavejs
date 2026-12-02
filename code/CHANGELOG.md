@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.13.0] - 2026-12-02
+
+### Added
+
+- [#1320](https://github.com/InditexTech/weavejs/issues/1320) Add an AI-assisted Standalone Quickstart with a docs MCP and agent skills
+
 ## [5.12.0] - 2026-12-01
 
 ### Fixed
@@ -2026,7 +2032,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.12.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.13.0...HEAD
+
+[5.13.0]: https://github.com/InditexTech/weavejs/compare/5.12.0...5.13.0
 
 [5.12.0]: https://github.com/InditexTech/weavejs/compare/5.11.0...5.12.0
 
