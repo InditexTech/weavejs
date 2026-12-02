@@ -1,0 +1,31 @@
+code/packages/weave-mcp/src/__tests__/fixture.ts
+  s_5ebee654ad00be::t_cbea6fe3ad577a 23,35-37,39,42-49,51,53
+code/packages/weave-mcp/src/__tests__/real-docs.test.ts
+  s_5ebee654ad00be::t_9895fc3cfeccaf 34
+code/packages/weave-mcp/src/__tests__/resolve.test.ts
+  s_5ebee654ad00be::t_698e2609c4f807 13-15
+code/packages/weave-mcp/src/__tests__/source.test.ts
+  s_5ebee654ad00be::t_d0017152a9c6bf 14,19-30
+code/packages/weave-mcp/src/source.ts
+  s_5ebee654ad00be::t_59418a114fe33e 8,16-35,79,84-87,96-99
+code/packages/weave-mcp/src/tools.ts
+  s_5ebee654ad00be::t_bf687cb2da34a1 181-182,184
+code/packages/weave-mcp/src/types.ts
+  s_5ebee654ad00be::t_c9c04d5bcb102a 10,14,16-17,22-23,35,38,48,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "28bf83749dbfd435ec2b9a62780aa1a3fe29decb",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
