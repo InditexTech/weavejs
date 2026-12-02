@@ -1,5 +1,7 @@
 = WeaveMeasureToolAction
 :description: Add measure nodes to the canvas
+:page-symbols: WeaveMeasureToolAction
+:page-since: 2.11.0
 
 == Overview
 

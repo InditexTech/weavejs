@@ -1,5 +1,6 @@
 = WeaveBrushLabPlugin
 :description: Opt-in plugin to measure and compare brush settings on real pen devices
+:page-symbols: WeaveBrushLabPlugin
 
 == Overview
 

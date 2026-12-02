@@ -1,5 +1,7 @@
 = WeaveStarNode
 :description: Ellipse node API Reference
+:page-symbols: WeaveStarNode
+:page-since: 0.22.0
 
 == Overview
 

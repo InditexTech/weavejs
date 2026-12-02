@@ -1,5 +1,7 @@
 = WeaveLineNode (deprecated)
 :description: Line node API Reference
+:page-symbols: WeaveLineNode
+:page-deprecated:
 
 == Overview
 

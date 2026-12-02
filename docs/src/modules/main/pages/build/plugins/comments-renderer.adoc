@@ -1,5 +1,7 @@
 = Comments Renderer
 :description: Render the comments of a room in a special layer
+:page-symbols: WeaveCommentsRendererPlugin
+:page-since: 0.60.0
 
 image::plugins/comments-renderer-poster-light.png[A user opens a comment thread and replies and the pin count only changes when the app calls render,width=960,height=540,role="weave-demo weave-demo--comments-renderer"]
 == Introduction

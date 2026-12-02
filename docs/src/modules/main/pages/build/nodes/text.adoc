@@ -1,5 +1,6 @@
 = Text
 :description: Draw and edit text on the canvas
+:page-symbols: WeaveTextNode
 
 image::nodes/text-poster-light.png[A text node on the canvas is selected moved and edited by double clicking it,width=960,height=540,role="weave-demo weave-demo--text"]
 The Text node is used to display editable or static text on the canvas. Based on

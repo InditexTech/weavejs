@@ -1,5 +1,6 @@
 = WeaveNode
 :description: Blueprint for the Node API
+:page-symbols: WeaveNode
 
 == Overview
 

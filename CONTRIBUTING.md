@@ -48,6 +48,7 @@ Weave.js is separated in several packages for better maintainability, these pack
 - `create-backend-app`: Helper package that contains the CLI to create the backend test app.
 - `create-frontend-app`: Helper package that contains the CLI to create the frontend test app.
 - `react`: Package that contains the helper to use Weave.js with React.
+- `weave-mcp`: Package that contains the local MCP server that gives AI coding agents the documentation and type signatures of the Weave.js version a project uses.
 - `sdk`: Main package of Weave.js, contains the SDK.
 - `store-azure-web-pubsub`: Package that contains the client / server side of a Store that uses Azure Web PubSub as transport.
 - `store-websockets`: Package that contains the client / server side of a Store that uses Websockets as transport.

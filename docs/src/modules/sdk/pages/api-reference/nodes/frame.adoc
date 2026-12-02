@@ -1,5 +1,6 @@
 = WeaveFrameNode
 :description: Frame node API Reference
+:page-symbols: WeaveFrameNode
 
 == Overview
 

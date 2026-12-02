@@ -1,23 +1,70 @@
 = Standalone
-:description: Store that just renders a Weave.js room, useful for server-side image exporting
+:description: Store with no network: a local single-user canvas in the browser, or server-side image export
+:page-symbols: WeaveStoreStandalone
 
 image::stores/standalone-store-poster-light.png[Room data goes into the standalone store which renders it and an image comes out,width=960,height=540,role="weave-demo weave-demo--standalone-store"]
 
 == Introduction
 
-The Standalone Store is store for Weave.js that directly renders a room, just pass the room
-data and it will render it.
+The Standalone Store is a store for Weave.js with no transport and no backend. It keeps the
+room in memory and renders it. It has two uses:
 
-This store is ideal for server-side export of images.
+* A xref:#browser[local, single-user canvas in the browser]: no server and no cloud service.
+* Rendering a saved room on the server, to xref:#server-side-image-exporting[export an image].
 
-== Usage
+If several users must work on the same canvas, use a collaborative store instead. See
+xref:main:build/stores/index.adoc#choosing-a-store[Choosing a store].
 
-Check the xref:store-standalone:index.adoc[Standalone store] package API reference.
+[#browser]
+== Local canvas in the browser
 
-== Use cases
+Import the store from the `client` entry of the package and create it with `roomData` set to
+`undefined`, which starts an empty canvas:
 
-=== Server-side image exporting
+[source,ts]
+----
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
+
+const store = new WeaveStoreStandalone(
+  { roomData: undefined }, // <.>
+  {
+    getUser: () => ({ id: "local-user", name: "Local user", email: "local@example.com" }), // <.>
+  }
+);
+----
+<.> `roomData` is a required key. Use `undefined` to start empty, or pass the data of a saved room to load it.
+<.> The store needs the current user, even with a single user.
+
+Pass the store to the Weave.js instance, or to the `WeaveProvider` of the xref:react:index.adoc[React package],
+like any other store.
+
+.Create the store inside the effect that starts Weave.js
+[IMPORTANT]
+====
+Destroying a Weave.js instance disconnects its store, and the store destroys its document. A
+destroyed store cannot be reused, so create the store (and the renderer) inside the effect each time,
+instead of keeping one in module scope.
+
+In React StrictMode, development builds unmount the canvas before Weave.js has started, and Weave.js 5.12
+logs an error from `destroy()`. The Quickstart does not use StrictMode.
+====
+
+The browser needs only the `konva` and `yjs` packages that every Weave.js package depends on. The
+`canvas` package is for server-side rendering only.
+
+Limits of this use:
+
+* The state lives in memory. Refreshing the page starts an empty canvas again.
+* There is no collaboration: no other user can join the canvas.
+* Plugins that show other users, such as the users pointers and the connected users, have nothing to show.
+
+[#server-side-image-exporting]
+== Server-side image exporting
 
 The Standalone Store is the store behind server-side rendering. Follow the
 xref:main:build/server-side-rendering.adoc[Server-side rendering] guide to render a room on
 the server and export it as an image.
+
+== Usage
+
+Check the xref:store-standalone:index.adoc[Standalone store] package API reference.

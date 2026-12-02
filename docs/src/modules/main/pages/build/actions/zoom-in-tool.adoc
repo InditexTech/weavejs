@@ -1,5 +1,6 @@
 = Zoom In Tool
 :description: Increases one step the stage zoom level
+:page-symbols: WeaveZoomInToolAction
 
 image::actions/zoom-in-tool-poster-light.png[The Zoom in button is clicked twice and the canvas and grid zoom in step by step,width=960,height=540,role="weave-demo weave-demo--zoom-in-tool"]
 == Introduction

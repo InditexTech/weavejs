@@ -1,5 +1,7 @@
 = WeaveVideoNode
 :description: Video node API Reference
+:page-symbols: WeaveVideoNode
+:page-since: 0.73.0
 
 == Overview
 

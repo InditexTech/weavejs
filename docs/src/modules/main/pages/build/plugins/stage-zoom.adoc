@@ -1,5 +1,6 @@
 = Stage Zoom
 :description: Activates support for zoom on the stage
+:page-symbols: WeaveStageZoomPlugin
 
 image::plugins/stage-zoom-poster-light.png[The zoom controls at the bottom center zoom the canvas in from 100 percent to 150 percent and then out to 75 percent,width=960,height=540,role="weave-demo weave-demo--stage-zoom"]
 == Introduction

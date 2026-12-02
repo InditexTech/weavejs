@@ -1,5 +1,6 @@
 = WeaveTextToolAction
 :description: Add text to the canvas
+:page-symbols: WeaveTextToolAction
 
 == Overview
 

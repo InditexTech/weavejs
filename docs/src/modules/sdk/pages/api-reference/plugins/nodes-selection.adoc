@@ -1,5 +1,6 @@
 = WeaveNodesSelectionPlugin
 :description: Activate support to select nodes on the canvas
+:page-symbols: WeaveNodesSelectionPlugin
 
 == Overview
 

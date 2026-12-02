@@ -1,5 +1,7 @@
 = Star
 :description: Draw a star on the canvas
+:page-symbols: WeaveStarNode
+:page-since: 0.22.0
 
 image::nodes/star-poster-light.png[A five point star node on the canvas in a square box is selected then moved and resized with its corner handle,width=960,height=540,role="weave-demo weave-demo--star"]
 The Star node is a simple, versatile primitive shape used to render star

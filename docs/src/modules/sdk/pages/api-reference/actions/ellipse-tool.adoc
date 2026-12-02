@@ -1,5 +1,6 @@
 = WeaveEllipseToolAction
 :description: Add an ellipse to the canvas
+:page-symbols: WeaveEllipseToolAction
 
 == Overview
 

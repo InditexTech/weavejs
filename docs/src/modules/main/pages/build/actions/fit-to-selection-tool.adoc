@@ -1,5 +1,6 @@
 = Fit to Selection Tool
 :description: Set the zoom level so all the selected nodes are entirely visible on the screen
+:page-symbols: WeaveFitToSelectionToolAction
 
 image::actions/fit-to-selection-tool-poster-light.png[A sticky note is selected then Fit to selection is clicked and the view zooms in to fit it,width=960,height=540,role="weave-demo weave-demo--fit-to-selection-tool"]
 == Introduction

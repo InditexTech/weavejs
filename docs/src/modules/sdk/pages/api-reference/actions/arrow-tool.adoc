@@ -1,5 +1,8 @@
 = WeaveArrowToolAction (deprecated)
 :description: Add line segments to the canvas
+:page-symbols: WeaveArrowToolAction
+:page-since: 0.22.0
+:page-deprecated:
 
 == Overview
 

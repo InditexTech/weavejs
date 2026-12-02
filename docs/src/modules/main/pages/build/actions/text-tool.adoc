@@ -1,5 +1,6 @@
 = Text Tool
 :description: Add text to the canvas
+:page-symbols: WeaveTextToolAction
 
 image::actions/text-tool-poster-light.png[The Text tool is picked in the toolbar then the canvas is clicked and a text node is typed and selected,width=960,height=540,role="weave-demo weave-demo--text-tool"]
 == Introduction

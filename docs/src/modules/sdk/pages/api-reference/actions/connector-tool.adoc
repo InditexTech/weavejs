@@ -1,5 +1,7 @@
 = WeaveConnectorToolAction
 :description: Add connector nodes to the canvas
+:page-symbols: WeaveConnectorToolAction
+:page-since: 2.12.0
 
 == Overview
 

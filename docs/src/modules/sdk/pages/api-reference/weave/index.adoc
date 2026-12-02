@@ -1,5 +1,6 @@
 = Weave
 :description: API reference for Weave class
+:page-symbols: Weave
 
 == Overview
 

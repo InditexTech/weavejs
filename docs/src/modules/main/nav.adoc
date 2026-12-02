@@ -6,6 +6,7 @@
 * Getting started
 * xref:main:requirements.adoc[Requirements]
 * xref:main:quickstart.adoc[Quickstart]
+* xref:main:weave-mcp.adoc[Weave.js MCP]
 * xref:main:manual-installation/index.adoc[Manual Installation]
 ** xref:main:manual-installation/backend.adoc[Set up the backend]
 ** xref:main:manual-installation/frontend/index.adoc[Frontend]
@@ -88,7 +89,9 @@
 ** xref:main:build/stores/azure-web-pubsub-store.adoc[Azure Web PubSub]
 ** xref:main:build/stores/standalone-store.adoc[Standalone]
 * xref:main:build/server-side-rendering.adoc[Server-side rendering]
+* xref:main:build/best-practices.adoc[Best practices]
 * Additional information
+* xref:main:use-with-ai.adoc[Use Weave.js with AI]
 * xref:main:release-notes/index.adoc[Release notes]
 ** xref:main:release-notes/index.adoc#v5x[v5.x]
 *** xref:main:release-notes/5.11.0.adoc[v5.11.0]

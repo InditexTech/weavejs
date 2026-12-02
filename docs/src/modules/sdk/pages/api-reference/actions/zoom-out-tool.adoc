@@ -1,5 +1,6 @@
 = WeaveZoomOutToolAction
 :description: Tool to export the stage as an image
+:page-symbols: WeaveZoomOutToolAction
 
 == Overview
 

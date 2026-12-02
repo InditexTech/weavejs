@@ -1,5 +1,6 @@
 = Stage
 :description: Main node to structure the canvas elements
+:page-symbols: WeaveStageNode
 
 The Stage node is the root canvas container in Weave.js. Based on Konva’s
 https://konvajs.org/api/Konva.Stage.html[Stage], it serves as the entry point

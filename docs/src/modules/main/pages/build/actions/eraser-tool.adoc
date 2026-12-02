@@ -1,5 +1,7 @@
 = Eraser Tool
 :description: Activate the deletion of nodes from the canvas
+:page-symbols: WeaveEraserToolAction
+:page-since: 0.19.0
 
 image::actions/eraser-tool-poster-light.png[The Eraser tool is picked in the toolbar then dragged across a rectangle and an ellipse which are removed while a squiggle is left,width=960,height=540,role="weave-demo weave-demo--eraser-tool"]
 == Introduction

@@ -1,5 +1,6 @@
 = WeaveRectangleNode
 :description: Rectangle node API Reference
+:page-symbols: WeaveRectangleNode
 
 == Overview
 

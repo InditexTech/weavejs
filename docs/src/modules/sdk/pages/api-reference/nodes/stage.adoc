@@ -1,5 +1,6 @@
 = WeaveStageNode
 :description: Stage node API Reference
+:page-symbols: WeaveStageNode
 
 == Overview
 

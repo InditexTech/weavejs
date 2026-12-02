@@ -1,5 +1,8 @@
 = Arrow (deprecated)
 :description: Draw an arrow on the canvas
+:page-symbols: WeaveArrowNode
+:page-since: 0.22.0
+:page-deprecated:
 
 image::nodes/arrow-poster-light.png[A arrow node on the canvas is selected then moved and stretched from its end handle,width=960,height=540,role="weave-demo weave-demo--arrow"]
 The Arrow node is a simple, versatile primitive shape used to render arrow

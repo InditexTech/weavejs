@@ -1,5 +1,6 @@
 = WeaveCopyPasteNodesPlugin
 :description: Activate support to copy and paste the nodes
+:page-symbols: WeaveCopyPasteNodesPlugin
 
 == Overview
 

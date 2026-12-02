@@ -1,0 +1,14 @@
+{
+  "name": "weave-eval-fixture",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@inditextech/weave-renderer-konva-base": "5.12.0",
+    "@inditextech/weave-sdk": "5.12.0",
+    "@inditextech/weave-store-standalone": "5.12.0",
+    "@inditextech/weave-store-websockets": "5.12.0",
+    "@inditextech/weave-types": "5.12.0",
+    "konva": "10.0.2",
+    "yjs": "13.6.27"
+  }
+}

@@ -1,5 +1,7 @@
 = WeaveStickyNoteToolAction
 :description: Add a sticky note to the canvas
+:page-symbols: WeaveStickyNoteToolAction
+:page-since: 5.9.0
 
 == Overview
 

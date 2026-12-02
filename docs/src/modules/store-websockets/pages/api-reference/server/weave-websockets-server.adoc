@@ -1,5 +1,6 @@
 = WeaveWebsocketsServer
 :description: API reference for the WeaveWebsocketsServer class
+:page-symbols: WeaveWebsocketsServer
 
 == Overview
 

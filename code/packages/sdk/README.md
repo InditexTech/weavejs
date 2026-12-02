@@ -4,48 +4,71 @@ SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.
 SPDX-License-Identifier: Apache-2.0
 -->
 
-# Weave.js / SDK
+# @inditextech/weave-sdk
 
-This package generates the `@inditextech/weave-sdk` package, the Weave SDK, designed power-lift all the necessary stuff to build collaborative applications using real-time data synchronization powered by [Yjs](https://github.com/yjs/yjs/tree/master), relying on [CRDTs](https://github.com/yjs/yjs/blob/master/README.md#Yjs-CRDT-Algorithm) (Conflict-Free Replicated Data Types).
+The headless engine of [Weave.js](https://inditextech.github.io/weavejs/latest/), a framework for building visual, real-time collaborative apps. It provides the `Weave` class and the default nodes, actions and plugins for canvas rendering, interaction handling and shared state. It is UI-framework agnostic; synchronization comes from a store package (WebSockets, Azure Web PubSub or Standalone), powered by [Yjs](https://github.com/yjs/yjs) CRDTs.
 
-## Setup
-
-This is a monorepo, to install this package dependencies, just setup the monorepo, this can be done by locating on the `/code` project and execute the following command.
+## Install
 
 ```sh
-$ npm install
+npm install @inditextech/weave-types @inditextech/weave-sdk
 ```
+
+All Weave.js packages are ES modules only. Pick a store package for your transport (for example `@inditextech/weave-store-websockets`) and, in React apps, `@inditextech/weave-react`.
 
 ## Usage
 
-This is a monorepo, this commands need to be from the `/code` folder of the repo.
+```ts
+import {
+  Weave,
+  WeaveStageNode,
+  WeaveLayerNode,
+  WeaveGroupNode,
+  WeaveRectangleNode,
+  WeaveMoveToolAction,
+  WeaveSelectionToolAction,
+  WeaveRectangleToolAction,
+} from "@inditextech/weave-sdk";
 
-### Build the package
-
-```sh
-$ npm run build --workspace=@inditextech/weave-sdk
+// `store` comes from a store package, see the store docs
+const instance = new Weave(
+  {
+    store,
+    nodes: [
+      new WeaveStageNode(),
+      new WeaveLayerNode(),
+      new WeaveGroupNode(),
+      new WeaveRectangleNode(),
+    ],
+    actions: [
+      new WeaveMoveToolAction(),
+      new WeaveSelectionToolAction(),
+      new WeaveRectangleToolAction(),
+    ],
+    plugins: [],
+    fonts: [{ id: "Arial", name: "Arial, sans-serif" }],
+  },
+  { container: "weaveContainer", width: 1920, height: 1080 }
+);
 ```
 
-### Link the package
+The full walkthrough, with stores, plugins and every node and action, is in the SDK documentation.
 
-```sh
-$ npm run link --workspace=@inditextech/weave-sdk
-```
+## Documentation
 
-### Lint the package
+- Documentation site: <https://inditextech.github.io/weavejs/latest/>
+- SDK overview and API reference: <https://inditextech.github.io/weavejs/latest/sdk/>
+- Quickstart (a local canvas with your AI coding agent): <https://inditextech.github.io/weavejs/latest/main/quickstart/>
+- Source and issues: <https://github.com/InditexTech/weavejs>
 
-```sh
-$ npm run lint --workspace=@inditextech/weave-sdk
-```
+## Using AI coding agents
 
-### Test the package
+Your training data is likely older than the version you install. Point the agent at the documentation for your installed version rather than relying on memory. The [`@inditextech/weave-mcp`](https://inditextech.github.io/weavejs/latest/main/weave-mcp/) server gives it the docs and your installed type signatures, and the site publishes Markdown pages and an agent index (see "Use Weave.js with AI" in the docs).
 
-```sh
-$ npm run test --workspace=@inditextech/weave-sdk
-```
+## Contributing
+
+This package lives in a monorepo (`code/`). To build, lint or link it, see [CONTRIBUTING.md](https://github.com/InditexTech/weavejs/blob/main/CONTRIBUTING.md).
 
 ## License
 
-This project is licensed under the terms of the [Apache-2.0](LICENSE) license.
-
-© 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+Apache-2.0

@@ -1,5 +1,6 @@
 = Context Menu
 :description: Trigger a contextual menu on the canvas
+:page-symbols: WeaveContextMenuPlugin
 
 image::plugins/context-menu-poster-light.png[A right click on a rectangle opens a menu with Copy Paste and Delete and Delete removes the rectangle,width=960,height=540,role="weave-demo weave-demo--context-menu"]
 == Introduction

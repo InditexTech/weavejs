@@ -1,5 +1,6 @@
 = Frame Tool
 :description: Allows to add a canvas in canvas area
+:page-symbols: WeaveFrameToolAction
 
 image::actions/frame-tool-poster-light.png[The Frame tool is picked then a single click on the canvas creates a frame of a predefined size at that spot and selects it,width=960,height=540,role="weave-demo weave-demo--frame-tool"]
 == Introduction

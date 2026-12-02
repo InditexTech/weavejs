@@ -1,6 +1,8 @@
 ---
 name: weave-demos
 description: House rules for building animated faux-UI demos for the Weave.js documentation site with Stageshow. Use whenever adding, changing or re-running a demo under docs/demos (home hero, tool or node cards), writing a demo BRIEF.md, exporting its poster, or correcting how a demo looks. Layers the Weave look, 16:9 transparent format and repo workflow on top of the `stageshow` skill.
+metadata:
+  internal: true
 ---
 
 # Weave docs demos

@@ -1,233 +1,129 @@
 = Quickstart
-:description: Build a real-time collaborative canvas application in minutes
+:description: Set up a local Weave.js canvas with your AI coding agent in minutes: add the MCP, install the skills, send one prompt
+ifeval::["{page-component-version}" == "prerelease"]
+:install-source: InditexTech/weavejs
+:weave-version: next
+endif::[]
+ifndef::install-source[]
+:install-source: InditexTech/weavejs@{page-component-version}
+:weave-version: {page-component-version}
+endif::[]
 
-*Weave.js* is a framework for building collaborative visual tools. It's composable, extendable, and includes a CLI for quickly scaffolding projects.
+*Weave.js* is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent
+to set up a Weave.js canvas that runs on your machine, on the xref:main:build/stores/standalone-store.adoc[Standalone store]:
+no backend, no cloud service. You add the Weave.js MCP, install the skills, and send one prompt.
 
-In this quickstart, you will learn how to set up your first real-time collaborative canvas project with Weave.js.
-
-image::quickstart-app-poster-light.png[The sample app running in a browser where a user enters a room with a username then draws a rectangle and a second user joins and moves it,width=960,height=540,role="weave-demo weave-demo--quickstart-app"]
 == Prerequisites
 
-Before you begin, ensure you meet the xref:main:requirements.adoc[requirements].
+* A coding agent that supports MCP servers and skills, such as OpenCode, Claude Code, Codex or GitHub Copilot CLI.
+* An empty folder for the project, ideally an empty Git repository.
+* Node.js `22.20.0` or later to install the skills. Weave.js itself needs xref:main:requirements.adoc[Node.js 18.18.0 or later],
+  so with an older Node.js follow <<by-hand,the steps by hand>>.
 
-== What you will set up
-
-* An xref:main:application-structure.adoc#backend-artifact[Express backend server] that handles real-time synchronization using a Weave.js Store provider.
-* A xref:main:application-structure.adoc#frontend-artifact[Next.js frontend application] that uses Weave.js to render a collaborative canvas with live updates.
+The Quickstart is tested with OpenCode; the other agents use the same MCP and skills.
 
 == Step by step
 
-=== 1. Scaffold the backend project
+=== 1. Add the Weave.js MCP
 
-First, create the backend server that will handle all the real-time synchronization using a Weave.js Store provider.
-In this case, use the xref:main:build/stores/websockets-store.adoc[Weave.js Store WebSockets].
+The xref:main:weave-mcp.adoc[Weave.js MCP] gives your agent the documentation and type signatures of the Weave.js version
+you use. Add it to your agent once, at project level, then restart the agent if it asks.
+For example, with Claude Code or OpenCode (Codex and GitHub Copilot CLI use a config file, shown on the MCP page):
 
-Open a terminal in your preferred folder and execute the following command:
-
-[tabs]
---
-[tab,label="pnpm"]
-****
-[source,bash]
+[source,bash,subs="attributes+"]
 ----
-pnpm create weave-backend-app
-----
-****
-
-[tab,label="npm"]
-****
-[source,bash]
-----
-npm create weave-backend-app
-----
-****
-
-[tab,label="yarn"]
-****
-[source,bash]
-----
-yarn create weave-backend-app
-----
-****
---
-
-The CLI will prompt you with the following:
-
-. *Project name:*  The folder name for the backend project (e.g. `my-service`).
-. *Select the store:*  For this quickstart, select the store named:
-+
-*Express.js: Weave.js Websockets Store*
-. *Install dependencies automatically:* Select *YES*.  This will install the necessary dependencies of the project.
-
-Once complete, start the server:
-
-[tabs]
---
-[tab,label="pnpm"]
-****
-[source,bash]
-----
-cd [backend-project-name]
-pnpm run dev
-----
-****
-
-[tab,label="npm"]
-****
-[source,bash]
-----
-cd [backend-project-name]
-npm run dev
-----
-****
-
-[tab,label="yarn"]
-****
-[source,bash]
-----
-cd [backend-project-name]
-yarn run dev
-----
-****
---
-
-This will start the backend server at `http://localhost:8080`.
-
-To verify everything is running correctly, open a browser and enter the URL `http://localhost:8080/api/v1/health`.
-
-You should see the following response:
-
-[source,json]
-----
-{ "status": "OK" }
+ifeval::["{page-component-version}" == "prerelease"]
+claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@next
+opencode mcp add weave -- npx -y @inditextech/weave-mcp@next
+endif::[]
+ifeval::["{page-component-version}" != "prerelease"]
+claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@{page-component-version}
+opencode mcp add weave -- npx -y @inditextech/weave-mcp@{page-component-version}
+endif::[]
 ----
 
-=== 2. Scaffold the frontend project
-Now, create the frontend application on top of Next.js and powered by Weave.js.
-This project will render the UI and canvas with live updates.
+Run the command for your agent only. The xref:main:weave-mcp.adoc[MCP page] has the setup for Codex, GitHub Copilot CLI and other agents, and a prompt
+that asks your AI to add it for you.
 
-Open a new terminal in the same parent folder as the backend project and execute the following command:
+=== 2. Install the skills
 
-[tabs]
---
-[tab,label="pnpm"]
-****
-[source,bash]
-----
-pnpm create weave-frontend-app
-----
-****
+In the project folder:
 
-[tab,label="npm"]
-****
-[source,bash]
+[source,bash,subs="attributes+"]
 ----
-npm create weave-frontend-app
+npx skills add {install-source} --skill 'weave-*'
 ----
-****
 
-[tab,label="yarn"]
-****
-[source,bash]
-----
-yarn create weave-frontend-app
-----
-****
---
+This installs the Weave.js skills: `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and
+server-side rendering. The command downloads the Weave.js repository, copies the skills into your project
+(`.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, and a link in `.claude/skills` for Claude Code) and writes a `skills-lock.json`.
 
-The CLI will prompt you with the following:
+=== 3. Send one prompt
 
-. *Project name:*  The folder name for the frontend project (e.g. `my-app`).
-. *Select the store:*  For this quickstart, select the store named:
-+
-*Express.js: Weave.js Websockets Store*
-. *Install dependencies automatically:* Select *YES*.
+Start your agent in the project folder and send:
 
-Once complete, start the frontend application:
-
-[tabs]
---
-[tab,label="pnpm"]
-****
-[source,bash]
+[source,text]
 ----
-cd [frontend-project-name]
-pnpm run dev
+Use the weave-quickstart skill. Create a Vite + React + TypeScript app called my-board with a Weave.js canvas
+on the Standalone store: select, rectangle and text tools, zoom and pan. Run it.
 ----
-****
 
-[tab,label="npm"]
-****
-[source,bash]
-----
-cd [frontend-project-name]
-npm run dev
-----
-****
+Name the skill in the prompt: agents do not always pick a skill on their own.
 
-[tab,label="yarn"]
-****
-[source,bash]
-----
-cd [frontend-project-name]
-yarn run dev
-----
-****
---
+The agent creates `./my-board` with the files shown <<by-hand,below>>, installs the dependencies, builds the app and starts it.
+It also writes an `AGENTS.md` with a short block that tells future sessions which Weave.js version the project uses and how
+to read its documentation through the MCP, and a `CLAUDE.md` that points to it.
 
-This will start the Next.js frontend application at `http://localhost:3030`.
+Open the address Vite prints, normally `http://localhost:5173`. Pick the Rectangle tool and drag on the canvas, use the Text tool to
+click and type, and use Zoom in, Zoom out and Pan to move around.
 
-.Self-signed certificate warning
+.The canvas lives in memory
 [NOTE]
 ====
-When running `npm run dev`, you might see a warning about self-signed certificates.
-This is expected. Next.js is setting up HTTPS for local development, and may prompt for your system password.
-It is a one-time setup.
+This app uses the Standalone store, so the canvas state is not saved: reloading the page starts an empty canvas, and no other user
+can join. To collaborate in real time, see xref:main:build/stores/index.adoc#choosing-a-store[Choosing a store].
 ====
 
-Open a browser and navigate to `http://localhost:3030`.
-You should see the room entry page (Next.js may take a moment to compile):
+[#by-hand]
+== Without an AI agent
 
-image::enter-room.png[Enter room page of the Weave.js project,role="zoom-in"]
+These are the files the agent creates. Create a folder and add them, then run `npm install` and `npm run dev`.
 
-.Join a room and interact with the canvas
-To start using the canvas, follow these steps:
+The versions of `konva`, `yjs` and React are pinned on purpose: the Weave.js packages require exactly these.
+Do not create the project from a framework template and keep its defaults, because they may install a React version that
+Weave.js does not support.
 
-. Enter the room name you want to join.
-. Type your username.
-. Press the *ENTER* button.
+.package.json
+[source,json,subs="attributes+"]
+----
+include::example$quickstart/package.json[]
+----
 
-Once the room is loaded (note that pages may take some time to compile), you should see the following screen:
+.tsconfig.json
+[source,json]
+----
+include::example$quickstart/tsconfig.json[]
+----
 
-image::room.png[Room page of the Weave.js project,role="zoom-in"]
+.index.html
+[source,html]
+----
+include::example$quickstart/index.html[]
+----
 
-Add shapes, draw elements, or interact with objects on the canvas.
-Changes are synchronized in real time across all participants in the room.
+.src/main.tsx
+[source,tsx]
+----
+include::example$quickstart/src/main.tsx[lines=5..]
+----
+
+The registration is the minimal set for these tools: the stage, layer and group nodes, one node for each tool, the actions, and the plugins for
+selection, zoom, panning and resizing. See xref:main:build/actions/index.adoc#what-each-action-needs-registered[what each action needs registered].
 
 == Next steps
 
-Now that you have completed the quickstart, you are ready to dive deeper into Weave.js and unlock its full potential.
-Here are some recommended next steps:
-
-====
-
-[discrete]
-=== Explore the building blocks
-
-To learn how to build modular and interactive tools, explore how Weave.js is structured under the hood, and get familiar with core concepts like:
-
-* xref:main:build/nodes/index.adoc[Nodes]
-* xref:main:build/plugins/index.adoc[Plugins]
-* xref:main:build/actions/index.adoc[Actions]
-
-====
-
-====
-
-[discrete]
-=== Review the API Reference
-
-Dive into xref:sdk:index.adoc[API reference] to explore all available methods, utilities, and configuration options.
-This is your go-to resource as you start building more advanced features.
-
-====
+* Read xref:main:build/best-practices.adoc[Best practices].
+* Add more tools and nodes from the xref:main:build/index.adoc[Build] section.
+* Make it collaborative with a store from xref:main:build/stores/index.adoc#choosing-a-store[Choosing a store].
+* Learn how agents use the documentation in xref:main:use-with-ai.adoc[Use Weave.js with AI].
+* To add Weave.js to an existing application, see xref:main:manual-installation/index.adoc[Manual Installation].

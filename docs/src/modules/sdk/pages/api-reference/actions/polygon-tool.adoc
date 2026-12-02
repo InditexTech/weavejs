@@ -1,5 +1,7 @@
 = WeavePolygonToolAction
 :description: Add a polygon to the canvas using a preset shape
+:page-symbols: WeavePolygonToolAction
+:page-since: 5.0.0
 
 == Overview
 

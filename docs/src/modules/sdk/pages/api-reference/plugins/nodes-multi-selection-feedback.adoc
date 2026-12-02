@@ -1,5 +1,6 @@
 = WeaveNodesMultiSelectionFeedbackPlugin
 :description: Activate support to provide more feedback when multi-selecting nodes on the canvas
+:page-symbols: WeaveNodesMultiSelectionFeedbackPlugin
 
 == Overview
 

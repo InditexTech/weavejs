@@ -1,5 +1,6 @@
 = WeaveExportStageToolAction
 :description: Tool to export the stage as an image
+:page-symbols: WeaveExportStageToolAction
 
 == Overview
 

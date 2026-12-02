@@ -1,5 +1,7 @@
 = Sticky Note
 :description: Add interactive sticky notes to the canvas
+:page-symbols: WeaveStickyNoteNode
+:page-since: 5.9.0
 
 image::nodes/sticky-note-poster-light.png[A sticky note is moved made bigger and its text is changed from Idea to Ship the docs,width=960,height=540,role="weave-demo weave-demo--sticky-note"]
 

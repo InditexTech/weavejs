@@ -1,0 +1,1549 @@
+{
+  "run": {
+    "date": "2026-12-02",
+    "agent": "opencode",
+    "model": "github-copilot/claude-haiku-5.5",
+    "site": "/Users/jesusmpc/inditex/weavejs/docs/build/site",
+    "version": "prerelease",
+    "repeat": 3,
+    "configs": [
+      "skills",
+      "mcp-skills"
+    ],
+    "tasks": [
+      "sticky-note",
+      "sticky-note-native-label",
+      "text-v2-rich",
+      "stroke-eraser",
+      "brush-instrument",
+      "image-flip",
+      "frame-edge",
+      "polygon-hexagon",
+      "redis-horizontal-sync",
+      "ssr-export",
+      "quickstart-scratch",
+      "custom-node",
+      "upgrade-deprecated",
+      "persist-rooms"
+    ]
+  },
+  "results": [
+    {
+      "config": "skills",
+      "task": "sticky-note",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 22368,
+      "usage": {
+        "input": 16,
+        "output": 2225,
+        "reasoning": 776,
+        "cacheRead": 164699,
+        "cacheWrite": 34222,
+        "cost": 0.004263465,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-sticky-note-tGuzMU"
+    },
+    {
+      "config": "skills",
+      "task": "sticky-note",
+      "run": 2,
+      "pass": false,
+      "reason": "failed: activates the tool by its name",
+      "exitCode": 0,
+      "durationMs": 22150,
+      "usage": {
+        "input": 14,
+        "output": 2227,
+        "reasoning": 904,
+        "cacheRead": 137505,
+        "cacheWrite": 53938,
+        "cost": 0.0033895749999999997,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-sticky-note-g2chTU"
+    },
+    {
+      "config": "skills",
+      "task": "sticky-note",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 19001,
+      "usage": {
+        "input": 14,
+        "output": 1673,
+        "reasoning": 775,
+        "cacheRead": 152201,
+        "cacheWrite": 32852,
+        "cost": 0.003195785,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-sticky-note-LZ7jTM"
+    },
+    {
+      "config": "skills",
+      "task": "sticky-note-native-label",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 14719,
+      "usage": {
+        "input": 10,
+        "output": 1240,
+        "reasoning": 846,
+        "cacheRead": 78023,
+        "cacheWrite": 31773,
+        "cost": 0.002272605,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-sticky-note-native-label-wkFe4c"
+    },
+    {
+      "config": "skills",
+      "task": "sticky-note-native-label",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 19064,
+      "usage": {
+        "input": 16,
+        "output": 1491,
+        "reasoning": 719,
+        "cacheRead": 181861,
+        "cacheWrite": 33029,
+        "cost": 0.003373585,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-sticky-note-native-label-T9hRn3"
+    },
+    {
+      "config": "skills",
+      "task": "sticky-note-native-label",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 16281,
+      "usage": {
+        "input": 12,
+        "output": 1516,
+        "reasoning": 571,
+        "cacheRead": 107750,
+        "cacheWrite": 56404,
+        "cost": 0.0025705750000000003,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-sticky-note-native-label-l0tv2E"
+    },
+    {
+      "config": "skills",
+      "task": "text-v2-rich",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 16178,
+      "usage": {
+        "input": 12,
+        "output": 1361,
+        "reasoning": 810,
+        "cacheRead": 102105,
+        "cacheWrite": 28060,
+        "cost": 0.002557875,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-text-v2-rich-KKPbN7"
+    },
+    {
+      "config": "skills",
+      "task": "text-v2-rich",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 10537,
+      "usage": {
+        "input": 10,
+        "output": 988,
+        "reasoning": 288,
+        "cacheRead": 79635,
+        "cacheWrite": 32677,
+        "cost": 0.0018851,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-text-v2-rich-EClbOg"
+    },
+    {
+      "config": "skills",
+      "task": "text-v2-rich",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 17454,
+      "usage": {
+        "input": 14,
+        "output": 1630,
+        "reasoning": 590,
+        "cacheRead": 153659,
+        "cacheWrite": 34485,
+        "cost": 0.00309774,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-text-v2-rich-UvURtu"
+    },
+    {
+      "config": "skills",
+      "task": "stroke-eraser",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 27203,
+      "usage": {
+        "input": 20,
+        "output": 2837,
+        "reasoning": 1581,
+        "cacheRead": 295823,
+        "cacheWrite": 45557,
+        "cost": 0.0056211049999999995,
+        "steps": 10
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-stroke-eraser-zC21Ku"
+    },
+    {
+      "config": "skills",
+      "task": "stroke-eraser",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 25312,
+      "usage": {
+        "input": 16,
+        "output": 2150,
+        "reasoning": 1014,
+        "cacheRead": 180602,
+        "cacheWrite": 32354,
+        "cost": 0.00384112,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-stroke-eraser-pIgBde"
+    },
+    {
+      "config": "skills",
+      "task": "stroke-eraser",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 19784,
+      "usage": {
+        "input": 12,
+        "output": 1926,
+        "reasoning": 726,
+        "cacheRead": 120018,
+        "cacheWrite": 42690,
+        "cost": 0.002979255,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-stroke-eraser-MNOnGE"
+    },
+    {
+      "config": "skills",
+      "task": "brush-instrument",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 18180,
+      "usage": {
+        "input": 14,
+        "output": 2119,
+        "reasoning": 846,
+        "cacheRead": 74655,
+        "cacheWrite": 14008,
+        "cost": 0.002680075,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-brush-instrument-07mmkX"
+    },
+    {
+      "config": "skills",
+      "task": "brush-instrument",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 27373,
+      "usage": {
+        "input": 12,
+        "output": 1704,
+        "reasoning": 802,
+        "cacheRead": 134111,
+        "cacheWrite": 54304,
+        "cost": 0.003044935,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-brush-instrument-mfabuv"
+    },
+    {
+      "config": "skills",
+      "task": "brush-instrument",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 71033,
+      "usage": {
+        "input": 12,
+        "output": 2024,
+        "reasoning": 632,
+        "cacheRead": 137484,
+        "cacheWrite": 43962,
+        "cost": 0.0031536650000000004,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-brush-instrument-JloMrO"
+    },
+    {
+      "config": "skills",
+      "task": "image-flip",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 37560,
+      "usage": {
+        "input": 30,
+        "output": 3088,
+        "reasoning": 984,
+        "cacheRead": 547884,
+        "cacheWrite": 57321,
+        "cost": 0.007954590000000001,
+        "steps": 15
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-image-flip-zld2mR"
+    },
+    {
+      "config": "skills",
+      "task": "image-flip",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 40508,
+      "usage": {
+        "input": 28,
+        "output": 4085,
+        "reasoning": 2266,
+        "cacheRead": 494349,
+        "cacheWrite": 56332,
+        "cost": 0.008558915,
+        "steps": 14
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-image-flip-tJBcDR"
+    },
+    {
+      "config": "skills",
+      "task": "image-flip",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 107245,
+      "usage": {
+        "input": 30,
+        "output": 3769,
+        "reasoning": 1378,
+        "cacheRead": 445264,
+        "cacheWrite": 38162,
+        "cost": 0.011799390000000002,
+        "steps": 15
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-image-flip-B98nVJ"
+    },
+    {
+      "config": "skills",
+      "task": "frame-edge",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 42154,
+      "usage": {
+        "input": 12,
+        "output": 1921,
+        "reasoning": 963,
+        "cacheRead": 111767,
+        "cacheWrite": 31922,
+        "cost": 0.0030054950000000004,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-frame-edge-Gbey7P"
+    },
+    {
+      "config": "skills",
+      "task": "frame-edge",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15335,
+      "usage": {
+        "input": 12,
+        "output": 1142,
+        "reasoning": 892,
+        "cacheRead": 87328,
+        "cacheWrite": 22210,
+        "cost": 0.0023361049999999998,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-frame-edge-2FSGmS"
+    },
+    {
+      "config": "skills",
+      "task": "frame-edge",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15304,
+      "usage": {
+        "input": 14,
+        "output": 1496,
+        "reasoning": 489,
+        "cacheRead": 133954,
+        "cacheWrite": 28145,
+        "cost": 0.002778065,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-frame-edge-Mv38kW"
+    },
+    {
+      "config": "skills",
+      "task": "polygon-hexagon",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 17026,
+      "usage": {
+        "input": 12,
+        "output": 1601,
+        "reasoning": 341,
+        "cacheRead": 102197,
+        "cacheWrite": 26879,
+        "cost": 0.002439795,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-polygon-hexagon-2fnx27"
+    },
+    {
+      "config": "skills",
+      "task": "polygon-hexagon",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15268,
+      "usage": {
+        "input": 10,
+        "output": 1482,
+        "reasoning": 310,
+        "cacheRead": 71397,
+        "cacheWrite": 28853,
+        "cost": 0.00205697,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-polygon-hexagon-iKmlwy"
+    },
+    {
+      "config": "skills",
+      "task": "polygon-hexagon",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 12733,
+      "usage": {
+        "input": 10,
+        "output": 1446,
+        "reasoning": 364,
+        "cacheRead": 72163,
+        "cacheWrite": 29359,
+        "cost": 0.002074005,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-polygon-hexagon-a5Yoxl"
+    },
+    {
+      "config": "skills",
+      "task": "redis-horizontal-sync",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 25331,
+      "usage": {
+        "input": 18,
+        "output": 1874,
+        "reasoning": 704,
+        "cacheRead": 206866,
+        "cacheWrite": 31250,
+        "cost": 0.0038067099999999996,
+        "steps": 9
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-redis-horizontal-sync-wOHHq3"
+    },
+    {
+      "config": "skills",
+      "task": "redis-horizontal-sync",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 20231,
+      "usage": {
+        "input": 16,
+        "output": 1282,
+        "reasoning": 765,
+        "cacheRead": 186848,
+        "cacheWrite": 35569,
+        "cost": 0.0033408300000000004,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-redis-horizontal-sync-8JD7gb"
+    },
+    {
+      "config": "skills",
+      "task": "redis-horizontal-sync",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15706,
+      "usage": {
+        "input": 14,
+        "output": 1706,
+        "reasoning": 440,
+        "cacheRead": 148422,
+        "cacheWrite": 32482,
+        "cost": 0.003006245,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-redis-horizontal-sync-9mHxQJ"
+    },
+    {
+      "config": "skills",
+      "task": "ssr-export",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 26708,
+      "usage": {
+        "input": 20,
+        "output": 2425,
+        "reasoning": 1074,
+        "cacheRead": 253846,
+        "cacheWrite": 33659,
+        "cost": 0.00473346,
+        "steps": 10
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-ssr-export-d3yaUh"
+    },
+    {
+      "config": "skills",
+      "task": "ssr-export",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 23102,
+      "usage": {
+        "input": 16,
+        "output": 2263,
+        "reasoning": 961,
+        "cacheRead": 114873,
+        "cacheWrite": 46360,
+        "cost": 0.0032054550000000003,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-ssr-export-T1znxu"
+    },
+    {
+      "config": "skills",
+      "task": "ssr-export",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 17329,
+      "usage": {
+        "input": 12,
+        "output": 1732,
+        "reasoning": 689,
+        "cacheRead": 53385,
+        "cacheWrite": 10603,
+        "cost": 0.002188675,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-ssr-export-0hXApF"
+    },
+    {
+      "config": "skills",
+      "task": "quickstart-scratch",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 163359,
+      "usage": {
+        "input": 14,
+        "output": 4191,
+        "reasoning": 713,
+        "cacheRead": 70966,
+        "cacheWrite": 15078,
+        "cost": 0.0036046850000000003,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-quickstart-scratch-7yF5ja"
+    },
+    {
+      "config": "skills",
+      "task": "quickstart-scratch",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 74419,
+      "usage": {
+        "input": 20,
+        "output": 3880,
+        "reasoning": 1661,
+        "cacheRead": 244642,
+        "cacheWrite": 37959,
+        "cost": 0.00566017,
+        "steps": 10
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-quickstart-scratch-46DKeG"
+    },
+    {
+      "config": "skills",
+      "task": "quickstart-scratch",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 74452,
+      "usage": {
+        "input": 12,
+        "output": 4322,
+        "reasoning": 587,
+        "cacheRead": 112548,
+        "cacheWrite": 32906,
+        "cost": 0.004022805,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-quickstart-scratch-D5I3vo"
+    },
+    {
+      "config": "skills",
+      "task": "custom-node",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 29457,
+      "usage": {
+        "input": 18,
+        "output": 3613,
+        "reasoning": 1254,
+        "cacheRead": 133539,
+        "cacheWrite": 21075,
+        "cost": 0.004220315,
+        "steps": 9
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-custom-node-pP5M74"
+    },
+    {
+      "config": "skills",
+      "task": "custom-node",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 45832,
+      "usage": {
+        "input": 36,
+        "output": 5849,
+        "reasoning": 1798,
+        "cacheRead": 410763,
+        "cacheWrite": 28827,
+        "cost": 0.008383980000000001,
+        "steps": 18
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-custom-node-uADITk"
+    },
+    {
+      "config": "skills",
+      "task": "custom-node",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 47022,
+      "usage": {
+        "input": 40,
+        "output": 5503,
+        "reasoning": 1848,
+        "cacheRead": 793800,
+        "cacheWrite": 51653,
+        "cost": 0.012067500000000002,
+        "steps": 20
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-custom-node-YDrXKu"
+    },
+    {
+      "config": "skills",
+      "task": "upgrade-deprecated",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 24477,
+      "usage": {
+        "input": 16,
+        "output": 2140,
+        "reasoning": 546,
+        "cacheRead": 84207,
+        "cacheWrite": 14154,
+        "cost": 0.00263817,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-upgrade-deprecated-EO1UjR"
+    },
+    {
+      "config": "skills",
+      "task": "upgrade-deprecated",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 30128,
+      "usage": {
+        "input": 20,
+        "output": 2124,
+        "reasoning": 732,
+        "cacheRead": 165955,
+        "cacheWrite": 28383,
+        "cost": 0.00354105,
+        "steps": 10
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-upgrade-deprecated-C3d7fR"
+    },
+    {
+      "config": "skills",
+      "task": "upgrade-deprecated",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 79357,
+      "usage": {
+        "input": 18,
+        "output": 1856,
+        "reasoning": 963,
+        "cacheRead": 109672,
+        "cacheWrite": 18561,
+        "cost": 0.004828145,
+        "steps": 9
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-upgrade-deprecated-yejLND"
+    },
+    {
+      "config": "skills",
+      "task": "persist-rooms",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 26273,
+      "usage": {
+        "input": 10,
+        "output": 1180,
+        "reasoning": 392,
+        "cacheRead": 36114,
+        "cacheWrite": 9165,
+        "cost": 0.0015878900000000002,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-persist-rooms-T3EZ7G"
+    },
+    {
+      "config": "skills",
+      "task": "persist-rooms",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 23506,
+      "usage": {
+        "input": 10,
+        "output": 1087,
+        "reasoning": 114,
+        "cacheRead": 35068,
+        "cacheWrite": 7738,
+        "cost": 0.0019194300000000002,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-persist-rooms-5VZvyS"
+    },
+    {
+      "config": "skills",
+      "task": "persist-rooms",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11412,
+      "usage": {
+        "input": 10,
+        "output": 1084,
+        "reasoning": 91,
+        "cacheRead": 35063,
+        "cacheWrite": 7733,
+        "cost": 0.0013785050000000001,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-skills-persist-rooms-TwxJCK"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "sticky-note",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 14596,
+      "usage": {
+        "input": 10,
+        "output": 1297,
+        "reasoning": 592,
+        "cacheRead": 38412,
+        "cacheWrite": 12263,
+        "cost": 0.0017693700000000001,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-sticky-note-uImKbo"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "sticky-note",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 13835,
+      "usage": {
+        "input": 10,
+        "output": 1121,
+        "reasoning": 725,
+        "cacheRead": 37916,
+        "cacheWrite": 10774,
+        "cost": 0.0017436600000000002,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-sticky-note-2WQ4qe"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "sticky-note",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15542,
+      "usage": {
+        "input": 12,
+        "output": 1463,
+        "reasoning": 566,
+        "cacheRead": 61866,
+        "cacheWrite": 15772,
+        "cost": 0.002074485,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-sticky-note-jwvZYN"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "sticky-note-native-label",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 18628,
+      "usage": {
+        "input": 16,
+        "output": 1576,
+        "reasoning": 741,
+        "cacheRead": 90547,
+        "cacheWrite": 13443,
+        "cost": 0.00250607,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-sticky-note-native-label-gLdXOW"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "sticky-note-native-label",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11498,
+      "usage": {
+        "input": 10,
+        "output": 1012,
+        "reasoning": 353,
+        "cacheRead": 38040,
+        "cacheWrite": 13876,
+        "cost": 0.0015044,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-sticky-note-native-label-3pJUxg"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "sticky-note-native-label",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11490,
+      "usage": {
+        "input": 10,
+        "output": 971,
+        "reasoning": 381,
+        "cacheRead": 38546,
+        "cacheWrite": 13183,
+        "cost": 0.00150296,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-sticky-note-native-label-LiuQn9"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "text-v2-rich",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11176,
+      "usage": {
+        "input": 10,
+        "output": 1026,
+        "reasoning": 447,
+        "cacheRead": 39258,
+        "cacheWrite": 17430,
+        "cost": 0.0015719550000000003,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-text-v2-rich-26SdKK"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "text-v2-rich",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15282,
+      "usage": {
+        "input": 10,
+        "output": 1247,
+        "reasoning": 402,
+        "cacheRead": 39752,
+        "cacheWrite": 13951,
+        "cost": 0.00166527,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-text-v2-rich-VkJsfh"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "text-v2-rich",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11521,
+      "usage": {
+        "input": 10,
+        "output": 1013,
+        "reasoning": 393,
+        "cacheRead": 38078,
+        "cacheWrite": 13101,
+        "cost": 0.00152703,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-text-v2-rich-UDSL8N"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "stroke-eraser",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 16164,
+      "usage": {
+        "input": 12,
+        "output": 1356,
+        "reasoning": 1088,
+        "cacheRead": 57390,
+        "cacheWrite": 25904,
+        "cost": 0.0022407250000000003,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-stroke-eraser-OujwU5"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "stroke-eraser",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 23280,
+      "usage": {
+        "input": 18,
+        "output": 2255,
+        "reasoning": 1454,
+        "cacheRead": 175855,
+        "cacheWrite": 30656,
+        "cost": 0.004058849999999999,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-stroke-eraser-RBfPwn"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "stroke-eraser",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 19570,
+      "usage": {
+        "input": 14,
+        "output": 1951,
+        "reasoning": 1112,
+        "cacheRead": 75215,
+        "cacheWrite": 27226,
+        "cost": 0.002728675,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-stroke-eraser-xghTPY"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "brush-instrument",
+      "run": 1,
+      "pass": false,
+      "reason": "does not type-check",
+      "exitCode": 0,
+      "durationMs": 12467,
+      "usage": {
+        "input": 12,
+        "output": 1156,
+        "reasoning": 525,
+        "cacheRead": 56268,
+        "cacheWrite": 14828,
+        "cost": 0.0018465049999999998,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-brush-instrument-Xjalpv"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "brush-instrument",
+      "run": 2,
+      "pass": false,
+      "reason": "does not type-check",
+      "exitCode": 0,
+      "durationMs": 15308,
+      "usage": {
+        "input": 12,
+        "output": 1503,
+        "reasoning": 736,
+        "cacheRead": 57759,
+        "cacheWrite": 16395,
+        "cost": 0.00214004,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-brush-instrument-CHShuM"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "brush-instrument",
+      "run": 3,
+      "pass": false,
+      "reason": "does not type-check",
+      "exitCode": 0,
+      "durationMs": 14165,
+      "usage": {
+        "input": 14,
+        "output": 1338,
+        "reasoning": 651,
+        "cacheRead": 69694,
+        "cacheWrite": 15462,
+        "cost": 0.002134965,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-brush-instrument-IZqgsA"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "image-flip",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 17156,
+      "usage": {
+        "input": 16,
+        "output": 1328,
+        "reasoning": 731,
+        "cacheRead": 101679,
+        "cacheWrite": 18244,
+        "cost": 0.00247714,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-image-flip-mfxAVb"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "image-flip",
+      "run": 2,
+      "pass": false,
+      "reason": "does not type-check",
+      "exitCode": 0,
+      "durationMs": 22080,
+      "usage": {
+        "input": 18,
+        "output": 2241,
+        "reasoning": 1339,
+        "cacheRead": 113701,
+        "cacheWrite": 18890,
+        "cost": 0.003358435,
+        "steps": 9
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-image-flip-Hd1wuV"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "image-flip",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 27248,
+      "usage": {
+        "input": 26,
+        "output": 2335,
+        "reasoning": 1481,
+        "cacheRead": 244819,
+        "cacheWrite": 23259,
+        "cost": 0.00478804,
+        "steps": 13
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-image-flip-VZ0My8"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "frame-edge",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11148,
+      "usage": {
+        "input": 10,
+        "output": 957,
+        "reasoning": 393,
+        "cacheRead": 37826,
+        "cacheWrite": 11339,
+        "cost": 0.001491385,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-frame-edge-Lm7Vya"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "frame-edge",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11258,
+      "usage": {
+        "input": 10,
+        "output": 1064,
+        "reasoning": 375,
+        "cacheRead": 38951,
+        "cacheWrite": 10924,
+        "cost": 0.001547135,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-frame-edge-ZfLDC7"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "frame-edge",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 10796,
+      "usage": {
+        "input": 10,
+        "output": 905,
+        "reasoning": 385,
+        "cacheRead": 37888,
+        "cacheWrite": 10577,
+        "cost": 0.00146163,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-frame-edge-B5M5uL"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "polygon-hexagon",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 10873,
+      "usage": {
+        "input": 10,
+        "output": 1125,
+        "reasoning": 250,
+        "cacheRead": 38786,
+        "cacheWrite": 12198,
+        "cost": 0.001514485,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-polygon-hexagon-cPZQCo"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "polygon-hexagon",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 10249,
+      "usage": {
+        "input": 10,
+        "output": 1047,
+        "reasoning": 284,
+        "cacheRead": 38659,
+        "cacheWrite": 11232,
+        "cost": 0.001491215,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-polygon-hexagon-yUhwlm"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "polygon-hexagon",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 12828,
+      "usage": {
+        "input": 10,
+        "output": 1138,
+        "reasoning": 307,
+        "cacheRead": 38927,
+        "cacheWrite": 11671,
+        "cost": 0.0015505200000000001,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-polygon-hexagon-kgaOND"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "redis-horizontal-sync",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 16680,
+      "usage": {
+        "input": 12,
+        "output": 1635,
+        "reasoning": 511,
+        "cacheRead": 57509,
+        "cacheWrite": 14607,
+        "cost": 0.00208829,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-redis-horizontal-sync-6MqexG"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "redis-horizontal-sync",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15412,
+      "usage": {
+        "input": 14,
+        "output": 1297,
+        "reasoning": 684,
+        "cacheRead": 68757,
+        "cacheWrite": 12477,
+        "cost": 0.0021188450000000003,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-redis-horizontal-sync-sWpqGc"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "redis-horizontal-sync",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 19764,
+      "usage": {
+        "input": 14,
+        "output": 1667,
+        "reasoning": 729,
+        "cacheRead": 86384,
+        "cacheWrite": 22470,
+        "cost": 0.002502615,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-redis-horizontal-sync-fcq2gr"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "ssr-export",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 18428,
+      "usage": {
+        "input": 10,
+        "output": 1864,
+        "reasoning": 784,
+        "cacheRead": 40461,
+        "cacheWrite": 12764,
+        "cost": 0.00216561,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-ssr-export-O9aqSJ"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "ssr-export",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 26871,
+      "usage": {
+        "input": 20,
+        "output": 2470,
+        "reasoning": 1118,
+        "cacheRead": 137267,
+        "cacheWrite": 29183,
+        "cost": 0.0036042950000000004,
+        "steps": 10
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-ssr-export-wcPnsS"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "ssr-export",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 16741,
+      "usage": {
+        "input": 12,
+        "output": 1551,
+        "reasoning": 777,
+        "cacheRead": 53434,
+        "cacheWrite": 11007,
+        "cost": 0.002135165,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-ssr-export-bbpWKu"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "quickstart-scratch",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 134631,
+      "usage": {
+        "input": 14,
+        "output": 4267,
+        "reasoning": 819,
+        "cacheRead": 79477,
+        "cacheWrite": 16254,
+        "cost": 0.00377217,
+        "steps": 7
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-quickstart-scratch-afViHX"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "quickstart-scratch",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 56820,
+      "usage": {
+        "input": 12,
+        "output": 3922,
+        "reasoning": 969,
+        "cacheRead": 61444,
+        "cacheWrite": 15768,
+        "cost": 0.0034948900000000005,
+        "steps": 6
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-quickstart-scratch-dUlzGU"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "quickstart-scratch",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 66354,
+      "usage": {
+        "input": 16,
+        "output": 6241,
+        "reasoning": 580,
+        "cacheRead": 105878,
+        "cacheWrite": 18176,
+        "cost": 0.00490463,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-quickstart-scratch-r2Ivew"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "custom-node",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 37531,
+      "usage": {
+        "input": 22,
+        "output": 4628,
+        "reasoning": 1448,
+        "cacheRead": 224023,
+        "cacheWrite": 27709,
+        "cost": 0.005722555,
+        "steps": 11
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-custom-node-hiLMRv"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "custom-node",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 29094,
+      "usage": {
+        "input": 16,
+        "output": 2713,
+        "reasoning": 1901,
+        "cacheRead": 120937,
+        "cacheWrite": 25258,
+        "cost": 0.003959345,
+        "steps": 8
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-custom-node-88OKST"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "custom-node",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 36894,
+      "usage": {
+        "input": 22,
+        "output": 3330,
+        "reasoning": 2561,
+        "cacheRead": 192429,
+        "cacheWrite": 24043,
+        "cost": 0.0053141149999999995,
+        "steps": 11
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-custom-node-Fg7xko"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "upgrade-deprecated",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 13198,
+      "usage": {
+        "input": 10,
+        "output": 1135,
+        "reasoning": 583,
+        "cacheRead": 48233,
+        "cacheWrite": 22962,
+        "cost": 0.0017855800000000002,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-upgrade-deprecated-svh9j0"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "upgrade-deprecated",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11914,
+      "usage": {
+        "input": 10,
+        "output": 1021,
+        "reasoning": 467,
+        "cacheRead": 48036,
+        "cacheWrite": 21512,
+        "cost": 0.00166861,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-upgrade-deprecated-HePRKF"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "upgrade-deprecated",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 18606,
+      "usage": {
+        "input": 10,
+        "output": 1568,
+        "reasoning": 846,
+        "cacheRead": 49655,
+        "cacheWrite": 24258,
+        "cost": 0.002148175,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-upgrade-deprecated-xjCZfp"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "persist-rooms",
+      "run": 1,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 11160,
+      "usage": {
+        "input": 10,
+        "output": 1225,
+        "reasoning": 208,
+        "cacheRead": 37616,
+        "cacheWrite": 13145,
+        "cost": 0.00152516,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-persist-rooms-wDrfpM"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "persist-rooms",
+      "run": 2,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 15100,
+      "usage": {
+        "input": 10,
+        "output": 1118,
+        "reasoning": 1079,
+        "cacheRead": 37015,
+        "cacheWrite": 12387,
+        "cost": 0.00190115,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-persist-rooms-zZ1laX"
+    },
+    {
+      "config": "mcp-skills",
+      "task": "persist-rooms",
+      "run": 3,
+      "pass": true,
+      "exitCode": 0,
+      "durationMs": 12383,
+      "usage": {
+        "input": 10,
+        "output": 966,
+        "reasoning": 618,
+        "cacheRead": 37446,
+        "cacheWrite": 10075,
+        "cost": 0.00159896,
+        "steps": 5
+      },
+      "workspace": "/var/folders/0p/_v94qjfn3n154mz75nxzttb00000gp/T/weave-eval-mcp-skills-persist-rooms-NvtQ47"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 = WeaveCommentsRendererPlugin
 :description: Render comment nodes on a special layer to manage and interact with them
+:page-symbols: WeaveCommentsRendererPlugin
+:page-since: 0.60.0
 
 == Overview
 

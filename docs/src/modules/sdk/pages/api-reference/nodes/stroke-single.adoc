@@ -1,5 +1,6 @@
 = WeaveStrokeSingleNode
 :description: Stroke V2 node API Reference
+:page-symbols: WeaveStrokeSingleNode
 
 == Overview
 
