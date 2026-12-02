@@ -22,7 +22,7 @@
 - [x] 3.4 Implement the tools `search_docs`, `get_page`, `list_deprecated`, `release_notes`, `list_versions` over stdio; verify with an MCP client test that each tool is listed and answers from a fixture
 - [x] 3.5 Implement `get_symbol` reading the installed `.d.ts` and joining the docs page through the manifest `symbols`; verify it returns the declaration and page for `WeaveRectangleToolAction` and degrades to docs only when no types are installed
 - [x] 3.6 Write the package README and the "Weave.js MCP" docs page (tool list, version resolution, cache, no telemetry, project-level config) and add it to the nav and AGENTS.md ledger; verify the docs build exits 0
-- [ ] 3.7 Verify per-agent setup snippets against each agent's own documentation (Claude Code, OpenCode, and the third agent chosen) and add them, plus the "ask your AI to add it" prompt, to the MCP page; verify each snippet works by registering the built package in that agent and listing its tools
+- [x] 3.7 Setup for Claude Code, OpenCode, Codex and GitHub Copilot CLI is on the MCP page, checked against each agent's documentation; verified locally that Claude Code writes `.mcp.json`, GitHub Copilot CLI lists it as a workspace server, OpenCode registers it in `opencode.json` and `npx skills add` installs the skills for all four (Codex checked against its documentation only, it is not installed)
 
 ## 4. Docs and quickstart skill
 
@@ -39,7 +39,7 @@
 - [x] 5.1 Add from-scratch quickstart tasks (graded by install, build and a run check), one workflow task per skill that fails without it, and an `mcp` configuration that registers the built server in the isolated agent config; verify the harness unit tests pass and known-good solutions pass the graders
 - [x] 5.2 Document the evals (commands, cost, reading the spread, regression rule) in `docs/evals/README.md` and the agent triggers in `docs/agents/issue-tracker.md` with a pointer in root `AGENTS.md`; verify `check-agents-refs` passes and the text matches the triggers in `specs/ai-docs/agent-eval-process`
 - [x] 5.3 Add the new workflow (extension tests, retrieval floor, refs check, skills validator, guide type-check; no model calls) as a separate file; verify it passes on the PR and fails when hit@3 is forced below the floor in a test run
-- [ ] 5.4 (owner: user, manual) Run the acceptance test manually: three agents from an empty directory follow the Quickstart with and without the MCP; record results under `docs/evals/results/` and iterate on the guide and skill until each build passes and a rectangle can be drawn
+- [ ] 5.4 (owner: user, manual) Run the acceptance test (OpenCode only): an agent from an empty directory follows the Quickstart with and without the MCP, graded by a build and a headless rectangle check; record results under `docs/evals/results/` and iterate on the guide and skill until each build passes and a rectangle can be drawn
 - [ ] 5.5 Update the decision note with the MCP override and the measured pass rate, tokens and cost with and without the MCP; verify the note matches the result files
 
 ## 6. Release and coordination

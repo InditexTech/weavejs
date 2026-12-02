@@ -73,9 +73,53 @@ endif::[]
 
 The command writes `opencode.json` in the project, and OpenCode starts the server in the project folder. Start a new session so the tools are loaded.
 
+=== Codex
+
+Add it to the project's `.codex/config.toml`, which Codex reads for trusted projects:
+
+[source,toml,subs="attributes+"]
+----
+ifeval::["{page-component-version}" == "prerelease"]
+[mcp_servers.weave]
+command = "npx"
+args = ["-y", "@inditextech/weave-mcp@next"]
+endif::[]
+ifeval::["{page-component-version}" != "prerelease"]
+[mcp_servers.weave]
+command = "npx"
+args = ["-y", "@inditextech/weave-mcp@{page-component-version}"]
+endif::[]
+----
+
+To add it for every project instead, run `codex mcp add weave -- npx -y @inditextech/weave-mcp@<version>`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
+
+=== GitHub Copilot CLI
+
+Create `.mcp.json` in the project root, the file Claude Code also uses:
+
+[source,json,subs="attributes+"]
+----
+ifeval::["{page-component-version}" == "prerelease"]
+{
+  "mcpServers": {
+    "weave": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@next"] }
+  }
+}
+endif::[]
+ifeval::["{page-component-version}" != "prerelease"]
+{
+  "mcpServers": {
+    "weave": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@{page-component-version}"] }
+  }
+}
+endif::[]
+----
+
+Copilot CLI loads project servers after you confirm that you trust the folder. Check it with `copilot mcp list`, which shows `weave` under the workspace servers.
+
 === Other agents
 
-Any agent that supports MCP servers over stdio can run it. Use the agent's own documentation to find where project-level MCP servers are configured, and give it:
+Any other agent that supports MCP servers over stdio can run it. Use the agent's own documentation to find where project-level MCP servers are configured, and give it:
 
 * a server named `weave`,
 * the command `npx`,

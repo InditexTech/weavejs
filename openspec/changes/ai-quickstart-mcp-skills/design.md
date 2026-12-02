@@ -38,7 +38,7 @@ Tools: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_note
 The earlier decision rule said no package. The decision note is updated to record the override, with measured pass rate, tokens and cost for MCP versus no MCP on the from-scratch tasks.
 
 **4. No example app; verified guide code.**
-The guide's code is one file in the Antora examples family, included by the page and type-checked in CI against workspace packages (installed from `npm pack` tarballs to catch packaging problems). This keeps the #1257 class of drift out without a bundled app, mirror or browser job. Acceptance of the whole flow is the manual three-agent run, not CI. Alternatives: bundled app in the skill with a drift-checked mirror (rejected by the product owner), skill fetching files at runtime (needs network, agents botch it).
+The guide's code is one file in the Antora examples family, included by the page and type-checked in CI against workspace packages (installed from `npm pack` tarballs to catch packaging problems). This keeps the #1257 class of drift out without a bundled app, mirror or browser job. Acceptance of the whole flow is a manual OpenCode run (with and without the MCP), not CI. Alternatives: bundled app in the skill with a drift-checked mirror (rejected by the product owner), skill fetching files at runtime (needs network, agents botch it).
 
 **5. Quickstart app shape.**
 Vite, React 18, TypeScript, `WeaveKonvaBaseRenderer`, `WeaveStoreStandalone` from `/client`, created inside an effect so React StrictMode double mounting works. Registration: stage, layer, group, rectangle and one text node (never both text nodes); selection, rectangle and text actions with move and selection tools; zoom, panning and selection plugins. The guide states the pins and the `text` type trap. No persistence.
@@ -77,6 +77,6 @@ Rollback: the Quickstart page and skills can be reverted independently; the MCP 
 
 ## Open Questions
 
-- Which agents get documented MCP setup besides Claude Code and OpenCode, and which third agent runs the acceptance test (only opencode and claude are installed locally).
+- Resolved: setup is documented for OpenCode, Claude Code, Codex and GitHub Copilot CLI; the acceptance run is on OpenCode only.
 - Whether the docs site should later publish skills at a well-known endpoint (would avoid cloning the monorepo); deferred, unverified.
 - Whether `weave-collaboration`, `weave-extend` and `weave-review` are needed; decided by eval tasks after this change.

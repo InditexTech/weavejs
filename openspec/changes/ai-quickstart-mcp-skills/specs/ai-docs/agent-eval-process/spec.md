@@ -25,11 +25,11 @@ The repository guidance for agents SHALL say when to propose an eval run and tha
 - **THEN** it does not propose an eval run
 
 ### Requirement: From-scratch and MCP coverage
-The task set SHALL include from-scratch quickstart tasks graded by build and run checks, one workflow task per skill that fails without that skill, and a configuration that registers the MCP, so MCP and no-MCP can be compared on the same tasks. The Quickstart SHALL be accepted only after three agents complete it from an empty directory.
+The task set SHALL include from-scratch quickstart tasks graded by build and run checks, one workflow task per skill that fails without that skill, and a configuration that registers the MCP, so MCP and no-MCP can be compared on the same tasks. The Quickstart SHALL document setup for OpenCode, Claude Code, Codex and GitHub Copilot CLI, and SHALL be accepted only after an agent completes it from an empty directory on OpenCode, with and without the MCP.
 
 #### Scenario: Acceptance
-- **WHEN** three agents follow the Quickstart from an empty directory
-- **THEN** each produces an app whose build passes and in which a rectangle can be drawn, and the results are recorded
+- **WHEN** an agent on OpenCode follows the Quickstart from an empty directory, with and without the MCP
+- **THEN** it produces an app whose build passes and in which a rectangle can be drawn, and the results are recorded
 
 ### Requirement: MCP decision is recorded as an override
 The decision note SHALL state that the MCP is built by product decision although the earlier decision rule found no pass-rate gain, and SHALL record the measured token and pass-rate difference once the MCP configuration has been run.

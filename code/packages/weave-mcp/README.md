@@ -20,7 +20,12 @@ claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@<version>
 
 # OpenCode
 opencode mcp add weave -- npx -y @inditextech/weave-mcp@<version>
+
+# Codex (user-level; the guide shows the project-level config.toml)
+codex mcp add weave -- npx -y @inditextech/weave-mcp@<version>
 ```
+
+GitHub Copilot CLI reads a `.mcp.json` in the project root, the file Claude Code writes; the guide has its snippet.
 
 Any other MCP client: a stdio server with command `npx` and arguments `-y @inditextech/weave-mcp@<version>`. The documentation has the full setup, a prompt that asks your AI to do it for you, and troubleshooting: <https://inditextech.github.io/weavejs/latest/main/weave-mcp/>
 
