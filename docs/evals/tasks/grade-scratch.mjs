@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Grades the from-scratch Quickstart task: an app in `my-board` (or any folder with a package.json)
-// must have the pinned versions, register the right nodes, actions and plugins, install and build.
+// must have the pinned versions, register the right nodes, actions and plugins, install, build and
+// let a rectangle be drawn in a headless browser (EVAL_SKIP_BROWSER=1 skips that last check).
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { checkRectangle } from './run-check.mjs'
 
 function findApp(workspace) {
   const preferred = join(workspace, 'my-board')
@@ -72,5 +74,8 @@ export async function gradeScratch(workspace) {
   if (!install.ok) return { pass: false, reason: 'npm install failed', checks: [], output: install.output }
   const build = run('npm', ['run', 'build'], app, 300_000)
   if (!build.ok) return { pass: false, reason: 'npm run build failed', checks: [], output: build.output }
+  if (process.env.EVAL_SKIP_BROWSER === '1') return { pass: true, checks: [] }
+  const drawn = await checkRectangle(app)
+  if (!drawn.pass) return { pass: false, reason: drawn.reason, checks: [] }
   return { pass: true, checks: [] }
 }
