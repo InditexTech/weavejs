@@ -1,0 +1,43 @@
+AGENTS.md
+  s_21064194bc9145::t_8fd8aac8c2435d 242-247,292-293
+docs/src/modules/main/nav.adoc
+  s_21064194bc9145::t_7bb88e661c7aaa 97-98
+docs/src/modules/main/pages/release-notes/5.12.0.adoc
+  s_483d62c6242f9c::t_e4240212022fb9 1-27
+docs/src/modules/main/pages/release-notes/5.13.0.adoc
+  s_7597ff285c261f::t_4d1a3bac480233 1-25
+docs/src/modules/main/pages/release-notes/index.adoc
+  s_21064194bc9145::t_32719a314126e6 9-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "58bb6a5fa95eab2e2e7e9d37d6fcd76d63ef9907",
+  "prompts": {},
+  "sessions": {
+    "s_21064194bc9145": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc89e9ef0ffeo036asw3IDACfH",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_7597ff285c261f": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc8a2ceafffeWN3clzmbPuiQgT",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
