@@ -6,12 +6,12 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { DOCS_LINK, checkClass } from './check-tsdoc.mjs';
+import { DOCS_LINK, checkClass, linksToDocs } from './check-tsdoc.mjs';
 
 const doc = (text) => `/** ${text} */`;
 
-describe('checkClass', () => {
-  it('passes a fully documented class', () => {
+await describe('checkClass', async () => {
+  await it('passes a fully documented class', () => {
     const src = `
       ${doc(`Thing. @see ${DOCS_LINK}sdk/`)}
       export class Thing {
@@ -23,7 +23,7 @@ describe('checkClass', () => {
     assert.deepEqual(checkClass(src, 'Thing'), []);
   });
 
-  it('reports undocumented public members and ignores private/protected', () => {
+  await it('reports undocumented public members and ignores private/protected', () => {
     const src = `
       ${doc(`Thing ${DOCS_LINK}`)}
       export class Thing {
@@ -38,7 +38,7 @@ describe('checkClass', () => {
     ]);
   });
 
-  it('treats overloads and accessor pairs as one documented name', () => {
+  await it('treats overloads and accessor pairs as one documented name', () => {
     const src = `
       ${doc(DOCS_LINK)}
       export class Thing {
@@ -51,12 +51,24 @@ describe('checkClass', () => {
     assert.deepEqual(checkClass(src, 'Thing'), []);
   });
 
-  it('requires the class doc to link to the docs', () => {
+  await it('requires the class doc to link to the docs', () => {
     const src = `${doc('no link')} export class Thing {}`;
     assert.equal(checkClass(src, 'Thing').length, 1);
   });
 
-  it('reports a missing class', () => {
+  await it('reports a missing class', () => {
     assert.match(checkClass('export class Other {}', 'Thing')[0], /class not found/);
+  });
+});
+
+await describe('linksToDocs', async () => {
+  await it('accepts the link as a token of the comment', () => {
+    assert.equal(linksToDocs(`See ${DOCS_LINK}sdk/`), true);
+    assert.equal(linksToDocs(`{@link ${DOCS_LINK}sdk/}`), true);
+  });
+
+  await it('rejects a URL that only contains the link somewhere inside it', () => {
+    assert.equal(linksToDocs(`https://evil.test/?u=${DOCS_LINK}`), false);
+    assert.equal(linksToDocs('no link here'), false);
   });
 });

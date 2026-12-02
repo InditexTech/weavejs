@@ -48,6 +48,11 @@ function docText(node) {
   return (node.jsDoc ?? []).map((d) => d.getText()).join('\n');
 }
 
+/** True when a token of the comment starts with the docs link, so a link that merely mentions it does not count. */
+export function linksToDocs(text) {
+  return text.split(/[\s({<\[]+/).some((token) => token.startsWith(DOCS_LINK));
+}
+
 /** Returns problems found in `source` for the class called `className`. */
 export function checkClass(source, className, fileName = 'file.ts') {
   const sf = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true);
@@ -58,7 +63,7 @@ export function checkClass(source, className, fileName = 'file.ts') {
     if (!ts.isClassDeclaration(node) || node.name?.text !== className) return;
     found = true;
 
-    if (!docText(node).includes(DOCS_LINK)) {
+    if (!linksToDocs(docText(node))) {
       problems.push(`${className}: class doc comment must link to ${DOCS_LINK}...`);
     }
 

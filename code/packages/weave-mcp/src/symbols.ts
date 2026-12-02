@@ -67,13 +67,17 @@ function declarationEnd(text: string, start: number, keyword: string): number {
   return text.length;
 }
 
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /**
  * Finds the exported declaration of `name` in the Weave.js packages installed for a project, with
  * its doc comment. Returns `undefined` when no package is installed or the name is not declared.
  */
 export function findDeclaration(projectDir: string, name: string): Declaration | undefined {
   if (!/^[A-Za-z_$][\w$]*$/.test(name)) return undefined;
-  const pattern = new RegExp(`^(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(class|interface|type|enum|const|function)\\s+${name.replace(/\$/g, '\\$')}\\b`, 'm');
+  const pattern = new RegExp(`^(?:export\\s+)?(?:declare\\s+)?(?:abstract\\s+)?(class|interface|type|enum|const|function)\\s+${escapeRegExp(name)}\\b`, 'm');
   for (const { source, file } of declarationFiles(projectDir)) {
     if (statSync(file).size > MAX_FILE_BYTES) continue;
     const text = readFileSync(file, 'utf8');
