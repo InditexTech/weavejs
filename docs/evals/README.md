@@ -1,6 +1,6 @@
 # Agent channel evals
 
-Measures how well the channels that give coding agents the Weave.js documentation work, and decides whether a package (docs on disk, or an MCP server) is worth building. Internal and **not published**: it lives outside `code/packages` on purpose, because the code release job checks every directory under `code/packages` against npm.
+Measures how well the channels that give coding agents the Weave.js documentation work (published Markdown, the Weave.js MCP, the skills), and keeps the evidence for those decisions. Internal and **not published**: it lives outside `code/packages` on purpose, because the code release job checks every directory under `code/packages` against npm.
 
 ## Setup
 
@@ -21,7 +21,7 @@ node retrieval/check.mjs                      # --site ../build/site --version p
 
 ## Agent tasks
 
-`tasks/tasks.mjs` has ten tasks on features from recent releases (sticky note, native text, stroke eraser, brush instruments, image flip, frame edge selection, polygon presets, Redis horizontal sync, server-side export). They are graded without a human: the solution must type-check against the installed SDK (so invented APIs fail) and pass structural checks. `npm run tasks:known-good` proves the graders: every task's known-good solution passes and an empty one fails.
+`tasks/tasks.mjs` has fourteen tasks. Ten are features from recent releases (sticky note, native text, stroke eraser, brush instruments, image flip, frame edge selection, polygon presets, Redis horizontal sync, server-side export). Four cover the workflow skills: `quickstart-scratch` (a Vite + React app from an empty repository, graded by pins, registration, `npm install` and `npm run build`), `custom-node`, `upgrade-deprecated` and `persist-rooms`. A task with a `skill` field is run with the prompt prefixed by "Use the <skill> skill." in the skills configurations. Tasks are graded without a human: the solution must type-check against the installed SDK (so invented APIs fail) and pass structural checks. `npm run tasks:known-good` proves the graders: every task's known-good solution passes and an empty one fails.
 
 Channel configurations (`lib/configs.mjs`), the same tasks under each:
 
@@ -32,6 +32,11 @@ Channel configurations (`lib/configs.mjs`), the same tasks under each:
 | `docs-on-disk` | The pages unpacked in the project plus the instruction block with an index (this is S1) |
 | `docs-search` | `docs-on-disk` plus a search command over the chunks (the throwaway stand-in for an MCP search tool) |
 | `docs-search-skills` | `docs-search` plus the workflow skills shipped with the SDK |
+| `skills` | `markdown-index` plus the skills of the root `skills/` folder installed in the project |
+| `mcp` | The built Weave.js MCP registered in the project, serving the local docs build; no skills |
+| `mcp-skills` | The MCP and the skills |
+
+The `mcp` configurations need the MCP built (`npm run build` in `code/packages/weave-mcp`). The local docs build is a `prerelease`, whose pages say `next`; the runner rewrites that to `--weave-version` (default `5.12.0`), a published release, so the agent can install what the pages tell it to.
 
 ```sh
 # dry run with a stand-in agent, to check the plumbing
@@ -50,6 +55,14 @@ node runner/report.mjs results/<date>-baseline-haiku.json --write
 
 `--agent opencode` runs with `--auto`, which approves every permission that is not denied, and nothing is sandboxed beyond the throwaway workspace. Never mix models inside one comparison: the report keeps one section per model.
 
+### Cost and when to run
+
+Model-backed runs need your own login, cost money and are never run by CI. Measured with Haiku through OpenCode, one task session costs about $0.003 to $0.007; with Sonnet, about $0.024 to $0.048. A full run is tasks x configurations x repeats sessions, so multiply before you start (for example 14 tasks x 3 configurations x 3 repeats is 126 sessions). An agent that thinks a run is warranted proposes it with the estimate and the exact command, and waits for a yes (the triggers are in `docs/agents/issue-tracker.md`).
+
+CI does run the cheap, model-free checks (`.github/workflows/docs-ai-checks.yml`): the extension tests, the retrieval floor, the repository references, the skills validators and the type-check of the Quickstart code.
+
+### Reading a result
+
 Agent runs are not deterministic: use `--repeat` 3 or more and read the spread (the std dev column) before drawing a conclusion. Every run records the agent, the model label, the docs version, repeats, per-run pass/fail with the reason, duration and tokens when the agent prints them. `results/` holds the dated files that are committed.
 
 ## Package decision rule
@@ -63,3 +76,11 @@ After a full run across all configurations (with repeats), apply this and write 
 With several models, the outcome must hold for the strongest one that was run; if the models disagree, say so in the decision note.
 
 "About as well", "at least as good" and "clearly better" mean outside the run-to-run spread; if the difference is inside it, run more repeats before deciding.
+
+### Regression rule
+
+A configuration regressed when its pass rate drops by more than the spread of the earlier run (the std dev across repeats, at least the difference of one pass in the repeats) on the same model and tasks. Inside the spread, repeat with more runs before acting. Only compare results of the same model, and judge by the strongest model that was run.
+
+## The MCP is a product decision
+
+The Weave.js MCP is built although this rule found no pass-rate gain from search over plain Markdown: it removes the need to read pages by URL and gives exact signatures from the installed types. Its measured effect (pass rate, tokens and cost with and without it) is recorded in the decision note under `decisions/`.

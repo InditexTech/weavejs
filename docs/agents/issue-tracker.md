@@ -25,3 +25,16 @@ Create a GitHub issue.
 ## When a skill says "fetch the relevant ticket"
 
 Run `gh issue view <number> --comments`.
+
+## Proposing agent evals
+
+The agent evals in `docs/evals` call a model, cost money and vary between repeats, so they are run by hand (see `docs/evals/README.md`). An agent working on an issue **proposes** a run, with a cost estimate and the exact command, and **never runs it without the user's confirmation**.
+
+Propose a run when the issue:
+
+- changes the Quickstart, a skill in `skills/`, the Weave.js MCP, the project guidance block or the agent artifacts (`docs/extensions/agent-artifacts`);
+- adds, changes or deprecates a non-trivial user-facing API;
+- prepares a release;
+- rewrites a guide that answers common questions.
+
+Do not propose a run for typo, styling, demo, refactor or dependency changes.

@@ -6,7 +6,7 @@ Do not edit `code/CHANGELOG.md`. The release job generates its entries from the 
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`InditexTech/weavejs`). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues (`InditexTech/weavejs`). See `docs/agents/issue-tracker.md`. That file also says when to propose an agent eval run (never run one without the user's confirmation); the evals are documented in `docs/evals/README.md`.
 
 ### Triage labels
 
