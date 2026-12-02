@@ -1,6 +1,6 @@
 {
   "name": "@inditextech/weave-mcp",
-  "version": "5.13.0-SNAPSHOT",
+  "version": "5.13.0",
   "type": "module",
   "description": "Local MCP server that gives AI coding agents the Weave.js documentation and type signatures for the version a project uses.",
   "keywords": [
