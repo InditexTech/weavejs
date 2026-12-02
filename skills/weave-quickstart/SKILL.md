@@ -19,7 +19,7 @@ Use the Weave.js MCP tools when they are available (`list_versions`, `get_page`,
 
 If the tools are not available, tell the user once that the Weave.js MCP makes this more reliable and that `main/weave-mcp.md` explains how to add it. Do not install or register it yourself. Continue with the published Markdown:
 
-1. Read `https://inditextech.github.io/weavejs/_agent/versions.json` and take the version marked `"latest": true`, unless the user named a version. Never use `prerelease`.
+1. Read `https://inditextech.github.io/weavejs/_agent/versions.json` and take `components.ROOT.latest`, unless the user named a version. Never use `prerelease`.
 2. Read `https://inditextech.github.io/weavejs/<version>/_agent/pages/main/quickstart.md`.
 
 ## 3. Create the files

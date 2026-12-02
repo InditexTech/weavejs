@@ -8,7 +8,7 @@ description: Upgrade a project between Weave.js versions. Use when asked to move
 ## Find the versions
 
 1. Read the installed version from the lockfile. All `@inditextech/weave-*` packages are released with the same version: they must be upgraded together.
-2. Read the published versions: `https://inditextech.github.io/weavejs/_agent/versions.json`. The target is the latest stable one unless the user names another. Never target `prerelease`.
+2. Read the published versions: `https://inditextech.github.io/weavejs/_agent/versions.json`. The target is `components.ROOT.latest` unless the user names another. Never target `prerelease`.
 
 ## Read what changed
 

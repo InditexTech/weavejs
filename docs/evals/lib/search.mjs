@@ -42,7 +42,7 @@ export function buildIndex(chunks, pages = []) {
   const docs = chunks.map((chunk) => {
     const tokens = [
       ...repeat(tokenize(chunk.title || ''), 3),
-      ...repeat(tokenize(chunk.section || ''), 2),
+      ...repeat(tokenize(chunk.heading || chunk.section || ''), 2),
       ...repeat(tokenize(symbolsByPage.get(chunk.page) || ''), 3),
       ...tokenize(chunk.content || ''),
     ]

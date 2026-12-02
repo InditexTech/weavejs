@@ -41,20 +41,20 @@ Every documented version publishes agent-ready files next to the HTML pages. The
 |===
 | File | What it is
 
-| `/_agent/index.md`
-| The agent index: a page list of the latest stable version, grouped by module, with every link pointing to the Markdown page. Release notes are left out. Start here.
+| `/<version>/llms.txt`
+| The index of that version: a page list grouped by module, with every link pointing to the Markdown page. Start here. `llms-full.txt` next to it holds the whole documentation in one file.
 
 | `/_agent/versions.json`
-| Every published version, which one is the latest stable release, and which are prereleases.
+| Every published version under `components.ROOT.versions`, which one is the latest stable release (`components.ROOT.latest`), and which are prereleases.
 
 | `/<version>/_agent/pages/<module>/<page>.md`
 | The Markdown rendition of a documentation page, with its code blocks and their language. It is much smaller than the HTML page.
 
 | `/<version>/_agent/manifest.json`
-| Every page of that version with its title, description, module, kind (`node`, `action`, `plugin`, `store`, `guide`, `reference`, `release-notes` or `overview`), the version that introduced it (`since`), whether it is deprecated and what replaces it, and the exported names it documents (`symbols`).
+| Every page of that version with its title, description, module, the version that introduced it (`since`), whether it is deprecated and the URL of what replaces it, and the exported names it documents (`symbols`). Pages may also declare a `kind`.
 
 | `/<version>/_agent/chunks.jsonl`
-| One record per page section, code included, for tools that search the documentation.
+| One record per page section (`heading`), code included, for tools that search the documentation.
 |===
 
 Every file describes only its own version, and every URL inside it points to that same version.

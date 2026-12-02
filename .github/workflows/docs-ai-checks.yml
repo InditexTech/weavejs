@@ -5,7 +5,7 @@
 name: docs-ai-checks
 
 # Cheap, deterministic checks on the pieces that make Weave.js usable by coding agents: the
-# `_agent` artifacts, the retrieval floor, the repository references, the skills and the code of
+# `_agent` artifacts the docs build publishes, the retrieval floor, the repository references, the skills and the code of
 # the Quickstart. It never calls a model and needs no secrets: model-backed evals are run by hand
 # (see docs/evals/README.md).
 #
@@ -48,10 +48,6 @@ jobs:
       - name: Install dependencies
         working-directory: docs
         run: npm ci
-
-      - name: Extension tests
-        working-directory: docs
-        run: npm test
 
       - name: Scripts tests
         run: node --test .github/scripts/check-agents-refs.test.mjs .github/scripts/check-skills.test.mjs .github/scripts/check-skills-listing.test.mjs

@@ -9,7 +9,7 @@ cd docs && npm ci && npm run build   # builds the site, including build/site/<ve
 cd evals && npm install              # installs the SDK 5.12.0 types the tasks are graded against
 ```
 
-Unit tests of the harness: `npm test` (in `docs/evals`). The extension that produces the artifacts is tested with `npm test` in `docs`.
+Unit tests of the harness: `npm test` (in `docs/evals`).
 
 ## Retrieval (cheap, run it on every docs build)
 
@@ -28,7 +28,7 @@ Channel configurations (`lib/configs.mjs`), the same tasks under each:
 | Name | What the agent gets |
 | --- | --- |
 | `baseline` | Nothing: today's docs, no guidance |
-| `markdown-index` | The published Markdown pages and the agent index, fetched over HTTP (a local server serves the built site) |
+| `markdown-index` | The published Markdown pages and the `llms.txt` index, fetched over HTTP (a local server serves the built site) |
 | `docs-on-disk` | The pages unpacked in the project plus the instruction block with an index (this is S1) |
 | `docs-search` | `docs-on-disk` plus a search command over the chunks (the throwaway stand-in for an MCP search tool) |
 | `docs-search-skills` | `docs-search` plus the workflow skills shipped with the SDK |
@@ -59,7 +59,7 @@ node runner/report.mjs results/<date>-baseline-haiku.json --write
 
 Model-backed runs need your own login, cost money and are never run by CI. Measured with Haiku through OpenCode, one task session costs about $0.003 to $0.007; with Sonnet, about $0.024 to $0.048. A full run is tasks x configurations x repeats sessions, so multiply before you start (for example 14 tasks x 3 configurations x 3 repeats is 126 sessions). An agent that thinks a run is warranted proposes it with the estimate and the exact command, and waits for a yes (the triggers are in `docs/agents/issue-tracker.md`).
 
-CI does run the cheap, model-free checks (`.github/workflows/docs-ai-checks.yml`): the extension tests, the retrieval floor, the repository references, the skills validators and the type-check of the Quickstart code.
+CI does run the cheap, model-free checks (`.github/workflows/docs-ai-checks.yml`): the retrieval floor, the repository references, the skills validators and the type-check of the Quickstart code.
 
 ### Reading a result
 

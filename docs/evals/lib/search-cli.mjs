@@ -17,5 +17,5 @@ const byPage = new Map(manifest.pages.map((page) => [page.id, page]))
 for (const { chunk, score } of searchChunks(buildIndex(chunks, manifest.pages), query, limit)) {
   const file = byPage.get(chunk.page).markdown.split('/_agent/pages/')[1]
   const text = chunk.content.replace(/\s+/g, ' ').slice(0, 300)
-  console.log(`[${score.toFixed(1)}] ${chunk.page} > ${chunk.section ?? '(intro)'}\n  file: .weave-docs/pages/${file}\n  ${text}\n`)
+  console.log(`[${score.toFixed(1)}] ${chunk.page} > ${chunk.heading ?? chunk.section ?? '(intro)'}\n  file: .weave-docs/pages/${file}\n  ${text}\n`)
 }

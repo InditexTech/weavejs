@@ -14,18 +14,16 @@
     "prebuild": "npm --prefix demos run build",
     "build": "antora --fetch antora-playbook.yml",
     "dev": "docouture dev",
-    "test": "node --test \"extensions/**/*.test.js\"",
     "clean": "node -e \"require('fs').rmSync('build', { recursive: true, force: true })\"",
     "git:pre-push": "npm --prefix demos run build && antora --fetch antora-playbook.local.yml"
   },
   "devDependencies": {
-    "@inditextech/docouture-cli": "1.4.1",
-    "@inditextech/docouture-ui-bundle": "1.4.1",
-    "@inditextech/docouture-asciidoc-extensions": "1.4.1",
-    "@inditextech/docouture-antora-extensions": "1.4.1",
-    "@inditextech/docouture-publish-gh-pages": "1.4.1",
-    "antora": "3.2.0",
-    "node-html-parser": "9.0.3"
+    "@inditextech/docouture-cli": "1.5.0",
+    "@inditextech/docouture-ui-bundle": "1.5.0",
+    "@inditextech/docouture-asciidoc-extensions": "1.5.0",
+    "@inditextech/docouture-antora-extensions": "1.5.0",
+    "@inditextech/docouture-publish-gh-pages": "1.5.0",
+    "antora": "3.2.0"
   },
   "docouture": {
     "branching": "trunk-based",

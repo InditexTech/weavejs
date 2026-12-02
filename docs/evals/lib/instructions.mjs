@@ -12,7 +12,7 @@ export const END = '<!-- END:weave-agent-rules -->'
 export function compactIndex(pages, { exclude = ['release-notes'] } = {}) {
   const byDirectory = new Map()
   for (const page of pages) {
-    if (exclude.includes(page.kind)) continue
+    if (exclude.some((section) => page.id.includes(`:${section}/`))) continue
     const path = page.markdown.split('/_agent/pages/')[1]
     const slash = path.lastIndexOf('/')
     const directory = path.slice(0, slash)

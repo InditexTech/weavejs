@@ -70,7 +70,7 @@ function skillList() {
 /**
  * The channel configurations compared by the evals. Each one prepares a workspace.
  *   baseline         the documentation as it is today, with no guidance
- *   markdown-index   published Markdown pages and the agent index, fetched over HTTP
+ *   markdown-index   published Markdown pages and the llms.txt index, fetched over HTTP
  *   docs-on-disk     the pages unpacked in the project, with an instruction block (S1)
  *   docs-search      docs-on-disk plus a search command over the chunks
  *   docs-search-skills  docs-search plus the shipped workflow skills
@@ -81,7 +81,7 @@ export const CONFIGS = {
     prepare() {},
   },
   'markdown-index': {
-    description: 'Markdown pages and the agent index over HTTP',
+    description: 'Markdown pages and the llms.txt index over HTTP',
     needsServer: true,
     prepare(workspace, { serverUrl, version }) {
       writeWorkspaceFile(
@@ -91,7 +91,7 @@ export const CONFIGS = {
           '## Weave.js: your training data is out of date for this version',
           '',
           `This project uses @inditextech/weave-sdk ${version}. Before writing Weave.js code, read the documentation instead of relying on memory.`,
-          `Agent index (Markdown pages of the latest stable version): ${serverUrl}/_agent/index.md`,
+          `Index of the pages of this version: ${serverUrl}/${version}/llms.txt`,
           `Pages of this version: ${serverUrl}/${version}/_agent/pages/<module>/<page>.md`,
           'Fetch pages with curl.',
           '',
@@ -114,7 +114,7 @@ export const CONFIGS = {
     },
   },
   skills: {
-    description: 'Markdown pages and the agent index, plus the Weave.js skills installed in the project',
+    description: 'Markdown pages and the llms.txt index, plus the Weave.js skills installed in the project',
     needsServer: true,
     skills: true,
     prepare(workspace, context) {

@@ -59,10 +59,10 @@ describe('configurations', () => {
     assert.ok(!existsSync(join(dir, 'AGENTS.md')))
   })
 
-  it('markdown-index points at the served agent index', () => {
+  it('markdown-index points at the served llms.txt index', () => {
     const dir = workspace()
     CONFIGS['markdown-index'].prepare(dir, context(site))
-    assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /http:\/\/127\.0\.0\.1:1\/_agent\/index\.md/)
+    assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /http:\/\/127\.0\.0\.1:1\/prerelease\/llms\.txt/)
   })
 
   it('docs-on-disk unpacks the pages and writes the block', () => {
@@ -98,7 +98,7 @@ describe('skills and MCP configurations', () => {
     const dir = workspace()
     CONFIGS.skills.prepare(dir, context(site))
     assert.ok(existsSync(join(dir, '.agents/skills/weave-quickstart/SKILL.md')))
-    assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /_agent\/index\.md/)
+    assert.match(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), /prerelease\/llms\.txt/)
     assert.equal(CONFIGS.skills.skills, true)
   })
 
