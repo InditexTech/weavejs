@@ -1,0 +1,39 @@
+AGENTS.md
+  s_5ebee654ad00be::t_59f89b7710d330 193,246-247
+README.md
+  s_5ebee654ad00be::t_2767c530379649 63,65,67-70,72,74-76,78,80-83,85
+code/packages/sdk/README.md
+  s_5ebee654ad00be::t_0137756371d88d 61,66
+docs/evals/lib/instructions.mjs
+  s_5ebee654ad00be::t_e9803544f46325 6
+docs/evals/retrieval/questions.json
+  s_5ebee654ad00be::t_9f3b3357a848d8 172,322
+docs/src/modules/main/pages/build/best-practices.adoc
+  s_5ebee654ad00be::t_5eac0750e5faa2 21-23
+docs/src/modules/main/pages/build/stores/standalone-store.adoc
+  s_5ebee654ad00be::t_55663e05c51748 45-49
+docs/src/modules/main/pages/manual-installation/index.adoc
+  s_5ebee654ad00be::t_c67bb95b8a6c91 4
+docs/src/modules/main/pages/quickstart.adoc
+  s_5ebee654ad00be::t_2e7957a6a1eaad 2-14,18-21,25,27-29,31,33-40,43-44,46,48,50,52,55-57,59,61,63,65-66,69,71-73,75-76,78-83,85-86,88,90-92,94-95,97,100-101,103,106-107,109,112-116,118-119,123-127
+docs/src/modules/main/pages/use-with-ai.adoc
+  s_5ebee654ad00be::t_f4b2f92ede1143 3-4,10-11,20-36,62,64-65,67,69-74,81-83,97-114
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_6cb47c7a1db585 31-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "61887b80a7c2ec68e9c89ad08798fdcccb91d2f2",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
