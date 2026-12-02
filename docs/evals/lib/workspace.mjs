@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, renameSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,6 +26,28 @@ export function createWorkspace(label = 'task', task = {}) {
   symlinkSync(NODE_MODULES, join(dir, 'node_modules'), 'dir')
   for (const [path, contents] of Object.entries(task.files ?? {})) writeWorkspaceFile(dir, path, contents)
   return dir
+}
+
+/**
+ * An agent that runs `npm install` replaces the symlinked `node_modules` with its own, which has no
+ * `@types/node` and would fail every type-check for a reason that has nothing to do with the solution.
+ * Grading puts the shared one back and keeps the agent's as `node_modules.agent`.
+ */
+export function restoreNodeModules(workspace) {
+  const target = join(workspace, 'node_modules')
+  if (!existsSync(target) && !isLink(target)) return false
+  if (isLink(target)) return false
+  renameSync(target, join(workspace, 'node_modules.agent'))
+  symlinkSync(NODE_MODULES, target, 'dir')
+  return true
+}
+
+function isLink(path) {
+  try {
+    return lstatSync(path).isSymbolicLink()
+  } catch {
+    return false
+  }
 }
 
 export function writeWorkspaceFile(workspace, relativePath, contents) {

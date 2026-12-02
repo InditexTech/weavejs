@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, it } from 'node:test'
 import { serveSite } from './server.mjs'
-import { createWorkspace } from './workspace.mjs'
+import { lstatSync, mkdirSync, writeFileSync } from 'node:fs'
+import { createWorkspace, restoreNodeModules } from './workspace.mjs'
 
 describe('createWorkspace', () => {
   it('starts an empty task from a clean git repository', () => {
@@ -35,5 +36,22 @@ describe('serveSite', () => {
     } finally {
       server.close()
     }
+  })
+})
+
+describe('restoreNodeModules', () => {
+  it('puts the shared node_modules back when an agent installed its own', () => {
+    const dir = createWorkspace('restore', { files: {} })
+    // simulate `npm install`: the symlink is replaced by a real directory
+    unlinkSync(join(dir, 'node_modules'))
+    mkdirSync(join(dir, 'node_modules'))
+    writeFileSync(join(dir, 'node_modules', 'canvas'), 'x')
+    assert.equal(restoreNodeModules(dir), true)
+    assert.ok(lstatSync(join(dir, 'node_modules')).isSymbolicLink())
+    assert.ok(existsSync(join(dir, 'node_modules.agent', 'canvas')))
+  })
+  it('leaves an untouched workspace alone', () => {
+    const dir = createWorkspace('untouched', {})
+    assert.equal(restoreNodeModules(dir), false)
   })
 })

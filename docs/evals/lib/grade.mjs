@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { runChecks } from './checks.mjs'
-import { NODE_MODULES } from './workspace.mjs'
+import { NODE_MODULES, restoreNodeModules } from './workspace.mjs'
 
 export function typecheck(workspace) {
   const tsc = join(NODE_MODULES, 'typescript', 'bin', 'tsc')
@@ -24,6 +24,7 @@ export async function gradeWorkspace(workspace, task) {
   if (!existsSync(solution)) {
     return { pass: false, reason: `${task.file} was not written`, typecheck: { ok: false, output: '' }, checks: [] }
   }
+  restoreNodeModules(workspace)
   const compiled = typecheck(workspace)
   const checks = runChecks(readFileSync(solution, 'utf8'), task.checks)
   const failedChecks = checks.filter((check) => !check.ok)

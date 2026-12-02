@@ -57,8 +57,21 @@ Caveats: 10 tasks, 3 to 5 repeats, one agent CLI. `brush-instrument` is the hard
 
 The outcome above stands for the evidence it covers, but `@inditextech/weave-mcp` is built anyway, as a product decision: the AI-assisted Quickstart (issue #1320) wants one local server that gives any agent the docs of the installed version and exact signatures from its types. It is a local stdio server, tools only, with no hosting or telemetry. The decision rule is not the reason, so this is an override, not a reversal.
 
-The effect of the MCP is measured with the `mcp`, `skills` and `mcp-skills` configurations on the same tasks (now fourteen, including the from-scratch Quickstart and one task per workflow skill). Pass rate, tokens and cost with and without the MCP go in the table below once the runs exist; one Haiku pilot (`mcp-skills` on `custom-node`, 1 run) passed and used both the skill and the MCP tools, which is not a measurement.
+The effect of the MCP is measured with the `skills` (published Markdown plus the skills, no MCP) and `mcp-skills` (the MCP plus the skills) configurations on the same fourteen tasks, including the from-scratch Quickstart (graded by pins, registration, `npm install`, `npm run build` and a headless-Chrome check that a rectangle can be drawn) and one task per workflow skill. OpenCode, 3 repeats per task, docs from the local `prerelease` build, tasks graded against SDK 5.12.0. Results: `results/2026-12-02-mcp-haiku.json` and `results/2026-12-02-mcp-sonnet.json`. Models are not mixed; Sonnet, the strongest, decides.
 
-| Configuration | Model | Runs | Pass rate | Mean tokens | Mean cost |
-| --- | --- | --- | --- | --- | --- |
-| pending | | | | | |
+| Configuration | Model | Runs | Pass rate | Spread | Mean tokens | Mean cost | Total cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| skills | Haiku 5.5 | 42 | 98% | 4% | 210,638 | $0.004 | $0.17 |
+| mcp-skills | Haiku 5.5 | 42 | 90% | 4% | 93,249 | $0.002 | $0.10 |
+| skills | Sonnet 5.5 | 42 | 100% | - | 76,614 | $0.025 | $1.05 |
+| mcp-skills | Sonnet 5.5 | 42 | 90% | 4% | 69,264 | $0.027 | $1.15 |
+
+What the numbers say:
+
+- **No pass-rate gain from the MCP.** It is lower on both models, and the whole gap is two tasks: `brush-instrument` (0% with the MCP, 100% without, on both models) and `image-flip` (67% with the MCP, 100% without, on both models). Every other task is equal.
+- **Tokens:** the MCP halves them on Haiku (93K against 211K) and saves 10% on Sonnet; cost is lower on Haiku and 8% higher on Sonnet.
+- **The Quickstart acceptance passed in every run:** `quickstart-scratch` built and let a rectangle be drawn in all 12 sessions (2 configurations x 2 models x 3 repeats).
+- **Why the MCP arm fails those two tasks:** the failures are all type errors (`getActionHandler` returns `T | undefined`, a `Group | Shape` passed where a `Group` is expected). Without the MCP the agents work in a shell and end by running `npx tsc --noEmit`, which catches both. With the MCP they write the file and stop without compiling. The MCP returned the right signatures; the agents did not check their code against them.
+- **Grading fix:** an agent that runs `npm install` replaces the shared `node_modules`, which made every type-check fail on a missing `@types/node`. Grading now restores it (`restoreNodeModules`) and `runner/regrade.mjs` re-graded the kept workspaces: 10 Sonnet verdicts changed from fail to pass (`ssr-export`, `redis-horizontal-sync`), none on Haiku. The table uses the corrected verdicts.
+
+The MCP stays by product decision. These results ask for a guidance change, not for removing it: the project guidance block and the skills should tell the agent to run the type check or build after writing Weave.js code and fix every error before finishing.
