@@ -1,0 +1,21 @@
+skills/weave-quickstart/SKILL.md
+  s_5ebee654ad00be::t_80164ed3f02a64 1-50
+skills/weave-quickstart/references/agents-block.md
+  s_5ebee654ad00be::t_21dbbbaf4af1f9 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7509fc01993d7505b8041a7d139b2bffe5cb0cb5",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
