@@ -1,0 +1,25 @@
+code/packages/sdk/scripts/check-tsdoc.mjs
+  s_483d62c6242f9c::t_bbc08a2ec15812 51-55,66
+code/packages/sdk/scripts/check-tsdoc.test.mjs
+  s_483d62c6242f9c::t_2fa9879e4c6a31 9,13-14,26,41,54,59,63-74
+code/packages/weave-mcp/src/symbols.ts
+  s_483d62c6242f9c::t_8446decd0e4816 70-73,80
+code/sonar-project.properties
+  s_483d62c6242f9c::t_31c81e6b9d2212 17,23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e9ee644322de85eaeff556d3a0f30bf29a430870",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
