@@ -1,0 +1,14 @@
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  h_60dbdffd2379c6 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9ea203e3ba786c32d9328823c09db8fd81620847",
+  "prompts": {},
+  "humans": {
+    "h_60dbdffd2379c6": {
+      "author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
