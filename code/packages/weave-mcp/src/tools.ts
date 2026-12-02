@@ -125,7 +125,7 @@ export function registerTools(server: McpServer, context: ToolContext): void {
         const { resolution, index } = await load();
         const hits = search(await index(), query, limit ?? 5);
         if (!hits.length) return text(`${header(resolution)}\n\nNo page matches "${query}". Try other words, or list pages with list_versions and get_page.`);
-        const lines = hits.map(searchLine);
+        const lines = hits.map((hit, position) => searchLine(hit, position));
         return text(`${header(resolution)}\n\n${lines.join('\n\n')}\n\nRead a page with get_page using the id in brackets.`);
       } catch (error) {
         return failure(error);
