@@ -6,8 +6,12 @@
 * Getting started
 * xref:main:requirements.adoc[Requirements]
 * xref:main:quickstart.adoc[Quickstart]
-* xref:main:weave-mcp.adoc[Weave.js MCP]
 * xref:main:add-to-existing-app.adoc[Add to an existing app]
+* AI First
+* xref:main:use-with-ai.adoc[Use Weave.js with AI]
+* xref:main:weave-mcp.adoc[Weave.js MCP]
+* xref:main:skills.adoc[Skills]
+* xref:main:agent-readable-docs.adoc[Agent-readable docs]
 * Build
 * xref:main:build/index.adoc[Overview]
 * xref:main:build/nodes/index.adoc[Nodes]
@@ -87,7 +91,6 @@
 * xref:main:build/server-side-rendering.adoc[Server-side rendering]
 * xref:main:build/best-practices.adoc[Best practices]
 * Additional information
-* xref:main:use-with-ai.adoc[Use Weave.js with AI]
 * xref:main:release-notes/index.adoc[Release notes]
 ** xref:main:release-notes/index.adoc#v5x[v5.x]
 *** xref:main:release-notes/5.13.0.adoc[v5.13.0]

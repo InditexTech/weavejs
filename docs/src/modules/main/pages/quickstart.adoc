@@ -43,7 +43,7 @@ In the project folder:
 npx skills add {install-source} --skill 'weave-*'
 ----
 
-This installs the Weave.js skills: `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and
+This installs the xref:main:skills.adoc[Weave.js skills]: `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and
 server-side rendering. The command downloads the Weave.js repository, copies the skills into your project
 (`.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, and a link in `.claude/skills` for Claude Code) and writes a `skills-lock.json`.
 

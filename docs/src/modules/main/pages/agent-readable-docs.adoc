@@ -1,0 +1,35 @@
+= Agent-readable docs
+:description: The Weave.js documentation as Markdown pages, an index and a manifest for AI agents, for every published version
+:page-kind: reference
+:page-since: 5.13.0
+
+Every documented version of Weave.js publishes files made for AI agents next to the HTML pages. Any agent that can read a URL can use them,
+without installing anything. If your agent supports MCP, the xref:main:weave-mcp.adoc[Weave.js MCP] reads the same files for you.
+
+Only versions built with this feature publish the `_agent` files. For older versions, only the HTML pages exist.
+Always read the files of the version your project has installed; see xref:main:use-with-ai.adoc#the-version-rule[the version rule].
+
+The base URL is `https://inditextech.github.io/weavejs`.
+
+[cols="2,3"]
+|===
+| File | What it is
+
+| `/<version>/llms.txt`
+| The index of that version: a page list grouped by module, with every link pointing to the Markdown page. Start here. `llms-full.txt` next to it holds the whole documentation in one file.
+
+| `/_agent/versions.json`
+| Every published version under `components.ROOT.versions`, which one is the latest stable release (`components.ROOT.latest`), and which are prereleases.
+
+| `/<version>/_agent/pages/<module>/<page>.md`
+| The Markdown rendition of a documentation page, with its code blocks and their language. It is much smaller than the HTML page.
+
+| `/<version>/_agent/manifest.json`
+| Every page of that version with its title, description, module, the version that introduced it (`since`), whether it is deprecated and the URL of what replaces it, and the exported names it documents (`symbols`). Pages may also declare a `kind`.
+
+| `/<version>/_agent/chunks.jsonl`
+| One record per page section (`heading`), code included, for tools that search the documentation.
+|===
+
+Every file describes only its own version, and every URL inside it points to that same version.
+
