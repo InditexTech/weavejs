@@ -1,0 +1,55 @@
+AGENTS.md
+  s_c0e10fb6ab4261::t_c7e64399ac5963 246
+CONTRIBUTING.md
+  s_c0e10fb6ab4261::t_a528c23936f8a8 65
+code/package-lock.json
+  s_c0e10fb6ab4261::t_1c161891b105dc 13408,15479
+code/sonar-project.properties
+  s_c0e10fb6ab4261::t_4cbef7e2ce7776 23,26
+docs/demos/pages.json
+  s_4cbbcb9d552840::t_05f0a14f8d235f 71
+docs/src/modules/ROOT/pages/index-2-cols.adoc
+  s_c0e10fb6ab4261::t_ce70156d744091 56-61
+docs/src/modules/ROOT/pages/index.adoc
+  s_4cbbcb9d552840::t_c49995cc8a3a0f 59-65
+docs/src/modules/main/pages/build/index.adoc
+  s_4cbbcb9d552840::t_3fdfe3e49ce101 62-65
+docs/src/modules/main/pages/build/server-side-rendering.adoc
+  s_4cbbcb9d552840::t_366d08e127c3a6 248-251
+docs/src/modules/main/pages/build/stores/index.adoc
+  s_4cbbcb9d552840::t_f9deba3015fad2 45-48
+docs/src/modules/main/pages/build/stores/websockets-store.adoc
+  s_4cbbcb9d552840::t_9dd4a967e90b9d 42-44
+docs/src/modules/main/pages/quickstart.adoc
+  s_4cbbcb9d552840::t_4596ee4c5d28c8 116
+openspec/changes/archive/2026-12-03-remove-create-weave-app-generators/.openspec.yaml
+  s_c0e10fb6ab4261::t_fefb3e6d3a1fb8 1-3
+openspec/changes/archive/2026-12-03-remove-create-weave-app-generators/proposal.md
+  s_c0e10fb6ab4261::t_b59003a075521b 1-34
+openspec/changes/archive/2026-12-03-remove-create-weave-app-generators/tasks.md
+  s_4cbbcb9d552840::t_51e7fa1eda748d 1,3,5-11,13,15-18,20,22-27,29,31-34,36,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "61e5980b6349ab04182275d7ecced859d8d8bb02",
+  "prompts": {},
+  "sessions": {
+    "s_4cbbcb9d552840": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc4e574cfffe6JWUA3TnbYLvs5",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_c0e10fb6ab4261": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc44668aeffebt0YZJv71MHQTN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
