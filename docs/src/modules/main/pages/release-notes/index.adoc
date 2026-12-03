@@ -6,6 +6,14 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
+=== xref:main:release-notes/5.13.0.adoc[v5.13.0]
+
+_December 2, 2026_ — An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.
+
+=== xref:main:release-notes/5.12.0.adoc[v5.12.0]
+
+_December 1, 2026_ — ioredis is no longer installed in every consumer of the WebSockets store.
+
 === xref:main:release-notes/5.11.0.adoc[v5.11.0]
 
 _November 30, 2026_ — Drawing pens and Shift line lock for the brush, and a stroke eraser that cuts strokes into pieces.

@@ -1,5 +1,6 @@
 = WeaveZoomInToolAction
 :description: Increases one step the stage zoom level
+:page-symbols: WeaveZoomInToolAction
 
 == Overview
 

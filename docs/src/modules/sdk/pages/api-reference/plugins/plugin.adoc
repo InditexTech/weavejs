@@ -1,5 +1,6 @@
 = WeavePlugin
 :description: Blueprint for the Plugin API
+:page-symbols: WeavePlugin
 
 == Overview
 

@@ -1,5 +1,6 @@
 = WeaveFitToScreenToolAction
 :description: Set the zoom level so all the nodes on the stage are entirely visible on the screen
+:page-symbols: WeaveFitToScreenToolAction
 
 == Overview
 

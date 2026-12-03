@@ -39,8 +39,35 @@ An store that uses Azure Web PubSub as its transport layer.
 
 [card]
 .xref:main:build/stores/standalone-store.adoc[Standalone Store]
-An store that directly render a room, useful when trying to render a room server-side to export as image.
+A store with no network. A local single-user canvas in the browser, or a room rendered server-side to export an image.
 ====
+
+[#choosing-a-store]
+== Choosing a store
+
+Which store should you choose for your app? It depends on whether several users must collaborate and who hosts the backend.
+
+[cols="2,4,4"]
+|===
+| Store | Choose it when | You need to run
+
+| xref:main:build/stores/standalone-store.adoc[Standalone]
+| You want a single-user canvas with no network: a prototype, a local tool, a demo. Also to render a saved room on the server and export an image.
+| Nothing. There is no backend. State lives in memory.
+
+| xref:main:build/stores/websockets-store.adoc[WebSockets]
+| Several users must work on the same canvas in real time and you want to host the backend yourself.
+| A Node.js server (Express) with `WeaveWebsocketsServer`. Room persistence is optional and yours to provide. To scale to several server instances you also need Redis and the optional `ioredis` package.
+
+| xref:main:build/stores/azure-web-pubsub-store.adoc[Azure Web PubSub]
+| Several users must collaborate in real time and you want Azure to carry the transport.
+| An Azure Web PubSub resource and a Node.js server (Express) with `WeaveAzureWebPubsubServer`.
+|===
+
+To try Weave.js, start with the Standalone store: you get a working canvas with no backend. Moving to a
+collaborative store means passing a different store to the Weave.js instance and running its backend. The
+nodes, actions and plugins you registered stay the same. Plugins that show other users, such as the users
+pointers or the connected users, only make sense with a collaborative store.
 
 == Custom Store
 

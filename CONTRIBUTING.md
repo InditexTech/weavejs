@@ -48,6 +48,7 @@ Weave.js is separated in several packages for better maintainability, these pack
 - `create-backend-app`: Helper package that contains the CLI to create the backend test app.
 - `create-frontend-app`: Helper package that contains the CLI to create the frontend test app.
 - `react`: Package that contains the helper to use Weave.js with React.
+- `weave-mcp`: Package that contains the local MCP server that gives AI coding agents the documentation and type signatures of the Weave.js version a project uses.
 - `sdk`: Main package of Weave.js, contains the SDK.
 - `store-azure-web-pubsub`: Package that contains the client / server side of a Store that uses Azure Web PubSub as transport.
 - `store-websockets`: Package that contains the client / server side of a Store that uses Websockets as transport.
@@ -124,6 +125,15 @@ To make a change and test it:
 3. Refresh your frontend or backend - depending on the change performed, and test the change.
 
 As you can see to test you can repeat steps 1-3 as many times as you want.
+
+### Adding a new package
+
+npm trusted publishing cannot create a package, so a package added under `code/packages/` needs some manual setup on npm before its first release. Until it is done, the release and snapshot workflows stop at the "Verify packages exist in registry" step, before anything is published, committed or tagged.
+
+1. Publish a snapshot of the package by hand, under a tag other than `latest`: `npm publish --tag next --access public`.
+2. On npmjs.com, open the package **Settings** and add a **Trusted Publisher**: GitHub Actions, organization `InditexTech`, repository `weavejs`, workflow `code-npm_node-publish-release-and-snapshot.yml`, and tick the `npm publish` allowed action.
+3. Do step 2 shortly before the release. A trusted publisher that has not been validated by a first successful publish expires after 2 days; if it does, delete it and add it again.
+4. Re-run the stopped workflow. The first publish through the workflow validates the trusted publisher.
 
 ### Before Submitting
 

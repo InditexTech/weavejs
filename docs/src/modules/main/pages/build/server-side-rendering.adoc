@@ -321,4 +321,4 @@ listeners before you call `start()`.
 * xref:sdk:api-reference/weave/index.adoc#exportnodesserverside[Weave export methods] — all
 options of `exportNodesServerSide` and `exportAreaServerSide`.
 * xref:sdk:setup.adoc[SDK setup] — native backend packages.
-* xref:main:manual-installation/backend.adoc[Set up the backend] — the generated backend.
+* https://github.com/InditexTech/weavejs-backend[weavejs-backend] — a complete backend with a worker example.

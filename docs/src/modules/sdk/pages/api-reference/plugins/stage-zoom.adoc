@@ -1,5 +1,6 @@
 = WeaveStageZoomPlugin
 :description: Activates support for zoom on the stage
+:page-symbols: WeaveStageZoomPlugin
 
 == Overview
 

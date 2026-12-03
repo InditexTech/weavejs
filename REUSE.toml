@@ -52,6 +52,8 @@ path = [
 
     # agents files
     "AGENTS.md",
+    "CONTEXT.md",
+    "skills/**",
     ".agents/**",
     "agent/**",
     "skills-lock.json",

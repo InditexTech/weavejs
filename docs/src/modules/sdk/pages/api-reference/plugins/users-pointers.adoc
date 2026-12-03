@@ -1,5 +1,6 @@
 = WeaveUsersPointersPlugin
 :description: Showcase the position of the users mouse pointer on the canvas
+:page-symbols: WeaveUsersPointersPlugin
 
 == Overview
 

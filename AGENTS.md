@@ -6,7 +6,7 @@ Do not edit `code/CHANGELOG.md`. The release job generates its entries from the 
 
 ### Issue tracker
 
-Issues live in GitHub Issues (`InditexTech/weavejs`). See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues (`InditexTech/weavejs`). See `docs/agents/issue-tracker.md`. That file also says when to propose an agent eval run (never run one without the user's confirmation); the evals are documented in `docs/evals/README.md`.
 
 ### Triage labels
 
@@ -104,6 +104,8 @@ npx skills@latest add InditexTech/docouture --all
 
 Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc` page, whatever the release type** (major, minor, patch or hotfix); never only majors. Write the page in the same change that cuts or prepares the release, seeding it with `node .github/scripts/release-notes-seed.mjs X.Y.Z --write` and then editing it. The **current major** lists every one of its versions. **Older majors** keep their `N.0.0` page, their minors with user-facing changes and only their *last patch*; when a new major ships, drop the previous major's other patch pages from the nav and the index (the files can stay). Every major is a `vN.x` menu in `nav.adoc` and a `== N.x` section in the index, newest first. Add a ledger row for each new page. Releases cut before this pattern that have no page (5.2.0, 5.5.0, other patches and minors with no user-facing change) are listed only in the Changelog.
 
+Page metadata for agents: pages can declare `:page-kind:` (one of docouture's kinds: `concept`, `tutorial`, `guide`, `reference`, `migration`, `release-notes`, `faq` or `contributing`; not defaulted, so most pages have none), `:page-since:` (the version that introduced the feature), `:page-deprecated:` with an optional `:page-replaced-by:` (the page ID of the replacement, e.g. `main:build/nodes/polygon.adoc`) and `:page-symbols:` (comma-separated exported names the page documents). Every page whose title says "(deprecated)" should declare `:page-deprecated:`. They feed the manifest and chunks that the docs build publishes under `_agent/` (built by `@inditextech/docouture-antora-extensions`); an unknown kind, a malformed `since` or an unknown replacement fails the docs build.
+
 <!-- maintained by the docouture-documenting-changes skill — do not hand-edit structure, only content -->
 
 | doc page          | derived from          | status |
@@ -188,9 +190,7 @@ Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc
 | main:build/stores/azure-web-pubsub-store.adoc (demo) | `docs/demos/src/demos/azure-web-pubsub-store/*`; behavior shown follows `code/packages/store-azure-web-pubsub/` | docs site only, not tied to a release |
 | main:build/stores/standalone-store.adoc (demo) | `docs/demos/src/demos/standalone-store/*`; behavior shown follows `code/packages/store-standalone/` | docs site only, not tied to a release |
 | main:build/stores/index.adoc (demo) | `docs/demos/src/demos/stores-index/*`; behavior shown follows `code/packages/store-websockets/`, `code/packages/store-azure-web-pubsub/`, `code/packages/store-standalone/` | docs site only, not tied to a release |
-| main:quickstart.adoc (demo) | `docs/demos/src/demos/quickstart-app/*`; the showcase app scaffolded by `create-weave-frontend-app` | docs site only, not tied to a release |
-| main:manual-installation/frontend/enter-room-page.adoc (demo) | `docs/demos/src/demos/enter-room-page/*`; the Enter Room page of the manual installation | docs site only, not tied to a release |
-| main:manual-installation/frontend/room-page.adoc (demo) | `docs/demos/src/demos/room-page/*`; the Room page of the manual installation | docs site only, not tied to a release |
+| main:quickstart.adoc (demo) | `docs/demos/src/demos/quickstart-app/*`; the showcase app scaffolded by `create-weave-frontend-app` | docs site only, not tied to a release. No longer shown on the Quickstart (it shows the old two-user room flow); kept until #1316 decides its fate |
 | main:build/actions/move-tool.adoc (demo) | `docs/demos/src/demos/move-tool/*`; behavior shown follows `code/packages/sdk/src/actions/move-tool/move-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/selection-tool.adoc (demo) | `docs/demos/src/demos/selection-tool/*`; behavior shown follows `code/packages/sdk/src/actions/selection-tool/selection-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/align-nodes-tool.adoc (demo) | `docs/demos/src/demos/align-nodes-tool/*`; behavior shown follows `code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts` | docs site only, not tied to a release |
@@ -237,6 +237,15 @@ Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc
 | main:build/actions/ellipse-tool.adoc (demo) | `docs/demos/src/demos/ellipse-tool/*`; behavior shown follows `code/packages/sdk/src/actions/ellipse-tool/ellipse-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/polygon-tool.adoc (demo) | `docs/demos/src/demos/polygon-tool/*`; behavior shown follows `code/packages/sdk/src/actions/polygon-tool/polygon-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/regular-polygon-tool.adoc (demo) | `docs/demos/src/demos/regular-polygon-tool/*`; behavior shown follows `code/packages/sdk/src/actions/regular-polygon-tool/regular-polygon-tool.ts` | docs site only, not tied to a release |
+| main:build/best-practices.adoc | `code/packages/sdk/src/weave.ts`, `code/packages/sdk/src/nodes/text/constants.ts`, `code/packages/store-standalone/src/store-standalone.ts` | released in 5.13.0 |
+| main:build/actions/index.adoc (what each action needs registered), main:build/actions/brush-tool.adoc and stroke-eraser-tool.adoc (dependencies) | `code/packages/sdk/src/actions/*/` (the `getNodeHandler` and `getPlugin` calls of each action) | released in 5.13.0 |
+| main:build/stores/standalone-store.adoc and main:build/stores/index.adoc (browser use, choosing a store), store-standalone setup and API pages | `code/packages/store-standalone/src/{store-standalone,index.client,types}.ts` | released in 5.13.0 |
+| main:weave-docs-mcp.adoc | `code/packages/weave-mcp/src/*`, `code/packages/weave-mcp/README.md` | released in 5.13.0 |
+| main:use-with-ai.adoc | `code/packages/weave-mcp/src/*`, `skills/*`, `docs/package.json` (docouture agent artifacts) | released in 5.13.0 (polished, channel table and shared AGENTS.md block: unreleased 5.14.0) |
+| main:skills.adoc (split from use-with-ai.adoc) | `skills/*` | unreleased (5.14.0) |
+| main:quickstart.adoc (AI quickstart) | `docs/src/modules/main/examples/quickstart/*`, `skills/weave-quickstart/*`, `.github/scripts/check-quickstart.mjs` | released in 5.13.0 |
+| main:add-to-existing-app.adoc | `docs/src/modules/main/examples/quickstart/*`, `code/packages/sdk/src/weave.ts`, `code/packages/store-standalone/src/store-standalone.ts` | unreleased (5.14.0) |
+| main:weave-docs-mcp.adoc and main:quickstart.adoc (Docs MCP setup tabs, shared partial `weave-docs-mcp-setup.adoc`) | `code/packages/weave-mcp/README.md`, `code/packages/weave-mcp/src/*` | unreleased (5.14.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |
@@ -281,6 +290,8 @@ Release notes pattern: **every released version gets a `release-notes/X.Y.Z.adoc
 | main:release-notes/5.2.2.adoc | `code/CHANGELOG.md` (`[5.2.2]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.2.2 |
 | main:release-notes/5.4.1.adoc | `code/CHANGELOG.md` (`[5.4.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.1 |
 | main:release-notes/5.7.1.adoc | `code/CHANGELOG.md` (`[5.7.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.7.1 |
+| main:release-notes/5.13.0.adoc | `code/CHANGELOG.md` (`[5.13.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.13.0 |
+| main:release-notes/5.12.0.adoc | `code/CHANGELOG.md` (`[5.12.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.12.0 |
 | main:release-notes/5.11.0.adoc | `code/CHANGELOG.md` (`[5.11.0]` section), seeded with `.github/scripts/release-notes-seed.mjs`; drafted by hand from PRs #1314 and #1315 | released in 5.11.0 |
 | main:release-notes/5.10.0.adoc | `code/CHANGELOG.md` (`[5.10.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.10.0 |
 | main:release-notes/4.1.1.adoc | `code/CHANGELOG.md` (`[4.1.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 4.1.1 |

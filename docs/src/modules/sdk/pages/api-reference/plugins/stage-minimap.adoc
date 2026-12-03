@@ -1,5 +1,7 @@
 = WeaveStageMinimapPlugin
 :description: Provides a scaled-down preview of the stage content
+:page-symbols: WeaveStageMinimapPlugin
+:page-since: 0.61.0
 
 == Overview
 

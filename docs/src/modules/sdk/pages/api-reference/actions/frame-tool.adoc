@@ -1,5 +1,6 @@
 = WeaveFrameToolAction
 :description: Allows to add a canvas in canvas area
+:page-symbols: WeaveFrameToolAction
 
 == Overview
 

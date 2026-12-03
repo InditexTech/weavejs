@@ -1,5 +1,6 @@
 = WeaveImageNode
 :description: Image node API Reference
+:page-symbols: WeaveImageNode
 
 == Overview
 

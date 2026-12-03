@@ -1,5 +1,6 @@
 = WeaveExportNodesToolAction
 :description: Export the selected nodes as an image
+:page-symbols: WeaveExportNodesToolAction
 
 == Overview
 

@@ -1,5 +1,6 @@
 = WeaveVideoToolAction
 :description: Add a video to the canvas
+:page-symbols: WeaveVideoToolAction
 
 == Overview
 

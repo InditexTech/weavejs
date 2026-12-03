@@ -1,5 +1,6 @@
 = WeaveStageResizePlugin
 :description: Activates the stage resizing (responsive support)
+:page-symbols: WeaveStageResizePlugin
 
 == Overview
 

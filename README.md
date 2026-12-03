@@ -60,33 +60,29 @@ For a complete understanding of the requirements and detailed setup instructions
 
 ## Quickstart
 
-Here’s how to quickly get a sample Weave.js project up and running using `pnpm`. You will be prompted to enter project names.
+Set up a Weave.js canvas that runs on your machine, with no backend, using an AI coding agent. Use the latest release for `<version>`.
 
-### 1. Set up the Backend
+1. Add the Weave.js Docs MCP to your agent, at project level (OpenCode and Claude Code shown; Codex and GitHub Copilot CLI are in the [MCP guide](https://inditextech.github.io/weavejs/latest/main/weave-mcp/)):
 
-In your terminal:
+   ```bash
+   opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@<version>
+   claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@<version>
+   ```
 
-```bash
-pnpm create weave-backend-app
-cd [my-service]
-pnpm run dev
-```
+2. Install the Weave.js skills in your project folder (needs Node.js `22.20.0` or later):
 
-The backend server will start (at `http://localhost:8080`).
+   ```bash
+   npx skills add InditexTech/weavejs@<version> --skill 'weave-*'
+   ```
 
-### 2. Set up the Frontend
+3. Send one prompt to your agent:
 
-In a new terminal (ensure you are in the same parent directory as your backend project):
+   ```text
+   Use the weave-quickstart skill. Create a Vite + React + TypeScript app called my-board with a Weave.js canvas
+   on the Standalone store: select, rectangle and text tools, zoom and pan. Run it.
+   ```
 
-```bash
-pnpm create weave-frontend-app
-cd [my-app]
-pnpm run dev
-```
-
-The frontend application will start at `http://localhost:3030`. Open your browser to this URL to try out the sample application.
-
-This basic setup uses an Express.js backend with a WebSockets store. For further details, alternative stores, or troubleshooting, please consult the full [quickstart guide][docs-quick-start-url].
+The full guide, with the steps by hand for readers without an agent, is the [quickstart guide][docs-quick-start-url]. To make the canvas collaborative, see the [store guide](https://inditextech.github.io/weavejs/latest/main/build/stores/#choosing-a-store).
 
 ## Documentation
 

@@ -1,5 +1,6 @@
 = useWeave
 :description: API reference for the useWeave hook
+:page-symbols: useWeave
 
 == Overview
 

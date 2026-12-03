@@ -1,5 +1,7 @@
 = WeaveAlignNodesToolAction
 :description: Align selected nodes tool
+:page-symbols: WeaveAlignNodesToolAction
+:page-since: 0.34.0
 
 == Overview
 

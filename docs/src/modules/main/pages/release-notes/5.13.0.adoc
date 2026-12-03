@@ -1,0 +1,25 @@
+= v5.13.0
+:description: An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.
+
+== 🤖 Build with a coding agent
+
+*Release date:* December 2, 2026
+
+This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
+
+== Changes
+
+=== An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
+
+* *Weave.js Docs MCP.* A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP].
+* *Agent skills.* Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See xref:main:use-with-ai.adoc[Use Weave.js with AI].
+* *Quickstart.* It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the xref:main:quickstart.adoc[Quickstart].
+* *Docs.* The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
+
+Nothing in the SDK API changes, and the existing packages are unaffected.
+
+https://github.com/InditexTech/weavejs/issues/1320[https://github.com/InditexTech/weavejs/issues/1320]
+
+== Migration Steps
+
+None.

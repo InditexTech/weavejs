@@ -1,5 +1,6 @@
 = Group
 :description: Group nodes and manipulate them
+:page-symbols: WeaveGroupNode
 
 image::nodes/group-poster-light.png[Two rectangles are selected with a marquee grouped from the context menu and moved together as one,width=960,height=540,role="weave-demo weave-demo--group"]
 The Group node is a container for organizing multiple nodes into a single, movable

@@ -1,5 +1,6 @@
 = WeaveRectangleToolAction
 :description: Add a rectangle to the canvas
+:page-symbols: WeaveRectangleToolAction
 
 == Overview
 

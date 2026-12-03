@@ -1,5 +1,9 @@
 = WeaveRegularPolygonToolAction (deprecated)
 :description: Add a regular polygon to the canvas
+:page-symbols: WeaveRegularPolygonToolAction
+:page-since: 0.23.0
+:page-deprecated:
+:page-replaced-by: sdk:api-reference/actions/polygon-tool.adoc
 
 .Deprecated
 [WARNING]

@@ -1,5 +1,7 @@
 = Measure Tool
 :description: Add measures to the canvas
+:page-symbols: WeaveMeasureToolAction
+:page-since: 2.11.0
 
 image::actions/measure-tool-poster-light.png[The Measure tool clicks point A and point B on a rectangle then the measure is dragged away from the rectangle and a second measure does the same for the height,width=960,height=540,role="weave-demo weave-demo--measure-tool"]
 == Introduction

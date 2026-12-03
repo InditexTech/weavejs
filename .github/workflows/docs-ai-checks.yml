@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2026 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+#
+# SPDX-License-Identifier: Apache-2.0
+
+name: docs-ai-checks
+
+# Cheap, deterministic checks on the pieces that make Weave.js usable by coding agents: the
+# `_agent` artifacts the docs build publishes, the retrieval floor, the repository references, the skills and the code of
+# the Quickstart. It never calls a model and needs no secrets: model-backed evals are run by hand
+# (see docs/evals/README.md).
+#
+# This is a separate file because docouture manages the docouture-*.yml workflows.
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'skills/**'
+      - '.github/scripts/**'
+      - '.github/workflows/docs-ai-checks.yml'
+      - 'AGENTS.md'
+
+permissions: {}
+
+concurrency:
+  group: docs-ai-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docs-checks:
+    name: Docs / Agent artifacts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: docs/package.json
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Install dependencies
+        working-directory: docs
+        run: npm ci
+
+      - name: Scripts tests
+        run: node --test .github/scripts/check-agents-refs.test.mjs .github/scripts/check-skills.test.mjs .github/scripts/check-skills-listing.test.mjs
+
+      # Diagrams are not needed for these checks, so Kroki (Docker) is switched off.
+      - name: Build the docs
+        working-directory: docs
+        run: npx antora --attribute kroki-enabled=false antora-playbook.local.yml
+
+      - name: Retrieval floor
+        working-directory: docs/evals
+        run: node retrieval/check.mjs --site ../build/site
+
+      - name: Repository references
+        run: node .github/scripts/check-agents-refs.mjs
+
+      - name: Skills
+        run: |
+          node .github/scripts/check-skills.mjs --manifest docs/build/site/prerelease/_agent/manifest.json
+          node .github/scripts/check-skills-listing.mjs
+
+  quickstart-code:
+    name: Docs / Quickstart code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: code/.tool-versions
+          cache: npm
+          cache-dependency-path: code/package-lock.json
+
+      - name: Script tests
+        run: node --test .github/scripts/check-quickstart.test.mjs
+
+      - name: Pins match the packages
+        run: node .github/scripts/check-quickstart.mjs --pins-only
+
+      - name: Install dependencies
+        working-directory: code
+        run: npm ci
+
+      - name: Build the packages the Quickstart uses
+        working-directory: code
+        run: >
+          npx nx run-many -t build --no-tui
+          -p @inditextech/weave-types,@inditextech/weave-sdk,@inditextech/weave-react,@inditextech/weave-renderer-konva-base,@inditextech/weave-store-standalone
+
+      - name: Type-check the Quickstart code
+        run: node .github/scripts/check-quickstart.mjs

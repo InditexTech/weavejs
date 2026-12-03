@@ -1,5 +1,6 @@
 = WeaveAction
 :description: Blueprint for the Action API
+:page-symbols: WeaveAction
 
 == Overview
 

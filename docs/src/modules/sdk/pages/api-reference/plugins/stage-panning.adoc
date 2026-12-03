@@ -1,5 +1,6 @@
 = WeaveStagePanningPlugin
 :description: Activates the panning (move) of the stage
+:page-symbols: WeaveStagePanningPlugin
 
 == Overview
 

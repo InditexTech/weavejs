@@ -1,5 +1,7 @@
 = WeaveLineToolAction (deprecated)
 :description: Add a simple line to the canvas
+:page-symbols: WeaveLineToolAction
+:page-deprecated:
 
 == Overview
 

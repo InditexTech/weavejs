@@ -1,16 +1,22 @@
 = WeaveStoreStandalone
 :description: API reference for the WeaveStoreStandalone class
+:page-symbols: WeaveStoreStandalone
 
 == Overview
 
 The WeaveStoreStandalone is a client/server-side class in Weave.js Standalone store that
-provides a way to directly render a Room without any of the overhead of the collaboration,
-useful for example when server-side rendering a room for exporting it to an image.
+provides a way to directly render a Room without any of the overhead of the collaboration.
+Use it as a local, single-user canvas in the browser, or to server-side render a room for
+exporting it to an image.
 
 == Import
 
 [source,shell]
 ----
+// In the browser
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
+
+// On the server
 import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/server";
 ----
 
@@ -27,7 +33,7 @@ const store = new WeaveStoreStandalone(params: WeaveStoreStandaloneParams);
 |===
 | Property | Type | Required | Default | Description
 
-| mono:[roomData] | mono:[string] | label:green[Required] |  | The room to load
+| mono:[roomData] | mono:[string \| undefined] | label:green[Required] |  | The room to load. The key is required; pass `undefined` to start an empty room
 | mono:[initialState] | mono:[initialState] |  | mono:[FetchInitialState] | Array of nodes to register and use by the instance
 |===
 
@@ -38,7 +44,7 @@ const store = new WeaveStoreStandalone(params: WeaveStoreStandaloneParams);
 type FetchInitialState = (doc: Y.Doc) => void;
 
 type WeaveStoreStandaloneParams = {
-  roomData: string;
+  roomData: string | undefined;
   initialState?: FetchInitialState;
 };
 ----

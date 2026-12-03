@@ -1,5 +1,7 @@
 = Comment
 :description: Give feedback and collaborate with other users.
+:page-symbols: WeaveCommentNode
+:page-since: 0.60.0
 
 image::nodes/comment-poster-light.png[A comment pin on the canvas is clicked to open its thread and a reply is typed and posted,width=960,height=540,role="weave-demo weave-demo--comment"]
 The Comment node is a simple, versatile shape used to point to where an user added a

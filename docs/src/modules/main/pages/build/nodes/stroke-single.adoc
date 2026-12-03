@@ -1,5 +1,6 @@
 = Stroke Single
 :description: Draw a single-stroke line on the canvas
+:page-symbols: WeaveStrokeSingleNode
 
 image::nodes/stroke-single-poster-light.png[A single stroke is a plain line and its start becomes a dot and its end becomes an arrow from the tip picker and then the line is moved,width=960,height=540,role="weave-demo weave-demo--stroke-single"]
 The Single Stroke node represents a customizable straight single-segment line on the canvas.

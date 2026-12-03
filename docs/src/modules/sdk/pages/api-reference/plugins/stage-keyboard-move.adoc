@@ -1,5 +1,6 @@
 = WeaveStageKeyboardMovePlugin
 :description: Activates the movement by a delta of stage nodes using shift + keyboard arrow keys
+:page-symbols: WeaveStageKeyboardMovePlugin
 
 == Overview
 

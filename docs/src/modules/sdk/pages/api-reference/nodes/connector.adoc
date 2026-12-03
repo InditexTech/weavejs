@@ -1,5 +1,7 @@
 = WeaveConnectorNode
 :description: Connector node API Reference
+:page-symbols: WeaveConnectorNode
+:page-since: 2.12.0
 
 == Overview
 

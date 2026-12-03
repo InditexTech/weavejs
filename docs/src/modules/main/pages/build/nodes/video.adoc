@@ -1,5 +1,7 @@
 = Video
 :description: Render a video on the canvas
+:page-symbols: WeaveVideoNode
+:page-since: 0.73.0
 
 image::nodes/video-poster-light.png[A video node on the canvas is selected then played and its progress bar advances,width=960,height=540,role="weave-demo weave-demo--video"]
 The Video Node allows you to render and play videos directly onto the canvas. Built on top

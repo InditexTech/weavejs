@@ -1,5 +1,6 @@
 = Layer
 :description: Segment and order the Stage in layers
+:page-symbols: WeaveLayerNode
 
 The Layer node is a logical container within the Stage. Based on Konva’s
 https://konvajs.org/api/Konva.Layer.html[Layer], it allows you to separate visual

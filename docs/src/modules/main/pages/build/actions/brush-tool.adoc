@@ -1,5 +1,6 @@
 = Brush Tool
 :description: Paint freeform strokes on the canvas
+:page-symbols: WeaveBrushToolAction
 
 image::actions/brush-tool-poster-light.png[A freehand stroke is drawn on the canvas: the Brush tool is picked in the toolbar and dragged along a wave then the stroke is selected,width=960,height=540,role="weave-demo weave-demo--brush-tool"]
 == Introduction
@@ -17,7 +18,9 @@ sessions.
 
 This action needs registered on the Weave instance the following elements:
 
-* xref:main:build/nodes/line.adoc[Line] node
+* xref:main:build/nodes/stroke.adoc[Stroke] node, the node the brush creates
+* xref:main:build/plugins/nodes-selection.adoc[Nodes selection] plugin
+* xref:main:build/plugins/stage-zoom.adoc[Stage zoom] plugin
 
 == Usage
 

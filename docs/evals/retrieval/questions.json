@@ -1,0 +1,320 @@
+[
+  {
+    "id": "sticky-add",
+    "question": "How do I let users add sticky notes to the canvas?",
+    "answers": [
+      "main:build/nodes/sticky-note.adoc",
+      "main:build/actions/sticky-note-tool.adoc",
+      "sdk:api-reference/nodes/sticky-note.adoc",
+      "sdk:api-reference/actions/sticky-note-tool.adoc"
+    ]
+  },
+  {
+    "id": "sticky-native-label",
+    "question": "Can I edit sticky note text with the on-canvas editor instead of a textarea overlay?",
+    "answers": [
+      "sdk:api-reference/nodes/sticky-note.adoc",
+      "main:build/nodes/sticky-note.adoc"
+    ]
+  },
+  {
+    "id": "text-native",
+    "question": "How do I get native on-canvas text editing with rich text?",
+    "answers": [
+      "main:build/nodes/text-v2.adoc",
+      "sdk:api-reference/nodes/text-v2.adoc"
+    ]
+  },
+  {
+    "id": "text-indent",
+    "question": "How do I indent a paragraph in the text node?",
+    "answers": [
+      "sdk:api-reference/nodes/text-v2.adoc",
+      "main:build/nodes/text-v2.adoc"
+    ]
+  },
+  {
+    "id": "stroke-erase-part",
+    "question": "How can users erase only part of a freehand stroke instead of deleting the whole stroke?",
+    "answers": [
+      "main:build/actions/stroke-eraser-tool.adoc",
+      "sdk:api-reference/actions/stroke-eraser-tool.adoc"
+    ]
+  },
+  {
+    "id": "eraser-whole",
+    "question": "Which tool deletes a whole node when the user clicks it?",
+    "answers": [
+      "main:build/actions/eraser-tool.adoc",
+      "sdk:api-reference/actions/eraser-tool.adoc"
+    ]
+  },
+  {
+    "id": "brush-pen-preset",
+    "question": "How do I switch the brush to a highlighter pen preset?",
+    "answers": [
+      "sdk:api-reference/actions/brush-tool.adoc",
+      "main:build/actions/brush-tool.adoc"
+    ]
+  },
+  {
+    "id": "brush-tune",
+    "question": "Where do I tune how the brush captures pen pressure and smooths strokes?",
+    "answers": [
+      "sdk:api-reference/actions/brush-tuning.adoc",
+      "sdk:api-reference/actions/brush-tool.adoc"
+    ]
+  },
+  {
+    "id": "image-flip",
+    "question": "How do I flip an image horizontally or vertically?",
+    "answers": [
+      "sdk:api-reference/weave/index.adoc",
+      "sdk:api-reference/nodes/image.adoc",
+      "main:build/nodes/image.adoc"
+    ]
+  },
+  {
+    "id": "image-crop",
+    "question": "How do I crop an image node programmatically?",
+    "answers": [
+      "sdk:api-reference/nodes/image.adoc",
+      "main:build/nodes/image.adoc"
+    ]
+  },
+  {
+    "id": "frame-edge",
+    "question": "Why can't I select a frame by clicking its edge, and how do I widen the clickable border?",
+    "answers": [
+      "sdk:api-reference/nodes/frame.adoc",
+      "main:build/nodes/frame.adoc"
+    ]
+  },
+  {
+    "id": "polygon-preset",
+    "question": "How do I draw a hexagon with the polygon tool?",
+    "answers": [
+      "sdk:api-reference/actions/polygon-tool.adoc",
+      "main:build/actions/polygon-tool.adoc"
+    ]
+  },
+  {
+    "id": "regular-polygon",
+    "question": "Is the regular polygon tool still supported, and what replaces it?",
+    "answers": [
+      "main:build/actions/regular-polygon-tool.adoc",
+      "sdk:api-reference/actions/regular-polygon-tool.adoc",
+      "main:build/nodes/regular-polygon.adoc",
+      "sdk:api-reference/nodes/regular-polygon.adoc"
+    ]
+  },
+  {
+    "id": "redis-sync",
+    "question": "How do I scale the WebSocket server horizontally with Redis?",
+    "answers": [
+      "store-websockets:api-reference/server/weave-websockets-server.adoc",
+      "store-websockets:index.adoc",
+      "store-websockets:setup.adoc"
+    ]
+  },
+  {
+    "id": "ioredis",
+    "question": "Why does the WebSocket server throw an error about ioredis?",
+    "answers": [
+      "store-websockets:api-reference/server/weave-websockets-server.adoc",
+      "store-websockets:setup.adoc"
+    ]
+  },
+  {
+    "id": "ssr-export",
+    "question": "How do I render a room on the server and export it as a PNG?",
+    "answers": [
+      "main:build/server-side-rendering.adoc",
+      "store-standalone:index.adoc"
+    ]
+  },
+  {
+    "id": "ssr-backend",
+    "question": "Which native canvas package does server-side rendering need?",
+    "answers": [
+      "main:build/server-side-rendering.adoc",
+      "sdk:setup.adoc"
+    ]
+  },
+  {
+    "id": "standalone-store",
+    "question": "Which store renders a room without any network connection?",
+    "answers": [
+      "store-standalone:index.adoc",
+      "main:build/stores/standalone-store.adoc",
+      "store-standalone:api-reference/index.adoc"
+    ]
+  },
+  {
+    "id": "azure-store",
+    "question": "How do I use Azure Web PubSub as the transport?",
+    "answers": [
+      "store-azure-web-pubsub:index.adoc",
+      "main:build/stores/azure-web-pubsub-store.adoc"
+    ]
+  },
+  {
+    "id": "which-store",
+    "question": "Which store should I choose for my app?",
+    "answers": [
+      "main:build/stores/index.adoc",
+      "main:build/stores/websockets-store.adoc",
+      "main:build/stores/azure-web-pubsub-store.adoc"
+    ]
+  },
+  {
+    "id": "quickstart",
+    "question": "How do I get a Weave.js canvas running quickly with an AI agent?",
+    "answers": [
+      "main:quickstart.adoc"
+    ]
+  },
+  {
+    "id": "manual-install",
+    "question": "How do I add Weave.js to an existing Next.js project?",
+    "answers": [
+      "main:add-to-existing-app.adoc"
+    ]
+  },
+  {
+    "id": "node-version",
+    "question": "Which Node.js and React versions does Weave.js require?",
+    "answers": [
+      "main:requirements.adoc"
+    ]
+  },
+  {
+    "id": "custom-node",
+    "question": "How do I create a custom node?",
+    "answers": [
+      "sdk:api-reference/nodes/node.adoc",
+      "main:build/nodes/index.adoc"
+    ]
+  },
+  {
+    "id": "custom-action",
+    "question": "How do I write my own action (tool)?",
+    "answers": [
+      "sdk:api-reference/actions/action.adoc",
+      "main:build/actions/index.adoc"
+    ]
+  },
+  {
+    "id": "custom-plugin",
+    "question": "How do I build a custom plugin?",
+    "answers": [
+      "sdk:api-reference/plugins/plugin.adoc",
+      "main:build/plugins/index.adoc"
+    ]
+  },
+  {
+    "id": "user-cursors",
+    "question": "How do I show other users' mouse pointers on the canvas?",
+    "answers": [
+      "main:build/plugins/users-pointers.adoc",
+      "sdk:api-reference/plugins/users-pointers.adoc"
+    ]
+  },
+  {
+    "id": "presence",
+    "question": "How do I show what each connected user is doing?",
+    "answers": [
+      "main:build/plugins/users-presence.adoc",
+      "sdk:api-reference/plugins/users-presence.adoc"
+    ]
+  },
+  {
+    "id": "snapping",
+    "question": "How do I make nodes snap to guides while dragging?",
+    "answers": [
+      "main:build/plugins/nodes-snapping.adoc",
+      "sdk:api-reference/plugins/nodes-snapping.adoc"
+    ]
+  },
+  {
+    "id": "zoom",
+    "question": "How do I enable zooming on the stage?",
+    "answers": [
+      "main:build/plugins/stage-zoom.adoc",
+      "sdk:api-reference/plugins/stage-zoom.adoc"
+    ]
+  },
+  {
+    "id": "minimap",
+    "question": "Can I show a minimap of the canvas?",
+    "answers": [
+      "main:build/plugins/stage-minimap.adoc",
+      "sdk:api-reference/plugins/stage-minimap.adoc"
+    ]
+  },
+  {
+    "id": "events",
+    "question": "Which events does the Weave instance emit?",
+    "answers": [
+      "sdk:api-reference/weave/events.adoc",
+      "sdk:api-reference/events.adoc",
+      "sdk:api-reference/weave/index.adoc"
+    ]
+  },
+  {
+    "id": "export-nodes",
+    "question": "How do I export selected nodes as an image in the browser?",
+    "answers": [
+      "main:build/actions/export-node-tool.adoc",
+      "sdk:api-reference/weave/index.adoc"
+    ]
+  },
+  {
+    "id": "lock-nodes",
+    "question": "How do I lock a node so users cannot move it?",
+    "answers": [
+      "sdk:api-reference/weave/index.adoc",
+      "sdk:api-reference/nodes/node.adoc"
+    ]
+  },
+  {
+    "id": "react-hook",
+    "question": "How do I get the Weave instance inside a React component?",
+    "answers": [
+      "react:api-reference/hooks/use-weave.adoc",
+      "react:index.adoc",
+      "react:api-reference/providers/weave-provider.adoc"
+    ]
+  },
+  {
+    "id": "upgrade-sticky-release",
+    "question": "Which release added the sticky note node?",
+    "answers": [
+      "main:release-notes/5.9.0.adoc"
+    ]
+  },
+  {
+    "id": "upgrade-text-v2-release",
+    "question": "In which version did native text editing arrive?",
+    "answers": [
+      "main:release-notes/5.7.0.adoc"
+    ]
+  },
+  {
+    "id": "measure",
+    "question": "How do I add a measure between two points on the canvas?",
+    "answers": [
+      "main:build/nodes/measure.adoc",
+      "main:build/actions/measure-tool.adoc",
+      "sdk:api-reference/nodes/measure.adoc"
+    ]
+  },
+  {
+    "id": "connector",
+    "question": "How do I connect two nodes with a line that follows them?",
+    "answers": [
+      "main:build/nodes/connector.adoc",
+      "main:build/actions/connector-tool.adoc"
+    ]
+  }
+]

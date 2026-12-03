@@ -1,5 +1,7 @@
 = WeaveStickyNoteNode
 :description: Sticky Note node API Reference
+:page-symbols: WeaveStickyNoteNode
+:page-since: 5.9.0
 
 == Overview
 

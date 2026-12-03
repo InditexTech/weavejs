@@ -1,5 +1,6 @@
 = Selection Tool
 :description: Activate the selection of canvas nodes
+:page-symbols: WeaveSelectionToolAction
 
 image::actions/selection-tool-poster-light.png[Rectangles are selected by clicking by shift clicking and by dragging a marquee over empty canvas,width=960,height=540,role="weave-demo weave-demo--selection-tool"]
 == Introduction

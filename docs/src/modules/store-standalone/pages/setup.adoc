@@ -5,8 +5,9 @@
 
 === External dependencies
 
-* https://www.npmjs.com/package/canvas[canvas] package
-* https://www.npmjs.com/package/yjs[yjs] package
+* https://www.npmjs.com/package/konva[konva] package, pinned to one exact release by the Weave.js packages
+* https://www.npmjs.com/package/yjs[yjs] package, pinned to one exact release by the Weave.js packages
+* https://www.npmjs.com/package/canvas[canvas] or https://www.npmjs.com/package/skia-canvas[skia-canvas] package, only to render on the server. The browser does not need them. See xref:main:build/server-side-rendering.adoc[Server-side rendering].
 
 === Package dependencies
 

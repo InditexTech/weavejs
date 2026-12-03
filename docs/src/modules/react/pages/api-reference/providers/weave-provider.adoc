@@ -1,5 +1,6 @@
 = WeaveProvider
 :description: API reference for WeaveProvider component
+:page-symbols: WeaveProvider
 
 == Overview
 

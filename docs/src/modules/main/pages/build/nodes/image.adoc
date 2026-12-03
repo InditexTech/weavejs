@@ -1,5 +1,6 @@
 = Image
 :description: Render images on the canvas
+:page-symbols: WeaveImageNode
 
 image::nodes/image-poster-light.png[An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally,width=960,height=540,role="weave-demo weave-demo--image"]
 The Image Node allows you to render images directly onto the canvas. Built on top

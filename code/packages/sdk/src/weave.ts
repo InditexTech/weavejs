@@ -80,30 +80,41 @@ import {
 } from './constants';
 import { WeaveDragAndDropManager } from './managers/drag-and-drop';
 
+/**
+ * Entry point of the Weave.js SDK. A `Weave` instance owns the canvas stage,
+ * the registered nodes, actions and plugins, the font loading and the
+ * connection to a store, and exposes the API to read and change the shared
+ * room state.
+ *
+ * Create it with a store and renderer, register nodes/actions/plugins through
+ * the configuration, then call {@link Weave.start}.
+ *
+ * @see https://inditextech.github.io/weavejs/latest/sdk/api-reference/weave/
+ */
 export class Weave {
-  private id: string;
-  private emitter: Emittery;
+  private readonly id: string;
+  private readonly emitter: Emittery;
   private readonly hooks: Hookable;
-  private config: WeaveConfig;
-  private logger: WeaveLogger;
-  private moduleLogger: Logger;
-  private renderer: WeaveRenderer;
+  private readonly config: WeaveConfig;
+  private readonly logger: WeaveLogger;
+  private readonly moduleLogger: Logger;
+  private readonly renderer: WeaveRenderer;
   private initialized: boolean = false;
 
   private status: WeaveStatus = WEAVE_INSTANCE_STATUS.IDLE;
-  private setupManager: WeaveSetupManager;
-  private registerManager: WeaveRegisterManager;
-  private stateManager: WeaveStateManager;
-  private storeManager: WeaveStoreManager;
-  private stageManager: WeaveStageManager;
-  private groupsManager: WeaveGroupsManager;
-  private targetingManager: WeaveTargetingManager;
-  private cloningManager: WeaveCloningManager;
-  private fontsManager: WeaveFontsManager;
-  private zIndexManager: WeaveZIndexManager;
-  private pluginsManager: WeavePluginsManager;
-  private actionsManager: WeaveActionsManager;
-  private exportManager: WeaveExportManager;
+  private readonly setupManager: WeaveSetupManager;
+  private readonly registerManager: WeaveRegisterManager;
+  private readonly stateManager: WeaveStateManager;
+  private readonly storeManager: WeaveStoreManager;
+  private readonly stageManager: WeaveStageManager;
+  private readonly groupsManager: WeaveGroupsManager;
+  private readonly targetingManager: WeaveTargetingManager;
+  private readonly cloningManager: WeaveCloningManager;
+  private readonly fontsManager: WeaveFontsManager;
+  private readonly zIndexManager: WeaveZIndexManager;
+  private readonly pluginsManager: WeavePluginsManager;
+  private readonly actionsManager: WeaveActionsManager;
+  private readonly exportManager: WeaveExportManager;
   private readonly usersManager: WeaveUsersManager;
   private readonly mutexManager: WeaveMutexManager;
   private readonly asyncManager: WeaveAsyncManager;
@@ -111,6 +122,16 @@ export class Weave {
   private readonly dragAndDropManager: WeaveDragAndDropManager;
   private eventsController!: AbortController | undefined;
 
+  /**
+   * Creates a Weave instance. Nothing is rendered or connected until
+   * {@link Weave.start} is called.
+   *
+   * @param weaveConfig - Configuration. `store` and `renderer` are required;
+   *   `nodes`, `actions`, `plugins`, `fonts`, `logger` and the rest are
+   *   optional and merged over the defaults.
+   * @param stageConfig - Konva stage configuration, including the `container`
+   *   (element or id) and the stage `width` and `height`.
+   */
   constructor(
     weaveConfig: Pick<WeaveConfig, 'store' | 'renderer'> &
       DeepPartial<Omit<WeaveConfig, 'store' | 'renderer'>>,
@@ -174,10 +195,20 @@ export class Weave {
   }
 
   // INSTANCE MANAGEMENT METHODS
+  /**
+   * Returns the renderer this instance draws with.
+   *
+   * @returns The registered renderer.
+   */
   getRenderer(): WeaveRenderer {
     return this.renderer;
   }
 
+  /**
+   * Initializes the renderer and performs the first render. When it completes
+   * it sets up the plugins and actions that need a rendered stage, marks the
+   * instance as running and emits `onInstanceStatus` and `onRender`.
+   */
   setupRenderer(): void {
     // Initialize the renderer
     this.renderer.init();
@@ -204,14 +235,32 @@ export class Weave {
     });
   }
 
+  /**
+   * Sets the instance status. Normally managed internally; it does not emit
+   * `onInstanceStatus`.
+   *
+   * @param status - The new status.
+   */
   setStatus(status: WeaveStatus): void {
     this.status = status;
   }
 
+  /**
+   * Returns the current lifecycle status of the instance: `idle`, `starting`,
+   * `loadingFonts`, `connectingToRoom`, `connectingError`, `loadingRoom` or
+   * `running`.
+   *
+   * @returns The current status.
+   */
   getStatus(): WeaveStatus {
     return this.status;
   }
 
+  /**
+   * Registers the store the instance synchronizes its state through.
+   *
+   * @param store - The store to register.
+   */
   setStore(store: WeaveStore): void {
     this.storeManager.registerStore(store);
   }
@@ -232,6 +281,16 @@ export class Weave {
     }
   }
 
+  /**
+   * Starts the instance: registers the configured nodes, plugins and actions
+   * and the store, loads the fonts, initializes the stage and connects to the
+   * room. Progress is reported through `onInstanceStatus` events; the
+   * instance is running once the room is loaded and the first render
+   * completes.
+   *
+   * @returns A promise that resolves when the store connection has been
+   *   requested.
+   */
   async start(): Promise<void> {
     this.moduleLogger.info('Start instance');
 
@@ -279,6 +338,14 @@ export class Weave {
     await store.connect();
   }
 
+  /**
+   * Prepares the instance to join another room: destroys the stage and main
+   * layer, clears event listeners, registered nodes, plugins, actions and
+   * hooks, reloads the fonts and initializes a new stage. Use it instead of
+   * creating a second instance when the user changes rooms.
+   *
+   * @returns A promise that resolves when the new stage is initialized.
+   */
   async switchRoom() {
     this.moduleLogger.info(`Switching room`);
 
@@ -360,6 +427,13 @@ export class Weave {
     );
   }
 
+  /**
+   * Destroys the instance: removes event listeners, disconnects from the
+   * store and destroys its document, destroys the node handlers and the
+   * stage. The instance cannot be reused afterwards.
+   *
+   * @returns A promise that resolves when the store is disconnected.
+   */
   async destroy(): Promise<void> {
     this.moduleLogger.info(`Destroying the instance`);
 
@@ -400,42 +474,96 @@ export class Weave {
     this.moduleLogger.info(`Instance destroyed`);
   }
 
+  /**
+   * Returns the unique id generated for this instance.
+   *
+   * @returns The instance id.
+   */
   getId(): string {
     return this.id;
   }
 
   // CONFIGURATION
 
+  /**
+   * Returns the merged configuration of the instance (defaults plus the
+   * provided configuration).
+   *
+   * @returns The configuration.
+   */
   getConfiguration(): WeaveConfig {
     return this.config;
   }
 
+  /**
+   * Adds the Weave.js helper methods to Konva's node prototype: transformer
+   * properties from the default node configuration, export and real client
+   * rects, and default (mostly no-op) implementations of the per-node hooks
+   * that node handlers override.
+   *
+   * @param config - Optional default node configuration; its `transform`
+   *   properties become the default transformer properties.
+   */
   augmentKonvaNodeClass(config?: WeaveNodeConfiguration): void {
     augmentKonvaNodeClass(config);
   }
 
   // EVENTS METHODS
 
+  /**
+   * Emits an instance event to its listeners.
+   *
+   * @param event - Event name (for example `onRender`).
+   * @param payload - Optional event payload.
+   */
   emitEvent<T>(event: string, payload?: T): void {
     this.moduleLogger.debug({ payload }, `Emitted event [${event}]`);
     void this.emitter.emit(event, payload);
   }
 
+  /**
+   * Subscribes a callback to an instance event.
+   *
+   * @param event - Event name.
+   * @param callback - Called with the event payload each time the event is
+   *   emitted.
+   */
   addEventListener<T>(event: string, callback: (payload: T) => void): void {
     this.moduleLogger.debug(`Listening event [${event}]`);
     this.emitter.on(event, callback);
   }
 
+  /**
+   * Subscribes a callback that runs only the first time the event is emitted.
+   *
+   * @param event - Event name.
+   * @param callback - Called once with the event payload.
+   */
   addOnceEventListener<T>(event: string, callback: (payload: T) => void): void {
     this.moduleLogger.debug(`Listening once event [${event}]`);
     void this.emitter.once(event).then(callback);
   }
 
+  /**
+   * Unsubscribes a callback previously added with
+   * {@link Weave.addEventListener}.
+   *
+   * @param event - Event name.
+   * @param callback - The same callback reference used to subscribe.
+   */
   removeEventListener<T>(event: string, callback: (payload: T) => void): void {
     this.moduleLogger.debug(`Removing listening to event [${event}]`);
     this.emitter.off(event, callback);
   }
 
+  /**
+   * Emits the `onUserChange` event describing a change made by the current
+   * user, including the serialized parent of the node. Does nothing when the
+   * parent cannot be resolved.
+   *
+   * @param data - The changed node and, optionally, the id of its parent.
+   * @param changeType - Whether the node was created, updated or deleted.
+   */
   emitUserChangeEvent(
     data: {
       node: WeaveStateElement;
@@ -508,56 +636,130 @@ export class Weave {
 
   // LOGGING MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the logger manager of the instance.
+   *
+   * @returns The Weave logger.
+   */
   getLogger(): WeaveLogger {
     return this.logger;
   }
 
+  /**
+   * Returns the logger used by the instance itself.
+   *
+   * @returns The main module logger.
+   */
   getMainLogger(): Logger {
     return this.moduleLogger;
   }
 
+  /**
+   * Creates a named child logger, so a node, action or plugin can log under
+   * its own name.
+   *
+   * @param name - Name for the child logger.
+   * @returns The child logger.
+   */
   getChildLogger(name: string): pino.Logger<never, boolean> {
     return this.logger.getChildLogger(name);
   }
 
   // STAGE MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the manager that owns the stage and its layers.
+   *
+   * @returns The stage manager.
+   */
   getStageManager(): WeaveStageManager {
     return this.stageManager;
   }
 
+  /**
+   * Returns the Konva stage.
+   *
+   * @returns The stage.
+   */
   getStage(): Konva.Stage {
     return this.stageManager.getStage();
   }
 
+  /**
+   * Returns the main layer, where the nodes of the room live.
+   *
+   * @returns The main layer, or `undefined` if the stage is not initialized.
+   */
   getMainLayer(): Konva.Layer | undefined {
     return this.stageManager.getMainLayer();
   }
 
+  /**
+   * Returns the layer used for selection feedback.
+   *
+   * @returns The selection layer, or `undefined` if not available.
+   */
   getSelectionLayer(): Konva.Layer | undefined {
     return this.stageManager.getSelectionLayer();
   }
 
+  /**
+   * Returns the layer used to render comments.
+   *
+   * @returns The comments layer, or `undefined` if not available.
+   */
   getCommentsLayer(): Konva.Layer | undefined {
     return this.stageManager.getCommentsLayer();
   }
 
+  /**
+   * Returns the layer used to render the reference grid.
+   *
+   * @returns The grid layer, or `undefined` if not available.
+   */
   getGridLayer(): Konva.Layer | undefined {
     return this.stageManager.getGridLayer();
   }
 
+  /**
+   * Returns the layer used for temporary, non-persisted drawing.
+   *
+   * @returns The utility layer, or `undefined` if not available.
+   */
   getUtilityLayer(): Konva.Layer | undefined {
     return this.stageManager.getUtilityLayer();
   }
 
+  /**
+   * Replaces the Konva stage managed by the instance.
+   *
+   * @param stage - The stage to use.
+   */
   setStage(stage: Konva.Stage): void {
     this.stageManager.setStage(stage);
   }
 
+  /**
+   * Returns the Konva stage configuration the instance was created with.
+   *
+   * @returns The stage configuration.
+   */
   getStageConfiguration(): StageConfig {
     return this.stageManager.getConfiguration();
   }
 
+  /**
+   * Walks up the parent chain to the top-level Weave node that contains an
+   * instance, ignoring parents whose node type is `stage`, `layer` or listed
+   * in `filterInstanceType`. The stage and main layer resolve to the main
+   * layer.
+   *
+   * @param instance - Konva node to start from.
+   * @param filterInstanceType - Additional node types to walk past.
+   * @param stopAtGroupId - Optional group id or ids; the walk stops at the
+   *   direct child of any of them (used while editing inside a group).
+   * @returns The resolved Konva node.
+   */
   getInstanceRecursive(
     instance: Konva.Node,
     filterInstanceType: string[] = [],
@@ -570,10 +772,23 @@ export class Weave {
     );
   }
 
+  /**
+   * Returns the nodes of the main layer that can hold other nodes (those with
+   * a `containerId` attribute).
+   *
+   * @returns The container node instances.
+   */
   getContainerNodes(): WeaveElementInstance[] {
     return this.stageManager.getContainerNodes();
   }
 
+  /**
+   * Walks up the DOM from an element to the Weave container element.
+   *
+   * @param el - DOM element to start from.
+   * @returns The container element, or `null` if the element is not inside
+   *   it.
+   */
   getClosestParentWithWeaveId(el: DOMElement): DOMElement {
     const weaveContainer = this.getStageConfiguration().container;
     let weaveId: string | undefined = undefined;
@@ -592,73 +807,171 @@ export class Weave {
 
   // REGISTERS MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the manager that holds the registered nodes, actions and plugins.
+   *
+   * @returns The register manager.
+   */
   getRegisterManager(): WeaveRegisterManager {
     return this.registerManager;
   }
 
+  /**
+   * Returns every registered plugin, keyed by plugin name.
+   *
+   * @returns Registered plugins.
+   */
   getPlugins(): Record<string, WeavePlugin> {
     return this.registerManager.getPlugins();
   }
 
+  /**
+   * Returns a registered plugin by name.
+   *
+   * @param pluginName - The plugin name (for example `nodesSelection`).
+   * @returns The plugin cast to `T`, or `undefined` if not registered.
+   */
   getPlugin<T>(pluginName: string): T | undefined {
     return this.registerManager.getPlugin(pluginName) as T;
   }
 
+  /**
+   * Returns every registered node handler, keyed by node type.
+   *
+   * @returns Registered node handlers.
+   */
   getNodesHandlers(): Record<string, WeaveNode> {
     return this.registerManager.getNodesHandlers();
   }
 
+  /**
+   * Returns the handler registered for a node type.
+   *
+   * @param nodeType - The node type (for example `rectangle`).
+   * @returns The handler cast to `T`, or `undefined` if none is registered.
+   */
   getNodeHandler<T>(nodeType: string): T | undefined {
     return this.registerManager.getNodeHandler(nodeType);
   }
 
+  /**
+   * Returns every registered action, keyed by action name.
+   *
+   * @returns Registered actions.
+   */
   getActionsHandlers(): Record<string, WeaveAction> {
     return this.registerManager.getActionsHandlers();
   }
 
+  /**
+   * Returns a registered action by name.
+   *
+   * @param actionName - The action name.
+   * @returns The action cast to `T`, or `undefined` if not registered.
+   */
   getActionHandler<T>(actionName: string): T | undefined {
     return this.registerManager.getActionHandler(actionName);
   }
 
+  /**
+   * Returns the registered store.
+   *
+   * @returns The store cast to `T`.
+   */
   getStore<T extends WeaveStore>() {
     return this.storeManager.getStore() as T;
   }
 
+  /**
+   * Registers a plugin on the instance.
+   *
+   * @param plugin - The plugin to register.
+   */
   registerPlugin(plugin: WeavePlugin): void {
     this.registerManager.registerPlugin(plugin);
   }
 
+  /**
+   * Registers a node handler on the instance, so nodes of its type can be
+   * rendered.
+   *
+   * @param node - The node handler to register.
+   */
   registerNodeHandler(node: WeaveNode): void {
     void this.registerManager.registerNodeHandler(node);
   }
 
+  /**
+   * Registers an action on the instance, so it can be triggered by name.
+   *
+   * @param action - The action to register.
+   */
   registerActionHandler(action: WeaveAction): void {
     this.registerManager.registerActionHandler(action);
   }
 
+  /**
+   * Registers the store the instance synchronizes its state through. Same
+   * effect as {@link Weave.setStore}.
+   *
+   * @param store - The store to register.
+   */
   registerStore(store: WeaveStore): void {
     this.storeManager.registerStore(store);
   }
 
   // PLUGINS MANAGEMENT METHODS PROXIES
+  /**
+   * Tells whether a plugin is enabled.
+   *
+   * @param pluginName - The plugin name.
+   * @returns `true` if the plugin is enabled.
+   */
   public isPluginEnabled(pluginName: string): boolean {
     return this.pluginsManager.isEnabled(pluginName);
   }
 
+  /**
+   * Enables a plugin.
+   *
+   * @param pluginName - The plugin name.
+   */
   public enablePlugin(pluginName: string): void {
     this.pluginsManager.enable(pluginName);
   }
 
+  /**
+   * Disables a plugin.
+   *
+   * @param pluginName - The plugin name.
+   */
   public disablePlugin(pluginName: string): void {
     this.pluginsManager.disable(pluginName);
   }
 
   // ACTIONS MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the name of the action currently active.
+   *
+   * @returns The active action name, or `undefined` if none is active.
+   */
   getActiveAction(): string | undefined {
     return this.actionsManager.getActiveAction();
   }
 
+  /**
+   * Triggers a registered action by name. Unless `forceExecution` is set, the
+   * currently active action is cancelled first, the new one becomes the
+   * active action and `onActiveActionChange` is emitted.
+   *
+   * @param actionName - Name of the action to trigger.
+   * @param params - Optional parameters passed to the action.
+   * @param forceExecution - Run the action without cancelling or replacing
+   *   the active action.
+   * @returns The value returned by the action's trigger.
+   * @throws If the name is missing or no action is registered under it.
+   */
   triggerAction<T, P>(
     actionName: string,
     params?: T,
@@ -671,20 +984,42 @@ export class Weave {
     );
   }
 
+  /**
+   * Returns the current properties of an action.
+   *
+   * @param actionName - The action name.
+   * @returns The action properties.
+   */
   getPropsAction(actionName: string): WeaveElementAttributes {
     return this.actionsManager.getPropsAction(actionName);
   }
 
+  /**
+   * Updates the properties of an action.
+   *
+   * @param actionName - The action name.
+   * @param params - The properties to set.
+   */
   updatePropsAction(actionName: string, params: WeaveElementAttributes): void {
     this.actionsManager.updatePropsAction(actionName, params);
   }
 
+  /**
+   * Cancels an action.
+   *
+   * @param actionName - The action name.
+   */
   cancelAction(actionName: string): void {
     this.actionsManager.cancelAction(actionName);
   }
 
   // STATE MANAGEMENT METHODS PROXIES
 
+  /**
+   * Replaces the shared state with a new one and re-renders.
+   *
+   * @param newState - The full state to set.
+   */
   update(newState: WeaveState): void {
     this.getStore().setState(newState);
     this.renderer.render(() => {
@@ -692,12 +1027,26 @@ export class Weave {
     });
   }
 
+  /**
+   * Re-renders the instance from the current state and emits `onRender` when
+   * done.
+   */
   render(): void {
     this.renderer.render(() => {
       this.emitEvent<undefined>('onRender');
     });
   }
 
+  /**
+   * Searches a state tree for the node with the given key.
+   *
+   * @param tree - Root element to search from.
+   * @param key - Key (id) of the node to find.
+   * @param parent - Parent of `tree`, used while recursing.
+   * @param index - Index of `tree` in its parent, used while recursing.
+   * @returns The node, its parent and its index; `node` is `null` when not
+   *   found.
+   */
   findNodeById(
     tree: WeaveStateElement,
     key: string,
@@ -707,6 +1056,13 @@ export class Weave {
     return this.stateManager.findNodeById(tree, key, parent, index);
   }
 
+  /**
+   * Searches a state tree for every node of a type.
+   *
+   * @param tree - Root element to search from.
+   * @param nodeType - The node type to match.
+   * @returns The matching state elements.
+   */
   findNodesByType(
     tree: WeaveStateElement,
     nodeType: string
@@ -714,6 +1070,13 @@ export class Weave {
     return this.stateManager.findNodesByType(tree, nodeType);
   }
 
+  /**
+   * Finds a node in the shared state by key.
+   *
+   * @param nodeKey - Key (id) of the node.
+   * @returns The node, its parent and its index in the parent; `node` is
+   *   `null` when not found.
+   */
   getNode(nodeKey: string): {
     node: WeaveStateElement | null;
     parent: WeaveStateElement | null;
@@ -722,6 +1085,17 @@ export class Weave {
     return this.stateManager.getNode(nodeKey);
   }
 
+  /**
+   * Adds a node to the shared state inside a single transaction.
+   *
+   * @param node - The node state to add.
+   * @param parentId - Id of the container to add it to. Defaults to
+   *   `mainLayer`.
+   * @param options - `origin` labels the transaction, `index` sets the
+   *   position among the siblings, `emitUserChangeEvent` controls the
+   *   `onUserChange` event and `overrideUserChangeType` changes the change
+   *   type reported.
+   */
   addNode(
     node: WeaveStateElement,
     parentId = 'mainLayer',
@@ -739,6 +1113,16 @@ export class Weave {
     }, origin);
   }
 
+  /**
+   * Adds a node to the shared state without opening a transaction. Use it
+   * inside {@link Weave.stateTransactional} to group several changes.
+   *
+   * @param node - The node state to add.
+   * @param parentId - Id of the container to add it to. Defaults to
+   *   `mainLayer`.
+   * @param options - `index`, `emitUserChangeEvent` and
+   *   `overrideUserChangeType`, as in {@link Weave.addNode}.
+   */
   addNodeNT(
     node: WeaveStateElement,
     parentId = 'mainLayer',
@@ -773,6 +1157,13 @@ export class Weave {
     }
   }
 
+  /**
+   * Updates a node in the shared state inside a single transaction.
+   *
+   * @param node - The node state with the new props.
+   * @param options - `origin` labels the transaction; `emitUserChangeEvent`
+   *   controls the `onUserChange` event.
+   */
   updateNode(
     node: WeaveStateElement,
     options: {
@@ -787,6 +1178,12 @@ export class Weave {
     }, origin);
   }
 
+  /**
+   * Updates a node in the shared state without opening a transaction.
+   *
+   * @param node - The node state with the new props.
+   * @param options - `emitUserChangeEvent` controls the `onUserChange` event.
+   */
   updateNodeNT(
     node: WeaveStateElement,
     options: {
@@ -820,6 +1217,13 @@ export class Weave {
     }
   }
 
+  /**
+   * Updates several nodes in the shared state inside a single transaction.
+   *
+   * @param nodes - The node states with the new props.
+   * @param options - `origin` labels the transaction; `emitUserChangeEvent`
+   *   controls the `onUserChange` event.
+   */
   updateNodes(
     nodes: WeaveStateElement[],
     options: {
@@ -834,6 +1238,12 @@ export class Weave {
     }, origin);
   }
 
+  /**
+   * Updates several nodes in the shared state without opening a transaction.
+   *
+   * @param nodes - The node states with the new props.
+   * @param options - `emitUserChangeEvent` controls the `onUserChange` event.
+   */
   updateNodesNT(
     nodes: WeaveStateElement[],
     options: {
@@ -884,6 +1294,14 @@ export class Weave {
     }
   }
 
+  /**
+   * Removes a node from the shared state inside a single transaction and
+   * clears the selection.
+   *
+   * @param node - The node state to remove.
+   * @param options - `origin` labels the transaction; `emitUserChangeEvent`
+   *   controls the `onUserChange` event.
+   */
   removeNode(
     node: WeaveStateElement,
     options: {
@@ -904,6 +1322,13 @@ export class Weave {
     }, origin);
   }
 
+  /**
+   * Removes a node from the shared state without opening a transaction and
+   * runs the `onRemoveNode` hooks.
+   *
+   * @param node - The node state to remove.
+   * @param options - `emitUserChangeEvent` controls the `onUserChange` event.
+   */
   removeNodeNT(
     node: WeaveStateElement,
     options: {
@@ -957,6 +1382,14 @@ export class Weave {
     });
   }
 
+  /**
+   * Removes several nodes from the shared state inside a single transaction
+   * and clears the selection.
+   *
+   * @param nodes - The node states to remove.
+   * @param options - `origin` labels the transaction; `emitUserChangeEvent`
+   *   controls the `onUserChange` event.
+   */
   removeNodes(
     nodes: WeaveStateElement[],
     options: {
@@ -977,6 +1410,13 @@ export class Weave {
     }, origin);
   }
 
+  /**
+   * Removes several nodes from the shared state without opening a
+   * transaction.
+   *
+   * @param nodes - The node states to remove.
+   * @param options - `emitUserChangeEvent` controls the `onUserChange` event.
+   */
   removeNodesNT(
     nodes: WeaveStateElement[],
     options: {
@@ -990,6 +1430,14 @@ export class Weave {
     }
   }
 
+  /**
+   * Moves a node in the z-order inside a single transaction.
+   *
+   * @param node - The node state to move.
+   * @param position - Where to move it among its siblings.
+   * @param options - `origin` labels the transaction; `emitUserChangeEvent`
+   *   controls the `onUserChange` event.
+   */
   zMoveNode(
     node: WeaveStateElement,
     position: WeavePosition,
@@ -1005,6 +1453,13 @@ export class Weave {
     }, origin);
   }
 
+  /**
+   * Moves a node in the z-order without opening a transaction.
+   *
+   * @param node - The node state to move.
+   * @param position - Where to move it among its siblings.
+   * @param options - `emitUserChangeEvent` controls the `onUserChange` event.
+   */
   zMoveNodeNT(
     node: WeaveStateElement,
     position: WeavePosition,
@@ -1040,14 +1495,31 @@ export class Weave {
     }
   }
 
+  /**
+   * Returns the tree of node states in the room.
+   *
+   * @returns The top-level state elements.
+   */
   getElementsTree(): WeaveStateElement[] {
     return this.stateManager.getElementsTree();
   }
 
+  /**
+   * Tells whether the room has no nodes.
+   *
+   * @returns `true` if the elements tree is empty.
+   */
   isEmpty(): boolean {
     return this.getElementsTree().length === 0;
   }
 
+  /**
+   * Returns the id of the container that holds a node.
+   *
+   * @param nodeId - Id of the node.
+   * @returns The container id, or `undefined` if the node or its container is
+   *   not found.
+   */
   getContainerByNodeId(nodeId: string): string | undefined {
     let parentId: string | undefined = undefined;
     const nodeParent = this.getStage().findOne(`#${nodeId}`);
@@ -1061,6 +1533,13 @@ export class Weave {
     return parentId;
   }
 
+  /**
+   * Returns the id of the container of a node instance, resolving internal
+   * containers to the node that owns them.
+   *
+   * @param node - The node instance.
+   * @returns The container id, or an empty string if there is none.
+   */
   getNodeContainerId(node: WeaveElementInstance | Konva.Node): string {
     const stage = this.getStage();
     let nodeContainer = node.getParent()?.getAttrs().id ?? '';
@@ -1077,6 +1556,13 @@ export class Weave {
     return nodeContainer;
   }
 
+  /**
+   * Returns the container of a node instance, resolving internal containers
+   * to the node that owns them.
+   *
+   * @param node - The node instance.
+   * @returns The container node, or `null` if there is none.
+   */
   getNodeContainer(node: WeaveElementInstance | Konva.Node): Konva.Node | null {
     const stage = this.getStage();
     let nodeContainer: Konva.Node | null = node?.getParent();
@@ -1093,6 +1579,14 @@ export class Weave {
     return nodeContainer;
   }
 
+  /**
+   * Computes the bounding box that encloses a set of nodes.
+   *
+   * @param nodes - Nodes to measure.
+   * @param config - Optional: `skipTransform`, `skipShadow`, `skipStroke` and
+   *   `relativeTo` (a container to measure relative to).
+   * @returns The box as `x`, `y`, `width` and `height`.
+   */
   getBoundingBox(
     nodes: Konva.Node[],
     config?:
@@ -1112,6 +1606,13 @@ export class Weave {
     return getBoundingBox(nodes, config);
   }
 
+  /**
+   * Flips an image node. Does nothing if the image node type is not
+   * registered.
+   *
+   * @param node - The image node group.
+   * @param options - `axis`: `horizontal` or `vertical`.
+   */
   flipImage(
     node: Konva.Group,
     options: { axis: 'horizontal' | 'vertical' }
@@ -1125,44 +1626,95 @@ export class Weave {
     handler?.flipImage(node, options);
   }
 
+  /**
+   * Runs several state changes as a single transaction (one undo step, one
+   * sync message).
+   *
+   * @param callback - Function that makes the changes, usually with the `NT`
+   *   methods.
+   * @param origin - Optional label for the transaction.
+   */
   stateTransactional(callback: () => void, origin?: string): void {
     this.stateManager.stateTransactional(callback, origin);
   }
 
   // ZINDEX MANAGEMENT METHODS PROXIES
 
+  /**
+   * Moves a node one position up in the z-order.
+   *
+   * @param node - The node instance.
+   */
   moveUp(node: WeaveElementInstance): void {
     this.zIndexManager.moveUp(node);
   }
 
+  /**
+   * Moves a node one position down in the z-order.
+   *
+   * @param node - The node instance.
+   */
   moveDown(node: WeaveElementInstance): void {
     this.zIndexManager.moveDown(node);
   }
 
+  /**
+   * Sends nodes to the back of the z-order.
+   *
+   * @param nodes - A node instance or several.
+   */
   sendToBack(nodes: WeaveElementInstance | WeaveElementInstance[]): void {
     this.zIndexManager.sendToBack(nodes);
   }
 
+  /**
+   * Brings nodes to the front of the z-order.
+   *
+   * @param nodes - A node instance or several.
+   */
   bringToFront(nodes: WeaveElementInstance | WeaveElementInstance[]): void {
     this.zIndexManager.bringToFront(nodes);
   }
 
   // GROUP MANAGEMENT METHODS PROXIES
 
+  /**
+   * Groups nodes into a single group node.
+   *
+   * @param nodes - The node states to group.
+   */
   group(nodes: WeaveStateElement[]): void {
     this.groupsManager.group(nodes);
   }
 
+  /**
+   * Dissolves a group, leaving its nodes in place.
+   *
+   * @param group - The group node state.
+   */
   unGroup(group: WeaveStateElement): void {
     this.groupsManager.unGroup(group);
   }
 
   // TARGETING MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the manager that resolves which node is under the pointer or
+   * intersects another.
+   *
+   * @returns The targeting manager.
+   */
   getTargetingManager(): WeaveTargetingManager {
     return this.targetingManager;
   }
 
+  /**
+   * Resolves a Konva node to the Weave node that represents it, skipping
+   * internal containers and layers.
+   *
+   * @param node - A Konva node.
+   * @returns The Weave node instance, or `undefined` if there is none.
+   */
   resolveNode(node: Konva.Node): WeaveElementInstance | undefined {
     const resolvedNode = this.targetingManager.resolveNode(node);
     if (resolvedNode) {
@@ -1171,10 +1723,26 @@ export class Weave {
     return undefined;
   }
 
+  /**
+   * Finds the element of the main layer at a point.
+   *
+   * @param point - Position on the stage. Defaults to the current pointer
+   *   position.
+   * @returns The intersected node, or `null`.
+   */
   pointIntersectsElement(point?: Konva.Vector2d): Konva.Node | null {
     return this.targetingManager.pointIntersectsElement(point);
   }
 
+  /**
+   * Finds the container node that a node (or a transformer's selection)
+   * intersects.
+   *
+   * @param node - The node or transformer to test.
+   * @param actualLayer - Optional layer or group the node currently belongs
+   *   to.
+   * @returns The intersected container, or `undefined`.
+   */
   nodeIntersectsContainerElement(
     node: Konva.Node | Konva.Transformer,
     actualLayer?: Konva.Layer | Konva.Group
@@ -1185,16 +1753,35 @@ export class Weave {
     );
   }
 
+  /**
+   * Returns the pointer position and the container under it.
+   *
+   * @param point - Optional position to use instead of the current pointer
+   *   position.
+   * @returns The pointer information.
+   */
   getMousePointer(point?: Konva.Vector2d): WeaveMousePointInfo {
     return this.targetingManager.getMousePointer(point);
   }
 
+  /**
+   * Returns the pointer position relative to a container.
+   *
+   * @param container - The container node or layer.
+   * @returns The pointer position relative to it.
+   */
   getMousePointerRelativeToContainer(
     container: Konva.Node | Konva.Layer
   ): WeaveMousePointInfoSimple {
     return this.targetingManager.getMousePointerRelativeToContainer(container);
   }
 
+  /**
+   * Selects nodes by id. Does nothing if the nodes selection plugin is not
+   * registered.
+   *
+   * @param nodesIds - Ids of the nodes to select.
+   */
   selectNodesByKey(nodesIds: string[]): void {
     const selectionPlugin =
       this.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
@@ -1212,32 +1799,76 @@ export class Weave {
     }
   }
 
+  /**
+   * Resolves the node that is really targeted when the pointer hits a
+   * transformer or an internal container: looks through the transformer to
+   * the node under the pointer and maps internal containers to the node that
+   * owns them.
+   *
+   * @param nodeTarget - The targeted Konva node.
+   * @returns The node that should be selected.
+   */
   getRealSelectedNode = (nodeTarget: Konva.Node) => {
     return this.targetingManager.getRealSelectedNode(nodeTarget);
   };
 
   // CLONING MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the manager that serializes nodes for cloning.
+   *
+   * @returns The cloning manager.
+   */
   getCloningManager(): WeaveCloningManager {
     return this.cloningManager;
   }
 
+  /**
+   * Serializes nodes into a group, as used to clone or copy them.
+   *
+   * @param instancesToClone - The node instances to serialize.
+   * @returns The serialized group.
+   */
   nodesToGroupSerialized(instancesToClone: Konva.Node[]): WeaveSerializedGroup {
     return this.cloningManager.nodesToGroupSerialized(instancesToClone);
   }
 
   // FONTS MANAGEMENT METHODS PROXIES
 
+  /**
+   * Returns the fonts that have been loaded for the instance.
+   *
+   * @returns The loaded fonts.
+   */
   getFonts(): WeaveFont[] {
     return this.fontsManager.getFonts();
   }
 
   // EXPORT MANAGEMENT METHODS PROXIES
 
+  /**
+   * Converts an image element to a base64 data URL.
+   *
+   * @param img - The loaded image element.
+   * @param mimeType - Output MIME type (for example `image/png`).
+   * @returns The base64 data URL.
+   * @throws If the image has no content or a canvas context cannot be
+   *   created.
+   */
   public imageToBase64(img: HTMLImageElement, mimeType: string): string {
     return this.exportManager.imageToBase64(img, mimeType);
   }
 
+  /**
+   * Renders nodes server-side. Returns the composite layers and the output
+   * size instead of an image; the caller combines them.
+   *
+   * @param nodes - Ids of the nodes to export.
+   * @param boundingNodes - Function that picks the nodes used to compute the
+   *   export bounds.
+   * @param options - Export options.
+   * @returns The composites (buffer plus offset) and the width and height.
+   */
   public async exportNodesServerSide(
     nodes: string[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
@@ -1254,6 +1885,14 @@ export class Weave {
     );
   }
 
+  /**
+   * Renders an area of the stage server-side. Returns the composite layers
+   * and the output size instead of an image.
+   *
+   * @param area - The area to export (`x`, `y`, `width`, `height`).
+   * @param options - Export options.
+   * @returns The composites (buffer plus offset) and the width and height.
+   */
   public async exportAreaServerSide(
     area: { x: number; y: number; width: number; height: number },
     options: WeaveExportNodesOptions
@@ -1265,6 +1904,16 @@ export class Weave {
     return await this.exportManager.exportAreaServerSide(area, options);
   }
 
+  /**
+   * Exports nodes as an image, blob, canvas or data URL.
+   *
+   * @param nodes - The node instances to export.
+   * @param boundingNodes - Function that picks the nodes used to compute the
+   *   export bounds.
+   * @param options - Export options.
+   * @param returnFormat - Output format. Defaults to an image element.
+   * @returns The exported image, blob, canvas or data URL string.
+   */
   public async exportNodes(
     nodes: WeaveElementInstance[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
@@ -1307,6 +1956,14 @@ export class Weave {
     }
   }
 
+  /**
+   * Exports an area of the stage as an image, blob, canvas or data URL.
+   *
+   * @param area - The area to export (`x`, `y`, `width`, `height`).
+   * @param options - Export options.
+   * @param returnFormat - Output format. Defaults to an image element.
+   * @returns The exported image, blob, canvas or data URL string.
+   */
   public async exportArea(
     area: { x: number; y: number; width: number; height: number },
     options: WeaveExportNodesOptions,
@@ -1332,6 +1989,12 @@ export class Weave {
     }
   }
 
+  /**
+   * Computes the bounding box used to export a set of nodes.
+   *
+   * @param nodesIds - Ids of the nodes.
+   * @returns The box as `x`, `y`, `width` and `height`.
+   */
   public getExportBoundingBox(nodesIds: string[]): {
     x: number;
     y: number;
@@ -1350,6 +2013,13 @@ export class Weave {
 
   // LOCK / UNLOCK METHODS
 
+  /**
+   * Tells whether every given node is locked. Nodes without a registered
+   * handler are ignored.
+   *
+   * @param nodes - The node instances.
+   * @returns `true` if all are locked.
+   */
   public allNodesLocked(nodes: Konva.Node[]): boolean {
     let allNodesLocked = true;
 
@@ -1368,6 +2038,13 @@ export class Weave {
     return allNodesLocked;
   }
 
+  /**
+   * Tells whether every given node is unlocked. Nodes without a registered
+   * handler are ignored.
+   *
+   * @param nodes - The node instances.
+   * @returns `true` if none is locked.
+   */
   public allNodesUnlocked(nodes: Konva.Node[]): boolean {
     let allNodesUnlocked = true;
 
@@ -1386,6 +2063,12 @@ export class Weave {
     return allNodesUnlocked;
   }
 
+  /**
+   * Locks a node so it cannot be moved or edited. Does nothing if its type
+   * has no handler.
+   *
+   * @param node - The node instance.
+   */
   public lockNode(node: Konva.Node): void {
     const nodeHandler = this.getNodeHandler<WeaveNode>(
       node.getAttrs().nodeType
@@ -1398,6 +2081,11 @@ export class Weave {
     nodeHandler.lock(node);
   }
 
+  /**
+   * Locks several nodes.
+   *
+   * @param nodes - The node instances.
+   */
   public lockNodes(nodes: Konva.Node[]): void {
     for (const node of nodes) {
       const nodeHandler = this.getNodeHandler<WeaveNode>(
@@ -1412,6 +2100,11 @@ export class Weave {
     }
   }
 
+  /**
+   * Unlocks a node. Does nothing if its type has no handler.
+   *
+   * @param node - The node instance.
+   */
   public unlockNode(node: Konva.Node): void {
     const nodeHandler = this.getNodeHandler<WeaveNode>(
       node.getAttrs().nodeType
@@ -1424,6 +2117,11 @@ export class Weave {
     nodeHandler.unlock(node);
   }
 
+  /**
+   * Unlocks several nodes.
+   *
+   * @param nodes - The node instances.
+   */
   public unlockNodes(nodes: Konva.Node[]): void {
     for (const node of nodes) {
       const nodeHandler = this.getNodeHandler<WeaveNode>(
@@ -1440,6 +2138,13 @@ export class Weave {
 
   // SHOW / HIDE METHODS
 
+  /**
+   * Tells whether every given node is visible. Nodes without a registered
+   * handler are ignored.
+   *
+   * @param nodes - The node instances.
+   * @returns `true` if all are visible.
+   */
   public allNodesVisible(nodes: Konva.Node[]): boolean {
     let allNodesVisible = true;
 
@@ -1458,6 +2163,13 @@ export class Weave {
     return allNodesVisible;
   }
 
+  /**
+   * Tells whether every given node is hidden. Nodes without a registered
+   * handler are ignored.
+   *
+   * @param nodes - The node instances.
+   * @returns `true` if all are hidden.
+   */
   public allNodesHidden(nodes: Konva.Node[]): boolean {
     let allNodesHidden = true;
 
@@ -1476,6 +2188,11 @@ export class Weave {
     return allNodesHidden;
   }
 
+  /**
+   * Hides a node. Does nothing if its type has no handler.
+   *
+   * @param node - The node instance.
+   */
   public hideNode(node: Konva.Node): void {
     const nodeHandler = this.getNodeHandler<WeaveNode>(
       node.getAttrs().nodeType
@@ -1488,6 +2205,11 @@ export class Weave {
     nodeHandler.hide(node);
   }
 
+  /**
+   * Hides several nodes.
+   *
+   * @param nodes - The node instances.
+   */
   public hideNodes(nodes: Konva.Node[]): void {
     for (const node of nodes) {
       const nodeHandler = this.getNodeHandler<WeaveNode>(
@@ -1502,6 +2224,11 @@ export class Weave {
     }
   }
 
+  /**
+   * Shows a node. Does nothing if its type has no handler.
+   *
+   * @param node - The node instance.
+   */
   public showNode(node: Konva.Node): void {
     const nodeHandler = this.getNodeHandler<WeaveNode>(
       node.getAttrs().nodeType
@@ -1514,6 +2241,11 @@ export class Weave {
     nodeHandler.show(node);
   }
 
+  /**
+   * Shows several nodes.
+   *
+   * @param nodes - The node instances.
+   */
   public showNodes(nodes: Konva.Node[]): void {
     for (const node of nodes) {
       const nodeHandler = this.getNodeHandler<WeaveNode>(
@@ -1529,32 +2261,76 @@ export class Weave {
   }
 
   // ASYNC ELEMENTS METHODS
+  /**
+   * Scans a state for nodes that load asynchronously (such as images) so the
+   * instance can tell when all of them have loaded. Emits
+   * `onAsyncElementsIdle`, and `onAsyncElementsLoaded` when there is nothing
+   * to wait for.
+   *
+   * @param elements - The state to scan.
+   */
   public checkForAsyncElements(elements?: WeaveState): void {
     this.asyncManager.checkForAsyncElements(elements);
   }
 
+  /**
+   * Tells whether every registered asynchronous element has finished loading.
+   *
+   * @returns `true` if all are loaded.
+   */
   public asyncElementsLoaded(): boolean {
     return this.asyncManager.asyncElementsLoaded();
   }
 
+  /**
+   * Marks an element as loading.
+   *
+   * @param nodeId - Id of the element.
+   * @param type - Node type of the element.
+   */
   public loadAsyncElement(nodeId: string, type: string): void {
     this.asyncManager.loadAsyncElement(nodeId, type);
   }
 
+  /**
+   * Marks an element as loaded.
+   *
+   * @param nodeId - Id of the element.
+   * @param type - Node type of the element.
+   */
   public resolveAsyncElement(nodeId: string, type: string): void {
     this.asyncManager.resolveAsyncElement(nodeId, type);
   }
 
+  /**
+   * Tells whether the instance runs outside a browser (no `window`).
+   *
+   * @returns `true` when running server-side.
+   */
   public isServerSide(): boolean {
     return globalThis._weave_isServerSide === true;
   }
 
   // HOOKS MANAGEMENT METHODS
 
+  /**
+   * Registers a hook. A hook already registered under the same name is kept.
+   *
+   * @param hookName - Name in the form `phaseName:instanceName`.
+   * @param hook - Function run when the phase executes.
+   */
   registerHook<T>(hookName: string, hook: (params: T) => void): void {
     this.hooksManager.registerHook<T>(hookName, hook);
   }
 
+  /**
+   * Runs every hook whose name starts with `phaseName:`, calling `execution`
+   * with each hook function.
+   *
+   * @param phaseName - The phase to run.
+   * @param execution - Callback that receives each hook function and decides
+   *   how to call it.
+   */
   runPhaseHooks<T>(
     phaseName: string,
     execution: (hook: (params: T) => void) => void
@@ -1562,16 +2338,36 @@ export class Weave {
     this.hooksManager.runPhaseHooks<T>(phaseName, execution);
   }
 
+  /**
+   * Returns a registered hook.
+   *
+   * @param hookName - Name in the form `phaseName:instanceName`.
+   * @returns The hook cast to `T`, or `undefined` if not registered.
+   */
   getHook<T>(hookName: string): T | undefined {
     return this.hooksManager.getHook<T>(hookName);
   }
 
+  /**
+   * Removes a registered hook. Does nothing if it is not registered.
+   *
+   * @param hookName - Name in the form `phaseName:instanceName`.
+   */
   unregisterHook(hookName: string): void {
     this.hooksManager.unregisterHook(hookName);
   }
 
   // MUTEX MANAGEMENT METHODS
 
+  /**
+   * Runs a function while holding a mutex lock on nodes: sets the lock before
+   * and releases it after.
+   *
+   * @param lock - `nodeIds` to lock and the `operation` name.
+   * @param action - Function to run while the lock is held.
+   * @returns A promise that resolves when the action has finished and the
+   *   lock is released.
+   */
   async acquireMutexLock(
     { nodeIds, operation }: { nodeIds: string[]; operation: string },
     action: () => void | Promise<void>
@@ -1582,6 +2378,14 @@ export class Weave {
     );
   }
 
+  /**
+   * Locks nodes for a named operation on behalf of the current user until
+   * released. A user can hold one lock at a time.
+   *
+   * @param lock - `nodeIds` to lock, the `operation` name and optional
+   *   `metadata`.
+   * @returns `true` if the lock was acquired, `false` otherwise.
+   */
   setMutexLock<T>({
     nodeIds,
     operation,
@@ -1598,51 +2402,111 @@ export class Weave {
     });
   }
 
+  /**
+   * Releases the lock held by the current user, if any.
+   */
   releaseMutexLock(): void {
     this.mutexManager.releaseMutexLock();
   }
 
+  /**
+   * Returns the details of a user's mutex lock.
+   *
+   * @param lockId - The lock id (the user id).
+   * @returns The lock details, or `undefined` if it does not exist.
+   */
   getLockDetails<T>(lockId: string): WeaveUserMutexLock<T> | undefined {
     return this.mutexManager.getUserMutexLock<T>(lockId);
   }
 
+  /**
+   * Returns the mutex lock affecting a node.
+   *
+   * @param nodeId - Id of the node.
+   * @returns The lock details, or `undefined` if the node is not locked.
+   */
   getNodeMutexLock<T>(nodeId: string): WeaveNodeMutexLock<T> | undefined {
     return this.mutexManager.getNodeMutexLock<T>(nodeId);
   }
 
   // USERS MANAGEMENT METHODS
+  /**
+   * Returns the users currently connected to the room.
+   *
+   * @returns The connected users.
+   */
   getUsers(): WeaveUser[] {
     return this.usersManager.getUsers();
   }
 
   // DRAG AND DROP MANAGEMENT METHODS
 
+  /**
+   * Returns the id of the drag in progress.
+   *
+   * @returns The id, or `null` if no drag is in progress.
+   */
   getDragStartedId(): string | null {
     return this.dragAndDropManager.getDragStartedId();
   }
 
+  /**
+   * Tells whether a drag is in progress.
+   *
+   * @returns `true` if a drag has started.
+   */
   isDragStarted(): boolean {
     return this.dragAndDropManager.isDragStarted();
   }
 
+  /**
+   * Marks the start of a drag and clears any stored drag properties.
+   *
+   * @param id - Identifier of the drag.
+   * @throws If a drag is already in progress.
+   */
   startDrag(id: string): void {
     this.dragAndDropManager.startDrag(id);
   }
 
+  /**
+   * Marks the end of a drag.
+   *
+   * @param id - Identifier the drag was started with.
+   * @throws If a drag was started with a different id.
+   */
   endDrag(id: string): void {
     this.dragAndDropManager.endDrag(id);
   }
 
+  /**
+   * Stores data associated with the drag in progress.
+   *
+   * @param properties - Data to keep.
+   * @throws If no drag has been started.
+   */
   setDragProperties<T>(properties: T): void {
     this.dragAndDropManager.setDragProperties<T>(properties);
   }
 
+  /**
+   * Returns the data stored for the drag in progress.
+   *
+   * @returns The stored data, or `null`.
+   */
   getDragProperties<T>(): T | null {
     return this.dragAndDropManager.getDragProperties();
   }
 
   // EVENTS CONTROLLER METHODS
 
+  /**
+   * Returns the abort controller whose signal ends the DOM listeners
+   * registered by the instance's editors.
+   *
+   * @returns The controller.
+   * @throws If the instance has not been started.
+   */
   getEventsController(): AbortController {
     if (!this.eventsController) {
       throw new Error('Events controller not initialized');
@@ -1653,16 +2517,32 @@ export class Weave {
 
   // HOOKS
 
+  /**
+   * Returns the Hookable instance used for lifecycle hooks (for example
+   * `weave:onRemoveNode`).
+   *
+   * @returns The hooks.
+   */
   getHooks(): Hookable {
     return this.hooks;
   }
 
   // METADATA METHODS
 
+  /**
+   * Returns the room metadata stored in the shared document.
+   *
+   * @returns The metadata cast to `T`.
+   */
   getMetadata<T extends AllowedObject>(): T {
     return this.getStore().getDocument().getMap('weaveMetadata').toJSON() as T;
   }
 
+  /**
+   * Saves room metadata into the shared document in a transaction.
+   *
+   * @param metadata - The metadata to save.
+   */
   saveMetadata<T extends AllowedObject>(metadata: T): void {
     this.stateTransactional(() => {
       this.stateManager.syncMetadata(metadata);

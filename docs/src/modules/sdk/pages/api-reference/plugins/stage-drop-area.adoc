@@ -1,5 +1,6 @@
 = WeaveStageDropAreaPlugin
 :description: Activate support to drop elements on the canvas
+:page-symbols: WeaveStageDropAreaPlugin
 
 == Overview
 
