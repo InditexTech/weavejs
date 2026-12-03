@@ -1,0 +1,52 @@
+[tabs]
+--
+[tab,label="OpenCode"]
+****
+[source,bash,subs="attributes+"]
+----
+opencode mcp add weave -- npx -y @inditextech/weave-mcp@{weave-mcp-version}
+----
+
+The command writes `opencode.json` in the project, and OpenCode starts the server in the project folder. Start a new session so the tools are loaded.
+****
+
+[tab,label="Claude Code"]
+****
+[source,bash,subs="attributes+"]
+----
+claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@{weave-mcp-version}
+----
+
+The command writes `.mcp.json` in the project. Claude Code asks you to approve a project server the first time you start it there. Check it with `claude mcp list`.
+****
+
+[tab,label="Codex"]
+****
+Add it to the project's `.codex/config.toml`, which Codex reads for trusted projects:
+
+[source,toml,subs="attributes+"]
+----
+[mcp_servers.weave]
+command = "npx"
+args = ["-y", "@inditextech/weave-mcp@{weave-mcp-version}"]
+----
+
+To add it for every project instead, run `codex mcp add weave -- npx -y @inditextech/weave-mcp@{weave-mcp-version}`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
+****
+
+[tab,label="GitHub Copilot CLI"]
+****
+Create `.mcp.json` in the project root, the file Claude Code also uses:
+
+[source,json,subs="attributes+"]
+----
+{
+  "mcpServers": {
+    "weave": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@{weave-mcp-version}"] }
+  }
+}
+----
+
+Copilot CLI loads project servers after you confirm that you trust the folder. Check it with `copilot mcp list`, which shows `weave` under the workspace servers.
+****
+--

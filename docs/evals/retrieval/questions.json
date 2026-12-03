@@ -178,9 +178,7 @@
     "id": "manual-install",
     "question": "How do I add Weave.js to an existing Next.js project?",
     "answers": [
-      "main:manual-installation/index.adoc",
-      "main:manual-installation/frontend/room-page.adoc",
-      "main:manual-installation/backend.adoc"
+      "main:add-to-existing-app.adoc"
     ]
   },
   {

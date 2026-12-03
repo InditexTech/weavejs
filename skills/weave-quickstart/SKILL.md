@@ -11,7 +11,7 @@ The facts (files, versions, registration) live in the Quickstart page of the doc
 
 This skill is for a new project. Continue only when the target folder holds nothing but: `.git`, a README, a LICENSE, `.gitignore`, `AGENTS.md` or `CLAUDE.md`, `skills-lock.json` and the folders the skills CLI creates (`.agents`, `.claude`, `.opencode`).
 
-If a `package.json` or a `src/` folder already exists, stop. Tell the user this skill is for new projects and point them to `main/manual-installation/index.md` for adding Weave.js to an existing project.
+If a `package.json` or a `src/` folder already exists, stop. Tell the user this skill is for new projects and point them to `main/add-to-existing-app.md` for adding Weave.js to an existing project.
 
 ## 2. Get the documentation of the version
 
