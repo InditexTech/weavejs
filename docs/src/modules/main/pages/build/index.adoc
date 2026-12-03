@@ -59,6 +59,10 @@ side of your application.
 
 Let's see what we need on both ends to start using Weave.js
 
+TIP: Looking for working examples? The https://github.com/InditexTech/weavejs-frontend[weavejs-frontend]
+and https://github.com/InditexTech/weavejs-backend[weavejs-backend] showcase repositories are complete,
+CI-built applications you can read, run or point your coding agent at.
+
 === Backend-side
 
 On the backend-side you'll use a xref:main:build/stores/index.adoc[Store], that will help setup almost

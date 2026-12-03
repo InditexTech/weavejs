@@ -45,8 +45,6 @@ This project is a monorepo using [Nx](https://nx.dev/) and [NPM](https://docs.np
 
 Weave.js is separated in several packages for better maintainability, these packages are located on the `code/packages` folder:
 
-- `create-backend-app`: Helper package that contains the CLI to create the backend test app.
-- `create-frontend-app`: Helper package that contains the CLI to create the frontend test app.
 - `react`: Package that contains the helper to use Weave.js with React.
 - `weave-mcp`: Package that contains the local MCP server that gives AI coding agents the documentation and type signatures of the Weave.js version a project uses.
 - `sdk`: Main package of Weave.js, contains the SDK.
@@ -64,7 +62,7 @@ npm install
 
 ### Frontend & Backend Setup
 
-Is good practice to setup a backend and frontend application on your local development environment that you can use to develop & test the changes made to the different packages that your PR touches. Our create-app CLI can help with this, just follow the [quickstart][docs-quick-start-url] located in or documentation.
+Is good practice to setup a backend and frontend application on your local development environment that you can use to develop & test the changes made to the different packages that your PR touches. The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are working examples you can use for this, and the [quickstart][docs-quick-start-url] in our documentation shows how to start from scratch.
 
 ### Development Tasks
 

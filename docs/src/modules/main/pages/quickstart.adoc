@@ -113,3 +113,4 @@ selection, zoom, panning and resizing. See xref:main:build/actions/index.adoc#wh
 * Make it collaborative with a store from xref:main:build/stores/index.adoc#choosing-a-store[Choosing a store].
 * Learn how agents use the documentation in xref:main:use-with-ai.adoc[Use Weave.js with AI].
 * To add Weave.js to an existing application, see xref:main:add-to-existing-app.adoc[Add Weave.js to an existing app].
+* Browse complete working examples in the https://github.com/InditexTech/weavejs-frontend[weavejs-frontend] and https://github.com/InditexTech/weavejs-backend[weavejs-backend] showcase repositories. You can also point your coding agent at them.

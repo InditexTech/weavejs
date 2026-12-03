@@ -68,6 +68,5 @@
   "websockets-store": "main/images/stores",
   "azure-web-pubsub-store": "main/images/stores",
   "standalone-store": "main/images/stores",
-  "stores-index": "main/images/stores",
-  "quickstart-app": "main/images"
+  "stores-index": "main/images/stores"
 }

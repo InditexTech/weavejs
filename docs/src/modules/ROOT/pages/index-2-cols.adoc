@@ -53,6 +53,12 @@ How a room's state reaches every participant, and which transport to pick.
 --
 ====
 
+== Examples
+
+See Weave.js in a complete application. The https://github.com/InditexTech/weavejs-frontend[weavejs-frontend] and
+https://github.com/InditexTech/weavejs-backend[weavejs-backend] showcase repositories are working, CI-built examples you can
+read, run or point your coding agent at.
+
 == Build collaborative whiteboard applications
 
 [feature-tabs]

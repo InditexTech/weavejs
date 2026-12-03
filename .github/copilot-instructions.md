@@ -59,8 +59,6 @@ code/packages/
   store-websockets/           # WebSocket-based collaborative store
   store-azure-web-pubsub/     # Azure Web PubSub collaborative store
   weave-mcp/                  # Local MCP server with the docs for the installed version
-  create-backend-app/         # CLI to scaffold a backend test app
-  create-frontend-app/        # CLI to scaffold a frontend test app
 docs/                         # Fumadocs-based documentation site (MDX)
 ```
 

@@ -39,6 +39,9 @@ of how to use it both:
 * xref:store-websockets:index.adoc#backend-side-usage[Server-side] or
 * xref:store-websockets:index.adoc#frontend-side-usage[Frontend-side]
 
+For a complete working example, see the https://github.com/InditexTech/weavejs-backend[weavejs-backend]
+(server) and https://github.com/InditexTech/weavejs-frontend[weavejs-frontend] (client) showcase repositories.
+
 == Client events
 
 When the store client tries to connect, we provide an event were we return the connection status,
