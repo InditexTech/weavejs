@@ -1,0 +1,21 @@
+.github/workflows/code-npm_node-publish-release-and-snapshot.yml
+  s_21064194bc9145::t_754a29042470a6 217-291,293
+code/packages/zz-gate-test/package.json
+  s_21064194bc9145::t_36f1a64dab1180 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d261ee959e7b33aa2e73e83a5f9573ccda95f7e9",
+  "prompts": {},
+  "sessions": {
+    "s_21064194bc9145": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc89e9ef0ffeo036asw3IDACfH",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
