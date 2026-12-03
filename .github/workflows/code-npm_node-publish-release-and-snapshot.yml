@@ -265,52 +265,42 @@ jobs:
             esac
             rm -f "$RESPONSE_FILE"
           done
+          # Trusted publishing cannot create a package, so a package that is not
+          # on npm yet needs manual setup first. Stop before anything is
+          # published, committed or tagged.
           if [[ ${#MISSING[@]} -gt 0 ]]; then
-            echo "MISSING_PACKAGES=${MISSING[*]}" >> "$GITHUB_ENV"
-            echo "HAS_NEW_PACKAGES=true" >> "$GITHUB_ENV"
-            echo "::warning::New packages detected: ${MISSING[*]} — will use NPM_TOKEN instead of OIDC"
-          else
-            echo "HAS_NEW_PACKAGES=false" >> "$GITHUB_ENV"
-            echo "All packages verified in registry — OIDC publish is safe."
+            MISSING_LIST="${MISSING[*]}"
+            echo "::error title=New package needs manual npm setup::Not on npm yet: ${MISSING_LIST}. Nothing was published, committed or tagged. See the job summary for the steps."
+            {
+              echo "### :x: New package needs manual npm setup"
+              echo ""
+              echo "Not on npm yet: \`${MISSING_LIST}\`"
+              echo ""
+              echo "Trusted publishing cannot create a package. Before re-running this workflow:"
+              echo ""
+              echo "1. Publish a snapshot of the package by hand: \`npm publish --tag next --access public\`."
+              echo "2. On npmjs.com, open the package Settings and add a Trusted Publisher: GitHub Actions, organization \`InditexTech\`, repository \`weavejs\`, workflow \`code-npm_node-publish-release-and-snapshot.yml\`, and tick the \`npm publish\` allowed action."
+              echo "3. Do step 2 shortly before the release: a trusted publisher not validated by a first publish expires after 2 days."
+              echo "4. Re-run this workflow."
+              echo ""
+              echo "Nothing was published, committed or tagged."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
+          echo "All packages verified in registry — OIDC publish is safe."
 
       - name: NPM / Publish Snapshot (OIDC + provenance)
-        if: env.HAS_NEW_PACKAGES == 'false'
         env:
           NPM_CONFIG_PROVENANCE: "true"
         working-directory: code
         run: |
           npm run publish:snapshot
 
-      - name: NPM / Publish Snapshot (NPM_TOKEN for new packages)
-        if: env.HAS_NEW_PACKAGES == 'true'
-        env:
-          NPM_AUTH: ${{ secrets.NPM_TOKEN }}
-        working-directory: code
-        run: |
-          if [ -z "${NPM_AUTH:-}" ]; then
-            echo "::error::NPM_TOKEN secret is required for publishing new packages but is not set"
-            exit 1
-          fi
-          TEMP_NPMRC="$(mktemp)"
-          trap 'rm -f "$TEMP_NPMRC"' EXIT
-          cp ~/.npmrc "$TEMP_NPMRC"
-          chmod 600 "$TEMP_NPMRC"
-          echo "//registry.npmjs.org/:_authToken=${NPM_AUTH}" >> "$TEMP_NPMRC"
-          export NPM_CONFIG_USERCONFIG="$TEMP_NPMRC"
-          npm run publish:snapshot
-
       - name: Result / Job summary
         if: always()
         env:
           JOB_STATUS: ${{ job.status }}
-          AUTH_NEW_PACKAGES: ${{ env.HAS_NEW_PACKAGES }}
         run: |
-          if [[ "$AUTH_NEW_PACKAGES" == "true" ]]; then
-            AUTH_METHOD="NPM_TOKEN (new packages detected)"
-          else
-            AUTH_METHOD="OIDC trusted publishing (provenance)"
-          fi
           if [[ "$JOB_STATUS" == "success" ]]; then
             {
               echo "### :rocket: NPM snapshot published"
@@ -318,7 +308,7 @@ jobs:
               echo "- Version: \`${SNAPSHOT_VERSION}\`"
               echo "- Tag: \`next\`"
               echo "- Branch: \`${BASELINE_BRANCH}\`"
-              echo "- Auth: ${AUTH_METHOD}"
+              echo "- Auth: OIDC trusted publishing (provenance)"
             } >> "$GITHUB_STEP_SUMMARY"
           else
             {
@@ -611,40 +601,35 @@ jobs:
             esac
             rm -f "$RESPONSE_FILE"
           done
+          # Trusted publishing cannot create a package, so a package that is not
+          # on npm yet needs manual setup first. Stop before anything is
+          # published, committed or tagged.
           if [[ ${#MISSING[@]} -gt 0 ]]; then
-            echo "MISSING_PACKAGES=${MISSING[*]}" >> "$GITHUB_ENV"
-            echo "HAS_NEW_PACKAGES=true" >> "$GITHUB_ENV"
-            echo "::warning::New packages detected: ${MISSING[*]} — will use NPM_TOKEN instead of OIDC"
-          else
-            echo "HAS_NEW_PACKAGES=false" >> "$GITHUB_ENV"
-            echo "All packages verified in registry — OIDC publish is safe."
+            MISSING_LIST="${MISSING[*]}"
+            echo "::error title=New package needs manual npm setup::Not on npm yet: ${MISSING_LIST}. Nothing was published, committed or tagged. See the job summary for the steps."
+            {
+              echo "### :x: New package needs manual npm setup"
+              echo ""
+              echo "Not on npm yet: \`${MISSING_LIST}\`"
+              echo ""
+              echo "Trusted publishing cannot create a package. Before re-running this workflow:"
+              echo ""
+              echo "1. Publish a snapshot of the package by hand: \`npm publish --tag next --access public\`."
+              echo "2. On npmjs.com, open the package Settings and add a Trusted Publisher: GitHub Actions, organization \`InditexTech\`, repository \`weavejs\`, workflow \`code-npm_node-publish-release-and-snapshot.yml\`, and tick the \`npm publish\` allowed action."
+              echo "3. Do step 2 shortly before the release: a trusted publisher not validated by a first publish expires after 2 days."
+              echo "4. Re-run this workflow."
+              echo ""
+              echo "Nothing was published, committed or tagged."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
           fi
+          echo "All packages verified in registry — OIDC publish is safe."
 
       - name: NPM / Release Perform (OIDC + provenance)
-        if: env.HAS_NEW_PACKAGES == 'false'
         env:
           NPM_CONFIG_PROVENANCE: "true"
         working-directory: code
         run: |
-          set -o pipefail
-          npm run release:perform 2>&1 | tee /tmp/release-perform.log
-
-      - name: NPM / Release Perform (NPM_TOKEN for new packages)
-        if: env.HAS_NEW_PACKAGES == 'true'
-        env:
-          NPM_AUTH: ${{ secrets.NPM_TOKEN }}
-        working-directory: code
-        run: |
-          if [ -z "${NPM_AUTH:-}" ]; then
-            echo "::error::NPM_TOKEN secret is required for publishing new packages but is not set"
-            exit 1
-          fi
-          TEMP_NPMRC="$(mktemp)"
-          trap 'rm -f "$TEMP_NPMRC"' EXIT
-          cp ~/.npmrc "$TEMP_NPMRC"
-          chmod 600 "$TEMP_NPMRC"
-          echo "//registry.npmjs.org/:_authToken=${NPM_AUTH}" >> "$TEMP_NPMRC"
-          export NPM_CONFIG_USERCONFIG="$TEMP_NPMRC"
           set -o pipefail
           npm run release:perform 2>&1 | tee /tmp/release-perform.log
 
