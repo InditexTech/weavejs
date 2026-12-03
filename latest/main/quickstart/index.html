@@ -74,7 +74,7 @@
 
     <link rel="canonical" href="https://inditextech.github.io/weavejs/5.13.0/main/quickstart/">
     <link rel="prev" href="../requirements/">
-    <link rel="next" href="../weave-mcp/">
+    <link rel="next" href="../add-to-existing-app/">
     <meta name="description" content="Set up a local Weave.js canvas with your AI coding agent in minutes: add the MCP, install the skills, send one prompt">
     <meta name="generator" content="Antora 3.2.0">
 
@@ -440,66 +440,45 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
-        href="../weave-mcp/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Weave.js MCP</span></span>
+        href="../add-to-existing-app/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Add to an existing app</span></span>
       </a>
     </div>
 
   </li>
-  <li class="side-menu__item side-menu__item--branch">
+  <li class="side-menu__item side-menu__item--label">
+    <div class="side-menu__row">
+      <span class="dt-list-item side-menu__link--label dt-list-item--tree--level-0">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">AI First</span></span>
+      </span>
+    </div>
+  </li>
+  <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
-        href="../manual-installation/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Manual Installation</span></span>
-      </a>
-      <button class="side-menu__toggle" type="button" aria-expanded="true" aria-label="Toggle Manual Installation">
-        <svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../_/img/icons.svg#icon-chevron-down"></use></svg>
-      </button>
-    </div>
-
-<ul class="dt-list side-menu__list" data-depth="1">
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
-        href="../manual-installation/backend/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Set up the backend</span></span>
-      </a>
-    </div>
-
-  </li>
-  <li class="side-menu__item side-menu__item--branch">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
-        href="../manual-installation/frontend/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Frontend</span></span>
-      </a>
-      <button class="side-menu__toggle" type="button" aria-expanded="true" aria-label="Toggle Frontend">
-        <svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../_/img/icons.svg#icon-chevron-down"></use></svg>
-      </button>
-    </div>
-
-<ul class="dt-list side-menu__list" data-depth="2">
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
-        href="../manual-installation/frontend/enter-room-page/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Enter Room page</span></span>
+        href="../use-with-ai/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Use Weave.js with AI</span></span>
       </a>
     </div>
 
   </li>
   <li class="side-menu__item">
     <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
-        href="../manual-installation/frontend/room-page/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Room page</span></span>
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
+        href="../weave-docs-mcp/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Weave.js Docs MCP</span></span>
       </a>
     </div>
 
   </li>
-</ul>
-  </li>
-</ul>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
+        href="../skills/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Skills</span></span>
+      </a>
+    </div>
+
   </li>
   <li class="side-menu__item side-menu__item--label">
     <div class="side-menu__row">
@@ -1228,15 +1207,6 @@
       </span>
     </div>
   </li>
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
-        href="../use-with-ai/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Use Weave.js with AI</span></span>
-      </a>
-    </div>
-
-  </li>
   <li class="side-menu__item side-menu__item--branch">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
@@ -1963,7 +1933,7 @@
 <div class="paragraph">
 <p><strong>Weave.js</strong> is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent
 to set up a Weave.js canvas that runs on your machine, on the <a href="../build/stores/standalone-store/" class="xref page">Standalone store</a>:
-no backend, no cloud service. You add the Weave.js MCP, install the skills, and send one prompt.</p>
+no backend, no cloud service. You add the Weave.js Docs MCP, install the skills, and send one prompt.</p>
 </div>
 </div>
 </div>
@@ -1979,13 +1949,12 @@ no backend, no cloud service. You add the Weave.js MCP, install the skills, and 
 <p>An empty folder for the project, ideally an empty Git repository.</p>
 </li>
 <li>
-<p>Node.js <code>22.20.0</code> or later to install the skills. Weave.js itself needs <a href="../requirements/" class="xref page">Node.js 18.18.0 or later</a>,
-so with an older Node.js follow <a href="#by-hand">the steps by hand</a>.</p>
+<p>A machine that meets the <a href="../requirements/" class="xref page">requirements</a>. The agent installs the pinned React, <code>konva</code> and <code>yjs</code> versions for you.</p>
+</li>
+<li>
+<p>Node.js <code>22.20.0</code> or later, which the skills command in step 2 needs. With an older Node.js, follow <a href="#by-hand">the steps by hand</a>.</p>
 </li>
 </ul>
-</div>
-<div class="paragraph">
-<p>The Quickstart is tested with OpenCode; the other agents use the same MCP and skills.</p>
 </div>
 </div>
 </div>
@@ -1993,21 +1962,54 @@ so with an older Node.js follow <a href="#by-hand">the steps by hand</a>.</p>
 <h2 id="step-by-step"><a class="anchor" href="#step-by-step"></a>Step by step</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="1-add-the-weave-js-mcp"><a class="anchor" href="#1-add-the-weave-js-mcp"></a>1. Add the Weave.js MCP</h3>
+<h3 id="1-add-the-weave-js-docs-mcp"><a class="anchor" href="#1-add-the-weave-js-docs-mcp"></a>1. Add the Weave.js Docs MCP</h3>
 <div class="paragraph">
-<p>The <a href="../weave-mcp/" class="xref page">Weave.js MCP</a> gives your agent the documentation and type signatures of the Weave.js version
-you use. Add it to your agent once, at project level, then restart the agent if it asks.
-For example, with Claude Code or OpenCode (Codex and GitHub Copilot CLI use a config file, shown on the MCP page):</p>
+<p>The <a href="../weave-docs-mcp/" class="xref page">Weave.js Docs MCP</a> gives your agent the documentation and type signatures of the Weave.js version
+you use. Add it to your agent once, at project level, then restart the agent if it asks. Pick your agent:</p>
+</div>
+<div class="docouture-tabs" data-tabs><ul class="docouture-tabs__list" role="tablist"><li class="docouture-tabs__item" role="presentation"><button type="button" class="dt-tabs-item docouture-tabs__tab dt-tabs-item--selected" id="tabs-1-tab-1" role="tab" aria-selected="true" aria-controls="tabs-1-panel-1" tabindex="0" data-tab-value="OpenCode"><span class="dt-tabs-item__label">OpenCode</span></button></li><li class="docouture-tabs__item" role="presentation"><button type="button" class="dt-tabs-item docouture-tabs__tab" id="tabs-1-tab-2" role="tab" aria-selected="false" aria-controls="tabs-1-panel-2" tabindex="-1" data-tab-value="Claude Code"><span class="dt-tabs-item__label">Claude Code</span></button></li><li class="docouture-tabs__item" role="presentation"><button type="button" class="dt-tabs-item docouture-tabs__tab" id="tabs-1-tab-3" role="tab" aria-selected="false" aria-controls="tabs-1-panel-3" tabindex="-1" data-tab-value="Codex"><span class="dt-tabs-item__label">Codex</span></button></li><li class="docouture-tabs__item" role="presentation"><button type="button" class="dt-tabs-item docouture-tabs__tab" id="tabs-1-tab-4" role="tab" aria-selected="false" aria-controls="tabs-1-panel-4" tabindex="-1" data-tab-value="GitHub Copilot CLI"><span class="dt-tabs-item__label">GitHub Copilot CLI</span></button></li></ul><div class="docouture-tabs__panels"><section class="docouture-tabs__panel is-selected" id="tabs-1-panel-1" role="tabpanel" aria-labelledby="tabs-1-tab-1" tabindex="0" data-tab-value="OpenCode"><div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="bash"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">opencode</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> mcp</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> weave-docs</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> --</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> npx</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> -y</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> @inditextech/weave-mcp@5.13.0</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The command writes <code>opencode.json</code> in the project, and OpenCode starts the server in the project folder. Start a new session so the tools are loaded.</p>
+</div></section><section class="docouture-tabs__panel" id="tabs-1-panel-2" role="tabpanel" aria-labelledby="tabs-1-tab-2" tabindex="0" data-tab-value="Claude Code"><div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="bash"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">claude</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> mcp</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> --scope</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> project</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> weave-docs</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> --</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> npx</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> -y</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> @inditextech/weave-mcp@5.13.0</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The command writes <code>.mcp.json</code> in the project. Claude Code asks you to approve a project server the first time you start it there. Check it with <code>claude mcp list</code>.</p>
+</div></section><section class="docouture-tabs__panel" id="tabs-1-panel-3" role="tabpanel" aria-labelledby="tabs-1-tab-3" tabindex="0" data-tab-value="Codex"><div class="paragraph">
+<p>Add it to the project&#8217;s <code>.codex/config.toml</code>, which Codex reads for trusted projects:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="shiki highlight"><code data-lang="bash"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">claude</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> mcp</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> --scope</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> project</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> weave</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> --</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> npx</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> -y</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> @inditextech/weave-mcp@5.13.0</span></span>
-<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">opencode</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> mcp</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> add</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> weave</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> --</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> npx</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> -y</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> @inditextech/weave-mcp@5.13.0</span></span></span></code></pre>
+<pre class="shiki highlight"><code data-lang="toml"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span>[mcp_servers.weave-docs]</span></span>
+<span class="line"><span>command = "npx"</span></span>
+<span class="line"><span>args = ["-y", "@inditextech/weave-mcp@5.13.0"]</span></span></span></code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Run the command for your agent only. The <a href="../weave-mcp/" class="xref page">MCP page</a> has the setup for Codex, GitHub Copilot CLI and other agents, and a prompt
-that asks your AI to add it for you.</p>
+<p>To add it for every project instead, run <code>codex mcp add weave-docs&#8201;&#8212;&#8201;npx -y @inditextech/weave-mcp@5.13.0</code>, which writes <code>~/.codex/config.toml</code>. Check it with <code>/mcp</code> in a Codex session.</p>
+</div></section><section class="docouture-tabs__panel" id="tabs-1-panel-4" role="tabpanel" aria-labelledby="tabs-1-tab-4" tabindex="0" data-tab-value="GitHub Copilot CLI"><div class="paragraph">
+<p>Create <code>.mcp.json</code> in the project root, the file Claude Code also uses:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="json"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">{</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  "mcpServers"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    "weave-docs"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">"type"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"local"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">"command"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"npx"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">"args"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: [</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"-y"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"@inditextech/weave-mcp@5.13.0"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">] }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Copilot CLI loads project servers after you confirm that you trust the folder. Check it with <code>copilot mcp list</code>, which shows <code>weave-docs</code> under the workspace servers.</p>
+</div></section></div></div>
+<div class="paragraph">
+<p>The <a href="../weave-docs-mcp/" class="xref page">MCP page</a> has the setup for other agents and a prompt that asks your AI to add it for you.</p>
 </div>
 </div>
 <div class="sect2">
@@ -2021,7 +2023,7 @@ that asks your AI to add it for you.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>This installs the Weave.js skills: <code>weave-quickstart</code> and the workflow skills for custom nodes, upgrades, sync problems and
+<p>This installs the <a href="../skills/" class="xref page">Weave.js skills</a>: <code>weave-quickstart</code> and the workflow skills for custom nodes, upgrades, sync problems and
 server-side rendering. The command downloads the Weave.js repository, copies the skills into your project
 (<code>.agents/skills</code>, which OpenCode, Codex and GitHub Copilot CLI read, and a link in <code>.claude/skills</code> for Claude Code) and writes a <code>skills-lock.json</code>.</p>
 </div>
@@ -2075,9 +2077,8 @@ can join. To collaborate in real time, see <a href="../build/stores/#choosing-a-
 <p>These are the files the agent creates. Create a folder and add them, then run <code>npm install</code> and <code>npm run dev</code>.</p>
 </div>
 <div class="paragraph">
-<p>The versions of <code>konva</code>, <code>yjs</code> and React are pinned on purpose: the Weave.js packages require exactly these.
-Do not create the project from a framework template and keep its defaults, because they may install a React version that
-Weave.js does not support.</p>
+<p>The versions of <code>konva</code>, <code>yjs</code> and React are pinned on purpose, because the Weave.js packages require them: see the <a href="../requirements/#peer-dependencies" class="xref page">requirements</a>.
+Do not create the project from a framework template and keep its defaults, because they may install a React version that Weave.js does not support.</p>
 </div>
 <div class="listingblock">
 <div class="title">package.json</div>
@@ -2289,7 +2290,7 @@ selection, zoom, panning and resizing. See <a href="../build/actions/#what-each-
 <p>Learn how agents use the documentation in <a href="../use-with-ai/" class="xref page">Use Weave.js with AI</a>.</p>
 </li>
 <li>
-<p>To add Weave.js to an existing application, see <a href="../manual-installation/" class="xref page">Manual Installation</a>.</p>
+<p>To add Weave.js to an existing application, see <a href="../add-to-existing-app/" class="xref page">Add Weave.js to an existing app</a>.</p>
 </li>
 </ul>
 </div>
@@ -2314,9 +2315,9 @@ selection, zoom, panning and resizing. See <a href="../build/actions/#what-each-
         <span class="pagination__label-short">Prev</span>
       </span>
     </a>
-    <a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action pagination__next" href="../weave-mcp/">
+    <a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action pagination__next" href="../add-to-existing-app/">
       <span class="dt-button__content">
-        <span class="pagination__label-full">Weave.js MCP</span>
+        <span class="pagination__label-full">Add to an existing app</span>
         <span class="pagination__label-short">Next</span>
         <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../_/img/icons.svg#icon-arrow-right"></use></svg></span>
       </span>

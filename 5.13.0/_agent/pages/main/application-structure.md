@@ -7,7 +7,7 @@ A standard **Weave.js** project follows a frontend-backend architecture designed
 > **Warning**
 > In production…​
 >
-> For production, we recommend deploying the frontend and backend separately. However, they can also run together in a single project, as shown in the [Manual installation](manual-installation/index.md) guide using Next.js.
+> For production, we recommend deploying the frontend and backend separately, as the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repositories do.
 
 ## Frontend artifact
 

@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.13.0](5.13.0.md)
 
-*December 2, 2026* — An AI-assisted Quickstart, the Weave.js MCP and agent skills, and browser use of the Standalone store.
+*December 2, 2026* — An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.
 
 ### [v5.12.0](5.12.0.md)
 

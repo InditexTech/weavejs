@@ -2,28 +2,61 @@
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/quickstart/
 
-**Weave.js** is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent to set up a Weave.js canvas that runs on your machine, on the [Standalone store](build/stores/standalone-store.md): no backend, no cloud service. You add the Weave.js MCP, install the skills, and send one prompt.
+**Weave.js** is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent to set up a Weave.js canvas that runs on your machine, on the [Standalone store](build/stores/standalone-store.md): no backend, no cloud service. You add the Weave.js Docs MCP, install the skills, and send one prompt.
 
 ## Prerequisites
 
 - A coding agent that supports MCP servers and skills, such as OpenCode, Claude Code, Codex or GitHub Copilot CLI.
 - An empty folder for the project, ideally an empty Git repository.
-- Node.js `22.20.0` or later to install the skills. Weave.js itself needs [Node.js 18.18.0 or later](requirements.md), so with an older Node.js follow [the steps by hand](#by-hand).
-
-The Quickstart is tested with OpenCode; the other agents use the same MCP and skills.
+- A machine that meets the [requirements](requirements.md). The agent installs the pinned React, `konva` and `yjs` versions for you.
+- Node.js `22.20.0` or later, which the skills command in step 2 needs. With an older Node.js, follow [the steps by hand](#by-hand).
 
 ## Step by step
 
-### 1. Add the Weave.js MCP
+### 1. Add the Weave.js Docs MCP
 
-The [Weave.js MCP](weave-mcp.md) gives your agent the documentation and type signatures of the Weave.js version you use. Add it to your agent once, at project level, then restart the agent if it asks. For example, with Claude Code or OpenCode (Codex and GitHub Copilot CLI use a config file, shown on the MCP page):
+The [Weave.js Docs MCP](weave-docs-mcp.md) gives your agent the documentation and type signatures of the Weave.js version you use. Add it to your agent once, at project level, then restart the agent if it asks. Pick your agent:
+
+- OpenCode
+- Claude Code
+- Codex
+- GitHub Copilot CLI
 
 ```bash
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@next
-opencode mcp add weave -- npx -y @inditextech/weave-mcp@next
+opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@next
 ```
 
-Run the command for your agent only. The [MCP page](weave-mcp.md) has the setup for Codex, GitHub Copilot CLI and other agents, and a prompt that asks your AI to add it for you.
+The command writes `opencode.json` in the project, and OpenCode starts the server in the project folder. Start a new session so the tools are loaded.
+
+```bash
+claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@next
+```
+
+The command writes `.mcp.json` in the project. Claude Code asks you to approve a project server the first time you start it there. Check it with `claude mcp list`.
+
+Add it to the project’s `.codex/config.toml`, which Codex reads for trusted projects:
+
+```toml
+[mcp_servers.weave-docs]
+command = "npx"
+args = ["-y", "@inditextech/weave-mcp@next"]
+```
+
+To add it for every project instead, run `codex mcp add weave-docs — npx -y @inditextech/weave-mcp@next`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
+
+Create `.mcp.json` in the project root, the file Claude Code also uses:
+
+```json
+{
+  "mcpServers": {
+    "weave-docs": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@next"] }
+  }
+}
+```
+
+Copilot CLI loads project servers after you confirm that you trust the folder. Check it with `copilot mcp list`, which shows `weave-docs` under the workspace servers.
+
+The [MCP page](weave-docs-mcp.md) has the setup for other agents and a prompt that asks your AI to add it for you.
 
 ### 2. Install the skills
 
@@ -33,7 +66,7 @@ In the project folder:
 npx skills add InditexTech/weavejs --skill 'weave-*'
 ```
 
-This installs the Weave.js skills: `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and server-side rendering. The command downloads the Weave.js repository, copies the skills into your project (`.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, and a link in `.claude/skills` for Claude Code) and writes a `skills-lock.json`.
+This installs the [Weave.js skills](skills.md): `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and server-side rendering. The command downloads the Weave.js repository, copies the skills into your project (`.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, and a link in `.claude/skills` for Claude Code) and writes a `skills-lock.json`.
 
 ### 3. Send one prompt
 
@@ -59,7 +92,7 @@ Open the address Vite prints, normally `http://localhost:5173`. Pick the Rectang
 
 These are the files the agent creates. Create a folder and add them, then run `npm install` and `npm run dev`.
 
-The versions of `konva`, `yjs` and React are pinned on purpose: the Weave.js packages require exactly these. Do not create the project from a framework template and keep its defaults, because they may install a React version that Weave.js does not support.
+The versions of `konva`, `yjs` and React are pinned on purpose, because the Weave.js packages require them: see the [requirements](requirements.md#peer-dependencies). Do not create the project from a framework template and keep its defaults, because they may install a React version that Weave.js does not support.
 
 package.json
 
@@ -254,4 +287,4 @@ The registration is the minimal set for these tools: the stage, layer and group 
 - Add more tools and nodes from the [Build](build/index.md) section.
 - Make it collaborative with a store from [Choosing a store](build/stores/index.md#choosing-a-store).
 - Learn how agents use the documentation in [Use Weave.js with AI](use-with-ai.md).
-- To add Weave.js to an existing application, see [Manual Installation](manual-installation/index.md).
+- To add Weave.js to an existing application, see [Add Weave.js to an existing app](add-to-existing-app.md).

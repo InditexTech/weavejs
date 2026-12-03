@@ -6,8 +6,17 @@
 
 - [Home](https://inditextech.github.io/weavejs/prerelease/_agent/pages/ROOT/index.md): Weave.js — the framework for building visual collaborative applications.
 
+## React Helper
+
+- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
+- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/setup.md): React Helper library API setup
+- [useWeaveEvents](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
+- [useWeave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
+- [WeaveProvider](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
+
 ## Framework
 
+- [Add Weave.js to an existing app](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/add-to-existing-app.md): Add a Weave.js canvas to an existing React application, and where to go for real-time collaboration
 - [Application structure](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/application-structure.md): Overview of frontend and backend artifacts and their responsibilities
 - [Architecture overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/architecture.md): Deep dive into Weave.js architecture and design principles
 - [Contributing](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/contributing.md): Want to collaborate? Learn how.
@@ -16,15 +25,14 @@
 - [Quickstart](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/quickstart.md): Set up a local Weave.js canvas with your AI coding agent in minutes: add the MCP, install the skills, send one prompt
 - [Requirements](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/requirements.md): Required system dependencies and versions
 - [Roadmap](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/roadmap.md): Future development plans and upcoming features for Weave.js
-- [Use Weave.js with AI](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/use-with-ai.md): Give AI coding agents the Weave.js documentation that matches the version you installed
-- [Weave.js MCP](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/weave-mcp.md): Give your AI coding agent the Weave.js documentation and type signatures of the version your project uses
+- [Skills](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/skills.md): Install the Weave.js skills so your AI coding agent follows tested procedures for setting up an app, custom nodes, upgrades, sync problems and server-side rendering
+- [Use Weave.js with AI](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/use-with-ai.md): Give AI coding agents the Weave.js documentation that matches the version you installed, with the Weave.js Docs MCP, skills and published Markdown
+- [Weave.js Docs MCP](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/weave-docs-mcp.md): Give your AI coding agent the Weave.js documentation and type signatures of the version your project uses
 - [Best practices](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/best-practices.md): Rules that keep a Weave.js application correct, consistent and easy to upgrade
 - [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/index.md): Build your visual collaborative tool with Weave.js
 - [Server-side rendering](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/server-side-rendering.md): Render a Weave.js room headless on Node.js and export it as an image
 - [Weave instance](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/weave.md): Build your visual collaborative tool with Weave.js
 - [Changelog](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/changelog/index.md): Check out the latest changes to Weave.js.
-- [Set up the backend](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/manual-installation/backend.md): Learn how to set up the backend of a Weave.js app on Next.js
-- [Manual installation](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/manual-installation/index.md): Integrate Weave.js into a new or existing Next.js project
 - [v1.0.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/1.0.0.md): Initial stable release of Weave.js
 - [v1.3.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/1.3.0.md): Better multi-selection feedback.
 - [v1.3.1](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/1.3.1.md): Image preload and edge panning fixes.
@@ -71,7 +79,7 @@
 - [v5.10.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.10.0.md): README link fix and Dependabot security fixes.
 - [v5.11.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.11.0.md): Drawing pens and Shift line lock for the brush, and a stroke eraser that cuts strokes into pieces.
 - [v5.12.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.12.0.md): ioredis is no longer installed in every consumer of the WebSockets store.
-- [v5.13.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.13.0.md): An AI-assisted Quickstart, the Weave.js MCP and agent skills, and browser use of the Standalone store.
+- [v5.13.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.13.0.md): An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.
 - [v5.2.1](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.1.md): Rectangle resize, crop cursor and ungroup resize fixes.
 - [v5.2.2](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.2.md): Dependency security upgrades.
 - [v5.3.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.3.0.md): Opt-in "fully enclosed" drag-selection.
@@ -158,17 +166,6 @@
 - [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
 - [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
 - [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
-- [Enter Room page](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/manual-installation/frontend/enter-room-page.md): Learn how to set up the Enter Room page on Next.js
-- [Set up the frontend](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/manual-installation/frontend/index.md): Learn how to set up the frontend of a Weave.js app on Next.js
-- [Room page](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/manual-installation/frontend/room-page.md): Learn how to set up the Room page on Next.js
-
-## React Helper
-
-- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
-- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/setup.md): React Helper library API setup
-- [useWeaveEvents](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
-- [useWeave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
-- [WeaveProvider](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
 
 ## SDK
 

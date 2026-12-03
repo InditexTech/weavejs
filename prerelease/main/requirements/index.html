@@ -440,66 +440,45 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
-        href="../weave-mcp/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Weave.js MCP</span></span>
+        href="../add-to-existing-app/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Add to an existing app</span></span>
       </a>
     </div>
 
   </li>
-  <li class="side-menu__item side-menu__item--branch">
+  <li class="side-menu__item side-menu__item--label">
+    <div class="side-menu__row">
+      <span class="dt-list-item side-menu__link--label dt-list-item--tree--level-0">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">AI First</span></span>
+      </span>
+    </div>
+  </li>
+  <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
-        href="../manual-installation/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Manual Installation</span></span>
-      </a>
-      <button class="side-menu__toggle" type="button" aria-expanded="true" aria-label="Toggle Manual Installation">
-        <svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../_/img/icons.svg#icon-chevron-down"></use></svg>
-      </button>
-    </div>
-
-<ul class="dt-list side-menu__list" data-depth="1">
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
-        href="../manual-installation/backend/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Set up the backend</span></span>
-      </a>
-    </div>
-
-  </li>
-  <li class="side-menu__item side-menu__item--branch">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
-        href="../manual-installation/frontend/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Frontend</span></span>
-      </a>
-      <button class="side-menu__toggle" type="button" aria-expanded="true" aria-label="Toggle Frontend">
-        <svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../_/img/icons.svg#icon-chevron-down"></use></svg>
-      </button>
-    </div>
-
-<ul class="dt-list side-menu__list" data-depth="2">
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
-        href="../manual-installation/frontend/enter-room-page/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Enter Room page</span></span>
+        href="../use-with-ai/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Use Weave.js with AI</span></span>
       </a>
     </div>
 
   </li>
   <li class="side-menu__item">
     <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
-        href="../manual-installation/frontend/room-page/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Room page</span></span>
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
+        href="../weave-docs-mcp/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Weave.js Docs MCP</span></span>
       </a>
     </div>
 
   </li>
-</ul>
-  </li>
-</ul>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
+        href="../skills/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Skills</span></span>
+      </a>
+    </div>
+
   </li>
   <li class="side-menu__item side-menu__item--label">
     <div class="side-menu__row">
@@ -1227,15 +1206,6 @@
         <span class="dt-list-item__text"><span class="dt-list-item__label">Additional information</span></span>
       </span>
     </div>
-  </li>
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
-        href="../use-with-ai/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">Use Weave.js with AI</span></span>
-      </a>
-    </div>
-
   </li>
   <li class="side-menu__item side-menu__item--branch">
     <div class="side-menu__row">
@@ -1997,7 +1967,14 @@ or Vue. As Weave.js is UI agnostic.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://reactjs.org/docs/create-a-new-react-app.html">React</a> <code>18.2.0</code> or less than <code>19.x</code>.</p>
+<p><a href="https://reactjs.org/docs/create-a-new-react-app.html">React</a> and <code>react-dom</code>, <code>18.2.0</code> or later and earlier than <code>19</code>.
+With TypeScript, <code>@types/react</code> <code>18.3.1</code> or later and earlier than <code>19</code>, and the same range for <code>@types/react-dom</code>.</p>
+</li>
+<li>
+<p><a href="https://konvajs.org/">Konva</a> <code>10.0.2</code>, exactly.</p>
+</li>
+<li>
+<p><a href="https://github.com/yjs/yjs">Yjs</a> <code>13.6.27</code>, exactly.</p>
 </li>
 </ul>
 </div>
@@ -2011,7 +1988,24 @@ or Vue. As Weave.js is UI agnostic.</p>
 <div class="title">Why React is a requirement?</div>
 <div class="paragraph">
 <p>Weave.js uses a custom React Reconciler internally, so React must be installed as a peer dependency.
-Only specific React versions within the supported range are compatible.</p>
+Only specific React versions within the supported range are compatible.
+Some framework templates install React 19 by default: check the version your project has, and pin it to the supported range.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="title">Pinned on purpose</div>
+<div class="paragraph">
+<p>The Weave.js packages require exactly these <code>konva</code> and <code>yjs</code> versions, so install them with an exact version and keep them when you upgrade Weave.js.
+The <a href="../quickstart/#by-hand" class="xref page">Quickstart</a> lists a <code>package.json</code> with every pin, which CI checks against the packages on every change.</p>
 </div>
 </td>
 </tr>

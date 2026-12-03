@@ -8,7 +8,7 @@ These rules come from the mistakes that are most common when building with Weave
 
 - Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
 - Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you. The React package also needs a React `18.x` release from `18.2`. The [requirements](../requirements.md) page has the full list.
-- Read the documentation of the release you installed, not the latest one. The [Weave.js MCP](../weave-mcp.md) does it for your agent.
+- Read the documentation of the release you installed, not the latest one. The [Weave.js Docs MCP](../weave-docs-mcp.md) does it for your agent.
 - Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
 
 ## One instance per canvas

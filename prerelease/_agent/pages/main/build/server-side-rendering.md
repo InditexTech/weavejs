@@ -75,4 +75,4 @@ An instance is on the server when `window` is not defined, and `weave.isServerSi
 - [Standalone store](stores/standalone-store.md) — the store that loads the room.
 - [Weave export methods](../../sdk/api-reference/weave/index.md#exportnodesserverside) — all options of `exportNodesServerSide` and `exportAreaServerSide`.
 - [SDK setup](../../sdk/setup.md) — native backend packages.
-- [Set up the backend](../manual-installation/backend.md) — the generated backend.
+- [weavejs-backend](https://github.com/InditexTech/weavejs-backend) — a complete backend with a worker example.

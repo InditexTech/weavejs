@@ -2,29 +2,36 @@
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/use-with-ai/
 
-AI coding agents write Weave.js code from their training data, which is almost always older than the version you installed. Weave.js ships regularly, so an agent working from memory can suggest APIs that were removed, or miss tools and nodes that exist today. This page lists what Weave.js gives an agent so it reads the documentation for your version instead.
+AI coding agents write Weave.js code from their training data, which is almost always older than the version you installed. Weave.js ships regularly, so an agent working from memory can suggest APIs that were removed, or miss tools and nodes that exist today.
 
-To start a new project with an agent, follow the [Quickstart](quickstart.md).
+Weave.js gives the agent three ways to read the documentation of your version instead, and a way to tell every future session to use them.
+
+> **Tip**
+> To start a new project with an agent, follow the [Quickstart](quickstart.md). It sets up the Docs MCP and the skills for you.
+
+## Choose how your agent reads the docs
+
+| Channel | What it gives the agent | Use it when |
+| --- | --- | --- |
+| [Weave.js Docs MCP](weave-docs-mcp.md) | A local server with tools to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. | Your agent supports MCP. This is the best channel, because the agent checks signatures against the types you have installed. |
+| [Skills](skills.md) | Short procedures for tasks that go wrong often: setting up a new app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. | You want the agent to follow a tested procedure. Skills work with or without the MCP. |
+| [Published Markdown](#published-markdown) | The documentation as Markdown pages, with an index and a manifest, published for every version. | Your agent cannot run an MCP server, but can read a URL. |
+
+The Docs MCP and the skills work best together: the skills describe the steps, and the MCP supplies the facts, such as versions, class names and signatures.
 
 ## The version rule
 
 Always point the agent at the documentation for the version of `@inditextech/weave-sdk` your project has installed.
 
 - The `prerelease` documentation describes unreleased code. Do not use it for an installed release.
-- Documentation is published after a version reaches npm, so a very recent release may not have its documentation yet. In that case use the latest stable version and read its [release notes](release-notes/index.md) for what changed.
-- Only versions built with this feature publish the `_agent` files described below. For older versions, only the HTML pages exist.
+- Documentation is published after a version reaches npm, so a very recent release may not have its documentation yet. Use the latest stable version and read its [release notes](release-notes/index.md) for what changed.
+- Only versions built with this feature publish the `_agent` files. For older versions, only the HTML pages exist.
 
-## Three channels
-
-| Channel | What it gives the agent |
-| --- | --- |
-| [Weave.js MCP](weave-mcp.md) | A local server with tools that search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. The best channel when your agent supports MCP. |
-| Published Markdown | The documentation as Markdown pages, for any agent that can read a URL. See below. |
-| Skills | Short procedures for tasks that go wrong often: setting up a new app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See below. |
+The Docs MCP applies the rule for you: it reads your lockfile and installed packages to pick the version.
 
 ## Published Markdown
 
-Every documented version publishes agent-ready files next to the HTML pages. The base URL is `https://inditextech.github.io/weavejs`.
+Every documented version publishes files made for AI agents next to the HTML pages, so any agent that can read a URL can use them without installing anything. The base URL is `https://inditextech.github.io/weavejs`. The [Weave.js Docs MCP](weave-docs-mcp.md) reads these same files for you.
 
 | File | What it is |
 | --- | --- |
@@ -36,36 +43,31 @@ Every documented version publishes agent-ready files next to the HTML pages. The
 
 Every file describes only its own version, and every URL inside it points to that same version.
 
-## Skills
+## Tell every session to use the docs
 
-The Weave.js skills live in the repository and are installed with the [skills CLI](https://github.com/vercel-labs/skills), which needs Node.js `22.20.0` or later. Install them in your project, pinned to the release you use:
-
-```bash
-npx skills add InditexTech/weavejs --skill 'weave-*'
-```
-
-| Skill | Use it to |
-| --- | --- |
-| `weave-quickstart` | Set up a new local Weave.js app. |
-| `weave-custom-node` | Create a custom node. |
-| `weave-upgrade` | Upgrade between Weave.js versions. |
-| `weave-debug-sync` | Diagnose store and synchronization problems. |
-| `weave-ssr-export` | Render and export a room on the server. |
-
-Skills describe procedures and point to the documentation for facts. Name the skill in your prompt, because agents do not always pick one on their own.
-
-## Existing projects
-
-The `weave-quickstart` skill writes a short block in the project’s `AGENTS.md` that tells every future session which version the project uses and where to read its documentation. For a project that already exists, add the same block yourself, with your installed version in place of `<version>`:
+An agent only uses these channels if it knows they exist. The `weave-quickstart` skill writes a short block in the project’s `AGENTS.md` that names the version your project uses and where to read its documentation. For a project that already exists, add the same block yourself, with your installed version in place of `<version>`:
 
 ```markdown
+<!-- BEGIN:weave-agent-rules -->
 ## Weave.js
 
 This project uses Weave.js <version> (`@inditextech/weave-sdk`). What you remember about Weave.js is likely out of date.
 Before writing Weave.js code, read the documentation of this version instead of relying on memory:
 
-- Use the Weave.js MCP tools when they are available: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_notes`.
-- Otherwise read the pages of this version at https://inditextech.github.io/weavejs/<version>/_agent/pages/<module>/<page>.md
+- Use the Weave.js Docs MCP tools when they are available: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_notes`.
+- Otherwise read the pages of this version at `https://inditextech.github.io/weavejs/<version>/_agent/pages/<module>/<page>.md`.
+  The pages of a version are listed in `https://inditextech.github.io/weavejs/<version>/llms.txt`.
 - Do not use APIs marked deprecated.
 - After writing or changing Weave.js code, run the project's type check or build and fix every error before you finish. Do not guess a signature: look it up with `get_symbol` or in the installed `.d.ts`.
+- Keep every `@inditextech/weave-*` package on the same version, and keep the pinned `konva`, `yjs` and React versions.
+- Workflow skills: `npx skills add InditexTech/weavejs@<version> --skill 'weave-*'`.
+<!-- END:weave-agent-rules -->
 ```
+
+Most agents read `AGENTS.md` themselves. Claude Code reads `CLAUDE.md`, so create one that contains `@AGENTS.md` if your project has none. Update the version in the block when you upgrade Weave.js.
+
+## Next steps
+
+- Add the [Weave.js Docs MCP](weave-docs-mcp.md) to your agent.
+- Install the [skills](skills.md).
+- Upgrading Weave.js? Ask your agent to use the `weave-upgrade` skill.
