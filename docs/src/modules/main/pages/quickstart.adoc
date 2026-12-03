@@ -21,8 +21,6 @@ no backend, no cloud service. You add the Weave.js Docs MCP, install the skills,
 * A machine that meets the xref:main:requirements.adoc[requirements]. The agent installs the pinned React, `konva` and `yjs` versions for you.
 * Node.js `22.20.0` or later, which the skills command in step 2 needs. With an older Node.js, follow <<by-hand,the steps by hand>>.
 
-The Quickstart is tested with OpenCode; the other agents use the same MCP and skills.
-
 == Step by step
 
 === 1. Add the Weave.js Docs MCP
