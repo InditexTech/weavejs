@@ -9,7 +9,7 @@
 * xref:main:add-to-existing-app.adoc[Add to an existing app]
 * AI First
 * xref:main:use-with-ai.adoc[Use Weave.js with AI]
-* xref:main:weave-mcp.adoc[Weave.js MCP]
+* xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP]
 * xref:main:skills.adoc[Skills]
 * xref:main:agent-readable-docs.adoc[Agent-readable docs]
 * Build

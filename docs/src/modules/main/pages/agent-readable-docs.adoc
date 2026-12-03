@@ -4,7 +4,7 @@
 :page-since: 5.13.0
 
 Every documented version of Weave.js publishes files made for AI agents next to the HTML pages. Any agent that can read a URL can use them,
-without installing anything. If your agent supports MCP, the xref:main:weave-mcp.adoc[Weave.js MCP] reads the same files for you.
+without installing anything. If your agent supports MCP, the xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP] reads the same files for you.
 
 Only versions built with this feature publish the `_agent` files. For older versions, only the HTML pages exist.
 Always read the files of the version your project has installed; see xref:main:use-with-ai.adoc#the-version-rule[the version rule].

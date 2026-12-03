@@ -240,13 +240,13 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/best-practices.adoc | `code/packages/sdk/src/weave.ts`, `code/packages/sdk/src/nodes/text/constants.ts`, `code/packages/store-standalone/src/store-standalone.ts` | released in 5.13.0 |
 | main:build/actions/index.adoc (what each action needs registered), main:build/actions/brush-tool.adoc and stroke-eraser-tool.adoc (dependencies) | `code/packages/sdk/src/actions/*/` (the `getNodeHandler` and `getPlugin` calls of each action) | released in 5.13.0 |
 | main:build/stores/standalone-store.adoc and main:build/stores/index.adoc (browser use, choosing a store), store-standalone setup and API pages | `code/packages/store-standalone/src/{store-standalone,index.client,types}.ts` | released in 5.13.0 |
-| main:weave-mcp.adoc | `code/packages/weave-mcp/src/*`, `code/packages/weave-mcp/README.md` | released in 5.13.0 |
+| main:weave-docs-mcp.adoc | `code/packages/weave-mcp/src/*`, `code/packages/weave-mcp/README.md` | released in 5.13.0 |
 | main:use-with-ai.adoc | `code/packages/weave-mcp/src/*`, `skills/*` | released in 5.13.0 |
 | main:skills.adoc (split from use-with-ai.adoc) | `skills/*` | unreleased (5.14.0) |
 | main:agent-readable-docs.adoc (split from use-with-ai.adoc) | `docs/package.json` (docouture agent artifacts), `code/packages/weave-mcp/src/*` | unreleased (5.14.0) |
 | main:quickstart.adoc (AI quickstart) | `docs/src/modules/main/examples/quickstart/*`, `skills/weave-quickstart/*`, `.github/scripts/check-quickstart.mjs` | released in 5.13.0 |
 | main:add-to-existing-app.adoc | `docs/src/modules/main/examples/quickstart/*`, `code/packages/sdk/src/weave.ts`, `code/packages/store-standalone/src/store-standalone.ts` | unreleased (5.14.0) |
-| main:weave-mcp.adoc and main:quickstart.adoc (MCP setup tabs, shared partial `weave-mcp-setup.adoc`) | `code/packages/weave-mcp/README.md`, `code/packages/weave-mcp/src/*` | unreleased (5.14.0) |
+| main:weave-docs-mcp.adoc and main:quickstart.adoc (Docs MCP setup tabs, shared partial `weave-docs-mcp-setup.adoc`) | `code/packages/weave-mcp/README.md`, `code/packages/weave-mcp/src/*` | unreleased (5.14.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |

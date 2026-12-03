@@ -32,7 +32,7 @@ The agent evals in `docs/evals` call a model, cost money and vary between repeat
 
 Propose a run when the issue:
 
-- changes the Quickstart, a skill in `skills/`, the Weave.js MCP, the project guidance block or the agent artifacts (the `_agent` output of the docs build and its page metadata);
+- changes the Quickstart, a skill in `skills/`, the Weave.js Docs MCP, the project guidance block or the agent artifacts (the `_agent` output of the docs build and its page metadata);
 - adds, changes or deprecates a non-trivial user-facing API;
 - prepares a release;
 - rewrites a guide that answers common questions.

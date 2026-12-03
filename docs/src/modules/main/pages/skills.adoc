@@ -5,7 +5,7 @@
 
 The Weave.js skills are short procedures for the tasks that agents get wrong most often.
 A skill describes the steps and what to check; the facts, such as versions, class names and signatures, come from the documentation of your version,
-through the xref:main:weave-mcp.adoc[Weave.js MCP] or the xref:main:agent-readable-docs.adoc[published Markdown].
+through the xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP] or the xref:main:agent-readable-docs.adoc[published Markdown].
 
 == Install
 

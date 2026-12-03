@@ -8,11 +8,11 @@ ifndef::install-source[]
 :install-source: InditexTech/weavejs@{page-component-version}
 :weave-version: {page-component-version}
 endif::[]
-:weave-mcp-version: {weave-version}
+:weave-docs-mcp-version: {weave-version}
 
 *Weave.js* is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent
 to set up a Weave.js canvas that runs on your machine, on the xref:main:build/stores/standalone-store.adoc[Standalone store]:
-no backend, no cloud service. You add the Weave.js MCP, install the skills, and send one prompt.
+no backend, no cloud service. You add the Weave.js Docs MCP, install the skills, and send one prompt.
 
 == Prerequisites
 
@@ -25,14 +25,14 @@ The Quickstart is tested with OpenCode; the other agents use the same MCP and sk
 
 == Step by step
 
-=== 1. Add the Weave.js MCP
+=== 1. Add the Weave.js Docs MCP
 
-The xref:main:weave-mcp.adoc[Weave.js MCP] gives your agent the documentation and type signatures of the Weave.js version
+The xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP] gives your agent the documentation and type signatures of the Weave.js version
 you use. Add it to your agent once, at project level, then restart the agent if it asks. Pick your agent:
 
-include::partial$weave-mcp-setup.adoc[]
+include::partial$weave-docs-mcp-setup.adoc[]
 
-The xref:main:weave-mcp.adoc[MCP page] has the setup for other agents and a prompt that asks your AI to add it for you.
+The xref:main:weave-docs-mcp.adoc[MCP page] has the setup for other agents and a prompt that asks your AI to add it for you.
 
 === 2. Install the skills
 

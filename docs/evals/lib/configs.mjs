@@ -45,12 +45,12 @@ function putSkills(workspace) {
   }
 }
 
-// Registers the built Weave.js MCP in the project's OpenCode configuration, serving the docs of the
+// Registers the built Weave.js Docs MCP in the project's OpenCode configuration, serving the docs of the
 // local build (`prerelease`) from the eval's local server.
 function registerMcp(workspace, { serverUrl, version }) {
   if (!existsSync(MCP_CLI)) throw new Error('Build the MCP first: `npm run build` in code/packages/weave-mcp')
   const command = ['node', MCP_CLI, '--docs-url', serverUrl, '--weave-version', version, '--project', workspace, '--cache-dir', join(workspace, '.mcp-cache')]
-  writeWorkspaceFile(workspace, 'opencode.json', JSON.stringify({ mcp: { servers: { weave: { type: 'local', command } } } }, null, 2))
+  writeWorkspaceFile(workspace, 'opencode.json', JSON.stringify({ mcp: { servers: { 'weave-docs': { type: 'local', command } } } }, null, 2))
 }
 
 // The same sentence as the project guidance block of the quickstart skill, given to every arm that compares the MCP.
@@ -59,7 +59,7 @@ const VERIFY_LINE = "After writing or changing Weave.js code, run the project's 
 const MCP_AGENTS_MD = [
   '## Weave.js: use the documentation MCP',
   '',
-  'Before writing Weave.js code, use the Weave.js MCP tools (search_docs, get_page, get_symbol, list_deprecated, release_notes) instead of relying on memory.',
+  'Before writing Weave.js code, use the Weave.js Docs MCP tools (search_docs, get_page, get_symbol, list_deprecated, release_notes) instead of relying on memory.',
   VERIFY_LINE,
   '',
 ].join('\n')
@@ -128,7 +128,7 @@ export const CONFIGS = {
     },
   },
   mcp: {
-    description: 'The Weave.js MCP registered in the project, no skills',
+    description: 'The Weave.js Docs MCP registered in the project, no skills',
     needsServer: true,
     prepare(workspace, context) {
       writeWorkspaceFile(workspace, 'AGENTS.md', MCP_AGENTS_MD)
@@ -136,7 +136,7 @@ export const CONFIGS = {
     },
   },
   'mcp-skills': {
-    description: 'The Weave.js MCP registered in the project, plus the Weave.js skills',
+    description: 'The Weave.js Docs MCP registered in the project, plus the Weave.js skills',
     needsServer: true,
     skills: true,
     prepare(workspace, context) {

@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 === xref:main:release-notes/5.13.0.adoc[v5.13.0]
 
-_December 2, 2026_ — An AI-assisted Quickstart, the Weave.js MCP and agent skills, and browser use of the Standalone store.
+_December 2, 2026_ — An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.
 
 === xref:main:release-notes/5.12.0.adoc[v5.12.0]
 

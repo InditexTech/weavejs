@@ -15,9 +15,9 @@ If a `package.json` or a `src/` folder already exists, stop. Tell the user this 
 
 ## 2. Get the documentation of the version
 
-Use the Weave.js MCP tools when they are available (`list_versions`, `get_page`, `search_docs`, `get_symbol`). Call `list_versions` first: it says which version is served.
+Use the Weave.js Docs MCP tools when they are available (`list_versions`, `get_page`, `search_docs`, `get_symbol`). Call `list_versions` first: it says which version is served.
 
-If the tools are not available, tell the user once that the Weave.js MCP makes this more reliable and that `main/weave-mcp.md` explains how to add it. Do not install or register it yourself. Continue with the published Markdown:
+If the tools are not available, tell the user once that the Weave.js Docs MCP makes this more reliable and that `main/weave-docs-mcp.md` explains how to add it. Do not install or register it yourself. Continue with the published Markdown:
 
 1. Read `https://inditextech.github.io/weavejs/_agent/versions.json` and take `components.ROOT.latest`, unless the user named a version. Never use `prerelease`.
 2. Read `https://inditextech.github.io/weavejs/<version>/_agent/pages/main/quickstart.md`.

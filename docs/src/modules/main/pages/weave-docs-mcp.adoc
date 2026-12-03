@@ -1,17 +1,19 @@
-= Weave.js MCP
+= Weave.js Docs MCP
 :description: Give your AI coding agent the Weave.js documentation and type signatures of the version your project uses
 :page-kind: guide
 :page-since: 5.13.0
+:page-aliases: weave-mcp.adoc
 ifeval::["{page-component-version}" == "prerelease"]
-:weave-mcp-version: next
+:weave-docs-mcp-version: next
 endif::[]
-ifndef::weave-mcp-version[]
-:weave-mcp-version: {page-component-version}
+ifndef::weave-docs-mcp-version[]
+:weave-docs-mcp-version: {page-component-version}
 endif::[]
 
-The Weave.js MCP is a small local server that your AI coding agent can call to look things up: documentation pages of the Weave.js version your project uses, the exact signature of an exported class, what is deprecated, and what changed between releases.
+The Weave.js Docs MCP is a small local server that your AI coding agent can call to look things up: documentation pages of the Weave.js version your project uses, the exact signature of an exported class, what is deprecated, and what changed between releases.
 With it, the agent reads the real documentation before it writes Weave.js code, instead of relying on memory that is usually older than the version you installed.
 
+It only serves documentation: it does not connect to a room or read or change a canvas.
 It runs on your machine and talks to the agent over standard input and output.
 There is no hosted service and no telemetry. The only network requests are for documentation files from this site, which are cached.
 
@@ -51,13 +53,13 @@ On every call the server reads your project's lockfile (npm, pnpm or yarn) and t
 
 Set it up once, at project level, so the server can read your lockfile and installed types. Pin the version.
 
-include::partial$weave-mcp-setup.adoc[]
+include::partial$weave-docs-mcp-setup.adoc[]
 
 === Other agents
 
 Any other agent that supports MCP servers over stdio can run it. Use the agent's own documentation to find where project-level MCP servers are configured, and give it:
 
-* a server named `weave`,
+* a server named `weave-docs`,
 * the command `npx`,
 * the arguments `-y @inditextech/weave-mcp@<version>`.
 
@@ -68,7 +70,7 @@ Paste this prompt into your agent, with the version filled in:
 [source,text,subs="attributes+"]
 ----
 Add the Weave.js documentation MCP server to this coding agent, for this project only.
-It is a local stdio server named "weave", started with:
+It is a local stdio server named "weave-docs", started with:
 npx -y @inditextech/weave-mcp@<version>
 Use this agent's own documentation to find where project-level MCP configuration goes,
 add it there, and tell me if I need to restart the agent or approve the server.

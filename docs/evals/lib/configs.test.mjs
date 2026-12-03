@@ -106,8 +106,8 @@ describe('skills and MCP configurations', () => {
     const dir = workspace()
     CONFIGS.mcp.prepare(dir, { ...context(site), version: 'prerelease' })
     const config = JSON.parse(readFileSync(join(dir, 'opencode.json'), 'utf8'))
-    const command = config.mcp.servers.weave.command
-    assert.equal(config.mcp.servers.weave.type, 'local')
+    const command = config.mcp.servers['weave-docs'].command
+    assert.equal(config.mcp.servers['weave-docs'].type, 'local')
     assert.ok(command.includes('--docs-url') && command.includes('http://127.0.0.1:1'))
     assert.ok(command.includes('--weave-version') && command.includes('prerelease'))
     assert.ok(!existsSync(join(dir, '.agents/skills')))
