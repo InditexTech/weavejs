@@ -6,23 +6,23 @@ SPDX-License-Identifier: Apache-2.0
 
 # @inditextech/weave-mcp
 
-A local [MCP](https://modelcontextprotocol.io/) server that gives AI coding agents the [Weave.js](https://inditextech.github.io/weavejs/latest/) documentation and exported type signatures for the version your project uses, so they stop writing Weave.js code from stale memory.
+The Weave.js Docs MCP: a local [MCP](https://modelcontextprotocol.io/) server that gives AI coding agents the [Weave.js](https://inditextech.github.io/weavejs/latest/) documentation and exported type signatures for the version your project uses, so they stop writing Weave.js code from stale memory.
 
-It runs on your machine over stdio. It has no hosted service and no telemetry; the only requests it makes are for documentation files from the public docs site, which it caches.
+It only serves documentation: it does not connect to a room or read or change a canvas. It runs on your machine over stdio. It has no hosted service and no telemetry; the only requests it makes are for documentation files from the public docs site, which it caches.
 
 ## Add it to your agent
 
 Pin the version to the Weave.js version you use (or the latest release), and add it at project level so it can read your lockfile and installed types.
 
 ```sh
-# Claude Code
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@<version>
-
 # OpenCode
-opencode mcp add weave -- npx -y @inditextech/weave-mcp@<version>
+opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@<version>
+
+# Claude Code
+claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@<version>
 
 # Codex (user-level; the guide shows the project-level config.toml)
-codex mcp add weave -- npx -y @inditextech/weave-mcp@<version>
+codex mcp add weave-docs -- npx -y @inditextech/weave-mcp@<version>
 ```
 
 GitHub Copilot CLI reads a `.mcp.json` in the project root, the file Claude Code writes; the guide has its snippet.

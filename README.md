@@ -62,11 +62,11 @@ For a complete understanding of the requirements and detailed setup instructions
 
 Set up a Weave.js canvas that runs on your machine, with no backend, using an AI coding agent. Use the latest release for `<version>`.
 
-1. Add the Weave.js MCP to your agent, at project level (Claude Code and OpenCode shown; Codex and GitHub Copilot CLI are in the [MCP guide](https://inditextech.github.io/weavejs/latest/main/weave-mcp/)):
+1. Add the Weave.js Docs MCP to your agent, at project level (OpenCode and Claude Code shown; Codex and GitHub Copilot CLI are in the [MCP guide](https://inditextech.github.io/weavejs/latest/main/weave-mcp/)):
 
    ```bash
-   claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@<version>
-   opencode mcp add weave -- npx -y @inditextech/weave-mcp@<version>
+   opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@<version>
+   claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@<version>
    ```
 
 2. Install the Weave.js skills in your project folder (needs Node.js `22.20.0` or later):

@@ -9,7 +9,7 @@ Replace `<version>` with the Weave.js version of the project. Write it between t
 This project uses Weave.js <version> (`@inditextech/weave-sdk`). What you remember about Weave.js is likely out of date.
 Before writing Weave.js code, read the documentation of this version instead of relying on memory:
 
-- Use the Weave.js MCP tools when they are available: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_notes`.
+- Use the Weave.js Docs MCP tools when they are available: `search_docs`, `get_page`, `get_symbol`, `list_deprecated`, `release_notes`.
 - Otherwise read the pages of this version at `https://inditextech.github.io/weavejs/<version>/_agent/pages/<module>/<page>.md`.
   The pages of a version are listed in `https://inditextech.github.io/weavejs/<version>/llms.txt`.
 - Do not use APIs marked deprecated.

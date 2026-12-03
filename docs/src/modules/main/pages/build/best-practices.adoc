@@ -11,7 +11,7 @@ application, whether a person or an AI coding agent writes it. Each rule links t
 * Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
 * Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you.
   The React package also needs a React `18.x` release from `18.2`. The xref:main:requirements.adoc[requirements] page has the full list.
-* Read the documentation of the release you installed, not the latest one. The xref:main:weave-mcp.adoc[Weave.js MCP] does it for your agent.
+* Read the documentation of the release you installed, not the latest one. The xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP] does it for your agent.
 * Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
 
 == One instance per canvas

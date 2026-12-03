@@ -8,42 +8,29 @@ ifndef::install-source[]
 :install-source: InditexTech/weavejs@{page-component-version}
 :weave-version: {page-component-version}
 endif::[]
+:weave-docs-mcp-version: {weave-version}
 
 *Weave.js* is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent
 to set up a Weave.js canvas that runs on your machine, on the xref:main:build/stores/standalone-store.adoc[Standalone store]:
-no backend, no cloud service. You add the Weave.js MCP, install the skills, and send one prompt.
+no backend, no cloud service. You add the Weave.js Docs MCP, install the skills, and send one prompt.
 
 == Prerequisites
 
 * A coding agent that supports MCP servers and skills, such as OpenCode, Claude Code, Codex or GitHub Copilot CLI.
 * An empty folder for the project, ideally an empty Git repository.
-* Node.js `22.20.0` or later to install the skills. Weave.js itself needs xref:main:requirements.adoc[Node.js 18.18.0 or later],
-  so with an older Node.js follow <<by-hand,the steps by hand>>.
-
-The Quickstart is tested with OpenCode; the other agents use the same MCP and skills.
+* A machine that meets the xref:main:requirements.adoc[requirements]. The agent installs the pinned React, `konva` and `yjs` versions for you.
+* Node.js `22.20.0` or later, which the skills command in step 2 needs. With an older Node.js, follow <<by-hand,the steps by hand>>.
 
 == Step by step
 
-=== 1. Add the Weave.js MCP
+=== 1. Add the Weave.js Docs MCP
 
-The xref:main:weave-mcp.adoc[Weave.js MCP] gives your agent the documentation and type signatures of the Weave.js version
-you use. Add it to your agent once, at project level, then restart the agent if it asks.
-For example, with Claude Code or OpenCode (Codex and GitHub Copilot CLI use a config file, shown on the MCP page):
+The xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP] gives your agent the documentation and type signatures of the Weave.js version
+you use. Add it to your agent once, at project level, then restart the agent if it asks. Pick your agent:
 
-[source,bash,subs="attributes+"]
-----
-ifeval::["{page-component-version}" == "prerelease"]
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@next
-opencode mcp add weave -- npx -y @inditextech/weave-mcp@next
-endif::[]
-ifeval::["{page-component-version}" != "prerelease"]
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@{page-component-version}
-opencode mcp add weave -- npx -y @inditextech/weave-mcp@{page-component-version}
-endif::[]
-----
+include::partial$weave-docs-mcp-setup.adoc[]
 
-Run the command for your agent only. The xref:main:weave-mcp.adoc[MCP page] has the setup for Codex, GitHub Copilot CLI and other agents, and a prompt
-that asks your AI to add it for you.
+The xref:main:weave-docs-mcp.adoc[MCP page] has the setup for other agents and a prompt that asks your AI to add it for you.
 
 === 2. Install the skills
 
@@ -54,7 +41,7 @@ In the project folder:
 npx skills add {install-source} --skill 'weave-*'
 ----
 
-This installs the Weave.js skills: `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and
+This installs the xref:main:skills.adoc[Weave.js skills]: `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and
 server-side rendering. The command downloads the Weave.js repository, copies the skills into your project
 (`.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, and a link in `.claude/skills` for Claude Code) and writes a `skills-lock.json`.
 
@@ -89,9 +76,8 @@ can join. To collaborate in real time, see xref:main:build/stores/index.adoc#cho
 
 These are the files the agent creates. Create a folder and add them, then run `npm install` and `npm run dev`.
 
-The versions of `konva`, `yjs` and React are pinned on purpose: the Weave.js packages require exactly these.
-Do not create the project from a framework template and keep its defaults, because they may install a React version that
-Weave.js does not support.
+The versions of `konva`, `yjs` and React are pinned on purpose, because the Weave.js packages require them: see the xref:main:requirements.adoc#peer-dependencies[requirements].
+Do not create the project from a framework template and keep its defaults, because they may install a React version that Weave.js does not support.
 
 .package.json
 [source,json,subs="attributes+"]
@@ -126,4 +112,4 @@ selection, zoom, panning and resizing. See xref:main:build/actions/index.adoc#wh
 * Add more tools and nodes from the xref:main:build/index.adoc[Build] section.
 * Make it collaborative with a store from xref:main:build/stores/index.adoc#choosing-a-store[Choosing a store].
 * Learn how agents use the documentation in xref:main:use-with-ai.adoc[Use Weave.js with AI].
-* To add Weave.js to an existing application, see xref:main:manual-installation/index.adoc[Manual Installation].
+* To add Weave.js to an existing application, see xref:main:add-to-existing-app.adoc[Add Weave.js to an existing app].

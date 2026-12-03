@@ -1,6 +1,6 @@
 # Agent channel evals
 
-Measures how well the channels that give coding agents the Weave.js documentation work (published Markdown, the Weave.js MCP, the skills), and keeps the evidence for those decisions. Internal and **not published**: it lives outside `code/packages` on purpose, because the code release job checks every directory under `code/packages` against npm.
+Measures how well the channels that give coding agents the Weave.js documentation work (published Markdown, the Weave.js Docs MCP, the skills), and keeps the evidence for those decisions. Internal and **not published**: it lives outside `code/packages` on purpose, because the code release job checks every directory under `code/packages` against npm.
 
 ## Setup
 
@@ -33,7 +33,7 @@ Channel configurations (`lib/configs.mjs`), the same tasks under each:
 | `docs-search` | `docs-on-disk` plus a search command over the chunks (the throwaway stand-in for an MCP search tool) |
 | `docs-search-skills` | `docs-search` plus the workflow skills shipped with the SDK |
 | `skills` | `markdown-index` plus the skills of the root `skills/` folder installed in the project |
-| `mcp` | The built Weave.js MCP registered in the project, serving the local docs build; no skills |
+| `mcp` | The built Weave.js Docs MCP registered in the project, serving the local docs build; no skills |
 | `mcp-skills` | The MCP and the skills |
 
 The `mcp` configurations need the MCP built (`npm run build` in `code/packages/weave-mcp`). The local docs build is a `prerelease`, whose pages say `next`; the runner rewrites that to `--weave-version` (default `5.12.0`), a published release, so the agent can install what the pages tell it to.
@@ -83,4 +83,4 @@ A configuration regressed when its pass rate drops by more than the spread of th
 
 ## The MCP is a product decision
 
-The Weave.js MCP is built although this rule found no pass-rate gain from search over plain Markdown: it removes the need to read pages by URL and gives exact signatures from the installed types. Its measured effect (pass rate, tokens and cost with and without it) is recorded in the decision note under `decisions/`.
+The Weave.js Docs MCP is built although this rule found no pass-rate gain from search over plain Markdown: it removes the need to read pages by URL and gives exact signatures from the installed types. Its measured effect (pass rate, tokens and cost with and without it) is recorded in the decision note under `decisions/`.
