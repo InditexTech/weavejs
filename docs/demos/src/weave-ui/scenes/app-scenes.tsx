@@ -18,8 +18,7 @@ import './collab-scenes.css'
 import './app-scenes.css'
 
 // The showcase app the way a reader meets it: the Enter Room form, then the room page with its tool bar and
-// the people in the room. Three demos share it: the quickstart (the whole way in), the Enter Room page and
-// the Room page of the manual installation.
+// the people in the room. The quickstart demo uses the whole way in.
 
 export type AppVariant = 'quickstart' | 'enter' | 'room'
 

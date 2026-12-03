@@ -7,11 +7,7 @@
 * xref:main:requirements.adoc[Requirements]
 * xref:main:quickstart.adoc[Quickstart]
 * xref:main:weave-mcp.adoc[Weave.js MCP]
-* xref:main:manual-installation/index.adoc[Manual Installation]
-** xref:main:manual-installation/backend.adoc[Set up the backend]
-** xref:main:manual-installation/frontend/index.adoc[Frontend]
-*** xref:main:manual-installation/frontend/enter-room-page.adoc[Enter Room page]
-*** xref:main:manual-installation/frontend/room-page.adoc[Room page]
+* xref:main:add-to-existing-app.adoc[Add to an existing app]
 * Build
 * xref:main:build/index.adoc[Overview]
 * xref:main:build/nodes/index.adoc[Nodes]

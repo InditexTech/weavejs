@@ -15,11 +15,11 @@ It runs on your machine over stdio. It has no hosted service and no telemetry; t
 Pin the version to the Weave.js version you use (or the latest release), and add it at project level so it can read your lockfile and installed types.
 
 ```sh
-# Claude Code
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@<version>
-
 # OpenCode
 opencode mcp add weave -- npx -y @inditextech/weave-mcp@<version>
+
+# Claude Code
+claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@<version>
 
 # Codex (user-level; the guide shows the project-level config.toml)
 codex mcp add weave -- npx -y @inditextech/weave-mcp@<version>

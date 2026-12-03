@@ -8,6 +8,7 @@ ifndef::install-source[]
 :install-source: InditexTech/weavejs@{page-component-version}
 :weave-version: {page-component-version}
 endif::[]
+:weave-mcp-version: {weave-version}
 
 *Weave.js* is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent
 to set up a Weave.js canvas that runs on your machine, on the xref:main:build/stores/standalone-store.adoc[Standalone store]:
@@ -27,23 +28,11 @@ The Quickstart is tested with OpenCode; the other agents use the same MCP and sk
 === 1. Add the Weave.js MCP
 
 The xref:main:weave-mcp.adoc[Weave.js MCP] gives your agent the documentation and type signatures of the Weave.js version
-you use. Add it to your agent once, at project level, then restart the agent if it asks.
-For example, with Claude Code or OpenCode (Codex and GitHub Copilot CLI use a config file, shown on the MCP page):
+you use. Add it to your agent once, at project level, then restart the agent if it asks. Pick your agent:
 
-[source,bash,subs="attributes+"]
-----
-ifeval::["{page-component-version}" == "prerelease"]
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@next
-opencode mcp add weave -- npx -y @inditextech/weave-mcp@next
-endif::[]
-ifeval::["{page-component-version}" != "prerelease"]
-claude mcp add --scope project weave -- npx -y @inditextech/weave-mcp@{page-component-version}
-opencode mcp add weave -- npx -y @inditextech/weave-mcp@{page-component-version}
-endif::[]
-----
+include::partial$weave-mcp-setup.adoc[]
 
-Run the command for your agent only. The xref:main:weave-mcp.adoc[MCP page] has the setup for Codex, GitHub Copilot CLI and other agents, and a prompt
-that asks your AI to add it for you.
+The xref:main:weave-mcp.adoc[MCP page] has the setup for other agents and a prompt that asks your AI to add it for you.
 
 === 2. Install the skills
 
@@ -126,4 +115,4 @@ selection, zoom, panning and resizing. See xref:main:build/actions/index.adoc#wh
 * Add more tools and nodes from the xref:main:build/index.adoc[Build] section.
 * Make it collaborative with a store from xref:main:build/stores/index.adoc#choosing-a-store[Choosing a store].
 * Learn how agents use the documentation in xref:main:use-with-ai.adoc[Use Weave.js with AI].
-* To add Weave.js to an existing application, see xref:main:manual-installation/index.adoc[Manual Installation].
+* To add Weave.js to an existing application, see xref:main:add-to-existing-app.adoc[Add Weave.js to an existing app].
