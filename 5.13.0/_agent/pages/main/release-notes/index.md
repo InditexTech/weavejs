@@ -6,6 +6,14 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
+### [v5.13.0](5.13.0.md)
+
+*December 2, 2026* — An AI-assisted Quickstart, the Weave.js MCP and agent skills, and browser use of the Standalone store.
+
+### [v5.12.0](5.12.0.md)
+
+*December 1, 2026* — ioredis is no longer installed in every consumer of the WebSockets store.
+
 ### [v5.11.0](5.11.0.md)
 
 *November 30, 2026* — Drawing pens and Shift line lock for the brush, and a stroke eraser that cuts strokes into pieces.
