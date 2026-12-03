@@ -11,7 +11,6 @@
 * xref:main:use-with-ai.adoc[Use Weave.js with AI]
 * xref:main:weave-docs-mcp.adoc[Weave.js Docs MCP]
 * xref:main:skills.adoc[Skills]
-* xref:main:agent-readable-docs.adoc[Agent-readable docs]
 * Build
 * xref:main:build/index.adoc[Overview]
 * xref:main:build/nodes/index.adoc[Nodes]

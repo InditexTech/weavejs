@@ -17,10 +17,8 @@ For real-time collaboration, see <<collaboration,Make it collaborative>>.
 
 == Before you start
 
-* Your application uses React. Weave.js works inside any UI framework, but its React wrapper needs React `18.2.0` or later, and earlier than `19`.
-  Some framework templates install React 19 by default, so check the version your application has.
-  See the xref:main:requirements.adoc[requirements].
-* Node.js `18.18.0` or later.
+* Your application uses React, and meets the xref:main:requirements.adoc[requirements]: Node.js, React earlier than `19`, and exact `konva` and `yjs` versions.
+  Check the React version your application has, because some framework templates install React 19 by default.
 
 == Step by step
 
@@ -37,8 +35,7 @@ npm install \
   konva@10.0.2 yjs@13.6.27
 ----
 
-`konva` and `yjs` are pinned on purpose: the Weave.js packages require exactly these versions.
-The xref:main:quickstart.adoc#by-hand[Quickstart] lists the full `package.json`, which CI checks against the packages on every change.
+`konva` and `yjs` are installed with the exact versions the xref:main:requirements.adoc#peer-dependencies[requirements] list.
 
 === 2. Register what the canvas needs
 
@@ -169,7 +166,7 @@ const nextConfig = {
 export default nextConfig
 ----
 
-Next.js 15 installs React 19, which Weave.js does not support yet, so pin React to a supported version as described in <<before-you-start,Before you start>>.
+Next.js 15 installs React 19, which Weave.js does not support yet, so pin React to a supported version as described in the xref:main:requirements.adoc#peer-dependencies[requirements].
 
 [#collaboration]
 == Make it collaborative

@@ -78,9 +78,8 @@ can join. To collaborate in real time, see xref:main:build/stores/index.adoc#cho
 
 These are the files the agent creates. Create a folder and add them, then run `npm install` and `npm run dev`.
 
-The versions of `konva`, `yjs` and React are pinned on purpose: the Weave.js packages require exactly these.
-Do not create the project from a framework template and keep its defaults, because they may install a React version that
-Weave.js does not support.
+The versions of `konva`, `yjs` and React are pinned on purpose, because the Weave.js packages require them: see the xref:main:requirements.adoc#peer-dependencies[requirements].
+Do not create the project from a framework template and keep its defaults, because they may install a React version that Weave.js does not support.
 
 .package.json
 [source,json,subs="attributes+"]

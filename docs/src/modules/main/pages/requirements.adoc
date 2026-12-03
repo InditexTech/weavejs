@@ -15,13 +15,24 @@ or Vue. As Weave.js is UI agnostic.
 
 == Peer dependencies
 
-* https://reactjs.org/docs/create-a-new-react-app.html[React] `18.2.0` or less than `19.x`.
+* https://reactjs.org/docs/create-a-new-react-app.html[React] and `react-dom`, `18.2.0` or later and earlier than `19`.
+  With TypeScript, `@types/react` `18.3.1` or later and earlier than `19`, and the same range for `@types/react-dom`.
+* https://konvajs.org/[Konva] `10.0.2`, exactly.
+* https://github.com/yjs/yjs[Yjs] `13.6.27`, exactly.
 
 .Why React is a requirement?
 [WARNING]
 ====
 Weave.js uses a custom React Reconciler internally, so React must be installed as a peer dependency.
 Only specific React versions within the supported range are compatible.
+Some framework templates install React 19 by default: check the version your project has, and pin it to the supported range.
+====
+
+.Pinned on purpose
+[NOTE]
+====
+The Weave.js packages require exactly these `konva` and `yjs` versions, so install them with an exact version and keep them when you upgrade Weave.js.
+The xref:main:quickstart.adoc#by-hand[Quickstart] lists a `package.json` with every pin, which CI checks against the packages on every change.
 ====
 
 Although not required, some basic knowledge of https://konvajs.org/docs/overview.html[Konva.js]
