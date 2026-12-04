@@ -44,6 +44,11 @@ Weave.js is supported by a frontend-backend architecture, so in order to start b
 
 Let’s see what we need on both ends to start using Weave.js
 
+> **Tip**
+> Looking for working examples? The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend)
+> and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are complete,
+> CI-built applications you can read, run or point your coding agent at.
+
 ### Backend-side
 
 On the backend-side you’ll use a [Store](stores/index.md), that will help setup almost everything you need on this side of your application. Weave.js Stores will handle and provide the basic tasks performed backend-side for you:

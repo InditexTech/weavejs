@@ -33,6 +33,11 @@ An store that uses Azure Web PubSub as its transport layer.
 
 A store with no network. A local single-user canvas in the browser, or a room rendered server-side to export an image.
 
+> **Tip**
+> The [weavejs-backend](https://github.com/InditexTech/weavejs-backend) and
+> [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) showcase repositories are complete examples
+> that use the WebSockets store.
+
 ## Choosing a store
 
 Which store should you choose for your app? It depends on whether several users must collaborate and who hosts the backend.

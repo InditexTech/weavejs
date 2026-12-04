@@ -32,6 +32,8 @@ Check the [WebSocket store](../../../store-websockets/index.md) package API refe
 - [Server-side](../../../store-websockets/index.md#backend-side-usage) or
 - [Frontend-side](../../../store-websockets/index.md#frontend-side-usage)
 
+For a complete working example, see the [weavejs-backend](https://github.com/InditexTech/weavejs-backend) (server) and [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) (client) showcase repositories.
+
 ## Client events
 
 When the store client tries to connect, we provide an event were we return the connection status, the event is named `onStoreConnectionStatusChange`, and it returns the actual connection status, being this status:

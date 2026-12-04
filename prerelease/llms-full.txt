@@ -44,6 +44,10 @@ Transport
 
 How a room’s state reaches every participant, and which transport to pick.
 
+## Examples
+
+See Weave.js in a complete application. The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are working, CI-built examples you can read, run or point your coding agent at.
+
 ## Build collaborative whiteboard applications
 
 - [UI-agnostic](#feature-tabs-panel-1)
@@ -981,6 +985,7 @@ The registration is the minimal set for these tools: the stage, layer and group 
 - Make it collaborative with a store from [Choosing a store](../build/stores/#choosing-a-store).
 - Learn how agents use the documentation in [Use Weave.js with AI](../use-with-ai/).
 - To add Weave.js to an existing application, see [Add Weave.js to an existing app](../add-to-existing-app/).
+- Browse complete working examples in the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories. You can also point your coding agent at them.
 
 ---
 
@@ -2156,6 +2161,11 @@ Weave.js is supported by a frontend-backend architecture, so in order to start b
 
 Let’s see what we need on both ends to start using Weave.js
 
+> **Tip**
+> Looking for working examples? The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend)
+> and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are complete,
+> CI-built applications you can read, run or point your coding agent at.
+
 ### Backend-side
 
 On the backend-side you’ll use a [Store](stores/), that will help setup almost everything you need on this side of your application. Weave.js Stores will handle and provide the basic tasks performed backend-side for you:
@@ -2378,7 +2388,7 @@ WeaveStoreStandalone --> Weave instance --> exportNodesServerSide()
 4. Create the instance. Create a `WeaveStoreStandalone` with the room data, a `WeaveKonvaBaseRenderer`, and a [Weave](../../../sdk/api-reference/weave/) instance. Register every node type the room contains. A node type without a registered handler is skipped with a console warning. A server-side instance needs no actions and no plugins. ```ts const store = new WeaveStoreStandalone( { roomData }, (1) { getUser: () => ({ id: 'server', name: 'Server', email: 'server@example.com' }), } ); const weave = new Weave( { store, renderer: new WeaveKonvaBaseRenderer(), nodes: [ new WeaveStageNode(), new WeaveLayerNode(), new WeaveGroupNode(), new WeaveRectangleNode(), new WeaveTextNode(), new WeaveImageNode({ config: { urlTransformer: toInternalUrl }, (2) }), new WeaveVideoNode({ config: { urlTransformer: toInternalUrl }, }), ], actions: [], plugins: [], fonts: [], }, { container: undefined, width: 800, height: 600 } (3) ); ``` | **1** | The base64 string the room is stored as. If omitted, the store loads the default initial state. | | --- | --- | | **2** | The server resolves URLs on its own, so a URL that is relative to the browser origin does not work. Use `urlTransformer` to rewrite image and video URLs to an address the backend can reach. | | **3** | No container on the server, so you set the stage size. |
 5. Wait until the room is ready. `start()` begins loading the room, but images and video placeholders keep loading after the room is in the state. Resolve when the `onRoomLoaded` event has fired and `asyncElementsLoaded()` returns `true`. Register the listeners before you call `start()`. ```ts const ready = new Promise<void>((resolve) => { let roomLoaded = false; const check = () => { if (roomLoaded && weave.asyncElementsLoaded()) { resolve(); } }; weave.addEventListener('onRoomLoaded', (status: boolean) => { if (status) { roomLoaded = true; } check(); }); weave.addEventListener('onAsyncElementChange', check); }); await weave.start(); await ready; ```
 6. Export the room. Call [`exportNodesServerSide`](../../../sdk/api-reference/weave/#exportnodesserverside) with the IDs of the nodes to export. An empty list exports everything in the main layer. You get back the final image size and a list of image tiles, which the SDK renders in segments to avoid running out of memory in the canvas library. Composite them with sharp. ```ts import sharp from 'sharp'; const { composites, width, height } = await weave.exportNodesServerSide( [], (1) (nodes) => nodes, (2) { format: 'image/png', padding: 20, pixelRatio: 1, backgroundColor: '#FFFFFF' } ); await weave.destroy(); (3) const image = await sharp({ create: { width, height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } }, }) .composite(composites) .png() .toBuffer(); ``` | **1** | The IDs of the nodes to export. | | --- | --- | | **2** | Select which nodes define the bounds of the image. Return the nodes unchanged to use the exported nodes themselves. | | **3** | Always destroy the instance when you finish, see [Instance lifecycle](#lifecycle). To export a region of the stage instead of a list of nodes, use [`exportAreaServerSide`](../../../sdk/api-reference/weave/#exportareaserverside). |
-7. Run the render in a worker thread. Rendering and compositing are CPU-bound. Run them in a [worker thread](https://nodejs.org/api/worker_threads.html) so they do not block the main thread, and limit the number of concurrent workers. The backend generated by `create-weave-backend-app` includes an example of this: a worker that renders the room and exports the image.
+7. Run the render in a worker thread. Rendering and compositing are CPU-bound. Run them in a [worker thread](https://nodejs.org/api/worker_threads.html) so they do not block the main thread, and limit the number of concurrent workers. The [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase includes an example of this: a worker that renders the room and exports the image (see its [`workers`](https://github.com/InditexTech/weavejs-backend/tree/main/code/src/workers) folder).
 
 ## Verify
 
@@ -13772,6 +13782,11 @@ An store that uses Azure Web PubSub as its transport layer.
 
 A store with no network. A local single-user canvas in the browser, or a room rendered server-side to export an image.
 
+> **Tip**
+> The [weavejs-backend](https://github.com/InditexTech/weavejs-backend) and
+> [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) showcase repositories are complete examples
+> that use the WebSockets store.
+
 ## Choosing a store
 
 Which store should you choose for your app? It depends on whether several users must collaborate and who hosts the backend.
@@ -13932,6 +13947,8 @@ Check the [WebSocket store](../../../../store-websockets/) package API reference
 
 - [Server-side](../../../../store-websockets/#backend-side-usage) or
 - [Frontend-side](../../../../store-websockets/#frontend-side-usage)
+
+For a complete working example, see the [weavejs-backend](https://github.com/InditexTech/weavejs-backend) (server) and [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) (client) showcase repositories.
 
 ## Client events
 

@@ -288,3 +288,4 @@ The registration is the minimal set for these tools: the stage, layer and group 
 - Make it collaborative with a store from [Choosing a store](build/stores/index.md#choosing-a-store).
 - Learn how agents use the documentation in [Use Weave.js with AI](use-with-ai.md).
 - To add Weave.js to an existing application, see [Add Weave.js to an existing app](add-to-existing-app.md).
+- Browse complete working examples in the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories. You can also point your coding agent at them.
