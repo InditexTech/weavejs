@@ -6,7 +6,6 @@ import type { DemoModule } from './types'
 
 // One lazy chunk per demo. Keys are the `data-demo` values used in pages.
 export const demos: Record<string, () => Promise<DemoModule>> = {
-  'quickstart-app': () => import('./demos/quickstart-app/quickstart-app'),
   'stores-index': () => import('./demos/stores-index/stores-index'),
   'standalone-store': () => import('./demos/standalone-store/standalone-store'),
   'azure-web-pubsub-store': () => import('./demos/azure-web-pubsub-store/azure-web-pubsub-store'),
