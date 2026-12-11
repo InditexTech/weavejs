@@ -21,7 +21,13 @@
 - [x] 4.1 Document `getUserImage` and `crossOrigin` on `docs/src/modules/sdk/pages/api-reference/nodes/comment.adoc` (model and config listings, fallback behaviour, cross-origin note) and describe the avatar in `docs/src/modules/main/pages/build/nodes/comment.adoc`. Verify `docouture build` (from the repo root) completes without errors.
 - [x] 4.2 Add the ledger rows to `AGENTS.md` for both pages (derived from `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts`, status `unreleased`) and `:page-since:` only if the release version is known. Verify the rows exist and `docouture doctor` passes.
 
-## 5. Integration check
+## 5. Backend findings (weavejs-backend#217)
 
-- [ ] 5.1 In a host app (or the weavejs-frontend showcase), provide `getUserImage` for a few comments, including one that returns `undefined` and one with a broken URL, and verify on the canvas that photos show cover-fitted in the circle, initials show for the other two, and the pin looks the same at several zoom levels and when expanded.
-- [ ] 5.2 Prepare the PR with `Closes #1329` in the description and leave `code/CHANGELOG.md` untouched; verify the PR is linked to the issue.
+- [x] 5.1 Size the avatar from `naturalWidth`/`naturalHeight` with a fallback to `width`/`height`, and treat a missing or non-positive size as a failed load. Verify with tests for an image that only exposes `width`/`height` (correct cover fit) and an image with no usable size (initials kept, no NaN pattern).
+- [x] 5.2 Add `avatarLoadTimeoutMs` (default 10000) to the config and track each avatar load as an async element: register on start, settle exactly once on apply, failure, no usable size, URL change or removal, pin destroy, `onDestroyInstance` and timeout. Verify with tests for each settle path, the default and configured timeout, the late image after the timeout, and no tracking without a URL or with an unchanged URL.
+- [x] 5.3 Document `avatarLoadTimeoutMs` and the async-element behavior on the comment pages. Verify `docouture build` has no errors.
+
+## 6. Integration check
+
+- [ ] 6.1 In a host app (or the weavejs-frontend showcase), provide `getUserImage` for a few comments, including one that returns `undefined` and one with a broken URL, and verify on the canvas that photos show cover-fitted in the circle, initials show for the other two, and the pin looks the same at several zoom levels and when expanded.
+- [ ] 6.2 Prepare the PR with `Closes #1329` in the description and leave `code/CHANGELOG.md` untouched; verify the PR is linked to the issue.

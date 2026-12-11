@@ -109,6 +109,7 @@ export type WeaveCommentNodeConfig<T> = {
   style: WeaveCommentNodeStyle;
   model: WeaveCommentNodeModel<T>;
   crossOrigin: ImageCrossOrigin;
+  avatarLoadTimeoutMs: number;
   formatDate: (date: string) => string;
   createComment: (
     ele: HTMLDivElement,
@@ -135,7 +136,12 @@ export type WeaveCommentNodeParams<T> = {
     WeaveCommentNodeConfig<T>,
     'model' | 'formatDate' | 'createComment' | 'viewComment'
   > &
-    DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' | 'crossOrigin'>>;
+    DeepPartial<
+      Pick<
+        WeaveCommentNodeConfig<T>,
+        'style' | 'crossOrigin' | 'avatarLoadTimeoutMs'
+      >
+    >;
 };
 
 export type WeaveCommentNodeOnFinishCreateEvent = {

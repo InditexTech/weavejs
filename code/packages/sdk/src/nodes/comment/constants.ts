@@ -87,5 +87,6 @@ export const WEAVE_COMMENT_NODE_DEFAULTS = {
     },
   },
   crossOrigin: 'anonymous',
+  avatarLoadTimeoutMs: 10000,
   formatDate: (date: string) => date,
 };

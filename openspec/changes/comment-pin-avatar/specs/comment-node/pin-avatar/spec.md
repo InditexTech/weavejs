@@ -98,6 +98,37 @@ Author images SHALL be requested with a cross-origin mode that does not taint th
 - **WHEN** the comment node is configured with a cross-origin setting
 - **THEN** author images are requested with that setting
 
+### Requirement: Avatar loading is observable as an async element
+While a pin's author image is loading, the system SHALL report it through the Weave async elements mechanism, so a consumer that waits for async elements can wait for the avatar. The wait SHALL end when the image is applied, fails, is no longer needed, or a timeout expires. The timeout SHALL default to 10 seconds and SHALL be configurable on the comment node.
+
+#### Scenario: Load in flight is reported
+- **WHEN** a pin starts loading its author image
+- **THEN** an async element for that pin's avatar is registered as loading, and it is reported as loaded once the image is applied
+
+#### Scenario: Failed load does not block
+- **WHEN** the author image fails to load, or has no usable size
+- **THEN** the async element is reported as loaded and the pin shows the initials
+
+#### Scenario: Hanging load does not block
+- **WHEN** the author image has not finished loading when the timeout expires
+- **THEN** the async element is reported as loaded, the pin shows the initials, and the room is not blocked
+
+#### Scenario: Configured timeout
+- **WHEN** the comment node is configured with a load timeout
+- **THEN** that value is used instead of the default
+
+#### Scenario: Late image is still shown
+- **WHEN** the image finishes loading after the timeout expired and the pin still needs it
+- **THEN** the pin shows the image, and the async element is not reported a second time
+
+#### Scenario: Load no longer needed
+- **WHEN** the pin is removed, its image URL changes or is removed, or the node handler is destroyed while an image is loading
+- **THEN** the pending async element is reported as loaded immediately and exactly once
+
+#### Scenario: Nothing to wait for
+- **WHEN** a pin has no image URL, or its image URL is unchanged on update
+- **THEN** no async element is registered
+
 ### Requirement: Pin background, shape and interactions are unchanged
 Showing an avatar SHALL NOT change the pin's shape, size, background colour, hit area, drag behavior, expand/contract behavior or events.
 

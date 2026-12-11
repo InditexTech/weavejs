@@ -48,7 +48,13 @@ This handles URL change, URL removal, destroyed pins and out-of-order loads with
 
 **7. API shape.** `getUserImage?: (comment: T) => string | undefined` on `WeaveCommentNodeModel`. Sync, URL-only. Alternatives (returning an `HTMLImageElement`, or a promise) were not chosen: the issue asks for a URL, and a promise adds lifecycle questions for little gain.
 
+**8. Track the load with the async elements manager, settled exactly once.** `applyAvatar` calls `loadAsyncElement(<pinId>-avatar, 'comment')` when a request starts and `resolveAsyncElement` through a per-pin `settle` function that is idempotent. `settle` runs when the image is applied, fails, has no usable size, the URL changes or is removed, the pin is destroyed, `onDestroyInstance` runs, or the timeout fires. The timeout is `avatarLoadTimeoutMs` (default 10000), so a hanging URL never blocks `asyncElementsLoaded()`. A pending `settle` per pin lives in a map; an image that arrives after the timeout is still painted if the pin still wants it, because painting and settling are independent. Alternative: track only on the server (rejected: same behavior on both keeps the loading counters honest and avoids an `isServerSide()` branch).
+
 ## Risks / Trade-offs
+
+- **`onAsyncElementsLoaded` is emitted once**, and `checkForAsyncElements` decides it from the room state, which does not contain comment pins. The avatar load is therefore guaranteed to be visible to `asyncElementsLoaded()` (polling) but the one-time event can already have fired if comments are set after the room became ready. Hosts that must wait should poll, or set comments first.
+- **Settled entries stay in the manager's map** (it has no delete), one per pin avatar. Harmless for avatar counts, but `getAmountAsyncElements()` includes them.
+
 
 - **Pattern maths differs from the assumption** → covered by a test on the resulting pattern attributes, plus a quick visual check in the frontend.
 - **Unbounded cache** → entries are one image per distinct author URL, released with the handler; acceptable for avatars. Add eviction only if it ever matters.

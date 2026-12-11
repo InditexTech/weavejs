@@ -134,6 +134,7 @@ type WeaveCommentNodeConfig<T> = {
   style: WeaveCommentNodeStyle;
   model: WeaveCommentNodeModel<T>;
   crossOrigin: ImageCrossOrigin;
+  avatarLoadTimeoutMs: number;
   formatDate: (date: string) => string;
   createComment: (
     ele: HTMLDivElement,
@@ -160,7 +161,7 @@ type WeaveCommentNodeParams<T> = {
     WeaveCommentNodeConfig<T>,
     "model" | "formatDate" | "createComment" | "viewComment"
   > &
-    DeepPartial<Pick<WeaveCommentNodeConfig<T>, "style" | "crossOrigin">>;
+    DeepPartial<Pick<WeaveCommentNodeConfig<T>, "style" | "crossOrigin" | "avatarLoadTimeoutMs">>;
 };
 
 type WeaveCommentNodeOnFinishCreateEvent = {
@@ -195,10 +196,10 @@ For `WeaveCommentNodeParams<T>`:
 |===
 | Property | Type | Required | Description
 
-| mono:[config] | mono:[Pick<WeaveCommentNodeConfig<T>, 'model' \| 'formatDate' \| 'createComment' \| 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' \| 'crossOrigin'>>] | label:green[Required] | Config parameters for the node.
+| mono:[config] | mono:[Pick<WeaveCommentNodeConfig<T>, 'model' \| 'formatDate' \| 'createComment' \| 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' \| 'crossOrigin' \| 'avatarLoadTimeoutMs'>>] | label:green[Required] | Config parameters for the node.
 |===
 
-For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' | 'crossOrigin'>>`:
+For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' | 'crossOrigin' | 'avatarLoadTimeoutMs'>>`:
 
 [cols="5*"]
 |===
@@ -207,6 +208,7 @@ For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 
 | mono:[style] | mono:[WeaveCommentNodeStyle] |  | mono:[check default values] | Defines the node canvas UI style.
 | mono:[model] | mono:[WeaveCommentNodeModel<T>] | label:green[Required] |  | Setup the Entity model 
 | mono:[crossOrigin] | mono:[ImageCrossOrigin] |  | mono:["anonymous"] | The cross-origin mode used to load the author images returned by mono:[model.getUserImage].
+| mono:[avatarLoadTimeoutMs] | mono:[number] |  | mono:[10000] | How long, in milliseconds, an author image can take to load before the node stops waiting for it. After that the pin keeps the initials, and the load no longer holds back mono:[asyncElementsLoaded()]. An image that arrives later is still shown.
 | mono:[formatDate] | mono:[(date: string) => string] | label:green[Required] |  | A function that formats the date when used on the canvas UI.
 | mono:[createComment] | mono:[(ele: HTMLDivElement, node: WeaveElementInstance, finish: (node: WeaveElementInstance, content: string, action: WeaveCommentNodeCreateAction) => void) => Promise<void>] | label:green[Required] |  | A callback that is called when the create comment overlay UI is needed to be render.
 | mono:[viewComment] | mono:[(ele: HTMLDivElement, node: WeaveElementInstance, finish: (node: WeaveElementInstance, content: string, action: WeaveCommentNodeViewAction) => void) => Promise<void>] | label:green[Required] |  | A callback that is called when the view / manage comment overlay UI is needed to be render.
@@ -301,6 +303,7 @@ const WEAVE_COMMENT_NODE_DEFAULTS = {
     },
   },
   crossOrigin: "anonymous",
+  avatarLoadTimeoutMs: 10000,
   formatDate: (date: string) => date,
 };
 ----
@@ -315,6 +318,9 @@ fill the circle (the shorter side of the image fits the circle, the rest is crop
 * If mono:[getUserImage] is not provided, or returns mono:[undefined], the pin is unchanged.
 * The image is read again every time the pin is updated, so returning a different URL changes the image.
 * An image URL is loaded once and shared by every pin that uses it. A URL that failed to load is not requested again.
+* An image with no usable width and height counts as a failed load. Server-side canvases such as skia-canvas only report mono:[width] and mono:[height], and those are used for the fit.
+* While an image loads, the pin registers it as an async element named mono:[<pin id>-avatar], so mono:[asyncElementsLoaded()] is false until the image is applied, fails, is no longer needed or mono:[avatarLoadTimeoutMs] expires. A hanging URL never blocks it.
+* mono:[onAsyncElementsLoaded] is emitted only once, and it ignores the pins, which are not part of the room state. If a headless consumer sets the comments after the room is ready, poll mono:[asyncElementsLoaded()] before exporting.
 * The image is requested with the mono:[crossOrigin] mode, so the canvas is not tainted. The image server must send CORS headers, otherwise the load fails and the initials are shown.
 
 [source,ts]

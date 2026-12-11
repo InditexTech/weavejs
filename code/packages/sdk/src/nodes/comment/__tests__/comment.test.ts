@@ -4,7 +4,15 @@
 
 // @vitest-environment jsdom
 
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import {
+  describe,
+  it,
+  expect,
+  beforeAll,
+  beforeEach,
+  afterEach,
+  vi,
+} from 'vitest';
 import Konva from 'konva';
 import { WeaveCommentNode } from '../comment';
 import {
@@ -94,6 +102,8 @@ function createMockInstance() {
     removeEventListener: vi.fn(),
     emitEvent: vi.fn(),
     getActiveAction: vi.fn().mockReturnValue(undefined),
+    loadAsyncElement: vi.fn(),
+    resolveAsyncElement: vi.fn(),
     setMutexLock: vi.fn(),
     releaseMutexLock: vi.fn(),
     getRealSelectedNode: vi.fn().mockReturnValue(undefined),
@@ -1731,6 +1741,146 @@ describe('WeaveCommentNode', () => {
       expect(circle.fillPatternScale()).not.toEqual({ x: NaN, y: NaN });
       expect(circle.fillPriority()).toBe('color');
       expect(initialsOf(group).opacity()).toBe(1);
+    });
+
+    describe('async element tracking', () => {
+      const ASYNC_ID = 'test-comment-avatar';
+
+      afterEach(() => {
+        vi.useRealTimers();
+      });
+
+      it('15.22 registers the load and resolves it once the image is applied', async () => {
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        node.onRender(defaultProps());
+
+        expect(mock.loadAsyncElement).toHaveBeenCalledWith(
+          ASYNC_ID,
+          WEAVE_COMMENT_NODE_TYPE
+        );
+        expect(mock.resolveAsyncElement).not.toHaveBeenCalled();
+
+        await loadImage(created[0], 64, 64);
+
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledWith(
+          ASYNC_ID,
+          WEAVE_COMMENT_NODE_TYPE
+        );
+      });
+
+      it('15.23 resolves when the image fails to load', async () => {
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        node.onRender(defaultProps());
+
+        await failImage(created[0]);
+
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+      });
+
+      it('15.24 stops waiting after the default timeout and keeps the initials', async () => {
+        vi.useFakeTimers();
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        const group = node.onRender(defaultProps()) as Konva.Group;
+
+        await vi.advanceTimersByTimeAsync(9999);
+        expect(mock.resolveAsyncElement).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(1);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+        expect(circleOf(group).fillPatternImage()).toBeUndefined();
+        expect(initialsOf(group).opacity()).toBe(1);
+      });
+
+      it('15.25 the timeout is configurable', async () => {
+        vi.useFakeTimers();
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png', {
+          avatarLoadTimeoutMs: 500,
+        });
+        node.onRender(defaultProps());
+
+        await vi.advanceTimersByTimeAsync(499);
+        expect(mock.resolveAsyncElement).not.toHaveBeenCalled();
+
+        await vi.advanceTimersByTimeAsync(1);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+      });
+
+      it('15.26 an image that arrives after the timeout is still applied and resolves only once', async () => {
+        vi.useFakeTimers();
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        const group = node.onRender(defaultProps()) as Konva.Group;
+
+        await vi.advanceTimersByTimeAsync(10000);
+        await loadImage(created[0], 64, 64);
+
+        expect(circleOf(group).fillPatternImage()).toBe(created[0]);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+      });
+
+      it('15.27 a changed URL resolves the previous load and registers a new one', async () => {
+        let url = 'https://img/a.png';
+        const { node, mock } = makeAvatarNode(() => url);
+        const group = node.onRender(defaultProps()) as Konva.Group;
+
+        url = 'https://img/b.png';
+        node.onUpdate(group, {});
+
+        expect(mock.loadAsyncElement).toHaveBeenCalledTimes(2);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+
+        await loadImage(created[1], 64, 64);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(2);
+
+        await loadImage(created[0], 64, 64);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(2);
+      });
+
+      it('15.28 removing the URL resolves a load in flight', () => {
+        let url: string | undefined = 'https://img/a.png';
+        const { node, mock } = makeAvatarNode(() => url);
+        const group = node.onRender(defaultProps()) as Konva.Group;
+
+        url = undefined;
+        node.onUpdate(group, {});
+
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+      });
+
+      it('15.29 destroying the pin resolves a load in flight', () => {
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        const group = node.onRender(defaultProps()) as Konva.Group;
+
+        node.onDestroy(group as WeaveElementInstance);
+
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+      });
+
+      it('15.30 onDestroyInstance resolves every load in flight', () => {
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        node.onRender(defaultProps({ id: 'test-comment' }));
+        node.onRender(defaultProps({ id: 'test-comment-2' }));
+        expect(mock.loadAsyncElement).toHaveBeenCalledTimes(2);
+
+        node.onDestroyInstance();
+
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(2);
+      });
+
+      it('15.31 nothing is tracked without an image URL, or when the URL is unchanged', async () => {
+        const { node: plain, mock: plainMock } = makeNode();
+        plain.onRender(defaultProps());
+        expect(plainMock.loadAsyncElement).not.toHaveBeenCalled();
+
+        const { node, mock } = makeAvatarNode(() => 'https://img/a.png');
+        const group = node.onRender(defaultProps()) as Konva.Group;
+        await loadImage(created[0], 64, 64);
+
+        node.onUpdate(group, {});
+
+        expect(mock.loadAsyncElement).toHaveBeenCalledTimes(1);
+        expect(mock.resolveAsyncElement).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('15.19 onDestroyInstance releases the image cache', () => {

@@ -39,6 +39,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
   protected commentDomVisible!: boolean;
   protected showResolved!: boolean;
   private avatarImages!: Map<string, Promise<HTMLImageElement | null>>;
+  private avatarPending!: Map<string, () => void>;
 
   constructor(params: WeaveCommentNodeParams<T>) {
     super();
@@ -54,6 +55,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
     this.commentDomAction = null;
     this.showResolved = false;
     this.avatarImages = new Map();
+    this.avatarPending = new Map();
   }
 
   onRender(props: WeaveElementAttributes) {
@@ -483,6 +485,8 @@ export class WeaveCommentNode<T> extends WeaveNode {
     ) as Konva.Circle | undefined;
     const initials = commentNode.findOne(`#${commentNode.id()}-big-name`);
 
+    this.avatarPending.get(commentNode.id())?.();
+
     if (circle?.getAttr('avatarUrl') === undefined) {
       return;
     }
@@ -521,39 +525,75 @@ export class WeaveCommentNode<T> extends WeaveNode {
     this.clearAvatar(commentNode);
     circle.setAttr('avatarUrl', url);
 
+    const settle = this.trackAvatarLoad(commentNode.id());
+
     void this.loadAvatarImage(url).then((image) => {
-      if (
-        !image ||
-        !circle.getParent() ||
-        circle.getAttr('avatarUrl') !== url
-      ) {
-        return;
+      try {
+        if (
+          image &&
+          circle.getParent() &&
+          circle.getAttr('avatarUrl') === url
+        ) {
+          this.paintAvatar(circle, initials, image);
+        }
+      } finally {
+        settle();
       }
-
-      // Server-side canvases (skia-canvas) only expose width and height
-      const width = image.naturalWidth ?? image.width;
-      const height = image.naturalHeight ?? image.height;
-
-      if (!(width > 0) || !(height > 0)) {
-        return;
-      }
-
-      const diameter = circle.radius() * 2;
-      const scale = diameter / Math.min(width, height);
-
-      circle.setAttrs({
-        fillPatternImage: image,
-        fillPriority: 'pattern',
-        fillPatternRepeat: 'no-repeat',
-        fillPatternScale: { x: scale, y: scale },
-        fillPatternOffset: { x: width / 2, y: height / 2 },
-        fillPatternX: 0,
-        fillPatternY: 0,
-      });
-      initials?.setAttrs({ opacity: 0 });
-
-      circle.getLayer()?.batchDraw();
     });
+  }
+
+  private paintAvatar(
+    circle: Konva.Circle,
+    initials: Konva.Node | undefined,
+    image: HTMLImageElement
+  ) {
+    // Server-side canvases (skia-canvas) only expose width and height
+    const width = image.naturalWidth ?? image.width;
+    const height = image.naturalHeight ?? image.height;
+
+    if (!(width > 0) || !(height > 0)) {
+      return;
+    }
+
+    const diameter = circle.radius() * 2;
+    const scale = diameter / Math.min(width, height);
+
+    circle.setAttrs({
+      fillPatternImage: image,
+      fillPriority: 'pattern',
+      fillPatternRepeat: 'no-repeat',
+      fillPatternScale: { x: scale, y: scale },
+      fillPatternOffset: { x: width / 2, y: height / 2 },
+      fillPatternX: 0,
+      fillPatternY: 0,
+    });
+    initials?.setAttrs({ opacity: 0 });
+
+    circle.getLayer()?.batchDraw();
+  }
+
+  private trackAvatarLoad(commentId: string): () => void {
+    const asyncId = `${commentId}-avatar`;
+    let settled = false;
+
+    const timer = setTimeout(() => settle(), this.config.avatarLoadTimeoutMs);
+
+    const settle = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timer);
+      if (this.avatarPending.get(commentId) === settle) {
+        this.avatarPending.delete(commentId);
+      }
+      this.instance.resolveAsyncElement(asyncId, WEAVE_COMMENT_NODE_TYPE);
+    };
+
+    this.instance.loadAsyncElement(asyncId, WEAVE_COMMENT_NODE_TYPE);
+    this.avatarPending.set(commentId, settle);
+
+    return settle;
   }
 
   onUpdate(
@@ -732,10 +772,15 @@ export class WeaveCommentNode<T> extends WeaveNode {
 
   onDestroyInstance(): void {
     super.onDestroyInstance();
+    for (const settle of [...this.avatarPending.values()]) {
+      settle();
+    }
+    this.avatarPending.clear();
     this.avatarImages.clear();
   }
 
   onDestroy(nodeInstance: WeaveElementInstance) {
+    this.avatarPending.get(nodeInstance.id())?.();
     super.onDestroy(nodeInstance);
   }
 
