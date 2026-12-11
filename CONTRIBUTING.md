@@ -124,6 +124,36 @@ To make a change and test it:
 
 As you can see to test you can repeat steps 1-3 as many times as you want.
 
+### Testing a build in another repository (Verdaccio)
+
+`npm link` is not always enough, for example to test the packages installed the way a consumer installs them. For that, publish the packages to a [Verdaccio](https://verdaccio.org/) registry that runs on your machine. You need Docker, and all commands are launched from the `/code` folder.
+
+- `npm run local:up`: starts the registry from `code/docker-compose.yml` at `http://localhost:4873/`.
+- `npm run publish:local`: builds and publishes every package to the local registry, then prints the version and the commands to use it. Add `-- --skip-build` to reuse the current build. It starts the registry for you if it is down.
+- `npm run local:clean`: removes the snapshot versions published this way from the local registry.
+- `npm run local:down`: stops the registry (published versions are kept).
+
+`publish:local` can only ever talk to `http://localhost:4873/`. It ignores your `~/.npmrc`, the global npm config and `code/.npmrc`, so your npm tokens are never used. It refuses to run if a `package.json` of a package or `package-lock.json` has uncommitted changes, publishes every package as `<version>.<epoch>` (for example `5.14.0-SNAPSHOT.1765432100`) with the dist-tag `snapshot`, and leaves your manifests and the lockfile exactly as they were, also when it fails.
+
+> [!WARNING]
+> To test a local build, never run `npm run publish:snapshot` or `npm publish` directly. They use your npm configuration and can publish to the public npm registry. `publish:snapshot` is meant for the CI.
+
+To use a published build in the backend or frontend, install the exact version that `publish:local` printed, passing the scope registry on the command line instead of editing any `.npmrc`:
+
+```
+npm install @inditextech/weave-sdk@<printed version> @inditextech/weave-types@<printed version> ... \
+  --@inditextech:registry=http://localhost:4873/
+```
+
+The packages depend on each other at an exact version, so install every `@inditextech/weave-*` package that project uses at the same version. A range such as `^5.14.0-SNAPSHOT` does not match the snapshot.
+
+To go back to the released versions, install them again without the flag and check that nothing points to the local registry. Never commit a lockfile that does:
+
+```
+npm install @inditextech/weave-sdk@<released version> @inditextech/weave-types@<released version> ...
+grep -c localhost package-lock.json   # must print 0
+```
+
 ### Adding a new package
 
 npm trusted publishing cannot create a package, so a package added under `code/packages/` needs some manual setup on npm before its first release. Until it is done, the release and snapshot workflows stop at the "Verify packages exist in registry" step, before anything is published, committed or tagged.
