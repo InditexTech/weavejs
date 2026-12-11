@@ -123,6 +123,7 @@ type WeaveCommentNodeModel<T> = {
   getStatus: (comment: T) => WeaveCommentStatus;
   getUserShortName: (comment: T) => string;
   getUserFullName: (comment: T) => string;
+  getUserImage?: (comment: T) => string | undefined;
   canUserDrag: (comment: T) => boolean;
   getContent: (comment: T) => string;
   setMarkResolved: (comment: T) => T;
@@ -132,6 +133,7 @@ type WeaveCommentNodeModel<T> = {
 type WeaveCommentNodeConfig<T> = {
   style: WeaveCommentNodeStyle;
   model: WeaveCommentNodeModel<T>;
+  crossOrigin: ImageCrossOrigin;
   formatDate: (date: string) => string;
   createComment: (
     ele: HTMLDivElement,
@@ -158,7 +160,7 @@ type WeaveCommentNodeParams<T> = {
     WeaveCommentNodeConfig<T>,
     "model" | "formatDate" | "createComment" | "viewComment"
   > &
-    DeepPartial<Pick<WeaveCommentNodeConfig<T>, "style">>;
+    DeepPartial<Pick<WeaveCommentNodeConfig<T>, "style" | "crossOrigin">>;
 };
 
 type WeaveCommentNodeOnFinishCreateEvent = {
@@ -193,10 +195,10 @@ For `WeaveCommentNodeParams<T>`:
 |===
 | Property | Type | Required | Description
 
-| mono:[config] | mono:[Pick<WeaveCommentNodeConfig<T>, 'model' \| 'formatDate' \| 'createComment' \| 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style'>>] | label:green[Required] | Config parameters for the node.
+| mono:[config] | mono:[Pick<WeaveCommentNodeConfig<T>, 'model' \| 'formatDate' \| 'createComment' \| 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' \| 'crossOrigin'>>] | label:green[Required] | Config parameters for the node.
 |===
 
-For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style'>>`:
+For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' | 'crossOrigin'>>`:
 
 [cols="5*"]
 |===
@@ -204,6 +206,7 @@ For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 
 
 | mono:[style] | mono:[WeaveCommentNodeStyle] |  | mono:[check default values] | Defines the node canvas UI style.
 | mono:[model] | mono:[WeaveCommentNodeModel<T>] | label:green[Required] |  | Setup the Entity model 
+| mono:[crossOrigin] | mono:[ImageCrossOrigin] |  | mono:["anonymous"] | The cross-origin mode used to load the author images returned by mono:[model.getUserImage].
 | mono:[formatDate] | mono:[(date: string) => string] | label:green[Required] |  | A function that formats the date when used on the canvas UI.
 | mono:[createComment] | mono:[(ele: HTMLDivElement, node: WeaveElementInstance, finish: (node: WeaveElementInstance, content: string, action: WeaveCommentNodeCreateAction) => void) => Promise<void>] | label:green[Required] |  | A callback that is called when the create comment overlay UI is needed to be render.
 | mono:[viewComment] | mono:[(ele: HTMLDivElement, node: WeaveElementInstance, finish: (node: WeaveElementInstance, content: string, action: WeaveCommentNodeViewAction) => void) => Promise<void>] | label:green[Required] |  | A callback that is called when the view / manage comment overlay UI is needed to be render.
@@ -297,9 +300,37 @@ const WEAVE_COMMENT_NODE_DEFAULTS = {
       strokeWidth: 2,
     },
   },
+  crossOrigin: "anonymous",
   formatDate: (date: string) => date,
 };
 ----
+
+== Author image
+
+The pin shows the initials returned by mono:[model.getUserShortName]. If the optional
+mono:[model.getUserImage] returns a URL, the pin shows that image instead, cropped to
+fill the circle (the shorter side of the image fits the circle, the rest is cropped).
+
+* While the image is loading, and if it fails to load, the pin keeps showing the initials.
+* If mono:[getUserImage] is not provided, or returns mono:[undefined], the pin is unchanged.
+* The image is read again every time the pin is updated, so returning a different URL changes the image.
+* An image URL is loaded once and shared by every pin that uses it. A URL that failed to load is not requested again.
+* The image is requested with the mono:[crossOrigin] mode, so the canvas is not tainted. The image server must send CORS headers, otherwise the load fails and the initials are shown.
+
+[source,ts]
+----
+new WeaveCommentNode({
+  config: {
+    model: {
+      ...,
+      getUserShortName: (comment) => comment.author.initials,
+      getUserImage: (comment) => comment.author.avatarUrl, // <.>
+    },
+    ...
+  },
+});
+----
+<.> Optional. Return mono:[undefined] when the author has no image.
 
 == Methods
 

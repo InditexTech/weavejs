@@ -64,6 +64,14 @@ const instance = new Weave({
 <.> Added in this step.
 <.> Added in this step.
 
+=== Author image
+
+By default the pin shows the initials of the author. To show the author's photo instead,
+return its URL from the optional mono:[getUserImage] function of the model. The initials are
+shown while the image loads and when it can't be loaded. The image server must allow
+cross-origin requests (see the mono:[crossOrigin] option in the
+xref:sdk:api-reference/nodes/comment.adoc[Comment Node] API).
+
 === UI configuration
 [NOTE]
 ====

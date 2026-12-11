@@ -86,5 +86,6 @@ export const WEAVE_COMMENT_NODE_DEFAULTS = {
       strokeWidth: 2,
     },
   },
+  crossOrigin: 'anonymous',
   formatDate: (date: string) => date,
 };

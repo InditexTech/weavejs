@@ -38,6 +38,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
   protected commentDomVisibleId!: string | null;
   protected commentDomVisible!: boolean;
   protected showResolved!: boolean;
+  private avatarImages!: Map<string, Promise<HTMLImageElement | null>>;
 
   constructor(params: WeaveCommentNodeParams<T>) {
     super();
@@ -52,6 +53,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
     this.commentDomVisible = false;
     this.commentDomAction = null;
     this.showResolved = false;
+    this.avatarImages = new Map();
   }
 
   onRender(props: WeaveElementAttributes) {
@@ -451,7 +453,105 @@ export class WeaveCommentNode<T> extends WeaveNode {
       return [];
     };
 
+    this.applyAvatar(commentNode);
+
     return commentNode;
+  }
+
+  private loadAvatarImage(url: string): Promise<HTMLImageElement | null> {
+    const { crossOrigin } = this.config;
+    const key = `${crossOrigin}|${url}`;
+
+    let pending = this.avatarImages.get(key);
+    if (!pending) {
+      pending = new Promise<HTMLImageElement | null>((resolve) => {
+        const image = Konva.Util.createImageElement();
+        image.crossOrigin = crossOrigin;
+        image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
+        image.src = url;
+      });
+      this.avatarImages.set(key, pending);
+    }
+
+    return pending;
+  }
+
+  private clearAvatar(commentNode: Konva.Group) {
+    const circle = commentNode.findOne(
+      `#${commentNode.id()}-circle-big-name`
+    ) as Konva.Circle | undefined;
+    const initials = commentNode.findOne(`#${commentNode.id()}-big-name`);
+
+    if (circle?.getAttr('avatarUrl') === undefined) {
+      return;
+    }
+
+    circle.setAttrs({
+      avatarUrl: undefined,
+      fillPriority: 'color',
+      fillPatternImage: undefined,
+    });
+    initials?.setAttrs({ opacity: 1 });
+  }
+
+  private applyAvatar(commentNode: Konva.Group) {
+    const circle = commentNode.findOne(
+      `#${commentNode.id()}-circle-big-name`
+    ) as Konva.Circle | undefined;
+    const initials = commentNode.findOne(`#${commentNode.id()}-big-name`);
+
+    if (!circle) {
+      return;
+    }
+
+    const url = this.config.model.getUserImage?.(
+      commentNode.getAttrs().commentModel
+    );
+
+    if (!url) {
+      this.clearAvatar(commentNode);
+      return;
+    }
+
+    if (circle.getAttr('avatarUrl') === url) {
+      return;
+    }
+
+    this.clearAvatar(commentNode);
+    circle.setAttr('avatarUrl', url);
+
+    void this.loadAvatarImage(url).then((image) => {
+      if (
+        !image ||
+        !circle.getParent() ||
+        circle.getAttr('avatarUrl') !== url ||
+        image.naturalWidth === 0 ||
+        image.naturalHeight === 0
+      ) {
+        return;
+      }
+
+      const diameter = circle.radius() * 2;
+      const scale =
+        diameter / Math.min(image.naturalWidth, image.naturalHeight);
+
+      circle.setAttrs({
+        fillPatternImage: image,
+        fillPriority: 'pattern',
+        fillPatternRepeat: 'no-repeat',
+        fillPatternScale: { x: scale, y: scale },
+        fillPatternOffset: {
+          x: image.naturalWidth / 2,
+          y: image.naturalHeight / 2,
+        },
+        fillPatternX: 0,
+        fillPatternY: 0,
+      });
+      initials?.setAttrs({ opacity: 0 });
+
+      circle.getLayer()?.batchDraw();
+    });
   }
 
   onUpdate(
@@ -623,7 +723,14 @@ export class WeaveCommentNode<T> extends WeaveNode {
       return;
     }
 
+    this.applyAvatar(commentNode);
+
     this.normalizeNodeSize(commentNode);
+  }
+
+  onDestroyInstance(): void {
+    super.onDestroyInstance();
+    this.avatarImages.clear();
   }
 
   onDestroy(nodeInstance: WeaveElementInstance) {
