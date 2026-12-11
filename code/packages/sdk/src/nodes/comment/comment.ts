@@ -645,7 +645,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
       this.commentDomVisibleId = commentNode.id();
       this.commentDomVisible = true;
 
-      this.config.createComment(
+      void this.config.createComment(
         commentDomElement,
         commentNode,
         (
@@ -1043,7 +1043,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
       node: commentNode,
     });
 
-    this.config.viewComment(
+    void this.config.viewComment(
       commentDomElement,
       commentNode,
       (

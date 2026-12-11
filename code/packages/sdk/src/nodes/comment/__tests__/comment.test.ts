@@ -775,7 +775,7 @@ describe('WeaveCommentNode', () => {
       capturedCallback!(group, '', WEAVE_COMMENT_CREATE_ACTION.CREATE);
 
       // No new events should have been emitted
-      expect(mock.emitEvent.mock.calls.length).toBe(prevCallCount);
+      expect(mock.emitEvent.mock.calls).toHaveLength(prevCallCount);
     });
   });
 
@@ -986,7 +986,7 @@ describe('WeaveCommentNode', () => {
       fireEventAsChild(group, 'pointerup');
 
       // viewComment should not be called again (early return)
-      expect(viewComment.mock.calls.length).toBe(callCountBefore);
+      expect(viewComment.mock.calls).toHaveLength(callCountBefore);
     });
 
     it('9.4 viewComment callback REPLY → no-op', () => {
@@ -1003,7 +1003,7 @@ describe('WeaveCommentNode', () => {
       capturedCallback!(group, '', WEAVE_COMMENT_VIEW_ACTION.REPLY);
 
       // No events emitted for REPLY
-      expect(mock.emitEvent.mock.calls.length).toBe(emitCallsBefore);
+      expect(mock.emitEvent.mock.calls).toHaveLength(emitCallsBefore);
     });
 
     it('9.5 viewComment callback MARK_RESOLVED → finishCreateCommentDOM + onUpdate with resolved model', () => {
