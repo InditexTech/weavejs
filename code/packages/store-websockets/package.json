@@ -56,7 +56,7 @@
   "dependencies": {
     "@inditextech/weave-sdk": "5.14.0-SNAPSHOT",
     "@inditextech/weave-types": "5.14.0-SNAPSHOT",
-    "ws": "8.21.3",
+    "ws": "8.23.0",
     "y-websocket": "3.0.0"
   },
   "devDependencies": {

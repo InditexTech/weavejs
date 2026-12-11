@@ -294,6 +294,7 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:release-notes/5.2.2.adoc | `code/CHANGELOG.md` (`[5.2.2]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.2.2 |
 | main:release-notes/5.4.1.adoc | `code/CHANGELOG.md` (`[5.4.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.1 |
 | main:release-notes/5.7.1.adoc | `code/CHANGELOG.md` (`[5.7.1]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.7.1 |
+| main:release-notes/5.13.1.adoc | `code/CHANGELOG.md` (`[5.13.1]` section), hand-written from issue #1337 | released in 5.13.1 |
 | main:release-notes/5.13.0.adoc | `code/CHANGELOG.md` (`[5.13.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.13.0 |
 | main:release-notes/5.12.0.adoc | `code/CHANGELOG.md` (`[5.12.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.12.0 |
 | main:release-notes/5.11.0.adoc | `code/CHANGELOG.md` (`[5.11.0]` section), seeded with `.github/scripts/release-notes-seed.mjs`; drafted by hand from PRs #1314 and #1315 | released in 5.11.0 |
