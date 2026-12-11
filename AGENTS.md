@@ -16,6 +16,10 @@ Default label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `read
 
 Single-context — one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
 
+## Testing a local build
+
+To try an unreleased build in `weavejs-frontend` or `weavejs-backend`, run `npm run publish:local` in `code/` (and `npm run local:up`, `local:clean`, `local:down` around it). It publishes only to the Verdaccio at `http://localhost:4873/`, ignoring every npm config on the machine. Never run `npm run publish:snapshot` or `npm publish` for this: they use the machine's npm config and can publish to public npm. The full flow, including how to consume the build and go back to released versions, is in `CONTRIBUTING.md` ("Testing a build in another repository (Verdaccio)"). A lockfile must never mention `localhost`; check with `grep -c localhost package-lock.json`.
+
 <!-- docouture:start - managed by docouture; edits inside this block are overwritten by `docouture new`/`docouture upgrade` -->
 # Weave.js documentation
 
