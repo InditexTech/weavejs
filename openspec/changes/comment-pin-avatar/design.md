@@ -29,6 +29,8 @@ Two Konva facts matter here: `fillPriority` defaults to `'color'`, so a pattern 
 - `fillPatternX = 0`, `fillPatternY = 0` (circle origin is its center)
 - `fillPatternRepeat = 'no-repeat'`
 
+The image size is `naturalWidth`/`naturalHeight`, falling back to `width`/`height`, because server-side canvases (skia-canvas) only expose the latter. A missing or non-positive size is treated as a failed load, so the pin keeps the initials instead of producing NaN pattern attributes that throw at draw time.
+
 `normalizeNodeSize` changes the node's `scale`, not `fillPattern*`, and the radius is constant, so nothing is recomputed on zoom, expand or contract. Verify against Konva's pattern transform order in the first test; if offset/scale order differs from this assumption, adjust the maths, not the approach.
 
 **3. Hide the initials with opacity, not visibility.** The `IDLE` branch of `onUpdate` calls `show()` on the initials text, so toggling `visible` would be overridden. While an avatar is applied the text gets `opacity: 0`; removing the avatar restores `opacity: 1`. The text stays in the tree, so fallback is a state flip.

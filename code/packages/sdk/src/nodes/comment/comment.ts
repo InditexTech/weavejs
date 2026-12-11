@@ -525,26 +525,28 @@ export class WeaveCommentNode<T> extends WeaveNode {
       if (
         !image ||
         !circle.getParent() ||
-        circle.getAttr('avatarUrl') !== url ||
-        image.naturalWidth === 0 ||
-        image.naturalHeight === 0
+        circle.getAttr('avatarUrl') !== url
       ) {
         return;
       }
 
+      // Server-side canvases (skia-canvas) only expose width and height
+      const width = image.naturalWidth ?? image.width;
+      const height = image.naturalHeight ?? image.height;
+
+      if (!(width > 0) || !(height > 0)) {
+        return;
+      }
+
       const diameter = circle.radius() * 2;
-      const scale =
-        diameter / Math.min(image.naturalWidth, image.naturalHeight);
+      const scale = diameter / Math.min(width, height);
 
       circle.setAttrs({
         fillPatternImage: image,
         fillPriority: 'pattern',
         fillPatternRepeat: 'no-repeat',
         fillPatternScale: { x: scale, y: scale },
-        fillPatternOffset: {
-          x: image.naturalWidth / 2,
-          y: image.naturalHeight / 2,
-        },
+        fillPatternOffset: { x: width / 2, y: height / 2 },
         fillPatternX: 0,
         fillPatternY: 0,
       });

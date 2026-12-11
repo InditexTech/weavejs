@@ -1693,6 +1693,46 @@ describe('WeaveCommentNode', () => {
       expect(group.draggable()).toBe(plainGroup.draggable());
     });
 
+    it('15.20 an image that only exposes width and height (skia-canvas) is cover-fitted', async () => {
+      const { node } = makeAvatarNode(() => 'https://img/a.png');
+      const group = node.onRender(defaultProps()) as Konva.Group;
+
+      const image = created[0] as FakeImage & { width?: number; height?: number };
+      image.naturalWidth = undefined as unknown as number;
+      image.naturalHeight = undefined as unknown as number;
+      image.width = 400;
+      image.height = 300;
+      image.onload?.();
+      await flush();
+
+      const circle = circleOf(group);
+      const diameter = circle.radius() * 2;
+      expect(circle.fillPatternImage()).toBe(created[0]);
+      expect(circle.fillPatternScale()).toEqual({
+        x: diameter / 300,
+        y: diameter / 300,
+      });
+      expect(circle.fillPatternOffset()).toEqual({ x: 200, y: 150 });
+      expect(initialsOf(group).opacity()).toBe(0);
+    });
+
+    it('15.21 an image with no usable size keeps the initials and sets no pattern', async () => {
+      const { node } = makeAvatarNode(() => 'https://img/a.png');
+      const group = node.onRender(defaultProps()) as Konva.Group;
+
+      const image = created[0] as FakeImage & { width?: number; height?: number };
+      image.naturalWidth = undefined as unknown as number;
+      image.naturalHeight = undefined as unknown as number;
+      image.onload?.();
+      await flush();
+
+      const circle = circleOf(group);
+      expect(circle.fillPatternImage()).toBeUndefined();
+      expect(circle.fillPatternScale()).not.toEqual({ x: NaN, y: NaN });
+      expect(circle.fillPriority()).toBe('color');
+      expect(initialsOf(group).opacity()).toBe(1);
+    });
+
     it('15.19 onDestroyInstance releases the image cache', () => {
       const { node } = makeAvatarNode(() => 'https://img/a.png');
       node.onRender(defaultProps());

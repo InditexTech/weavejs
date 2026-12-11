@@ -39,6 +39,10 @@ The pin SHALL show the initials while the author image is loading, and SHALL kee
 - **WHEN** the author image URL fails to load
 - **THEN** the pin keeps showing the initials and no error is surfaced to the user
 
+#### Scenario: Image has no usable size
+- **WHEN** the loaded image reports no positive width and height (including canvases that expose only `width` and `height`, or none)
+- **THEN** the pin keeps showing the initials, and when only `width` and `height` are available they are used for the fit
+
 ### Requirement: Avatar is shown in every state where the initials are shown
 The avatar SHALL appear wherever the pin shows the author's circular badge: contracted and expanded, and it SHALL move with that badge when the pin expands or contracts.
 
