@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
+=== xref:main:release-notes/5.13.1.adoc[v5.13.1]
+
+_December 11, 2026_ — The WebSockets and Azure Web PubSub stores move to ws 8.23.0, which fixes a denial of service.
+
 === xref:main:release-notes/5.13.0.adoc[v5.13.0]
 
 _December 2, 2026_ — An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.

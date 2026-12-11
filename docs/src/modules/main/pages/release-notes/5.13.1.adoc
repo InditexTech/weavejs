@@ -1,0 +1,23 @@
+= v5.13.1
+:description: Security update of the ws dependency of the WebSockets and Azure Web PubSub stores.
+
+== 🔒 Security update of the ws dependency
+
+*Release date:* December 11, 2026
+
+The WebSockets and Azure Web PubSub stores depend on `ws` at an exact version. This release moves it to a version that fixes a denial of service in `ws`.
+
+== Security
+
+* Update ws, cross-spawn, body-parser and minimatch to fix open Dependabot alerts (https://github.com/InditexTech/weavejs/issues/1337[#1337])
+
+== Changes
+
+* `@inditextech/weave-store-websockets` and `@inditextech/weave-store-azure-web-pubsub` now depend on `ws` 8.23.0 (before, 8.21.3). The earlier version lets a remote peer exhaust the server memory with unbounded automatic pong responses.
+* `cross-spawn`, `body-parser` and `minimatch` are updated in the repository build tooling only. They are not dependencies of the published packages, so they do not change what you install.
+
+Nothing in the SDK API changes.
+
+== Migration Steps
+
+Update every `@inditextech/weave-*` package to 5.13.1. If your backend pins `ws` itself, or a lockfile or an `overrides` entry keeps an older copy, make sure it resolves to 8.23.0 or later.
