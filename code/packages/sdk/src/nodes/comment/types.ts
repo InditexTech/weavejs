@@ -11,6 +11,7 @@ import {
 } from './constants';
 import type {
   DeepPartial,
+  ImageCrossOrigin,
   WeaveElementInstance,
 } from '@inditextech/weave-types';
 
@@ -97,6 +98,7 @@ export type WeaveCommentNodeModel<T> = {
   getStatus: (comment: T) => WeaveCommentStatus;
   getUserShortName: (comment: T) => string;
   getUserFullName: (comment: T) => string;
+  getUserImage?: (comment: T) => string | undefined;
   canUserDrag: (comment: T) => boolean;
   getContent: (comment: T) => string;
   setMarkResolved: (comment: T) => T;
@@ -106,6 +108,8 @@ export type WeaveCommentNodeModel<T> = {
 export type WeaveCommentNodeConfig<T> = {
   style: WeaveCommentNodeStyle;
   model: WeaveCommentNodeModel<T>;
+  crossOrigin: ImageCrossOrigin;
+  avatarLoadTimeoutMs: number;
   formatDate: (date: string) => string;
   createComment: (
     ele: HTMLDivElement,
@@ -132,7 +136,12 @@ export type WeaveCommentNodeParams<T> = {
     WeaveCommentNodeConfig<T>,
     'model' | 'formatDate' | 'createComment' | 'viewComment'
   > &
-    DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style'>>;
+    DeepPartial<
+      Pick<
+        WeaveCommentNodeConfig<T>,
+        'style' | 'crossOrigin' | 'avatarLoadTimeoutMs'
+      >
+    >;
 };
 
 export type WeaveCommentNodeOnFinishCreateEvent = {
