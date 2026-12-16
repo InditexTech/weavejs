@@ -1,0 +1,65 @@
+openspec/changes/ai-quickstart-mcp-skills/.openspec.yaml
+  s_483d62c6242f9c::t_b68d9bb9c34940 1-2
+openspec/changes/ai-quickstart-mcp-skills/design.md
+  s_483d62c6242f9c::t_29cd7546add768 1-82
+openspec/changes/ai-quickstart-mcp-skills/proposal.md
+  s_483d62c6242f9c::t_b79039d54597ae 1-39
+openspec/changes/ai-quickstart-mcp-skills/specs/ai-docs/agent-eval-process/spec.md
+  s_483d62c6242f9c::t_c4341740e65045 1-46
+openspec/changes/ai-quickstart-mcp-skills/specs/ai-docs/agent-skills/spec.md
+  s_483d62c6242f9c::t_973b038fbb89d3 1-54
+openspec/changes/ai-quickstart-mcp-skills/specs/ai-docs/ai-quickstart/spec.md
+  s_483d62c6242f9c::t_5ed8dc02a74199 1-61
+openspec/changes/ai-quickstart-mcp-skills/specs/ai-docs/mcp-server/spec.md
+  s_483d62c6242f9c::t_e2f6ba2fa189dc 1-66
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_483d62c6242f9c::t_926c59c1c0c68d 1-50
+openspec/changes/archive/2026-12-01-ai-first-docs/.openspec.yaml
+  s_5ebee654ad00be::t_f157a0d95d78bf 1-2
+openspec/changes/archive/2026-12-01-ai-first-docs/design.md
+  s_5ebee654ad00be::t_7029061c725eaa 1-74
+openspec/changes/archive/2026-12-01-ai-first-docs/proposal.md
+  s_5ebee654ad00be::t_888978ca7a2e7e 1-35
+openspec/changes/archive/2026-12-01-ai-first-docs/specs/ai-docs/agent-artifacts/spec.md
+  s_5ebee654ad00be::t_88a77631c5d06f 1-87
+openspec/changes/archive/2026-12-01-ai-first-docs/specs/ai-docs/agent-evals/spec.md
+  s_483d62c6242f9c::t_a609e8c70a63a0 1-53
+openspec/changes/archive/2026-12-01-ai-first-docs/specs/ai-docs/agent-instructions/spec.md
+  s_5ebee654ad00be::t_57a498404b70b5 1-28
+openspec/changes/archive/2026-12-01-ai-first-docs/specs/ai-docs/code-surface/spec.md
+  s_483d62c6242f9c::t_5f41eb4cb9cd7c 1-32
+openspec/changes/archive/2026-12-01-ai-first-docs/tasks.md
+  s_5ebee654ad00be::t_7fb20cf62d09f5 1-59
+openspec/specs/ai-docs/agent-artifacts/spec.md
+  s_5ebee654ad00be::t_884d33ac58ae8f 1-86
+openspec/specs/ai-docs/agent-evals/spec.md
+  s_5ebee654ad00be::t_d39905cbfd523a 1-52
+openspec/specs/ai-docs/agent-instructions/spec.md
+  s_5ebee654ad00be::t_0c9e8fb3aeda76 1-27
+openspec/specs/ai-docs/code-surface/spec.md
+  s_5ebee654ad00be::t_2fb87455b154ff 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3e73c09a0cc9e2f49c9d7d4fb39846121028b3d1",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

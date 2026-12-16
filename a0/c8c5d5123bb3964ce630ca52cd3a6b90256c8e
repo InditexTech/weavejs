@@ -1,0 +1,61 @@
+docs/evals/lib/checks.mjs
+  s_5ebee654ad00be::t_34916b0b69c3ba 12-14,37-51,58-67,69-86,96-97
+docs/evals/lib/checks.test.mjs
+  s_5ebee654ad00be::t_484367eda7a520 35-56
+docs/evals/lib/configs.mjs
+  s_483d62c6242f9c::t_ed4d827d328584 40-62,116-142
+docs/evals/lib/configs.test.mjs
+  s_5ebee654ad00be::t_b1f1285ebce134 92-123
+docs/evals/lib/grade.mjs
+  s_5ebee654ad00be::t_ecece72e7d48a6 21-22
+docs/evals/lib/server.mjs
+  s_5ebee654ad00be::t_063fd8b6d62eda 11-15,24-28
+docs/evals/lib/workspace.mjs
+  s_5ebee654ad00be::t_f9d8481eed350d 5,18,20-24,27
+docs/evals/lib/workspace.test.mjs
+  s_5ebee654ad00be::t_21f2ba35552824 1-39
+docs/evals/package.json
+  s_5ebee654ad00be::t_9a98dc5f6d1f8a 12
+docs/evals/runner/run.mjs
+  s_483d62c6242f9c::t_2a29858e95f928 84,92,113-116,126,128-129,133
+docs/evals/tasks/grade-known-good.mjs
+  s_5ebee654ad00be::t_b9ee2fb7c6e3cc 10,25-35,37-39,44
+docs/evals/tasks/grade-scratch.mjs
+  s_5ebee654ad00be::t_69121fcb2fcee9 1-76
+docs/evals/tasks/grade-scratch.test.mjs
+  s_5ebee654ad00be::t_88a6d1c96933ba 1-29
+docs/evals/tasks/known-good/custom-node.ts
+  s_5ebee654ad00be::t_4b0950d8b4d1e3 1-27
+docs/evals/tasks/known-good/persist-rooms.ts
+  s_5ebee654ad00be::t_818712ba048742 1-23
+docs/evals/tasks/known-good/upgrade-deprecated.ts
+  s_5ebee654ad00be::t_36c9367e920a3d 1-9
+docs/evals/tasks/tasks.mjs
+  s_5ebee654ad00be::t_6e9c25bbfe6e71 15-40,139,149-196
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_ab7d2726658fae 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a0c8c5d5123bb3964ce630ca52cd3a6b90256c8e",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+.github/scripts/check-quickstart.mjs
+  s_5ebee654ad00be::t_3c7a2179580eb2 1-116
+.github/scripts/check-quickstart.test.mjs
+  s_5ebee654ad00be::t_e3331fff65ade1 1-57
+AGENTS.md
+  s_5ebee654ad00be::t_70ee33f5286f9f 242-244
+docs/src/modules/main/examples/quickstart/index.html
+  s_5ebee654ad00be::t_bd34d5ce7b5b4a 1-15
+docs/src/modules/main/examples/quickstart/package.json
+  s_5ebee654ad00be::t_0359228032406b 1-26
+docs/src/modules/main/examples/quickstart/src/main.tsx
+  s_5ebee654ad00be::t_9a86c81955775e 1-115
+docs/src/modules/main/examples/quickstart/tsconfig.json
+  s_5ebee654ad00be::t_cf361a5fe996c5 1-13
+docs/src/modules/main/nav.adoc
+  s_5ebee654ad00be::t_12953a205b9966 92
+docs/src/modules/main/pages/build/actions/brush-tool.adoc
+  s_5ebee654ad00be::t_fd88dfcedaac50 21-23
+docs/src/modules/main/pages/build/actions/index.adoc
+  s_5ebee654ad00be::t_1c72e4c6ee5526 188-233
+docs/src/modules/main/pages/build/actions/stroke-eraser-tool.adoc
+  s_5ebee654ad00be::t_010d169734edd8 14-21
+docs/src/modules/main/pages/build/best-practices.adoc
+  s_5ebee654ad00be::t_dc23df4634e4cd 1-51
+docs/src/modules/main/pages/build/stores/index.adoc
+  s_5ebee654ad00be::t_fd8f6e4cf75acb 42,45-71
+docs/src/modules/main/pages/build/stores/standalone-store.adoc
+  s_5ebee654ad00be::t_31717a65f73728 2,9-10,12-13,15-16,18-47,49-50,52-59,64-67
+docs/src/modules/store-standalone/pages/api-reference/index.adoc
+  s_5ebee654ad00be::t_52b855f62cd9ac 8-10,16-19,36,47
+docs/src/modules/store-standalone/pages/index.adoc
+  s_5ebee654ad00be::t_1fd6ce0b93570b 4-6,8,10-26
+docs/src/modules/store-standalone/pages/setup.adoc
+  s_5ebee654ad00be::t_2b6a8fffb6079a 8-10
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_addf2577ef3fdc 29-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "935bc3e9fce0a09dd120b10384147a0707e9762d",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

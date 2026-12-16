@@ -1,0 +1,323 @@
+docs/src/modules/main/pages/build/actions/align-nodes-tool.adoc
+  s_5ebee654ad00be::t_c9d13d75228d37 3-4
+docs/src/modules/main/pages/build/actions/arrow-tool.adoc
+  s_5ebee654ad00be::t_62bb427b624a0d 3-5
+docs/src/modules/main/pages/build/actions/brush-tool.adoc
+  s_5ebee654ad00be::t_ea46c57076ecb3 3
+docs/src/modules/main/pages/build/actions/comment-tool.adoc
+  s_5ebee654ad00be::t_7bfbce1b172571 3-4
+docs/src/modules/main/pages/build/actions/connector-tool.adoc
+  s_5ebee654ad00be::t_e073584f5a1391 3-4
+docs/src/modules/main/pages/build/actions/ellipse-tool.adoc
+  s_5ebee654ad00be::t_a23623365b2a12 3
+docs/src/modules/main/pages/build/actions/eraser-tool.adoc
+  s_5ebee654ad00be::t_51ae42d6d15e70 3-4
+docs/src/modules/main/pages/build/actions/export-stage-tool.adoc
+  s_5ebee654ad00be::t_d52ec95c8c8884 3
+docs/src/modules/main/pages/build/actions/fit-to-screen-tool.adoc
+  s_5ebee654ad00be::t_83dc745d994bca 3
+docs/src/modules/main/pages/build/actions/fit-to-selection-tool.adoc
+  s_5ebee654ad00be::t_00bdc1ee6d86d6 3
+docs/src/modules/main/pages/build/actions/frame-tool.adoc
+  s_5ebee654ad00be::t_2e27fb2a971c66 3
+docs/src/modules/main/pages/build/actions/image-tool.adoc
+  s_5ebee654ad00be::t_9bee8a1169a16f 3
+docs/src/modules/main/pages/build/actions/images-tool.adoc
+  s_5ebee654ad00be::t_3c92e0177374ad 3-4
+docs/src/modules/main/pages/build/actions/line-tool.adoc
+  s_5ebee654ad00be::t_1cc27e736881ef 3-4
+docs/src/modules/main/pages/build/actions/measure-tool.adoc
+  s_5ebee654ad00be::t_f2972d8af135aa 3-4
+docs/src/modules/main/pages/build/actions/move-tool.adoc
+  s_5ebee654ad00be::t_39844921a25ba8 3
+docs/src/modules/main/pages/build/actions/pen-tool.adoc
+  s_5ebee654ad00be::t_55a70f0e725a7e 3-4
+docs/src/modules/main/pages/build/actions/polygon-tool.adoc
+  s_5ebee654ad00be::t_bc79e4542e1d4c 3-4
+docs/src/modules/main/pages/build/actions/rectangle-tool.adoc
+  s_5ebee654ad00be::t_6703006b4c8d57 3
+docs/src/modules/main/pages/build/actions/regular-polygon-tool.adoc
+  s_5ebee654ad00be::t_f55da3f5f89fab 3-6
+docs/src/modules/main/pages/build/actions/selection-tool.adoc
+  s_5ebee654ad00be::t_c9b8d3f6f9fcf4 3
+docs/src/modules/main/pages/build/actions/star-tool.adoc
+  s_5ebee654ad00be::t_883055fb8c2801 3-4
+docs/src/modules/main/pages/build/actions/sticky-note-tool.adoc
+  s_5ebee654ad00be::t_36aedc52cc32c8 3-4
+docs/src/modules/main/pages/build/actions/stroke-eraser-tool.adoc
+  s_5ebee654ad00be::t_7d2e7ec36f404c 3-4
+docs/src/modules/main/pages/build/actions/stroke-tool.adoc
+  s_5ebee654ad00be::t_238d8850b7b00d 3
+docs/src/modules/main/pages/build/actions/text-tool.adoc
+  s_5ebee654ad00be::t_98df5ebb657359 3
+docs/src/modules/main/pages/build/actions/video-tool.adoc
+  s_5ebee654ad00be::t_778175fb048ddf 3
+docs/src/modules/main/pages/build/actions/zoom-in-tool.adoc
+  s_5ebee654ad00be::t_43aa36ff2f0cb2 3
+docs/src/modules/main/pages/build/actions/zoom-out-tool.adoc
+  s_5ebee654ad00be::t_61a5e751e7550c 3
+docs/src/modules/main/pages/build/nodes/arrow.adoc
+  s_5ebee654ad00be::t_f43cca3eb14170 3-5
+docs/src/modules/main/pages/build/nodes/comment.adoc
+  s_5ebee654ad00be::t_1c97c970c28eb1 3-4
+docs/src/modules/main/pages/build/nodes/connector.adoc
+  s_5ebee654ad00be::t_1134d2b1383d5f 3-4
+docs/src/modules/main/pages/build/nodes/ellipse.adoc
+  s_5ebee654ad00be::t_1e4c53a3f3a3eb 3
+docs/src/modules/main/pages/build/nodes/frame.adoc
+  s_5ebee654ad00be::t_eaca3fa10cb711 3
+docs/src/modules/main/pages/build/nodes/group.adoc
+  s_5ebee654ad00be::t_96ce435c6e5bd5 3
+docs/src/modules/main/pages/build/nodes/image.adoc
+  s_5ebee654ad00be::t_8e4e939fd0895d 3
+docs/src/modules/main/pages/build/nodes/layer.adoc
+  s_5ebee654ad00be::t_3ad9e7f71edb04 3
+docs/src/modules/main/pages/build/nodes/line.adoc
+  s_5ebee654ad00be::t_a4d9ee0ccaaece 3-4
+docs/src/modules/main/pages/build/nodes/measure.adoc
+  s_5ebee654ad00be::t_48191d4f64b11f 3-4
+docs/src/modules/main/pages/build/nodes/polygon.adoc
+  s_5ebee654ad00be::t_59c5b225e5b53d 3-4
+docs/src/modules/main/pages/build/nodes/rectangle.adoc
+  s_5ebee654ad00be::t_e550658626610b 3
+docs/src/modules/main/pages/build/nodes/regular-polygon.adoc
+  s_5ebee654ad00be::t_83cd2fe45124c1 3-6
+docs/src/modules/main/pages/build/nodes/stage.adoc
+  s_5ebee654ad00be::t_b88b09e51ea68b 3
+docs/src/modules/main/pages/build/nodes/star.adoc
+  s_5ebee654ad00be::t_563f4cd1cc6a44 3-4
+docs/src/modules/main/pages/build/nodes/sticky-note.adoc
+  s_5ebee654ad00be::t_5483f5d2a40276 3-4
+docs/src/modules/main/pages/build/nodes/stroke-single.adoc
+  s_5ebee654ad00be::t_0c375746fa8130 3
+docs/src/modules/main/pages/build/nodes/stroke.adoc
+  s_5ebee654ad00be::t_ba067bd99ac622 3
+docs/src/modules/main/pages/build/nodes/text-v2.adoc
+  s_5ebee654ad00be::t_79e6bee93308fc 3-4
+docs/src/modules/main/pages/build/nodes/text.adoc
+  s_5ebee654ad00be::t_f620f8ece82f51 3
+docs/src/modules/main/pages/build/nodes/video.adoc
+  s_5ebee654ad00be::t_26cca9700055b5 3-4
+docs/src/modules/main/pages/build/plugins/comments-renderer.adoc
+  s_5ebee654ad00be::t_6981469d27d208 3-4
+docs/src/modules/main/pages/build/plugins/connected-users.adoc
+  s_5ebee654ad00be::t_fc95adbe02acee 3
+docs/src/modules/main/pages/build/plugins/context-menu.adoc
+  s_5ebee654ad00be::t_4e41833fc7d867 3
+docs/src/modules/main/pages/build/plugins/copy-paste-nodes.adoc
+  s_5ebee654ad00be::t_67d849126cbae3 3
+docs/src/modules/main/pages/build/plugins/nodes-multi-selection-feedback.adoc
+  s_5ebee654ad00be::t_f0fb09c5a98b39 3
+docs/src/modules/main/pages/build/plugins/nodes-selection.adoc
+  s_5ebee654ad00be::t_397ec6c33b5906 3
+docs/src/modules/main/pages/build/plugins/nodes-snapping.adoc
+  s_5ebee654ad00be::t_82bfe28418e59a 3
+docs/src/modules/main/pages/build/plugins/stage-drop-area.adoc
+  s_5ebee654ad00be::t_e7763f542448a5 3
+docs/src/modules/main/pages/build/plugins/stage-grid.adoc
+  s_5ebee654ad00be::t_9f0731713f5bad 3
+docs/src/modules/main/pages/build/plugins/stage-keyboard-move.adoc
+  s_5ebee654ad00be::t_49f94f099439b5 3
+docs/src/modules/main/pages/build/plugins/stage-minimap.adoc
+  s_5ebee654ad00be::t_5525305c9d6c89 3-4
+docs/src/modules/main/pages/build/plugins/stage-panning.adoc
+  s_5ebee654ad00be::t_0a025a1222c92e 3
+docs/src/modules/main/pages/build/plugins/stage-resize.adoc
+  s_5ebee654ad00be::t_1ddaffc34364a7 3
+docs/src/modules/main/pages/build/plugins/stage-zoom.adoc
+  s_5ebee654ad00be::t_9c1a66a027ced0 3
+docs/src/modules/main/pages/build/plugins/users-pointers.adoc
+  s_5ebee654ad00be::t_e6a4674f6430e0 3
+docs/src/modules/main/pages/build/plugins/users-presence.adoc
+  s_5ebee654ad00be::t_e8588484e964a7 3-4
+docs/src/modules/main/pages/build/plugins/users-selector.adoc
+  s_5ebee654ad00be::t_541b4f1c5eea48 3
+docs/src/modules/main/pages/build/stores/azure-web-pubsub-store.adoc
+  s_5ebee654ad00be::t_c51ecb68181062 3
+docs/src/modules/main/pages/build/stores/standalone-store.adoc
+  s_5ebee654ad00be::t_cf77cb27fb064f 3
+docs/src/modules/main/pages/build/stores/websockets-store.adoc
+  s_5ebee654ad00be::t_c18a2a272c340d 3
+docs/src/modules/react/pages/api-reference/hooks/use-weave-events.adoc
+  s_5ebee654ad00be::t_11bc9c18b4f555 3
+docs/src/modules/react/pages/api-reference/hooks/use-weave.adoc
+  s_5ebee654ad00be::t_7b9fdb94ed25be 3
+docs/src/modules/react/pages/api-reference/providers/weave-provider.adoc
+  s_5ebee654ad00be::t_bdcdd0ff26021b 3
+docs/src/modules/sdk/pages/api-reference/actions/action.adoc
+  s_5ebee654ad00be::t_011c76aed150c1 3
+docs/src/modules/sdk/pages/api-reference/actions/align-nodes-tool.adoc
+  s_5ebee654ad00be::t_f1135447c71f77 3-4
+docs/src/modules/sdk/pages/api-reference/actions/arrow-tool.adoc
+  s_5ebee654ad00be::t_1ef1aac0797163 3-5
+docs/src/modules/sdk/pages/api-reference/actions/brush-tool.adoc
+  s_5ebee654ad00be::t_c64daa9e63e4e7 3
+docs/src/modules/sdk/pages/api-reference/actions/comment-tool.adoc
+  s_5ebee654ad00be::t_3993dd84b711c5 3-4
+docs/src/modules/sdk/pages/api-reference/actions/connector-tool.adoc
+  s_5ebee654ad00be::t_f1e767c79cf71e 3-4
+docs/src/modules/sdk/pages/api-reference/actions/ellipse-tool.adoc
+  s_5ebee654ad00be::t_c636235e4ee128 3
+docs/src/modules/sdk/pages/api-reference/actions/eraser-tool.adoc
+  s_5ebee654ad00be::t_cad65f2ede2a9e 3-4
+docs/src/modules/sdk/pages/api-reference/actions/export-nodes-tool.adoc
+  s_5ebee654ad00be::t_ffd94e30280f68 3
+docs/src/modules/sdk/pages/api-reference/actions/export-stage-tool.adoc
+  s_5ebee654ad00be::t_799edba1a815d2 3
+docs/src/modules/sdk/pages/api-reference/actions/fit-to-screen-tool.adoc
+  s_5ebee654ad00be::t_496b6c65b0f9b5 3
+docs/src/modules/sdk/pages/api-reference/actions/fit-to-selection-tool.adoc
+  s_5ebee654ad00be::t_ccf811dd25cad3 3
+docs/src/modules/sdk/pages/api-reference/actions/frame-tool.adoc
+  s_5ebee654ad00be::t_df49e574087e11 3
+docs/src/modules/sdk/pages/api-reference/actions/image-tool.adoc
+  s_5ebee654ad00be::t_588c76744a7a05 3
+docs/src/modules/sdk/pages/api-reference/actions/images-tool.adoc
+  s_5ebee654ad00be::t_850284f4418521 3-4
+docs/src/modules/sdk/pages/api-reference/actions/line-tool.adoc
+  s_5ebee654ad00be::t_bb0d3a11547f23 3-4
+docs/src/modules/sdk/pages/api-reference/actions/measure-tool.adoc
+  s_5ebee654ad00be::t_1d8ef3f2fc0c01 3-4
+docs/src/modules/sdk/pages/api-reference/actions/move-tool.adoc
+  s_5ebee654ad00be::t_3edb319528faab 3
+docs/src/modules/sdk/pages/api-reference/actions/pen-tool.adoc
+  s_5ebee654ad00be::t_1bcfe90fbecbe4 3-4
+docs/src/modules/sdk/pages/api-reference/actions/polygon-tool.adoc
+  s_5ebee654ad00be::t_df487615efd3f2 3-4
+docs/src/modules/sdk/pages/api-reference/actions/rectangle-tool.adoc
+  s_5ebee654ad00be::t_b93e0239528330 3
+docs/src/modules/sdk/pages/api-reference/actions/regular-polygon-tool.adoc
+  s_5ebee654ad00be::t_536222631dd0ff 3-6
+docs/src/modules/sdk/pages/api-reference/actions/selection-tool.adoc
+  s_5ebee654ad00be::t_f48abf333911bc 3
+docs/src/modules/sdk/pages/api-reference/actions/star-tool.adoc
+  s_5ebee654ad00be::t_a933bb645d21f5 3-4
+docs/src/modules/sdk/pages/api-reference/actions/sticky-note-tool.adoc
+  s_5ebee654ad00be::t_ca31eb1dd1f15a 3-4
+docs/src/modules/sdk/pages/api-reference/actions/stroke-eraser-tool.adoc
+  s_5ebee654ad00be::t_5ee9e6d48c0ee1 3-4
+docs/src/modules/sdk/pages/api-reference/actions/stroke-tool.adoc
+  s_5ebee654ad00be::t_3d760dcc044c86 3
+docs/src/modules/sdk/pages/api-reference/actions/text-tool.adoc
+  s_5ebee654ad00be::t_688131925b96c4 3
+docs/src/modules/sdk/pages/api-reference/actions/video-tool.adoc
+  s_5ebee654ad00be::t_fd1e0d117150d3 3
+docs/src/modules/sdk/pages/api-reference/actions/zoom-in-tool.adoc
+  s_5ebee654ad00be::t_c17ec905125345 3
+docs/src/modules/sdk/pages/api-reference/actions/zoom-out-tool.adoc
+  s_5ebee654ad00be::t_36cda924c848aa 3
+docs/src/modules/sdk/pages/api-reference/nodes/arrow.adoc
+  s_5ebee654ad00be::t_ffd437e83529c5 3-5
+docs/src/modules/sdk/pages/api-reference/nodes/comment.adoc
+  s_5ebee654ad00be::t_b9036c91ebc5dc 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/connector.adoc
+  s_5ebee654ad00be::t_700f9986eacb0f 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/ellipse.adoc
+  s_5ebee654ad00be::t_3f83a7347280d5 3
+docs/src/modules/sdk/pages/api-reference/nodes/frame.adoc
+  s_5ebee654ad00be::t_40996d56328888 3
+docs/src/modules/sdk/pages/api-reference/nodes/group.adoc
+  s_5ebee654ad00be::t_178595ef2961d6 3
+docs/src/modules/sdk/pages/api-reference/nodes/image.adoc
+  s_5ebee654ad00be::t_ed57ea82ff0360 3
+docs/src/modules/sdk/pages/api-reference/nodes/layer.adoc
+  s_5ebee654ad00be::t_d9540f5675f138 3
+docs/src/modules/sdk/pages/api-reference/nodes/line.adoc
+  s_5ebee654ad00be::t_ee775db4aba026 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/measure.adoc
+  s_5ebee654ad00be::t_d15dc463c0d012 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/node.adoc
+  s_5ebee654ad00be::t_6c3ee3b2512cd9 3
+docs/src/modules/sdk/pages/api-reference/nodes/polygon.adoc
+  s_5ebee654ad00be::t_8570ad2efb7442 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/rectangle.adoc
+  s_5ebee654ad00be::t_0de02b7fda20e4 3
+docs/src/modules/sdk/pages/api-reference/nodes/regular-polygon.adoc
+  s_5ebee654ad00be::t_471a743bc74866 3-6
+docs/src/modules/sdk/pages/api-reference/nodes/stage.adoc
+  s_5ebee654ad00be::t_b3d7d3a0b09244 3
+docs/src/modules/sdk/pages/api-reference/nodes/star.adoc
+  s_5ebee654ad00be::t_8a2f45b1f06a25 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/sticky-note.adoc
+  s_5ebee654ad00be::t_699d08faa328c1 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/stroke-single.adoc
+  s_5ebee654ad00be::t_85e90854609c02 3
+docs/src/modules/sdk/pages/api-reference/nodes/stroke.adoc
+  s_5ebee654ad00be::t_0ba6fd68690ecb 3
+docs/src/modules/sdk/pages/api-reference/nodes/text-v2.adoc
+  s_5ebee654ad00be::t_adc6032ccbe203 3-4
+docs/src/modules/sdk/pages/api-reference/nodes/text.adoc
+  s_5ebee654ad00be::t_8859fb8f3856d9 3
+docs/src/modules/sdk/pages/api-reference/nodes/video.adoc
+  s_5ebee654ad00be::t_ca38c39178673c 3-4
+docs/src/modules/sdk/pages/api-reference/plugins/brush-lab.adoc
+  s_5ebee654ad00be::t_6dadcc6e7a901d 3
+docs/src/modules/sdk/pages/api-reference/plugins/comments-renderer.adoc
+  s_5ebee654ad00be::t_ec5e47be3df625 3-4
+docs/src/modules/sdk/pages/api-reference/plugins/connected-users.adoc
+  s_5ebee654ad00be::t_5b26fb6283f55f 3
+docs/src/modules/sdk/pages/api-reference/plugins/context-menu.adoc
+  s_5ebee654ad00be::t_e8542d6d352c9e 3
+docs/src/modules/sdk/pages/api-reference/plugins/copy-paste-nodes.adoc
+  s_5ebee654ad00be::t_e7bd848328f645 3
+docs/src/modules/sdk/pages/api-reference/plugins/nodes-distance-snapping.adoc
+  s_5ebee654ad00be::t_171a95ca5fe6e4 3
+docs/src/modules/sdk/pages/api-reference/plugins/nodes-edge-snapping.adoc
+  s_5ebee654ad00be::t_19a6c51cc8ef99 3
+docs/src/modules/sdk/pages/api-reference/plugins/nodes-multi-selection-feedback.adoc
+  s_5ebee654ad00be::t_9f75f089b0ebc5 3
+docs/src/modules/sdk/pages/api-reference/plugins/nodes-selection.adoc
+  s_5ebee654ad00be::t_c1e8e6b4b3dfe3 3
+docs/src/modules/sdk/pages/api-reference/plugins/nodes-snapping.adoc
+  s_5ebee654ad00be::t_54cfdc92aa6875 3
+docs/src/modules/sdk/pages/api-reference/plugins/plugin.adoc
+  s_5ebee654ad00be::t_bc24b442999542 3
+docs/src/modules/sdk/pages/api-reference/plugins/stage-drop-area.adoc
+  s_5ebee654ad00be::t_a6c1101a42e901 3
+docs/src/modules/sdk/pages/api-reference/plugins/stage-grid.adoc
+  s_5ebee654ad00be::t_ae738a11b424dc 3
+docs/src/modules/sdk/pages/api-reference/plugins/stage-keyboard-move.adoc
+  s_5ebee654ad00be::t_bc055ccea98c0b 3
+docs/src/modules/sdk/pages/api-reference/plugins/stage-minimap.adoc
+  s_5ebee654ad00be::t_3f69f05fc3fb86 3-4
+docs/src/modules/sdk/pages/api-reference/plugins/stage-panning.adoc
+  s_5ebee654ad00be::t_be16dbc7a4a80d 3
+docs/src/modules/sdk/pages/api-reference/plugins/stage-resize.adoc
+  s_5ebee654ad00be::t_586acaf2ed77ba 3
+docs/src/modules/sdk/pages/api-reference/plugins/stage-zoom.adoc
+  s_5ebee654ad00be::t_9e41bdfcc43f74 3
+docs/src/modules/sdk/pages/api-reference/plugins/users-pointers.adoc
+  s_5ebee654ad00be::t_f8f721f2c880d7 3
+docs/src/modules/sdk/pages/api-reference/plugins/users-presence.adoc
+  s_5ebee654ad00be::t_5993848df42b5b 3-4
+docs/src/modules/sdk/pages/api-reference/plugins/users-selector.adoc
+  s_5ebee654ad00be::t_43bf2642351f6e 3
+docs/src/modules/sdk/pages/api-reference/weave/index.adoc
+  s_5ebee654ad00be::t_7344fa0fac467a 3
+docs/src/modules/store-azure-web-pubsub/pages/api-reference/client/weave-store-azure-web-pubsub.adoc
+  s_5ebee654ad00be::t_bd21c0d27ed765 3
+docs/src/modules/store-azure-web-pubsub/pages/api-reference/server/weave-azure-web-pubsub-server.adoc
+  s_5ebee654ad00be::t_fb8a755d3048d3 3
+docs/src/modules/store-standalone/pages/api-reference/index.adoc
+  s_5ebee654ad00be::t_c01da67fbe6eaa 3
+docs/src/modules/store-websockets/pages/api-reference/client/weave-store-websockets.adoc
+  s_5ebee654ad00be::t_983ed07d3246fc 3
+docs/src/modules/store-websockets/pages/api-reference/server/weave-websockets-server.adoc
+  s_5ebee654ad00be::t_86e76f060f2de5 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "767888be529d7e65af6db6b9a2cf7e0db29fd777",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+code/packages/weave-mcp/src/tools.ts
+  h_60dbdffd2379c6 128
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d7991591ccb25cd27e4e856a9bb641e77b31e3c2",
+  "prompts": {},
+  "humans": {
+    "h_60dbdffd2379c6": {
+      "author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

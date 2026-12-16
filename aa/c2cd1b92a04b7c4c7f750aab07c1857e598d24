@@ -1,0 +1,23 @@
+code/packages/sdk/src/actions/stroke-eraser-tool/stroke-eraser-tool.ts
+  s_eb312353457cb7::t_bf6a90b5916405 448,481-484,489,493-516
+code/packages/sdk/src/nodes/stroke/render/visible-range.ts
+  s_eb312353457cb7::t_644a7b9c892a81 138,190,251,270,279-280,289,530
+code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts
+  s_eb312353457cb7::t_8984fbd29c393d 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "aac2cd1b92a04b7c4c7f750aab07c1857e598d24",
+  "prompts": {},
+  "sessions": {
+    "s_eb312353457cb7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de76a07f5ffepcUsScFaMsGPkT",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

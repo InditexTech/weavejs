@@ -1,0 +1,39 @@
+docs/evals/README.md
+  s_5ebee654ad00be::t_f8a9dfa53449bf 24
+docs/evals/package-lock.json
+  s_5ebee654ad00be::t_13c78504197e01 19,388-400
+docs/evals/package.json
+  s_5ebee654ad00be::t_800650ba542414 26
+docs/evals/tasks/grade-scratch.mjs
+  s_483d62c6242f9c::t_ea32069bfa28c1 6-7,12,77-79
+docs/evals/tasks/run-check.mjs
+  s_483d62c6242f9c::t_0145134a162ef4 1-96
+docs/evals/tasks/run-check.test.mjs
+  s_483d62c6242f9c::t_ea9cfc930dc03c 1-17
+openspec/changes/ai-quickstart-mcp-skills/design.md
+  s_483d62c6242f9c::t_b23203308bb793 64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a300db389a7f1b5fe2e0ee4fb73bf55c4d409066",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+code/packages/sdk/src/nodes/stroke/__tests__/stroke-erasure-node.test.ts
+  s_eb312353457cb7::t_47f833900d78d6 65-84,101-104,152,154-157,227,233,239,257-306
+code/packages/sdk/src/nodes/stroke/render/ink-bounds.ts
+  s_eb312353457cb7::t_8acec2d55cc253 1-80
+code/packages/sdk/src/nodes/stroke/render/visible-range.ts
+  s_eb312353457cb7::t_554350de1605f5 10,316-335
+code/packages/sdk/src/nodes/stroke/stroke.ts
+  s_eb312353457cb7::t_b28e624640d8f0 35-36,45-46,52,63-72,116-118,297,325,418,453,711,914-918,920-936,939-948,997,999-1000,1079-1083,1085-1095,1097-1110,1112,1114-1132,1135-1138,1149,1154-1156,1158-1161,1163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a6a5a058cfb97fa08a91e396afb3a1334b9b6a2d",
+  "prompts": {},
+  "sessions": {
+    "s_eb312353457cb7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de76a07f5ffepcUsScFaMsGPkT",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

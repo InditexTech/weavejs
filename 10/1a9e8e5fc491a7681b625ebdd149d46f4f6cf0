@@ -1,0 +1,27 @@
+.github/workflows/docs-ai-checks.yml
+  s_5ebee654ad00be::t_1fe4209d4fbd4e 1-112
+AGENTS.md
+  s_5ebee654ad00be::t_dad0071784e406 9
+docs/agents/issue-tracker.md
+  s_5ebee654ad00be::t_08622dde6e8a4e 28-40
+docs/evals/README.md
+  s_5ebee654ad00be::t_98e004ec1b3f02 3,24,35-39,58-65,79-86
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_5c79a8351b88db 40-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "101a9e8e5fc491a7681b625ebdd149d46f4f6cf0",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+docs/evals/decisions/2026-12-01-no-package.md
+  s_5ebee654ad00be::t_a25a441c0f1bb1 60,62-77
+docs/evals/lib/grade.mjs
+  s_5ebee654ad00be::t_d11ea56609be69 9,27
+docs/evals/lib/workspace.mjs
+  s_5ebee654ad00be::t_f8f1acb6c146ac 6,31-52
+docs/evals/lib/workspace.test.mjs
+  s_5ebee654ad00be::t_56a3c6f1a2bcac 6,10-11,41-57
+docs/evals/results/2026-12-02-mcp-haiku.json
+  s_5ebee654ad00be::t_c476dd5bef623d 1-1549
+docs/evals/results/2026-12-02-mcp-haiku.md
+  s_5ebee654ad00be::t_6feea3a49f66a2 1-25
+docs/evals/results/2026-12-02-mcp-sonnet.json
+  s_5ebee654ad00be::t_7fd2a34d748796 1-1608
+docs/evals/results/2026-12-02-mcp-sonnet.md
+  s_5ebee654ad00be::t_250d92cf7ade9e 1-25
+docs/evals/runner/regrade.mjs
+  s_5ebee654ad00be::t_f19d642649da0c 1-38
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_19c0df69b1123e 42-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8238b1749743bb4f8241ea040892758b1564535f",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

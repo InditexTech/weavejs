@@ -1,0 +1,27 @@
+AGENTS.md
+  s_5ebee654ad00be::t_03f3251a78a4a7 242
+code/packages/weave-mcp/README.md
+  s_5ebee654ad00be::t_47a4291e7d1b2e 1-52
+docs/src/modules/main/nav.adoc
+  s_5ebee654ad00be::t_dd13e9107ce2d6 9
+docs/src/modules/main/pages/weave-mcp.adoc
+  s_5ebee654ad00be::t_a6768705aa2b4d 1-124
+openspec/changes/ai-quickstart-mcp-skills/tasks.md
+  s_5ebee654ad00be::t_e9a3d766778180 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f3443a1676a31b0bbdbe44016cd9a5065e667067",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

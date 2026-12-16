@@ -1,0 +1,19 @@
+docs/src/modules/main/pages/quickstart.adoc
+  s_21064194bc9145::t_048cce3333df45 21-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a923dcc3f5f5674eb6bc0a2b4c3867304e0c6a2e",
+  "prompts": {},
+  "sessions": {
+    "s_21064194bc9145": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc89e9ef0ffeo036asw3IDACfH",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

@@ -1,0 +1,43 @@
+AGENTS.md
+  s_21064194bc9145::t_77dd3c74f8903a 246-247
+README.md
+  s_21064194bc9145::t_e7b4266dadd806 65,69
+code/packages/weave-mcp/README.md
+  s_21064194bc9145::t_6567dbb0cb467a 21-23
+docs/demos/pages.json
+  s_21064194bc9145::t_773b5121dbf99a 72
+docs/demos/src/weave-ui/scenes/app-scenes.tsx
+  s_21064194bc9145::t_09f96b879b4365 21
+docs/evals/retrieval/questions.json
+  s_21064194bc9145::t_52f27938b534d7 181
+docs/src/modules/main/nav.adoc
+  s_21064194bc9145::t_1aa00228ccee29 10
+docs/src/modules/main/pages/application-structure.adoc
+  s_21064194bc9145::t_d4e972cdcc6f48 9-11
+docs/src/modules/main/pages/build/server-side-rendering.adoc
+  s_21064194bc9145::t_bd51e6eb575fe6 324
+docs/src/modules/main/pages/quickstart.adoc
+  s_21064194bc9145::t_11d8f0b829ecda 11,31,33,35,118
+docs/src/modules/main/pages/weave-mcp.adoc
+  s_21064194bc9145::t_736a3f7e55295e 5-10,54
+docs/src/modules/main/partials/weave-mcp-setup.adoc
+  s_21064194bc9145::t_6db0751b71080d 1-5,7,10-11,13-15,17,20-21,23-25,27,29-31,34-35,37-39,41,43-47,50-52
+skills/weave-quickstart/SKILL.md
+  s_21064194bc9145::t_08058c4edf2a41 14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0624ee467668378ad8dbe2a3a2f3f1f7cefe4555",
+  "prompts": {},
+  "sessions": {
+    "s_21064194bc9145": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dc89e9ef0ffeo036asw3IDACfH",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

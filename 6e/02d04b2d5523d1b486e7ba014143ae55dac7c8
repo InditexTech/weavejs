@@ -1,0 +1,23 @@
+code/packages/sdk/src/nodes/stroke/__tests__/stroke-box.test.ts
+  s_eb312353457cb7::t_f04df14e02c5ee 10,12,57,63-64,67-86,88,112,130-133,140,158-317
+code/packages/sdk/src/nodes/stroke/render/ink-bounds.ts
+  s_eb312353457cb7::t_f55882b05317cb 7,14-50
+code/packages/sdk/src/nodes/stroke/stroke.ts
+  s_eb312353457cb7::t_b13abed70efbe8 36-37,117,915,918,934,940,947-950,1137-1142,1164,1166-1167,1171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6e02d04b2d5523d1b486e7ba014143ae55dac7c8",
+  "prompts": {},
+  "sessions": {
+    "s_eb312353457cb7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de76a07f5ffepcUsScFaMsGPkT",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Jesus Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

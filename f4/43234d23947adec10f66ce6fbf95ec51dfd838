@@ -1,0 +1,33 @@
+docs/adr/README.md
+  s_5ebee654ad00be::t_a68982c0702b4b 1-3
+docs/agents/domain.md
+  s_5ebee654ad00be::t_7347e92f5a6fea 1-22
+docs/agents/triage-labels.md
+  s_5ebee654ad00be::t_aa42dfb4ce88b4 1-15
+docs/agents/issue-tracker.md
+  s_5ebee654ad00be::t_522109586ea607 1-27
+.github/scripts/check-agents-refs.mjs
+  s_5ebee654ad00be::t_b3f7300e7b3827 1-48
+AGENTS.md
+  s_5ebee654ad00be::t_3e39c8668e4e39 107-108,242
+.github/scripts/check-agents-refs.test.mjs
+  s_5ebee654ad00be::t_0214daead9df0f 1-27
+CONTEXT.md
+  s_5ebee654ad00be::t_33ba2b81889f03 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f443234d23947adec10f66ce6fbf95ec51dfd838",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

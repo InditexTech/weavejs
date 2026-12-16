@@ -1,0 +1,39 @@
+docs/evals/lib/configs.mjs
+  s_5ebee654ad00be::t_ad02e7f99e4355 56-58,63,101
+docs/evals/results/2026-12-02-verify-line-haiku.json
+  s_483d62c6242f9c::t_e13565ba5a8eae 1-237
+docs/evals/results/2026-12-02-verify-line-sonnet.json
+  s_5ebee654ad00be::t_b7dbb17586e9f0 1-236
+docs/src/modules/main/pages/use-with-ai.adoc
+  s_5ebee654ad00be::t_713a9a3e6b7a1f 114
+skills/weave-debug-sync/SKILL.md
+  s_5ebee654ad00be::t_86a501a57279e8 24
+skills/weave-quickstart/references/agents-block.md
+  s_5ebee654ad00be::t_99d00b9710921e 16
+skills/weave-ssr-export/SKILL.md
+  s_5ebee654ad00be::t_d58cc2ad7af41a 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6e53d67b709c456c0b5eec2751b0e28b865cc361",
+  "prompts": {},
+  "sessions": {
+    "s_483d62c6242f9c": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de7bdd257ffeKtKn6CqBjz79MN",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    },
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}

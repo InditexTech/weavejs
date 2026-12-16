@@ -1,0 +1,21 @@
+docs/src/modules/main/nav.adoc
+  s_5ebee654ad00be::t_834909708c6c86 92
+docs/src/modules/main/pages/use-with-ai.adoc
+  s_5ebee654ad00be::t_cd09e28b5a67b2 1-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "87e4af902abe41a67d21044529aa609817553dc9",
+  "prompts": {},
+  "sessions": {
+    "s_5ebee654ad00be": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dcefe213dffe15NyL8IgdN2mVX",
+        "model": "claude-sonnet-5.5"
+      },
+      "human_author": "Jesús Manuel Piñeiro Cid <jesusmpc@inditex.com>"
+    }
+  }
+}
