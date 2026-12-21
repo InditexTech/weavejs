@@ -61,6 +61,10 @@ const instance = new Weave({
 | **7** | Added in this step. |
 | **8** | Added in this step. |
 
+### Author image
+
+By default the pin shows the initials of the author. To show the author’s photo instead, return its URL from the optional `getUserImage` function of the model. The initials are shown while the image loads and when it can’t be loaded or takes longer than `avatarLoadTimeoutMs` (10 seconds by default). The image server must allow cross-origin requests (see the `crossOrigin` option in the [Comment Node](../../../sdk/api-reference/nodes/comment.md) API).
+
 ### UI configuration
 
 > **Note**

@@ -115,6 +115,7 @@ type WeaveCommentNodeModel<T> = {
   getStatus: (comment: T) => WeaveCommentStatus;
   getUserShortName: (comment: T) => string;
   getUserFullName: (comment: T) => string;
+  getUserImage?: (comment: T) => string | undefined;
   canUserDrag: (comment: T) => boolean;
   getContent: (comment: T) => string;
   setMarkResolved: (comment: T) => T;
@@ -124,6 +125,8 @@ type WeaveCommentNodeModel<T> = {
 type WeaveCommentNodeConfig<T> = {
   style: WeaveCommentNodeStyle;
   model: WeaveCommentNodeModel<T>;
+  crossOrigin: ImageCrossOrigin;
+  avatarLoadTimeoutMs: number;
   formatDate: (date: string) => string;
   createComment: (
     ele: HTMLDivElement,
@@ -150,7 +153,7 @@ type WeaveCommentNodeParams<T> = {
     WeaveCommentNodeConfig<T>,
     "model" | "formatDate" | "createComment" | "viewComment"
   > &
-    DeepPartial<Pick<WeaveCommentNodeConfig<T>, "style">>;
+    DeepPartial<Pick<WeaveCommentNodeConfig<T>, "style" | "crossOrigin" | "avatarLoadTimeoutMs">>;
 };
 
 type WeaveCommentNodeOnFinishCreateEvent = {
@@ -185,12 +188,14 @@ For `WeaveCommentNodeParams<T>`:
 | --- | --- | --- | --- |
 | `config` | `Pick<WeaveCommentNodeConfig<T>` | Required | Config parameters for the node. |
 
-For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style'>>`:
+For `Pick<WeaveCommentNodeConfig<T>, 'model' | 'formatDate' | 'createComment' | 'viewComment'> & DeepPartial<Pick<WeaveCommentNodeConfig<T>, 'style' | 'crossOrigin' | 'avatarLoadTimeoutMs'>>`:
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `style` | `WeaveCommentNodeStyle` |   | `check default values` | Defines the node canvas UI style. |
 | `model` | `WeaveCommentNodeModel<T>` | Required |   | Setup the Entity model |
+| `crossOrigin` | `ImageCrossOrigin` |   | `anonymous` | The cross-origin mode used to load the author images returned by `model.getUserImage`. |
+| `avatarLoadTimeoutMs` | `number` |   | `10000` | How long, in milliseconds, an author image can take to load before the node stops waiting for it. After that the pin keeps the initials, and the load no longer holds back `asyncElementsLoaded()`. An image that arrives later is still shown. |
 | `formatDate` | `(date: string) ⇒ string` | Required |   | A function that formats the date when used on the canvas UI. |
 | `createComment` | `(ele: HTMLDivElement` | Required |   | A callback that is called when the create comment overlay UI is needed to be render. |
 | `viewComment` | `(ele: HTMLDivElement` | Required |   | A callback that is called when the view / manage comment overlay UI is needed to be render. |
@@ -282,9 +287,40 @@ const WEAVE_COMMENT_NODE_DEFAULTS = {
       strokeWidth: 2,
     },
   },
+  crossOrigin: "anonymous",
+  avatarLoadTimeoutMs: 10000,
   formatDate: (date: string) => date,
 };
 ```
+
+## Author image
+
+The pin shows the initials returned by `model.getUserShortName`. If the optional `model.getUserImage` returns a URL, the pin shows that image instead, cropped to fill the circle (the shorter side of the image fits the circle, the rest is cropped).
+
+- While the image is loading, and if it fails to load, the pin keeps showing the initials.
+- If `getUserImage` is not provided, or returns `undefined`, the pin is unchanged.
+- The image is read again every time the pin is updated, so returning a different URL changes the image.
+- An image URL is loaded once and shared by every pin that uses it. A URL that failed to load is not requested again.
+- An image with no usable width and height counts as a failed load. Server-side canvases such as skia-canvas only report `width` and `height`, and those are used for the fit.
+- While an image loads, the pin registers it as an async element named `<pin id>-avatar`, so `asyncElementsLoaded()` is false until the image is applied, fails, is no longer needed or `avatarLoadTimeoutMs` expires. A hanging URL never blocks it.
+- `onAsyncElementsLoaded` is emitted only once, and it ignores the pins, which are not part of the room state. If a headless consumer sets the comments after the room is ready, poll `asyncElementsLoaded()` before exporting.
+- The image is requested with the `crossOrigin` mode, so the canvas is not tainted. The image server must send CORS headers, otherwise the load fails and the initials are shown.
+
+```ts
+new WeaveCommentNode({
+  config: {
+    model: {
+      ...,
+      getUserShortName: (comment) => comment.author.initials,
+      getUserImage: (comment) => comment.author.avatarUrl, (1)
+    },
+    ...
+  },
+});
+```
+
+| **1** | Optional. Return `undefined` when the author has no image. |
+| --- | --- |
 
 ## Methods
 
