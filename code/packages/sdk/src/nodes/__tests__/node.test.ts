@@ -1184,14 +1184,10 @@ describe('WeaveNode', () => {
       expect(call).not.toContain(group);
     });
 
-    it('11.6 hide on frame removes both frame and selector area from selection', () => {
+    it('11.6 hide on frame removes the frame from selection', () => {
       const { node, mock } = makeNode('frame');
       const group = new Konva.Group({ nodeType: 'frame', id: 'frame-1' });
-      const selectorArea = new Konva.Group({
-        nodeType: 'frame',
-        id: 'frame-1-selector-area',
-      });
-      mock._selectionPlugin.getSelectedNodes.mockReturnValue([group, selectorArea]);
+      mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
 
       node.hide(group);
 

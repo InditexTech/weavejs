@@ -12,11 +12,7 @@ import {
   WEAVE_FRAME_NODE_DEFAULT_CONFIG,
   WEAVE_FRAME_NODE_TYPE,
 } from '../constants';
-import {
-  buildFrameHitFunc,
-  getFrameEdgeBand,
-  getFrameTitleHeight,
-} from '../hit-region';
+import { buildFrameHitFunc, getFrameEdgeBand } from '../hit-region';
 import type { WeaveFrameAttributes, WeaveFrameProperties } from '../types';
 import { augmentKonvaNodeClass } from '../../node';
 import { SELECTION_TOOL_ACTION_NAME } from '@/actions/selection-tool/constants';
@@ -91,9 +87,20 @@ describe('hit-region helpers', () => {
     expect(inner).toBe(0);
   });
 
-  it('E.4 title height is scale aware', () => {
-    expect(getFrameTitleHeight(20, 20, 1)).toBe(60);
-    expect(getFrameTitleHeight(20, 20, 2)).toBe(40);
+  it('E.4 title strip is as wide as a title wider than the frame', () => {
+    const rects = collectRects(
+      buildFrameHitFunc({
+        frameWidth: W,
+        frameHeight: H,
+        borderWidth: 1,
+        edgeHitWidth: 6,
+        zoom: 1,
+        titleHeight: 60,
+        titleWidth: W + 500,
+      }) as never
+    );
+    expect(isHit(rects, W + 400, -30)).toBe(true);
+    expect(isHit(rects, W + 400, H / 2)).toBe(false);
   });
 
   describe('hit function geometry', () => {

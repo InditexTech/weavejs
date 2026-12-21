@@ -53,6 +53,7 @@ type WeaveFrameProperties = {
   fontSize: number;
   fontColor: string;
   titleMargin: number;
+  titleSizing: "legacy" | "screen";
   borderWidth: number;
   borderColor: string;
   edgeHitWidth: number;
@@ -99,7 +100,8 @@ For `WeaveFrameProperties`:
 | mono:[fontStyle] | mono:[string] |  | mono:[check default values] | The font style to use on the frame title.
 | mono:[fontSize] | mono:[string] |  | mono:[check default values] | The font size to use on the frame title.
 | mono:[fontColor] | mono:[string] |  | mono:[check default values] | The font color to use on the frame title.
-| mono:[titleMargin] | mono:[number] |  | mono:[check default values] | The margin of the title (px) with the frame contents.
+| mono:[titleMargin] | mono:[number] |  | mono:[check default values] | The margin of the title (px, at 100% zoom) with the frame contents. It does not depend on the zoom at which the frame is rendered.
+| mono:[titleSizing] | mono:["legacy" \| "screen"] |  | mono:[legacy] | How the title is sized. mono:[legacy] keeps a constant size in canvas units, so it gets smaller on screen when zooming out. mono:[screen] divides the font size, mono:[titleMargin] and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame.
 | mono:[borderWidth] | mono:[number] |  | mono:[check default values] | The border width (px) of the frame.
 | mono:[borderColor] | mono:[string] |  | mono:[#000check default values0ff] | The border color (HEX with alpha) of the frame.
 | mono:[edgeHitWidth] | mono:[number] |  | mono:[6] | Minimum width (screen px) of the clickable band along each frame edge. The effective band, in canvas units, is the greater of mono:[borderWidth] and mono:[edgeHitWidth] divided by the current zoom, so edges stay selectable when zoomed out.
@@ -120,6 +122,7 @@ const WEAVE_FRAME_NODE_DEFAULT_CONFIG = {
   fontSize: 20,
   fontColor: "#000000ff",
   titleMargin: 20,
+  titleSizing: "legacy",
   borderColor: "#000000ff",
   borderWidth: 1,
   edgeHitWidth: 6,

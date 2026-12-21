@@ -252,6 +252,10 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:weave-docs-mcp.adoc and main:quickstart.adoc (Docs MCP setup tabs, shared partial `weave-docs-mcp-setup.adoc`) | `code/packages/weave-mcp/README.md`, `code/packages/weave-mcp/src/*` | unreleased (5.14.0) |
 | sdk:api-reference/nodes/comment.adoc (author image, `getUserImage`, `crossOrigin`) | `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts` | unreleased (5.14.0) |
 | main:build/nodes/comment.adoc (author image) | `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts` | unreleased (5.14.0) |
+| main:build/actions/frame-tool.adoc (single-click creation, selection, `onAddedFrame` payload) | `code/packages/sdk/src/actions/frame-tool/{frame-tool,types}.ts` | unreleased (5.14.0) |
+| sdk:api-reference/actions/frame-tool.adoc (single-click creation, Events: `onAddingFrame`, `onAddedFrame`) | `code/packages/sdk/src/actions/frame-tool/{frame-tool,types}.ts`, `code/packages/sdk/src/nodes/frame/frame.ts` | unreleased (5.14.0) |
+| main:build/nodes/frame.adoc (title: full single line, `titleSizing`) | `code/packages/sdk/src/nodes/frame/{frame,title-layout,hit-region,types,constants}.ts` | unreleased (5.14.0) |
+| sdk:api-reference/nodes/frame.adoc (`titleSizing`, `titleMargin`) | `code/packages/sdk/src/nodes/frame/{frame,title-layout,hit-region,types,constants}.ts` | unreleased (5.14.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |

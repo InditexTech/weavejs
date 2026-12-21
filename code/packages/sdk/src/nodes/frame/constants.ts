@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import type { WeaveFrameTitleSizing } from './types';
+
 export const WEAVE_FRAME_NODE_TYPE = 'frame';
 
 export const WEAVE_FRAME_NODE_DEFAULT_CONFIG = {
@@ -10,6 +12,7 @@ export const WEAVE_FRAME_NODE_DEFAULT_CONFIG = {
   fontSize: 20,
   fontColor: '#000000',
   titleMargin: 20,
+  titleSizing: 'legacy' as WeaveFrameTitleSizing,
   borderColor: '#000000',
   borderWidth: 1,
   edgeHitWidth: 6,
