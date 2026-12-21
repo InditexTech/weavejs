@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.13.1] - 2026-12-21
+
+### Security
+
+- [#1337](https://github.com/InditexTech/weavejs/issues/1337) Update ws, cross-spawn, body-parser and minimatch to fix open Dependabot alerts
+
 ## [5.13.0] - 2026-12-02
 
 ### Added
@@ -2032,7 +2038,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.13.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.13.1...HEAD
+
+[5.13.1]: https://github.com/InditexTech/weavejs/compare/5.13.0...5.13.1
 
 [5.13.0]: https://github.com/InditexTech/weavejs/compare/5.12.0...5.13.0
 
