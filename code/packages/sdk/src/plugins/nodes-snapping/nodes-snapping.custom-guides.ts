@@ -66,24 +66,30 @@ export class WeaveNodesSnappingCustomGuides {
 
   private deserialize(data: string | undefined) {
     if (!data) {
-      return [];
+      return {};
     }
     try {
-      const guides = JSON.parse(data);
-      return guides;
+      return JSON.parse(data);
     } catch {
-      return [];
+      return {};
     }
   }
 
-  private extractGuidesFromMetadata(metadata: AllowedObject) {
-    let guides: Record<string, Guide[]> = {};
-    if (typeof metadata.guides === 'string') {
-      guides = this.deserialize(metadata.guides) as Record<string, Guide[]>;
-    } else {
-      guides = metadata.guides as unknown as Record<string, Guide[]>;
+  // Always returns a plain object: metadata without guides, or with guides
+  // that cannot be parsed, must not leave `customGuides` undefined.
+  private extractGuidesFromMetadata(
+    metadata: AllowedObject
+  ): Record<string, Guide[]> {
+    const guides =
+      typeof metadata?.guides === 'string'
+        ? this.deserialize(metadata.guides)
+        : metadata?.guides;
+
+    if (!guides || typeof guides !== 'object' || Array.isArray(guides)) {
+      return {};
     }
-    return guides;
+
+    return guides as Record<string, Guide[]>;
   }
 
   // Nothing in here is asynchronous: keep it synchronous so callers do not
@@ -92,10 +98,7 @@ export class WeaveNodesSnappingCustomGuides {
     if (this.config.persistence.enabled) {
       const metadata = this.instance.getMetadata();
 
-      const persistedGuides: Record<string, Guide[]> =
-        this.extractGuidesFromMetadata(metadata);
-
-      this.customGuides = persistedGuides ?? {};
+      this.customGuides = this.extractGuidesFromMetadata(metadata);
 
       this.instance.emitEvent('snappingManager:onCustomGuidesChange', {
         guides: this.customGuides,

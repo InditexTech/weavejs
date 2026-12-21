@@ -7,12 +7,15 @@ import type {
   WeaveNodeTransformerProperties,
 } from '@inditextech/weave-types';
 
+export type WeaveFrameTitleSizing = 'legacy' | 'screen';
+
 export type WeaveFrameProperties = {
   fontFamily: string;
   fontStyle: string;
   fontSize: number;
   fontColor: string;
   titleMargin: number;
+  titleSizing: WeaveFrameTitleSizing;
   borderWidth: number;
   borderColor: string;
   edgeHitWidth: number;

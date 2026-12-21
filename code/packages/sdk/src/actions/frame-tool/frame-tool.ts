@@ -9,6 +9,7 @@ import { WeaveAction } from '../action';
 import { WEAVE_NODE_LAYER_ID } from '@inditextech/weave-types';
 import { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selection';
 import {
+  type WeaveFrameToolActionOnAddedEvent,
   type WeaveFrameToolActionOnAddingEvent,
   type WeaveFrameToolActionState,
   type WeaveFrameToolActionTriggerParams,
@@ -26,6 +27,8 @@ export class WeaveFrameToolAction extends WeaveAction {
   protected clickPoint!: Konva.Vector2d | null;
   protected cancelAction!: () => void;
   protected templateId: string | null = null;
+  protected pendingSelectionListener: ((node: Konva.Node) => void) | null =
+    null;
   onPropsChange = undefined;
   onInit = undefined;
 
@@ -139,8 +142,9 @@ export class WeaveFrameToolAction extends WeaveAction {
 
       this.instance.addNode(node, this.container?.getAttrs().id);
 
-      this.instance.emitEvent<WeaveFrameToolActionOnAddingEvent>(
-        'onAddedFrame'
+      this.instance.emitEvent<WeaveFrameToolActionOnAddedEvent>(
+        'onAddedFrame',
+        { nodeId: this.frameId }
       );
     }
 
@@ -165,6 +169,8 @@ export class WeaveFrameToolAction extends WeaveAction {
 
     this.cancelAction = cancelAction;
 
+    this.clearPendingSelectionListener();
+
     const selectionPlugin =
       this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
     if (selectionPlugin) {
@@ -183,9 +189,13 @@ export class WeaveFrameToolAction extends WeaveAction {
     const selectionPlugin =
       this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
     if (selectionPlugin) {
-      const node = stage.findOne(`#${this.frameId}-selector-area`);
+      const frameId = this.frameId;
+      const node = frameId ? stage.findOne(`#${frameId}`) : undefined;
       if (node) {
         selectionPlugin.setSelectedNodes([node]);
+      } else if (frameId) {
+        // addNode only writes the state: the Konva node renders later.
+        this.selectWhenRendered(frameId, selectionPlugin);
       }
       this.instance.triggerAction(SELECTION_TOOL_ACTION_NAME);
     }
@@ -195,6 +205,38 @@ export class WeaveFrameToolAction extends WeaveAction {
     this.clickPoint = null;
     this.templateId = null;
     this.setState(FRAME_TOOL_STATE.IDLE);
+  }
+
+  private clearPendingSelectionListener() {
+    if (this.pendingSelectionListener) {
+      this.instance.removeEventListener(
+        'onNodeRenderedAdded',
+        this.pendingSelectionListener
+      );
+      this.pendingSelectionListener = null;
+    }
+  }
+
+  private selectWhenRendered(
+    frameId: string,
+    selectionPlugin: WeaveNodesSelectionPlugin
+  ) {
+    this.clearPendingSelectionListener();
+
+    const onRendered = (rendered: Konva.Node) => {
+      // The reconciler also emits the event before the node is attached.
+      if (rendered.id() !== frameId || !rendered.getParent()) {
+        return;
+      }
+      this.clearPendingSelectionListener();
+      selectionPlugin.setSelectedNodes([rendered]);
+    };
+
+    this.pendingSelectionListener = onRendered;
+    this.instance.addEventListener<Konva.Node>(
+      'onNodeRenderedAdded',
+      onRendered
+    );
   }
 
   private setCursor() {

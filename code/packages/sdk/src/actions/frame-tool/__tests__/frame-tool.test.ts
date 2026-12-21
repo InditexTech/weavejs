@@ -64,6 +64,8 @@ function makeMockWeave() {
       container: { getAttrs: vi.fn().mockReturnValue({ id: MAIN_LAYER_ID }) },
     }),
     addNode: vi.fn(),
+    addEventListener: vi.fn(),
+    removeEventListener: vi.fn(),
     triggerAction: vi.fn(),
     emitEvent: vi.fn(),
     _stage: stage,
@@ -320,7 +322,9 @@ describe('WeaveFrameToolAction', () => {
       callHandleAdding(action);
       expect(nodeHandler.create).toHaveBeenCalled();
       expect(mockWeave.addNode).toHaveBeenCalled();
-      expect(mockWeave.emitEvent).toHaveBeenCalledWith('onAddedFrame');
+      expect(mockWeave.emitEvent).toHaveBeenCalledWith('onAddedFrame', {
+        nodeId: (action as unknown as R)['frameId'],
+      });
       expect(cancelFn).toHaveBeenCalled();
     });
 
@@ -412,24 +416,88 @@ describe('WeaveFrameToolAction', () => {
     });
 
     it('10.1 selectionPlugin present + findOne returns node → setSelectedNodes([node]) + triggerAction', () => {
-      const node = { id: 'frame-1-selector-area' };
+      const node = { id: 'frame-1' };
       mockWeave._stage.findOne.mockReturnValue(node);
       const selPlugin = { setSelectedNodes: vi.fn() };
       mockWeave.getPlugin.mockReturnValue(selPlugin);
       action.cleanup();
       expect(selPlugin.setSelectedNodes).toHaveBeenCalledWith([node]);
       expect(mockWeave.triggerAction).toHaveBeenCalledWith(SELECTION_TOOL_ACTION_NAME);
-      // Verify findOne was called with the -selector-area suffix
-      expect(mockWeave._stage.findOne).toHaveBeenCalledWith('#frame-1-selector-area');
+      expect(mockWeave._stage.findOne).toHaveBeenCalledWith('#frame-1');
     });
 
-    it('10.2 selectionPlugin present + findOne returns undefined → skip setSelectedNodes, still triggerAction', () => {
+    it('10.2 node not rendered yet → no immediate selection, waits for onNodeRenderedAdded, still triggerAction', () => {
       mockWeave._stage.findOne.mockReturnValue(undefined);
       const selPlugin = { setSelectedNodes: vi.fn() };
       mockWeave.getPlugin.mockReturnValue(selPlugin);
       action.cleanup();
       expect(selPlugin.setSelectedNodes).not.toHaveBeenCalled();
+      expect(mockWeave.addEventListener).toHaveBeenCalledWith(
+        'onNodeRenderedAdded',
+        expect.any(Function)
+      );
       expect(mockWeave.triggerAction).toHaveBeenCalledWith(SELECTION_TOOL_ACTION_NAME);
+    });
+
+    function cleanupWaitingForRender() {
+      mockWeave._stage.findOne.mockReturnValue(undefined);
+      const selPlugin = { setSelectedNodes: vi.fn() };
+      mockWeave.getPlugin.mockReturnValue(selPlugin);
+      action.cleanup();
+      const listener = mockWeave.addEventListener.mock.calls.find(
+        (c) => c[0] === 'onNodeRenderedAdded'
+      )![1] as (n: unknown) => void;
+      return { selPlugin, listener };
+    }
+
+    const renderedNode = (id: string, parent: unknown = {}) => ({
+      id: () => id,
+      getParent: () => parent,
+    });
+
+    it('10.2a rendered node with the frame id → selected and listener removed', () => {
+      const { selPlugin, listener } = cleanupWaitingForRender();
+      const rendered = renderedNode('frame-1');
+      listener(rendered);
+      expect(selPlugin.setSelectedNodes).toHaveBeenCalledWith([rendered]);
+      expect(mockWeave.removeEventListener).toHaveBeenCalledWith(
+        'onNodeRenderedAdded',
+        listener
+      );
+    });
+
+    it('10.2b event for another id → ignored, listener stays registered', () => {
+      const { selPlugin, listener } = cleanupWaitingForRender();
+      listener(renderedNode('other'));
+      expect(selPlugin.setSelectedNodes).not.toHaveBeenCalled();
+      expect(mockWeave.removeEventListener).not.toHaveBeenCalled();
+    });
+
+    it('10.2c event for the frame id before it is attached → ignored', () => {
+      const { selPlugin, listener } = cleanupWaitingForRender();
+      listener(renderedNode('frame-1', null));
+      expect(selPlugin.setSelectedNodes).not.toHaveBeenCalled();
+      expect(mockWeave.removeEventListener).not.toHaveBeenCalled();
+    });
+
+    it('10.2d frameId null (cancelled before placing) → no lookup of #null, no listener', () => {
+      (action as unknown as R)['frameId'] = null;
+      const selPlugin = { setSelectedNodes: vi.fn() };
+      mockWeave.getPlugin.mockReturnValue(selPlugin);
+      action.cleanup();
+      expect(mockWeave._stage.findOne).not.toHaveBeenCalled();
+      expect(mockWeave.addEventListener).not.toHaveBeenCalled();
+      expect(selPlugin.setSelectedNodes).not.toHaveBeenCalled();
+      expect(mockWeave.triggerAction).toHaveBeenCalledWith(SELECTION_TOOL_ACTION_NAME);
+    });
+
+    it('10.2e next trigger removes a pending listener', () => {
+      const { listener } = cleanupWaitingForRender();
+      action.trigger(vi.fn());
+      expect(mockWeave.removeEventListener).toHaveBeenCalledWith(
+        'onNodeRenderedAdded',
+        listener
+      );
     });
 
     it('10.3 selectionPlugin absent → skips both', () => {
