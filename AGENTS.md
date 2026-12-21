@@ -250,6 +250,8 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | showcase pointers (main:quickstart.adoc, main:build/index.adoc, main:build/stores/index.adoc, main:build/stores/websockets-store.adoc, main:build/server-side-rendering.adoc, ROOT:index.adoc) | manual: links to the `weavejs-frontend` and `weavejs-backend` showcase repositories, which replaced the removed `create-weave-*-app` generators | unreleased (5.14.0) |
 | main:add-to-existing-app.adoc | `docs/src/modules/main/examples/quickstart/*`, `code/packages/sdk/src/weave.ts`, `code/packages/store-standalone/src/store-standalone.ts` | unreleased (5.14.0) |
 | main:weave-docs-mcp.adoc and main:quickstart.adoc (Docs MCP setup tabs, shared partial `weave-docs-mcp-setup.adoc`) | `code/packages/weave-mcp/README.md`, `code/packages/weave-mcp/src/*` | unreleased (5.14.0) |
+| sdk:api-reference/nodes/comment.adoc (author image, `getUserImage`, `crossOrigin`) | `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts` | unreleased (5.14.0) |
+| main:build/nodes/comment.adoc (author image) | `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts` | unreleased (5.14.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |
