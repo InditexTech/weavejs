@@ -1957,8 +1957,8 @@
 <h2 id="introduction"><a class="anchor" href="#introduction"></a>Introduction</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This action allows users to create frame nodes by clicking and position the frame on
-the canvas. A frame acts as a visual container for organizing other nodes, often used
+<p>This action allows users to create frame nodes by clicking on the canvas. The frame is
+created at the click point and selected. A frame acts as a visual container for organizing other nodes, often used
 to group related content, define sections, or build modular layouts.</p>
 </div>
 </div>
@@ -2036,7 +2036,7 @@ to group related content, define sections, or build modular layouts.</p>
 <p>Frame title.</p>
 </li>
 <li>
-<p>Frame width and height (this disable the creation of a frame by click-and-drag).</p>
+<p>Frame width and height.</p>
 </li>
 <li>
 <p>Frame orientation (portrait or landscape).</p>
@@ -2080,13 +2080,11 @@ plugin API.</p>
 <li>
 <p>Click on an empty stage space to add a frame.</p>
 </li>
-<li>
-<p>Click-and-drag to create a frame with custom size (if enabled).</p>
-</li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Then the frame is added to the canvas as a fully functional node—ready.
+<p>Then the frame is added to the canvas, selected, as a fully functional node—ready.
+The <code>onAddedFrame</code> event carries the <code>nodeId</code> of the new frame, for example to focus its title field.
 This action integrates seamlessly with Weave.js&#8217;s real-time state system,
 ensuring the new element appears instantly for all connected users.</p>
 </div>

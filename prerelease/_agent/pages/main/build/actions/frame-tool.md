@@ -6,7 +6,7 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/fram
 
 ## Introduction
 
-This action allows users to create frame nodes by clicking and position the frame on the canvas. A frame acts as a visual container for organizing other nodes, often used to group related content, define sections, or build modular layouts.
+This action allows users to create frame nodes by clicking on the canvas. The frame is created at the click point and selected. A frame acts as a visual container for organizing other nodes, often used to group related content, define sections, or build modular layouts.
 
 ## Dependencies
 
@@ -52,7 +52,7 @@ instance.triggerAction("frameTool");
 You can also optionally pass information to the tool as:
 
 - Frame title.
-- Frame width and height (this disable the creation of a frame by click-and-drag).
+- Frame width and height.
 - Frame orientation (portrait or landscape).
 
 To lean more check the [WeaveFrameToolAction](../../../sdk/api-reference/actions/frame-tool.md) plugin API.
@@ -81,6 +81,5 @@ Finally a final user trigger the UI element that launches the action.
 When active the user:
 
 - Click on an empty stage space to add a frame.
-- Click-and-drag to create a frame with custom size (if enabled).
 
-Then the frame is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+Then the frame is added to the canvas, selected, as a fully functional node—ready. The `onAddedFrame` event carries the `nodeId` of the new frame, for example to focus its title field. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.

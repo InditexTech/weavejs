@@ -8,6 +8,18 @@ The Frame node is a container-like visual element used to group and organize oth
 
 Built using a combination of primitive shapes, the Frame node can include a title, background, border, and optional interactive handles. It supports nesting of child Nodes, making it ideal for modular UIs, flow sections, or structured diagrams.
 
+## The frame title
+
+The title is always drawn fully on one line, also when it is wider than the frame, where it extends past the right edge. Line breaks in the title are shown as spaces. The whole visible title can be clicked to select the frame, while the selection outline, snapping and drop targets keep using the frame body.
+
+The distance between the title and the frame is the same whatever the zoom is when the frame is created or loaded. By default (`titleSizing: "legacy"`) the title has a constant size in canvas units, so it gets smaller on screen when zooming out. With `titleSizing: "screen"` the title keeps on screen the size it has at 100% zoom, at every zoom:
+
+```ts
+new WeaveFrameNode({ config: { titleSizing: "screen" } });
+```
+
+See the [Frame API reference](../../../sdk/api-reference/nodes/frame.md) for details.
+
 ## Selecting and moving a frame
 
 A frame can be selected by clicking its title or any of its four edges. The clickable band along the edges is measured in screen pixels (see `edgeHitWidth` in the [Frame API reference](../../../sdk/api-reference/nodes/frame.md)), so edges remain easy to hit when the canvas is zoomed out. Clicking the empty inside of a frame does not select it. Once selected, the frame can be dragged from its title or edges, and the pointer shows the `move` cursor while dragging.

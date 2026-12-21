@@ -1259,12 +1259,12 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/frame-tool/frame-tool.ts">WeaveFrameToolAction</a>
-class that allows users to create a new Frame node by clicking and dragging on the canvas. A frame acts
+class that allows users to create a new Frame node by clicking on the canvas. A frame acts
 as a visual container for organizing other nodes and structuring the workspace—similar to sections, groups,
 or modules in visual editors.</p>
 </div>
 <div class="paragraph">
-<p>This action enables an intuitive, drag-to-create experience for defining new framed areas, which are immediately
+<p>This action creates a frame of a predefined size at the click point and selects it. The frame is immediately
 editable and collaborative.</p>
 </div>
 <div class="paragraph">
@@ -1386,6 +1386,40 @@ which can be moved and synchronized across all connected users.</p>
 </tr>
 </tbody>
 </table></div></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="events"><a class="anchor" href="#events"></a>Events</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="onaddingframe"><a class="anchor" href="#onaddingframe"></a>onAddingFrame</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">onAddingFrame</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveFrameToolActionOnAddingEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>onAddingFrame</code> event is called when the tool is triggered, before the frame is added to the canvas.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="onaddedframe"><a class="anchor" href="#onaddedframe"></a>onAddedFrame</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">onAddedFrame</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveFrameToolActionOnAddedEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>onAddedFrame</code> event is called when the frame is added to the canvas. Its payload is the id of the new frame:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveFrameToolActionOnAddedEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  nodeId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span></span></code></pre>
+</div>
+</div>
+</div>
 </div>
 </div>
 </article>

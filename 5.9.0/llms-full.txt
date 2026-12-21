@@ -455,6 +455,199 @@ npm install @inditextech/weave-react;
 
 # Overview
 
+Source: https://inditextech.github.io/weavejs/5.9.0/sdk/
+
+The `@inditextech/weave-js` package is the core of the Weave.js ecosystem, implementing the foundational Weave class, along with the default nodes, plugins, and actions that power real-time collaborative visual applications.
+
+This package provides the low-level engine that handles canvas rendering, event handling, plugin orchestration, and action dispatching—forming the backbone for building and extending Weave.js-based apps.
+
+Weave.js is UI agnostic so you can instantiate the Weave class on any UI framework.
+
+## Usage
+
+To use the Weave.js SDK on a UI project just follow this steps:
+
+### Install the dependencies on the project
+
+First lets install the Weave.js dependencies on the project:
+
+```shell
+npm install @inditextech/weave-types @inditextech/weave-sdk
+```
+
+### Instantiate the Weave class
+
+Instantiate the Weave class, for example:
+
+```tsx
+import {
+  Weave,
+  WeaveStageNode,
+  WeaveLayerNode,
+  WeaveGroupNode,
+  WeaveRectangleNode,
+  WeaveLineNode,
+  WeaveTextNode,
+  WeaveImageNode,
+  WeaveFrameNode,
+  WeaveBrushToolAction,
+  WeaveFrameToolAction,
+  WeaveImageToolAction,
+  WeavePenToolAction,
+  WeaveRectangleToolAction,
+  WeaveMoveToolAction,
+  WeaveSelectionToolAction,
+  WeaveTextToolAction,
+  WeaveZoomOutToolAction,
+  WeaveZoomInToolAction,
+  WeaveExportNodeToolAction,
+  WeaveExportStageToolAction,
+  WeaveFitToScreenToolAction,
+  WeaveFitToSelectionToolAction,
+  WeaveNodesSnappingPlugin,
+  WeaveContextMenuPlugin,
+  WeaveCopyPasteNodesPlugin,
+} from "@inditextech/weave-sdk";
+import { WeaveUser } from "@inditextech/weave-types";
+import { WeaveStoreWebsockets} from "@inditextech/weave-store-websockets/client";
+...
+
+const containerId = "weaveContainer"; // Assuming you have on an HTML a <div id="weaveContainer" />
+const roomId = "MyRoom";
+
+// Instantiate your store
+const store = new WeaveStoreAzureWebPubsub(
+  {
+    getUser: () => {
+      return user as WeaveUser;
+    },
+    undoManagerOptions: {
+      captureTimeout: 500,
+    },
+  },
+  {
+    roomId,
+    url: "http://localhost:1234",
+  }
+);
+
+// Setup the fonts to be used by the Weave.js instance
+const fonts = [
+  {
+    id: "Arial",
+    name: "Arial, sans-serif",
+  },
+  {
+    id: "Helvetica",
+    name: "Helvetica, sans-serif",
+  },
+  {
+    id: "TimesNewRoman",
+    name: "Times New Roman, serif",
+  }
+];
+
+// Instantiate the nodes to register on the Weave.js instance
+const nodes = [
+  new WeaveStageNode(),
+  new WeaveLayerNode(),
+  new WeaveGroupNode(),
+  new WeaveRectangleNode(),
+  new WeaveLineNode(),
+  new WeaveTextNode(), // or new WeaveTextV2Node() for native on-canvas editing
+  new WeaveImageNode(),
+  new WeaveFrameNode(),
+];
+
+// Instantiate the actions to register on the Weave.js instance
+const actions = [
+  new WeaveMoveToolAction(),
+  new WeaveSelectionToolAction(),
+  new WeaveRectangleToolAction(),
+  new WeavePenToolAction(),
+  new WeaveImageToolAction(config), // Setup the Image Tool callbacks
+  new WeaveTextToolAction(),
+  new WeaveFrameToolAction(),
+  new WeaveZoomOutToolAction(),
+  new WeaveZoomInToolAction(),
+  new WeaveFitToScreenToolAction(),
+  new WeaveFitToSelectionToolAction(),
+  new AlignElementsToolAction(),
+  new WeaveExportNodeToolAction(),
+  new WeaveExportStageToolAction(),
+];
+
+// Instantiate the plugin to register on the Weave.js instance
+const plugins = [
+  new WeaveNodesSnappingPlugin(),
+  new WeaveContextMenuPlugin(),
+  new WeaveCopyPasteNodesPlugin(),
+]
+
+// Instantiate the Weave class
+const instance = new Weave(
+  {
+    store,
+    nodes,
+    actions,
+    plugins,
+    fonts,
+  },
+  {
+    container: containerId,
+    width: 1920,
+    height: 1080,
+  }
+);
+```
+
+### Access the instantiated the Weave class methods
+
+Now you can call any of the methods of the Weave class.
+
+---
+
+# Setup
+
+Source: https://inditextech.github.io/weavejs/5.9.0/sdk/setup/
+
+## Dependencies
+
+This package is dependant on:
+
+- [Weave.js SDK](../) package
+- [Weave.js types](../../types/) package
+
+### Server-side rendering backends
+
+On the server, Konva renders through a native canvas implementation. The `@inditextech/weave-sdk/server` entry point offers two backends, and each one needs its own native package:
+
+| Backend setup | Required package |
+| --- | --- |
+| `setupCanvasBackend()` | `canvas` |
+| `setupSkiaBackend()` | `skia-canvas` |
+
+Both packages are optional peer dependencies of the SDK: npm doesn’t install them, and it doesn’t warn when they are missing. Install only the one for the backend you use, with the version that `@inditextech/weave-sdk` requires, for example:
+
+```shell
+npm install canvas
+```
+
+If the package is missing, the setup function throws an error that names the package to install. Browser applications don’t need either package.
+
+## Installation
+
+```shell
+npm install @inditextech/weave-sdk
+```
+
+> **Note**
+> All Weave.js packages are published as ES modules only. Use `import` to load them. Loading them with `require()` from CommonJS code needs Node.js 20.19+ or 22.12+, the versions that support `require()` of ES modules.
+
+---
+
+# Overview
+
 Source: https://inditextech.github.io/weavejs/5.9.0/store-azure-web-pubsub/
 
 The Azure Web PubSub Store is a store for Weave.js that uses the [Azure Web PubSub](https://azure.microsoft.com/es-es/products/web-pubsub) cloud infrastructure as the transport layer to enable real-time collaboration over the internet.
@@ -664,199 +857,6 @@ Explanation:
 | **6** | We set the room Id where we want to connect to. |
 | **7** | Define url where we want to connect and fetch the connection URL to the Azure Web PubSub. |
 | **8** | Set the instantiated store to the Weave instance. |
-
----
-
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.9.0/sdk/setup/
-
-## Dependencies
-
-This package is dependant on:
-
-- [Weave.js SDK](../) package
-- [Weave.js types](../../types/) package
-
-### Server-side rendering backends
-
-On the server, Konva renders through a native canvas implementation. The `@inditextech/weave-sdk/server` entry point offers two backends, and each one needs its own native package:
-
-| Backend setup | Required package |
-| --- | --- |
-| `setupCanvasBackend()` | `canvas` |
-| `setupSkiaBackend()` | `skia-canvas` |
-
-Both packages are optional peer dependencies of the SDK: npm doesn’t install them, and it doesn’t warn when they are missing. Install only the one for the backend you use, with the version that `@inditextech/weave-sdk` requires, for example:
-
-```shell
-npm install canvas
-```
-
-If the package is missing, the setup function throws an error that names the package to install. Browser applications don’t need either package.
-
-## Installation
-
-```shell
-npm install @inditextech/weave-sdk
-```
-
-> **Note**
-> All Weave.js packages are published as ES modules only. Use `import` to load them. Loading them with `require()` from CommonJS code needs Node.js 20.19+ or 22.12+, the versions that support `require()` of ES modules.
-
----
-
-# Overview
-
-Source: https://inditextech.github.io/weavejs/5.9.0/sdk/
-
-The `@inditextech/weave-js` package is the core of the Weave.js ecosystem, implementing the foundational Weave class, along with the default nodes, plugins, and actions that power real-time collaborative visual applications.
-
-This package provides the low-level engine that handles canvas rendering, event handling, plugin orchestration, and action dispatching—forming the backbone for building and extending Weave.js-based apps.
-
-Weave.js is UI agnostic so you can instantiate the Weave class on any UI framework.
-
-## Usage
-
-To use the Weave.js SDK on a UI project just follow this steps:
-
-### Install the dependencies on the project
-
-First lets install the Weave.js dependencies on the project:
-
-```shell
-npm install @inditextech/weave-types @inditextech/weave-sdk
-```
-
-### Instantiate the Weave class
-
-Instantiate the Weave class, for example:
-
-```tsx
-import {
-  Weave,
-  WeaveStageNode,
-  WeaveLayerNode,
-  WeaveGroupNode,
-  WeaveRectangleNode,
-  WeaveLineNode,
-  WeaveTextNode,
-  WeaveImageNode,
-  WeaveFrameNode,
-  WeaveBrushToolAction,
-  WeaveFrameToolAction,
-  WeaveImageToolAction,
-  WeavePenToolAction,
-  WeaveRectangleToolAction,
-  WeaveMoveToolAction,
-  WeaveSelectionToolAction,
-  WeaveTextToolAction,
-  WeaveZoomOutToolAction,
-  WeaveZoomInToolAction,
-  WeaveExportNodeToolAction,
-  WeaveExportStageToolAction,
-  WeaveFitToScreenToolAction,
-  WeaveFitToSelectionToolAction,
-  WeaveNodesSnappingPlugin,
-  WeaveContextMenuPlugin,
-  WeaveCopyPasteNodesPlugin,
-} from "@inditextech/weave-sdk";
-import { WeaveUser } from "@inditextech/weave-types";
-import { WeaveStoreWebsockets} from "@inditextech/weave-store-websockets/client";
-...
-
-const containerId = "weaveContainer"; // Assuming you have on an HTML a <div id="weaveContainer" />
-const roomId = "MyRoom";
-
-// Instantiate your store
-const store = new WeaveStoreAzureWebPubsub(
-  {
-    getUser: () => {
-      return user as WeaveUser;
-    },
-    undoManagerOptions: {
-      captureTimeout: 500,
-    },
-  },
-  {
-    roomId,
-    url: "http://localhost:1234",
-  }
-);
-
-// Setup the fonts to be used by the Weave.js instance
-const fonts = [
-  {
-    id: "Arial",
-    name: "Arial, sans-serif",
-  },
-  {
-    id: "Helvetica",
-    name: "Helvetica, sans-serif",
-  },
-  {
-    id: "TimesNewRoman",
-    name: "Times New Roman, serif",
-  }
-];
-
-// Instantiate the nodes to register on the Weave.js instance
-const nodes = [
-  new WeaveStageNode(),
-  new WeaveLayerNode(),
-  new WeaveGroupNode(),
-  new WeaveRectangleNode(),
-  new WeaveLineNode(),
-  new WeaveTextNode(), // or new WeaveTextV2Node() for native on-canvas editing
-  new WeaveImageNode(),
-  new WeaveFrameNode(),
-];
-
-// Instantiate the actions to register on the Weave.js instance
-const actions = [
-  new WeaveMoveToolAction(),
-  new WeaveSelectionToolAction(),
-  new WeaveRectangleToolAction(),
-  new WeavePenToolAction(),
-  new WeaveImageToolAction(config), // Setup the Image Tool callbacks
-  new WeaveTextToolAction(),
-  new WeaveFrameToolAction(),
-  new WeaveZoomOutToolAction(),
-  new WeaveZoomInToolAction(),
-  new WeaveFitToScreenToolAction(),
-  new WeaveFitToSelectionToolAction(),
-  new AlignElementsToolAction(),
-  new WeaveExportNodeToolAction(),
-  new WeaveExportStageToolAction(),
-];
-
-// Instantiate the plugin to register on the Weave.js instance
-const plugins = [
-  new WeaveNodesSnappingPlugin(),
-  new WeaveContextMenuPlugin(),
-  new WeaveCopyPasteNodesPlugin(),
-]
-
-// Instantiate the Weave class
-const instance = new Weave(
-  {
-    store,
-    nodes,
-    actions,
-    plugins,
-    fonts,
-  },
-  {
-    container: containerId,
-    width: 1920,
-    height: 1080,
-  }
-);
-```
-
-### Access the instantiated the Weave class methods
-
-Now you can call any of the methods of the Weave class.
 
 ---
 
@@ -1228,6 +1228,33 @@ In Weave.js, a room refers to the collaborative session context — it’s the s
 
 ---
 
+# Requirements
+
+Source: https://inditextech.github.io/weavejs/5.9.0/main/requirements/
+
+Before you begin, make sure your system meets the following requirements:
+
+- macOS, Windows (WSL), or Linux.
+- [Node.js](https://nodejs.org/es/download) `18.18.0` or later.
+
+> **Note**
+> UI agnostic
+>
+> Install Weave.js on top of any UI framework, such as Next.js, React, Angular, or Vue. As Weave.js is UI agnostic.
+
+## Peer dependencies
+
+- [React](https://reactjs.org/docs/create-a-new-react-app.html) `18.2.0` or less than `19.x`.
+
+> **Warning**
+> Why React is a requirement?
+>
+> Weave.js uses a custom React Reconciler internally, so React must be installed as a peer dependency. Only specific React versions within the supported range are compatible.
+
+Although not required, some basic knowledge of [Konva.js](https://konvajs.org/docs/overview.html) can be helpful for further customizations.
+
+---
+
 # Roadmap
 
 Source: https://inditextech.github.io/weavejs/5.9.0/main/roadmap/
@@ -1283,33 +1310,6 @@ Based on the current team size and velocity, we propose the following timeline:
 | Q2 2026 | Other cloud providers stores |
 | Q3 2026 | Koa server, Fastify server, NestJS server |
 | Q4 2026 | Bindings kit for Vue, Bindings for Svelte |
-
----
-
-# Requirements
-
-Source: https://inditextech.github.io/weavejs/5.9.0/main/requirements/
-
-Before you begin, make sure your system meets the following requirements:
-
-- macOS, Windows (WSL), or Linux.
-- [Node.js](https://nodejs.org/es/download) `18.18.0` or later.
-
-> **Note**
-> UI agnostic
->
-> Install Weave.js on top of any UI framework, such as Next.js, React, Angular, or Vue. As Weave.js is UI agnostic.
-
-## Peer dependencies
-
-- [React](https://reactjs.org/docs/create-a-new-react-app.html) `18.2.0` or less than `19.x`.
-
-> **Warning**
-> Why React is a requirement?
->
-> Weave.js uses a custom React Reconciler internally, so React must be installed as a peer dependency. Only specific React versions within the supported range are compatible.
-
-Although not required, some basic knowledge of [Konva.js](https://konvajs.org/docs/overview.html) can be helpful for further customizations.
 
 ---
 
@@ -4353,6 +4353,183 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 
 ---
 
+# Manual installation
+
+Source: https://inditextech.github.io/weavejs/5.9.0/main/manual-installation/
+
+In this guide, you will manually integrate Weave.js into a [Next.js](https://nextjs.org/docs) application. You can reference the [complete sample project](https://github.com/InditexTech/weavejs/tree/main/docs/manual-installation) in the Weave.js repository as you follow along.
+
+> **Note**
+> Why Next.js?
+>
+> Next.js is used in this quickstart to simplify the process by combining the frontend and backend into a single artifact. It’s a widely adopted framework built on React.
+>
+> For instructions on setting up Weave.js with separate artifacts, refer to our showcase implementations:
+>
+> - [Backend](https://github.com/InditexTech/weavejs-backend)
+> - [Frontend](https://github.com/InditexTech/weavejs-frontend)
+
+## Prerequisites
+
+Before you begin, ensure that you meet the [requirements](../requirements/).
+
+> **Note**
+> Next.js version used
+>
+> Weave.js is not compatible with React 19, which is included in Next.js 15. For this reason, this guide uses **Next.js 14**.
+
+## Step by step
+
+### Set up your project
+
+To have a Weave.js project running, follow these steps:
+
+#### 1. Install Next.js
+
+If you don’t have a Next.js 14 project already, start by creating a new one. Run the following command, and when prompted, accept all the default values:
+
+```shell
+npx create-next-app@next-14
+```
+
+When finished, navigate to the app folder and:
+
+- Delete the `node_modules` folder.
+- Delete the `package-lock.json` file.
+
+Update add the following on the the `package.json` file:
+
+- Add the `type` property and set it to `module`:
+
+```json
+{
+  ...
+  "type": "module",
+  ...
+}
+```
+
+- Add the `overrides` section to the `package.json` file in order to force the use of React `18.2.0` version:
+
+```json
+{
+  ...
+  "devDependencies": {
+    ...
+  },
+  "overrides": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}
+```
+
+- Set strict dependencies for `react` and `react-dom` to version `18.2.0`, and version `18.3.7` for`@types/react` and `@types/react-dom` as follows:
+
+```json
+{
+  ...
+  "dependencies": {
+    ...
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    ...
+  },
+  "devDependencies": {
+    ...
+    "@types/react": "18.3.7",
+    "@types/react-dom": "18.3.7",
+    ...
+  },
+  ...
+}
+``
+
+Now execute a new install of the dependencies:
+
+```shell
+npm install
+```
+
+Set `"baseUrl": "."` in `tsconfig.json` to simplify module imports:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    // ...
+}
+```
+
+Navigate to the project folder and start the development server by running the following command:
+
+```shell
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser to see the Next.js base app.
+
+> **Warning**
+> Failed to load images
+>
+> Some images in the default Next.js template may not load correctly. You can safely ignore this issue since it is specific to the template and does not impact the functionality of Weave.js.
+
+### 2. Set up the backend
+
+Follow the steps to [set up the backend](backend/) of the application.
+
+### 3. Set up the frontend
+
+Follow the steps to [set up the frontend](frontend/) of the application.
+
+### 4. Run the project
+
+If you have completed all the previous steps, you should have a working project.
+
+To run the project, use the following command:
+
+```shell
+npm run dev
+```
+
+In a browser, navigate to `http://localhost:3000`.
+
+You will see the **Enter Room** page:
+
+![Enter room page](../_images/enter-room-manual.png)
+
+On it, enter a *room name* and your *username*, then click on the **ENTER THE ROOM** button.
+
+Once the **Room** loads, you can:
+
+![Room page](../_images/room.png)
+
+- View the collaborative canvas.
+- Zoom and pan the canvas.
+- Create a simple node, such as a [Rectangle](../build/nodes/rectangle/).
+
+Next, try opening another tab. Use a different username and the same room name and make some changes. In the first tab, you should see the changes made by this new user.
+
+Congratulations! You have a working Weave.js application.
+
+## Next steps
+
+Now that you’ve completed the quickstart, you’re ready to dive deeper into Weave.js and unlock its full potential. Here are some of our recommended next steps:
+
+### Explore the building blocks
+
+To learn how to build modular and interactive tools, explore how Weave.js is structured under the hood and get familiar with core concepts like:
+
+- [Nodes](../build/nodes/)
+- [Plugins](../build/plugins/)
+- [Actions](../build/actions/)
+
+### Review the API Reference
+
+Dive into [API reference](../../sdk/) to explore all available methods, utilities, and configuration options. This is your go-to resource as you start building more advanced features.
+
+---
+
 # Set up the backend
 
 Source: https://inditextech.github.io/weavejs/5.9.0/main/manual-installation/backend/
@@ -4715,180 +4892,70 @@ You should still see the Next.js default application running and the console sho
 
 ---
 
-# Manual installation
+# v1.0.0
 
-Source: https://inditextech.github.io/weavejs/5.9.0/main/manual-installation/
+Source: https://inditextech.github.io/weavejs/5.9.0/main/release-notes/1.0.0/
 
-In this guide, you will manually integrate Weave.js into a [Next.js](https://nextjs.org/docs) application. You can reference the [complete sample project](https://github.com/InditexTech/weavejs/tree/main/docs/manual-installation) in the Weave.js repository as you follow along.
+## 🎉 Weave.js First Stable Release
 
-> **Note**
-> Why Next.js?
->
-> Next.js is used in this quickstart to simplify the process by combining the frontend and backend into a single artifact. It’s a widely adopted framework built on React.
->
-> For instructions on setting up Weave.js with separate artifacts, refer to our showcase implementations:
->
-> - [Backend](https://github.com/InditexTech/weavejs-backend)
-> - [Frontend](https://github.com/InditexTech/weavejs-frontend)
+**Release date:** October 17, 2025
 
-## Prerequisites
+We’re excited to announce **Weave.js 1.0.0**, the **first stable release** of the library. This milestone marks a major step forward in reliability, performance, and long-term API stability for building canvas-based collaborative experiences.
 
-Before you begin, ensure that you meet the [requirements](../requirements/).
+### Highlights
 
-> **Note**
-> Next.js version used
->
-> Weave.js is not compatible with React 19, which is included in Next.js 15. For this reason, this guide uses **Next.js 14**.
+#### First Stable Release
 
-## Step by step
+Version **1.0.0** represents the first **production-ready, stable API** for Weave.js. The core architecture has matured and is now ready to power real-world applications with confidence.
 
-### Set up your project
+#### Support for Konva 10
 
-To have a Weave.js project running, follow these steps:
+Weave.js now fully supports **Konva v10**, bringing compatibility with the latest improvements in the Konva ecosystem.
 
-#### 1. Install Next.js
+Benefits include:
 
-If you don’t have a Next.js 14 project already, start by creating a new one. Run the following command, and when prompted, accept all the default values:
+- Improved rendering performance
+- Better event handling
+- Alignment with the latest Konva APIs
+- Long-term compatibility with the Konva roadmap
 
-```shell
-npx create-next-app@next-14
+#### ESM-Only Distribution
+
+Starting with **v1.0.0**, Weave.js is distributed **exclusively as an ES Module (ESM)**.
+
+This modern approach provides:
+
+- Better **tree-shaking**
+- Smaller **bundle sizes**
+- Improved **build performance**
+- Native compatibility with modern JavaScript tooling
+
+Example usage:
+
+```ts
+import { Weave } from "@inditextech/weave";
 ```
 
-When finished, navigate to the app folder and:
+CommonJS (`require`) is no longer supported.
 
-- Delete the `node_modules` folder.
-- Delete the `package-lock.json` file.
+### Breaking Changes
 
-Update add the following on the the `package.json` file:
+- **ESM only**: CommonJS environments must migrate to ESM imports.
+- **Konva 10 required**: Older versions of Konva are no longer supported.
 
-- Add the `type` property and set it to `module`:
+### Why This Matters
 
-```json
-{
-  ...
-  "type": "module",
-  ...
-}
-```
+The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
 
-- Add the `overrides` section to the `package.json` file in order to force the use of React `18.2.0` version:
+- Stable APIs for production applications
+- Alignment with modern JavaScript module standards
+- Compatibility with the latest canvas rendering stack
 
-```json
-{
-  ...
-  "devDependencies": {
-    ...
-  },
-  "overrides": {
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
-  }
-}
-```
+### 🙌 Thank You
 
-- Set strict dependencies for `react` and `react-dom` to version `18.2.0`, and version `18.3.7` for`@types/react` and `@types/react-dom` as follows:
+This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
 
-```json
-{
-  ...
-  "dependencies": {
-    ...
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    ...
-  },
-  "devDependencies": {
-    ...
-    "@types/react": "18.3.7",
-    "@types/react-dom": "18.3.7",
-    ...
-  },
-  ...
-}
-``
-
-Now execute a new install of the dependencies:
-
-```shell
-npm install
-```
-
-Set `"baseUrl": "."` in `tsconfig.json` to simplify module imports:
-
-```json
-{
-  "compilerOptions": {
-    "baseUrl": ".",
-    // ...
-}
-```
-
-Navigate to the project folder and start the development server by running the following command:
-
-```shell
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser to see the Next.js base app.
-
-> **Warning**
-> Failed to load images
->
-> Some images in the default Next.js template may not load correctly. You can safely ignore this issue since it is specific to the template and does not impact the functionality of Weave.js.
-
-### 2. Set up the backend
-
-Follow the steps to [set up the backend](backend/) of the application.
-
-### 3. Set up the frontend
-
-Follow the steps to [set up the frontend](frontend/) of the application.
-
-### 4. Run the project
-
-If you have completed all the previous steps, you should have a working project.
-
-To run the project, use the following command:
-
-```shell
-npm run dev
-```
-
-In a browser, navigate to `http://localhost:3000`.
-
-You will see the **Enter Room** page:
-
-![Enter room page](../_images/enter-room-manual.png)
-
-On it, enter a *room name* and your *username*, then click on the **ENTER THE ROOM** button.
-
-Once the **Room** loads, you can:
-
-![Room page](../_images/room.png)
-
-- View the collaborative canvas.
-- Zoom and pan the canvas.
-- Create a simple node, such as a [Rectangle](../build/nodes/rectangle/).
-
-Next, try opening another tab. Use a different username and the same room name and make some changes. In the first tab, you should see the changes made by this new user.
-
-Congratulations! You have a working Weave.js application.
-
-## Next steps
-
-Now that you’ve completed the quickstart, you’re ready to dive deeper into Weave.js and unlock its full potential. Here are some of our recommended next steps:
-
-### Explore the building blocks
-
-To learn how to build modular and interactive tools, explore how Weave.js is structured under the hood and get familiar with core concepts like:
-
-- [Nodes](../build/nodes/)
-- [Plugins](../build/plugins/)
-- [Actions](../build/actions/)
-
-### Review the API Reference
-
-Dive into [API reference](../../sdk/) to explore all available methods, utilities, and configuration options. This is your go-to resource as you start building more advanced features.
+We’re excited to see what you build with **Weave.js 1.0**.
 
 ---
 
@@ -4959,6 +5026,107 @@ const store = new AzureWebPubSubStore(roomData,
 2. Pass the retrieved state using the `initialRoomData` constructor option.
 
 This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v4.0.0
+
+Source: https://inditextech.github.io/weavejs/5.9.0/main/release-notes/4.0.0/
+
+## 🧲 Unified snapping and custom guides.
+
+**Release date:** May 15, 2026
+
+This release focuses on **architectural unification of the snapping system** and the introduction of **custom canvas guides**.
+
+The two separate snapping plugins from previous versions have been merged into a single, coherent plugin that handles edge snapping, distance indicators, and custom guide lines from one place. This reduces configuration overhead and makes snapping behaviour easier to reason about and extend.
+
+## Changes
+
+### Unified Snapping Plugin
+
+The `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` have been **merged into a single `WeaveNodesSnappingPlugin`**.
+
+- One plugin replaces two, simplifying registration and configuration
+- Edge snapping and distance guide rendering now share the same internal state and coordinate system
+- Consistent snapping behaviour across all node types
+- Reduced risk of the two plugins disagreeing about snapping targets
+
+[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
+
+### Custom Guides Support
+
+A new `WeaveGuideToolAction` lets users draw **persistent ruler guides** directly on the canvas — horizontal or vertical lines that act as snapping targets for other nodes.
+
+- Place guides precisely anywhere on the canvas
+- Guides participate in the unified snapping system
+- Guides are stored in the shared Yjs document and synced to all collaborators in real time
+
+[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
+
+## Breaking Changes
+
+### `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` removed
+
+Both plugins have been removed and replaced by the new `WeaveNodesSnappingPlugin`.
+
+#### Before (v3.x)
+
+```ts
+import {
+  WeaveNodesEdgeSnappingPlugin,
+  WeaveNodesDistanceSnappingPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  plugins: [
+    new WeaveNodesEdgeSnappingPlugin(),
+    new WeaveNodesDistanceSnappingPlugin(),
+  ],
+});
+```
+
+#### After (v4.0.0)
+
+```ts
+import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  plugins: [new WeaveNodesSnappingPlugin()],
+});
+```
+
+### Snapping metadata stored as plain objects
+
+Snapping guide metadata is now stored in the Yjs document as plain objects instead of serialized JSON strings. If your application reads snapping metadata directly from the Yjs document (e.g. to render custom overlays), update your reading logic accordingly.
+
+### `WeaveGuideToolAction` must be registered to use guides
+
+If your application does not register `WeaveGuideToolAction`, users will not be able to create custom guides. Register it alongside your other action handlers:
+
+```ts
+import {
+  WeaveGuideToolAction,
+  WeaveNodesSnappingPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  actions: [
+    // ... other actions
+    new WeaveGuideToolAction(),
+  ],
+  plugins: [new WeaveNodesSnappingPlugin()],
+});
+```
+
+## Migration Steps
+
+1. **Replace both snapping plugin imports** — remove `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` from your imports and plugin list. Add `WeaveNodesSnappingPlugin` in their place.
+2. **Register `WeaveGuideToolAction`** — if you want users to be able to create custom ruler guides, register the new action.
+3. **Update any direct Yjs snapping metadata reads** — if your code reads raw snapping/guide metadata from the Yjs document, update it to handle plain objects instead of JSON strings.
 
 ---
 
@@ -5270,73 +5438,6 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v1.0.0
-
-Source: https://inditextech.github.io/weavejs/5.9.0/main/release-notes/1.0.0/
-
-## 🎉 Weave.js First Stable Release
-
-**Release date:** October 17, 2025
-
-We’re excited to announce **Weave.js 1.0.0**, the **first stable release** of the library. This milestone marks a major step forward in reliability, performance, and long-term API stability for building canvas-based collaborative experiences.
-
-### Highlights
-
-#### First Stable Release
-
-Version **1.0.0** represents the first **production-ready, stable API** for Weave.js. The core architecture has matured and is now ready to power real-world applications with confidence.
-
-#### Support for Konva 10
-
-Weave.js now fully supports **Konva v10**, bringing compatibility with the latest improvements in the Konva ecosystem.
-
-Benefits include:
-
-- Improved rendering performance
-- Better event handling
-- Alignment with the latest Konva APIs
-- Long-term compatibility with the Konva roadmap
-
-#### ESM-Only Distribution
-
-Starting with **v1.0.0**, Weave.js is distributed **exclusively as an ES Module (ESM)**.
-
-This modern approach provides:
-
-- Better **tree-shaking**
-- Smaller **bundle sizes**
-- Improved **build performance**
-- Native compatibility with modern JavaScript tooling
-
-Example usage:
-
-```ts
-import { Weave } from "@inditextech/weave";
-```
-
-CommonJS (`require`) is no longer supported.
-
-### Breaking Changes
-
-- **ESM only**: CommonJS environments must migrate to ESM imports.
-- **Konva 10 required**: Older versions of Konva are no longer supported.
-
-### Why This Matters
-
-The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
-
-- Stable APIs for production applications
-- Alignment with modern JavaScript module standards
-- Compatibility with the latest canvas rendering stack
-
-### 🙌 Thank You
-
-This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
-
-We’re excited to see what you build with **Weave.js 1.0**.
-
----
-
 # v5.0.0
 
 Source: https://inditextech.github.io/weavejs/5.9.0/main/release-notes/5.0.0/
@@ -5548,107 +5649,6 @@ const yjsMap = yjsDoc.getMap('weave');
 
 ---
 
-# v4.0.0
-
-Source: https://inditextech.github.io/weavejs/5.9.0/main/release-notes/4.0.0/
-
-## 🧲 Unified snapping and custom guides.
-
-**Release date:** May 15, 2026
-
-This release focuses on **architectural unification of the snapping system** and the introduction of **custom canvas guides**.
-
-The two separate snapping plugins from previous versions have been merged into a single, coherent plugin that handles edge snapping, distance indicators, and custom guide lines from one place. This reduces configuration overhead and makes snapping behaviour easier to reason about and extend.
-
-## Changes
-
-### Unified Snapping Plugin
-
-The `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` have been **merged into a single `WeaveNodesSnappingPlugin`**.
-
-- One plugin replaces two, simplifying registration and configuration
-- Edge snapping and distance guide rendering now share the same internal state and coordinate system
-- Consistent snapping behaviour across all node types
-- Reduced risk of the two plugins disagreeing about snapping targets
-
-[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
-
-### Custom Guides Support
-
-A new `WeaveGuideToolAction` lets users draw **persistent ruler guides** directly on the canvas — horizontal or vertical lines that act as snapping targets for other nodes.
-
-- Place guides precisely anywhere on the canvas
-- Guides participate in the unified snapping system
-- Guides are stored in the shared Yjs document and synced to all collaborators in real time
-
-[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
-
-## Breaking Changes
-
-### `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` removed
-
-Both plugins have been removed and replaced by the new `WeaveNodesSnappingPlugin`.
-
-#### Before (v3.x)
-
-```ts
-import {
-  WeaveNodesEdgeSnappingPlugin,
-  WeaveNodesDistanceSnappingPlugin,
-} from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  plugins: [
-    new WeaveNodesEdgeSnappingPlugin(),
-    new WeaveNodesDistanceSnappingPlugin(),
-  ],
-});
-```
-
-#### After (v4.0.0)
-
-```ts
-import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  plugins: [new WeaveNodesSnappingPlugin()],
-});
-```
-
-### Snapping metadata stored as plain objects
-
-Snapping guide metadata is now stored in the Yjs document as plain objects instead of serialized JSON strings. If your application reads snapping metadata directly from the Yjs document (e.g. to render custom overlays), update your reading logic accordingly.
-
-### `WeaveGuideToolAction` must be registered to use guides
-
-If your application does not register `WeaveGuideToolAction`, users will not be able to create custom guides. Register it alongside your other action handlers:
-
-```ts
-import {
-  WeaveGuideToolAction,
-  WeaveNodesSnappingPlugin,
-} from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  actions: [
-    // ... other actions
-    new WeaveGuideToolAction(),
-  ],
-  plugins: [new WeaveNodesSnappingPlugin()],
-});
-```
-
-## Migration Steps
-
-1. **Replace both snapping plugin imports** — remove `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` from your imports and plugin list. Add `WeaveNodesSnappingPlugin` in their place.
-2. **Register `WeaveGuideToolAction`** — if you want users to be able to create custom ruler guides, register the new action.
-3. **Update any direct Yjs snapping metadata reads** — if your code reads raw snapping/guide metadata from the Yjs document, update it to handle plain objects instead of JSON strings.
-
----
-
 # Release notes
 
 Source: https://inditextech.github.io/weavejs/5.9.0/main/release-notes/
@@ -5696,67 +5696,6 @@ const MyComponent = () => {
   return <div>{`Events initialized`}</div>;
 };
 ```
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.9.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
-
-```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
-};
-
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
-```
-
-## Props
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
 ---
 
@@ -5853,310 +5792,345 @@ const MyComponent = () => {
 
 ---
 
-# WeaveStoreAzureWebPubsub
+# WeaveProvider
 
-Source: https://inditextech.github.io/weavejs/5.9.0/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
+Source: https://inditextech.github.io/weavejs/5.9.0/react/api-reference/providers/weave-provider/
 
 ## Overview
 
-The WeaveStoreAzureWebPubsub class is a client-side store in the Weave.js Azure Web PubSub store that enables real-time collaboration via Azure Web PubSub. It connects to a backend powered by [WeaveAzureWebPubsubServer](../../../), using Yjs under the hood to handle conflict-free data syncing and user awareness.
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
 
-This store allows your Weave.js-based frontend application to join a collaborative session, share state with other users, and reflect live updates instantly—all while leveraging the scalability and reliability of Azure’s managed infrastructure.
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
 
 ## Import
 
 ```shell
-import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
+import { WeaveProvider } from "@inditextech/weave-react";
 ```
 
-## Instantiation
+## types
 
 ```ts
-const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, azureWebPubsubOptions: WeaveStoreAzureWebPubsubOptions);
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
 ```
 
-## Parameters
+## Props
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
-| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
-| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
-| `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
-| `azureWebPubsubOptions.url` | `string` | Required |   | Azure Web PubSub get connection URL |
-| `azureWebPubsubOptions.fetchClient` | `FetchClient` |   | `fetch` | Fetch client |
-| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkWindowTimeMs` | `number` |   | `10000` | Check heartbeat for sync host window time, in miliseconds |
-| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
-| `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
-| `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
-## TypeScript types
+---
 
-```ts
-type WeaveStoreAzureWebPubsubConfig = {
-  endpoint: string;
-  persistIntervalMs?: number;
-  hubName: string;
-  auth?: {
-    key?: string;
-    custom?: TokenCredential;
-  };
-  connectionHandlers?: DeepPartial<WeaveAzureWebPubsubSyncHandlerOptions>;
-};
+# Low-level State Manipulation
 
-type WeaveAzureWebPubsubSyncHandlerOptions = {
-  onConnect?: (
-    connectionId: string,
-    queries: Record<string, string[]> | undefined,
-  ) => Promise<void>;
-  onConnected?: (connectionId: string) => Promise<void>;
-  removeConnection?: (connectionId: string) => Promise<void>;
-  getConnectionRoom?: (connectionId: string) => Promise<string | null>;
-  getRoomConnections?: (roomId: string) => Promise<string[]>;
-  persistIntervalMs?: number;
-};
+Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/state-api/
 
-type WeaveStoreAzureWebPubsubOptions = {
-  roomId: string;
-  url: string;
-  fetchClient?: FetchClient;
-  syncClientOptions?: DeepPartial<WeaveStoreAzureWebPubSubSyncClientOptions>;
-  /** Optional IndexedDB persistence to pre-populate the Yjs doc before the WebSocket connects. */
-  indexedDb?: IndexedDbOptions;
-};
+## Overview
 
-type IndexedDbOptions = {
-  /** Enable IndexedDB offline persistence for faster initial load. Default: false. */
-  enabled: boolean;
-  /**
-   * IndexedDB database name. Defaults to the roomId when omitted.
-   * Override to namespace databases in multi-tenant applications.
-   */
-  dbName?: string;
-};
+The [WeaveStateManipulation](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/state.manipulation.ts) class is a collection of **static helpers** for reading and writing the Yjs document that backs the collaborative canvas state.
 
-type WeaveStoreAzureWebPubsubOnStoreFetchConnectionUrlEvent = {
-  loading: boolean;
-  error: Error | null;
-};
+All canvas state in Weave.js is stored as two `Y.Map` roots inside a `Y.Doc`:
 
-type FetchClient = (
-  input: string | URL | globalThis.Request,
-  init?: RequestInit,
-) => Promise<Response>;
+- `weave` — the node tree (stage → layers → nodes)
+- `weaveMetadata` — metadata not directly rendered
 
-type FetchInitialState = (doc: Doc) => void;
-type PersistRoom = (
-  roomId: string,
-  actualState: Uint8Array<ArrayBufferLike>,
-) => Promise<void>;
-type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
+`WeaveStateManipulation` gives you direct access to that tree, letting you build, insert, update, delete, and query nodes at the Yjs level without going through the higher-level `Weave` instance methods.
 
-type WeaveStoreAzureWebPubsubEvents = {
-  onConnect: WeaveStoreAzureWebPubsubOnConnectEvent;
-  onConnected: WeaveStoreAzureWebPubsubOnConnectedEvent;
-  onDisconnected: WeaveStoreAzureWebPubsubOnDisconnectedEvent;
-};
+> **Warning**
+> Low-level API
+>
+> Prefer the `Weave` instance methods (`addNode`, `updateNode`, `removeNode`, etc.) for everyday node management. Use `WeaveStateManipulation` only when you need precise, transactional control over the Yjs document — for example when writing a custom store, seeding initial state, or implementing a bulk-import operation.
 
-type WeaveStoreAzureWebPubsubOnConnectEvent = {
-  context: ConnectionContext;
-  queries: Record<string, string[]> | undefined;
-};
-
-type WeaveStoreAzureWebPubsubOnConnectedEvent = {
-  context: ConnectionContext;
-  queries?: Record<string, string[]>;
-};
-
-type WeaveStoreAzureWebPubsubOnDisconnectedEvent = {
-  context: ConnectionContext;
-  queries?: Record<string, string[]>;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketOpenEvent = {
-  group: string;
-  event: WebSocket.Event;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketJoinGroupEvent = {
-  group: string;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketMessageEvent = {
-  group: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  event: WebSocket.MessageEvent;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketCloseEvent = {
-  group: string;
-  event: CloseEvent;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent = {
-  group: string;
-  connectionAttempt: number;
-  timeoutMs: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketErrorEvent = {
-  group: string;
-  error: ErrorEvent;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubSubSyncHostClientConnectOptions = {
-  expirationTimeInMinutes?: number;
-};
-
-// Client types
-
-type WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys =
-  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS;
-type WeaveStoreAzureWebPubSubSyncClientConnectionStatus =
-  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS)[WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys];
-
-enum MessageType {
-  System = "system",
-  JoinGroup = "joinGroup",
-  SendToGroup = "sendToGroup",
-}
-
-enum MessageDataType {
-  Init = "init",
-  Sync = "sync",
-  Awareness = "awareness",
-}
-
-interface MessageData {
-  payloadId?: string;
-  index?: number;
-  type?: "heartbeat" | "resync" | "chunk" | "end";
-  totalChunks?: number;
-  group: string;
-  t: string; // type / target uuid
-  f: string; // origin uuid
-  c: string; // base64 encoded binary data
-}
-
-interface Message {
-  type: string;
-  fromUserId: string;
-  from: string;
-  group: string;
-  data: MessageData;
-}
-
-type MessageHandler = (
-  encoder: Encoder,
-  decoder: Decoder,
-  client: WeaveStoreAzureWebPubSubSyncClient,
-  clientId: string,
-  emitSynced: boolean,
-  messageType: number,
-) => void;
-
-type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys =
-  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS;
-type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus =
-  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS)[WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys];
-
-type WeaveStoreAzureWebPubSubSyncClientOptions = {
-  heartbeat: {
-    checkWindowTimeMs: number;
-    checkIntervalMs: number;
-  };
-};
-
-type WeaveStoreAzureWebPubsubSyncHostOptions = {
-  heartbeat: {
-    sendIntervalMs: number;
-  };
-  resync: {
-    checkIntervalMs: number;
-    attemptsLimit: number;
-  };
-};
-```
-
-## Events
-
-### onStateChange
+## Import
 
 ```ts
-onStateChange: WeaveStoreOnStateChangeEvent;
+import { WeaveStateManipulation } from "@inditextech/weave-sdk";
 ```
 
-The `onStateChange` event is called when the shared-state changes.
+## Static Methods
+
+### mapValueToYjs
+
+```ts
+static mapValueToYjs(value: unknown): unknown
+```
+
+Converts any JavaScript value to its Yjs-compatible equivalent, recursively:
+
+| Input type | Output type |
+| --- | --- |
+| `null` / `undefined` / primitive | returned as-is |
+| `Array` | `Y.Array` (elements mapped recursively) |
+| plain `object` | `Y.Map` (values mapped recursively) |
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | `unknown` | Required | The JavaScript value to convert |
+
+#### Returns
+
+The Yjs-compatible representation of `value`.
+
+### mapPropsToYjs
+
+```ts
+static mapPropsToYjs(props: Record<string, unknown>): Y.Map<unknown>
+```
+
+Converts a flat or nested props object into a `Y.Map`, mapping each value through [`mapValueToYjs`](#mapvaluetoyjs).
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `props` | `Record<string` | Required | A record of node properties to convert |
+
+#### Returns
+
+`Y.Map<unknown>` — a Yjs map with all props converted to Yjs types.
+
+### mapNodeToYjs
+
+```ts
+static mapNodeToYjs(node: WeaveStateElement): {
+  nodeId: string;
+  element: Y.Map<WeaveStateElement>;
+}
+```
+
+Converts a `WeaveStateElement` JSON model into a Yjs `Y.Map` structure ready to be inserted into the document. Children are handled recursively as `Y.Array` elements.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `node` | `WeaveStateElement` | Required | The node JSON model to convert |
+
+#### Returns
+
+An object with:
+
+- `nodeId` — the `key` of the input node
+- `element` — the `Y.Map` representing the node, with `key`, `type`, and `props` fields
+
+### addElements
+
+```ts
+static addElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElements: Y.Map<unknown>[]
+): void
+```
+
+Appends one or more Yjs element maps to the `children` array of the given layer element.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer (or container) that will receive the new children |
+| `yjsElements` | `Y.Map<unknown>[]` | Required | An array of Y.Map elements to append as children |
+
+### updateElements
+
+```ts
+static updateElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElements: { nodeId: string; element: Y.Map<unknown> }[]
+): void
+```
+
+Replaces existing child elements inside a layer by matching on `nodeId`. For each entry, the old element at that position is deleted and the new one is inserted at the same index.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be updated |
+| `yjsElements` | `{ nodeId: string; element: Y.Map<unknown> }[]` | Required | An array of objects with the target nodeId and the replacement Y.Map element |
+
+### deleteElements
+
+```ts
+static deleteElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElementsIds: string[]
+): void
+```
+
+Removes child elements from a layer by their node ids.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be modified |
+| `yjsElementsIds` | `string[]` | Required | An array of node ids to remove from the layer’s children |
+
+### getYjsElement
+
+```ts
+static getYjsElement(doc: Y.Doc, nodeId: string): Y.Map<unknown> | null
+```
+
+Searches the `weave` root of the document for a node by its `id` prop. Looks in both direct children of the stage and one level deeper (grandchildren / container children).
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `doc` | `Y.Doc` | Required | The Yjs document to search in |
+| `nodeId` | `string` | Required | The id of the node to find (matches `props.id`) |
+
+#### Returns
+
+The `Y.Map` for the matching node, or `null` if not found.
+
+### getNodesBoundingBox
+
+```ts
+static getNodesBoundingBox(nodes: WeaveStateElement[]): BoundingBox
+```
+
+Computes the axis-aligned bounding box that contains all the provided nodes, based on their `x`, `y`, `width`, and `height` props.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `nodes` | `WeaveStateElement[]` | Required | An array of WeaveStateElement nodes to compute the bounding box for |
+
+#### Returns
+
+`BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
+
+---
+
+# Events
+
+Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/weave/events/
+
+## Instance events
+
+### onRender
+
+```ts
+instance.addEventListener('onRender', () => void);
+```
+
+The `onRender` event is triggered each time the room is rendered, this means each time the nodes reconciler detects a change, being a change made by the actual instance user or a remote user of the room.
+
+### onInstanceStatus
+
+```ts
+const WEAVE_INSTANCE_STATUS = {
+  ['IDLE']: 'idle',
+  ['STARTING']: 'starting',
+  ['LOADING_FONTS']: 'loadingFonts',
+  ['CONNECTING_TO_ROOM']: 'connectingToRoom',
+  ['CONNECTING_ERROR']: 'connectingError',
+  ['LOADING_ROOM']: 'loadingRoom',
+  ['RUNNING']: 'running',
+} as const;
+
+type WeaveStatusKeys = keyof typeof WEAVE_INSTANCE_STATUS;
+type WeaveStatus = (typeof WEAVE_INSTANCE_STATUS)[WeaveStatusKeys];
+
+instance.addEventListener('onInstanceStatus', (status: WeaveStatus) => void);
+```
+
+The `onInstanceStatus` event is triggered each time the Weave.js instance change it’s internal status.
 
 ### onRoomLoaded
 
 ```ts
-onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
+type WeaveStoreOnRoomLoadedEvent = boolean;
+
+instance.addEventListener('onRoomLoaded', (roomLoaded: WeaveStoreOnRoomLoadedEvent) => void);
 ```
 
-The `onRoomLoaded` event is called when the room shared-state is loaded.
+The `onRoomLoaded` event is triggered internally by Weave.js providing information about the room is loaded or not.
 
-### onUndoManagerStatusChange
+### onUserChange
 
 ```ts
-onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
+const WEAVE_NODE_CHANGE_TYPE = {
+  ['CREATE']: 'create',
+  ['UPDATE']: 'update',
+  ['DELETE']: 'delete',
+} as const;
+
+type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
+type WeaveNodeChangeType = (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
+
+type WeaveUserChangeEvent = {
+  user: WeaveUser;
+  changeType: WeaveNodeChangeType;
+  node: WeaveStateElement;
+  parent: WeaveStateElement;
+}
+
+instance.addEventListener('onUserChange', (e: WeaveUserChangeEvent) => void);
 ```
 
-The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
+The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
 
-### onNodeChange
+## Async Elements management
+
+### onAsyncElementsLoading
 
 ```ts
-onNodeChange: WeaveStoreOnNodeChangeEvent;
+type WeaveAsyncElementsLoadingEvent = {
+  loaded: number;
+  total: number;
+};
+
+instance.addEventListener('onAsyncElementsLoading', ({ loaded: number; total: number; }) => void);
 ```
 
-The `onNodeChange` event is called when there is a single node selected and the node changes.
+The `onAsyncElementsLoading` event is triggered internally by Weave.js providing information about the the async elements loading progress. An Async element are resources that are loaded asynchronously like images or videos for example.
 
-## Methods
-
-### connect
+### onAsyncElementsLoaded
 
 ```ts
-connect(): Promise<void>
+instance.addEventListener('onAsyncElementsLoaded', () => void);
 ```
 
-The `connect` method is called when an user tries to join a room.
-
-### disconnect
-
-```ts
-disconnect(): Promise<void>
-```
-
-The `disconnect` method is called when an user leaves a room.
-
-### setAwarenessInfo
-
-```ts
-setAwarenessInfo(field: string, value: unknown): void
-```
-
-This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
-## Static Methods
-
-### roomHasIndexedDbData
-
-```ts
-static roomHasIndexedDbData(dbName: string): Promise<boolean>
-```
-
-Checks whether an IndexedDB database with the given name already contains Weave document data. Useful to decide whether to skip setting `initialRoomData` when local cached state exists.
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
-
-Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
+The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
 
 ---
 
@@ -6475,284 +6449,310 @@ Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/
 
 ---
 
-# Low-level State Manipulation
+# WeaveStoreAzureWebPubsub
 
-Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/state-api/
+Source: https://inditextech.github.io/weavejs/5.9.0/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
 
 ## Overview
 
-The [WeaveStateManipulation](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/state.manipulation.ts) class is a collection of **static helpers** for reading and writing the Yjs document that backs the collaborative canvas state.
+The WeaveStoreAzureWebPubsub class is a client-side store in the Weave.js Azure Web PubSub store that enables real-time collaboration via Azure Web PubSub. It connects to a backend powered by [WeaveAzureWebPubsubServer](../../../), using Yjs under the hood to handle conflict-free data syncing and user awareness.
 
-All canvas state in Weave.js is stored as two `Y.Map` roots inside a `Y.Doc`:
-
-- `weave` — the node tree (stage → layers → nodes)
-- `weaveMetadata` — metadata not directly rendered
-
-`WeaveStateManipulation` gives you direct access to that tree, letting you build, insert, update, delete, and query nodes at the Yjs level without going through the higher-level `Weave` instance methods.
-
-> **Warning**
-> Low-level API
->
-> Prefer the `Weave` instance methods (`addNode`, `updateNode`, `removeNode`, etc.) for everyday node management. Use `WeaveStateManipulation` only when you need precise, transactional control over the Yjs document — for example when writing a custom store, seeding initial state, or implementing a bulk-import operation.
+This store allows your Weave.js-based frontend application to join a collaborative session, share state with other users, and reflect live updates instantly—all while leveraging the scalability and reliability of Azure’s managed infrastructure.
 
 ## Import
 
-```ts
-import { WeaveStateManipulation } from "@inditextech/weave-sdk";
+```shell
+import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
 ```
 
-## Static Methods
-
-### mapValueToYjs
+## Instantiation
 
 ```ts
-static mapValueToYjs(value: unknown): unknown
+const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, azureWebPubsubOptions: WeaveStoreAzureWebPubsubOptions);
 ```
 
-Converts any JavaScript value to its Yjs-compatible equivalent, recursively:
+## Parameters
 
-| Input type | Output type |
-| --- | --- |
-| `null` / `undefined` / primitive | returned as-is |
-| `Array` | `Y.Array` (elements mapped recursively) |
-| plain `object` | `Y.Map` (values mapped recursively) |
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
+| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
+| `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
+| `azureWebPubsubOptions.url` | `string` | Required |   | Azure Web PubSub get connection URL |
+| `azureWebPubsubOptions.fetchClient` | `FetchClient` |   | `fetch` | Fetch client |
+| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkWindowTimeMs` | `number` |   | `10000` | Check heartbeat for sync host window time, in miliseconds |
+| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
+| `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
+| `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
 
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | `unknown` | Required | The JavaScript value to convert |
-
-#### Returns
-
-The Yjs-compatible representation of `value`.
-
-### mapPropsToYjs
+## TypeScript types
 
 ```ts
-static mapPropsToYjs(props: Record<string, unknown>): Y.Map<unknown>
-```
+type WeaveStoreAzureWebPubsubConfig = {
+  endpoint: string;
+  persistIntervalMs?: number;
+  hubName: string;
+  auth?: {
+    key?: string;
+    custom?: TokenCredential;
+  };
+  connectionHandlers?: DeepPartial<WeaveAzureWebPubsubSyncHandlerOptions>;
+};
 
-Converts a flat or nested props object into a `Y.Map`, mapping each value through [`mapValueToYjs`](#mapvaluetoyjs).
+type WeaveAzureWebPubsubSyncHandlerOptions = {
+  onConnect?: (
+    connectionId: string,
+    queries: Record<string, string[]> | undefined,
+  ) => Promise<void>;
+  onConnected?: (connectionId: string) => Promise<void>;
+  removeConnection?: (connectionId: string) => Promise<void>;
+  getConnectionRoom?: (connectionId: string) => Promise<string | null>;
+  getRoomConnections?: (roomId: string) => Promise<string[]>;
+  persistIntervalMs?: number;
+};
 
-#### Parameters
+type WeaveStoreAzureWebPubsubOptions = {
+  roomId: string;
+  url: string;
+  fetchClient?: FetchClient;
+  syncClientOptions?: DeepPartial<WeaveStoreAzureWebPubSubSyncClientOptions>;
+  /** Optional IndexedDB persistence to pre-populate the Yjs doc before the WebSocket connects. */
+  indexedDb?: IndexedDbOptions;
+};
 
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `props` | `Record<string` | Required | A record of node properties to convert |
+type IndexedDbOptions = {
+  /** Enable IndexedDB offline persistence for faster initial load. Default: false. */
+  enabled: boolean;
+  /**
+   * IndexedDB database name. Defaults to the roomId when omitted.
+   * Override to namespace databases in multi-tenant applications.
+   */
+  dbName?: string;
+};
 
-#### Returns
+type WeaveStoreAzureWebPubsubOnStoreFetchConnectionUrlEvent = {
+  loading: boolean;
+  error: Error | null;
+};
 
-`Y.Map<unknown>` — a Yjs map with all props converted to Yjs types.
+type FetchClient = (
+  input: string | URL | globalThis.Request,
+  init?: RequestInit,
+) => Promise<Response>;
 
-### mapNodeToYjs
+type FetchInitialState = (doc: Doc) => void;
+type PersistRoom = (
+  roomId: string,
+  actualState: Uint8Array<ArrayBufferLike>,
+) => Promise<void>;
+type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
 
-```ts
-static mapNodeToYjs(node: WeaveStateElement): {
-  nodeId: string;
-  element: Y.Map<WeaveStateElement>;
+type WeaveStoreAzureWebPubsubEvents = {
+  onConnect: WeaveStoreAzureWebPubsubOnConnectEvent;
+  onConnected: WeaveStoreAzureWebPubsubOnConnectedEvent;
+  onDisconnected: WeaveStoreAzureWebPubsubOnDisconnectedEvent;
+};
+
+type WeaveStoreAzureWebPubsubOnConnectEvent = {
+  context: ConnectionContext;
+  queries: Record<string, string[]> | undefined;
+};
+
+type WeaveStoreAzureWebPubsubOnConnectedEvent = {
+  context: ConnectionContext;
+  queries?: Record<string, string[]>;
+};
+
+type WeaveStoreAzureWebPubsubOnDisconnectedEvent = {
+  context: ConnectionContext;
+  queries?: Record<string, string[]>;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketOpenEvent = {
+  group: string;
+  event: WebSocket.Event;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketJoinGroupEvent = {
+  group: string;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketMessageEvent = {
+  group: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  event: WebSocket.MessageEvent;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketCloseEvent = {
+  group: string;
+  event: CloseEvent;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent = {
+  group: string;
+  connectionAttempt: number;
+  timeoutMs: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketErrorEvent = {
+  group: string;
+  error: ErrorEvent;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubSubSyncHostClientConnectOptions = {
+  expirationTimeInMinutes?: number;
+};
+
+// Client types
+
+type WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys =
+  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS;
+type WeaveStoreAzureWebPubSubSyncClientConnectionStatus =
+  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS)[WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys];
+
+enum MessageType {
+  System = "system",
+  JoinGroup = "joinGroup",
+  SendToGroup = "sendToGroup",
 }
+
+enum MessageDataType {
+  Init = "init",
+  Sync = "sync",
+  Awareness = "awareness",
+}
+
+interface MessageData {
+  payloadId?: string;
+  index?: number;
+  type?: "heartbeat" | "resync" | "chunk" | "end";
+  totalChunks?: number;
+  group: string;
+  t: string; // type / target uuid
+  f: string; // origin uuid
+  c: string; // base64 encoded binary data
+}
+
+interface Message {
+  type: string;
+  fromUserId: string;
+  from: string;
+  group: string;
+  data: MessageData;
+}
+
+type MessageHandler = (
+  encoder: Encoder,
+  decoder: Decoder,
+  client: WeaveStoreAzureWebPubSubSyncClient,
+  clientId: string,
+  emitSynced: boolean,
+  messageType: number,
+) => void;
+
+type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys =
+  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS;
+type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus =
+  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS)[WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys];
+
+type WeaveStoreAzureWebPubSubSyncClientOptions = {
+  heartbeat: {
+    checkWindowTimeMs: number;
+    checkIntervalMs: number;
+  };
+};
+
+type WeaveStoreAzureWebPubsubSyncHostOptions = {
+  heartbeat: {
+    sendIntervalMs: number;
+  };
+  resync: {
+    checkIntervalMs: number;
+    attemptsLimit: number;
+  };
+};
 ```
 
-Converts a `WeaveStateElement` JSON model into a Yjs `Y.Map` structure ready to be inserted into the document. Children are handled recursively as `Y.Array` elements.
+## Events
 
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `node` | `WeaveStateElement` | Required | The node JSON model to convert |
-
-#### Returns
-
-An object with:
-
-- `nodeId` — the `key` of the input node
-- `element` — the `Y.Map` representing the node, with `key`, `type`, and `props` fields
-
-### addElements
+### onStateChange
 
 ```ts
-static addElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElements: Y.Map<unknown>[]
-): void
+onStateChange: WeaveStoreOnStateChangeEvent;
 ```
 
-Appends one or more Yjs element maps to the `children` array of the given layer element.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer (or container) that will receive the new children |
-| `yjsElements` | `Y.Map<unknown>[]` | Required | An array of Y.Map elements to append as children |
-
-### updateElements
-
-```ts
-static updateElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElements: { nodeId: string; element: Y.Map<unknown> }[]
-): void
-```
-
-Replaces existing child elements inside a layer by matching on `nodeId`. For each entry, the old element at that position is deleted and the new one is inserted at the same index.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be updated |
-| `yjsElements` | `{ nodeId: string; element: Y.Map<unknown> }[]` | Required | An array of objects with the target nodeId and the replacement Y.Map element |
-
-### deleteElements
-
-```ts
-static deleteElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElementsIds: string[]
-): void
-```
-
-Removes child elements from a layer by their node ids.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be modified |
-| `yjsElementsIds` | `string[]` | Required | An array of node ids to remove from the layer’s children |
-
-### getYjsElement
-
-```ts
-static getYjsElement(doc: Y.Doc, nodeId: string): Y.Map<unknown> | null
-```
-
-Searches the `weave` root of the document for a node by its `id` prop. Looks in both direct children of the stage and one level deeper (grandchildren / container children).
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `doc` | `Y.Doc` | Required | The Yjs document to search in |
-| `nodeId` | `string` | Required | The id of the node to find (matches `props.id`) |
-
-#### Returns
-
-The `Y.Map` for the matching node, or `null` if not found.
-
-### getNodesBoundingBox
-
-```ts
-static getNodesBoundingBox(nodes: WeaveStateElement[]): BoundingBox
-```
-
-Computes the axis-aligned bounding box that contains all the provided nodes, based on their `x`, `y`, `width`, and `height` props.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `nodes` | `WeaveStateElement[]` | Required | An array of WeaveStateElement nodes to compute the bounding box for |
-
-#### Returns
-
-`BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
-
----
-
-# Events
-
-Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/weave/events/
-
-## Instance events
-
-### onRender
-
-```ts
-instance.addEventListener('onRender', () => void);
-```
-
-The `onRender` event is triggered each time the room is rendered, this means each time the nodes reconciler detects a change, being a change made by the actual instance user or a remote user of the room.
-
-### onInstanceStatus
-
-```ts
-const WEAVE_INSTANCE_STATUS = {
-  ['IDLE']: 'idle',
-  ['STARTING']: 'starting',
-  ['LOADING_FONTS']: 'loadingFonts',
-  ['CONNECTING_TO_ROOM']: 'connectingToRoom',
-  ['CONNECTING_ERROR']: 'connectingError',
-  ['LOADING_ROOM']: 'loadingRoom',
-  ['RUNNING']: 'running',
-} as const;
-
-type WeaveStatusKeys = keyof typeof WEAVE_INSTANCE_STATUS;
-type WeaveStatus = (typeof WEAVE_INSTANCE_STATUS)[WeaveStatusKeys];
-
-instance.addEventListener('onInstanceStatus', (status: WeaveStatus) => void);
-```
-
-The `onInstanceStatus` event is triggered each time the Weave.js instance change it’s internal status.
+The `onStateChange` event is called when the shared-state changes.
 
 ### onRoomLoaded
 
 ```ts
-type WeaveStoreOnRoomLoadedEvent = boolean;
-
-instance.addEventListener('onRoomLoaded', (roomLoaded: WeaveStoreOnRoomLoadedEvent) => void);
+onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
 ```
 
-The `onRoomLoaded` event is triggered internally by Weave.js providing information about the room is loaded or not.
+The `onRoomLoaded` event is called when the room shared-state is loaded.
 
-### onUserChange
+### onUndoManagerStatusChange
 
 ```ts
-const WEAVE_NODE_CHANGE_TYPE = {
-  ['CREATE']: 'create',
-  ['UPDATE']: 'update',
-  ['DELETE']: 'delete',
-} as const;
-
-type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
-type WeaveNodeChangeType = (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
-
-type WeaveUserChangeEvent = {
-  user: WeaveUser;
-  changeType: WeaveNodeChangeType;
-  node: WeaveStateElement;
-  parent: WeaveStateElement;
-}
-
-instance.addEventListener('onUserChange', (e: WeaveUserChangeEvent) => void);
+onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
 ```
 
-The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
+The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
 
-## Async Elements management
-
-### onAsyncElementsLoading
+### onNodeChange
 
 ```ts
-type WeaveAsyncElementsLoadingEvent = {
-  loaded: number;
-  total: number;
-};
-
-instance.addEventListener('onAsyncElementsLoading', ({ loaded: number; total: number; }) => void);
+onNodeChange: WeaveStoreOnNodeChangeEvent;
 ```
 
-The `onAsyncElementsLoading` event is triggered internally by Weave.js providing information about the the async elements loading progress. An Async element are resources that are loaded asynchronously like images or videos for example.
+The `onNodeChange` event is called when there is a single node selected and the node changes.
 
-### onAsyncElementsLoaded
+## Methods
+
+### connect
 
 ```ts
-instance.addEventListener('onAsyncElementsLoaded', () => void);
+connect(): Promise<void>
 ```
 
-The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
+The `connect` method is called when an user tries to join a room.
+
+### disconnect
+
+```ts
+disconnect(): Promise<void>
+```
+
+The `disconnect` method is called when an user leaves a room.
+
+### setAwarenessInfo
+
+```ts
+setAwarenessInfo(field: string, value: unknown): void
+```
+
+This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
+
+## Static Methods
+
+### roomHasIndexedDbData
+
+```ts
+static roomHasIndexedDbData(dbName: string): Promise<boolean>
+```
+
+Checks whether an IndexedDB database with the given name already contains Weave document data. Useful to decide whether to skip setting `initialRoomData` when local cached state exists.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
+
+Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
 
 ---
 
@@ -7227,80 +7227,6 @@ The `onConnectedUsersChange` event is called every time a user connect / disconn
 
 ---
 
-# WeaveContextMenuPlugin
-
-Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/plugins/context-menu/
-
-## Overview
-
-The [WeaveContextMenuPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/context-menu/context-menu.ts) class that enables custom right-click (context) menus on the canvas. It provides a flexible and modular way to trigger context-aware actions based on where and what the user right-clicks—whether it’s a node, empty space, or selection.
-
-This plugin enhances usability by letting developers define dynamic, context-sensitive options, making the user experience faster, more intuitive, and better organized.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `contextMenu`.
-
-## Import
-
-```shell
-import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveContextMenuPlugin(params?: WeaveStageContextMenuPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveStageContextMenuPluginParams = {
-  config?: WeaveStageContextMenuPluginConfig;
-};
-
-type WeaveStageContextMenuPluginConfig = {
-  xOffset?: number;
-  yOffset?: number;
-};
-
-type WeaveStageContextMenuPluginOnNodeContextMenuEvent = {
-  selection: WeaveSelection[];
-  point: Vector2d;
-  visible: boolean;
-};
-```
-
-## Parameters
-
-For `WeaveStageContextMenuPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageContextMenuPluginConfig` | Required | Config parameters for the plugin. |
-
-For `WeaveStageContextMenuPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `xOffset` | `number` |   | `4` | X-axis offset of the click point in pixels. |
-| `yOffset` | `number` |   | `4` | Y-axis offset of the click point in pixes |
-
-## Events
-
-### onNodeContextMenu
-
-```ts
-onNodeContextMenu: WeaveStageContextMenuPluginOnNodeContextMenuEvent;
-```
-
-The `onNodeContextMenu` event is called when an user triggers the context menu on a node or the stage.
-
----
-
 # WeaveNodesDistanceSnappingPlugin
 
 Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/plugins/nodes-distance-snapping/
@@ -7415,6 +7341,80 @@ For `WeaveNodesDistanceSnappingPluginConfig`:
 | `enterSnappingTolerance` | `number` |   | `3` | Drag snapping threshold (in px) to the guides (when entering snap). |
 | `exitSnappingTolerance` | `number` |   | `3` | Drag snapping threshold (in px) to the guides (when exiting snap). |
 | `ui` | `WeaveNodesDistanceSnappingUIConfig` |   | `GUIDE_DISTANCE_LINE_DEFAULT_CONFIG` | Distance lines and labels UI configuration. |
+
+---
+
+# WeaveContextMenuPlugin
+
+Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/plugins/context-menu/
+
+## Overview
+
+The [WeaveContextMenuPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/context-menu/context-menu.ts) class that enables custom right-click (context) menus on the canvas. It provides a flexible and modular way to trigger context-aware actions based on where and what the user right-clicks—whether it’s a node, empty space, or selection.
+
+This plugin enhances usability by letting developers define dynamic, context-sensitive options, making the user experience faster, more intuitive, and better organized.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `contextMenu`.
+
+## Import
+
+```shell
+import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveContextMenuPlugin(params?: WeaveStageContextMenuPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveStageContextMenuPluginParams = {
+  config?: WeaveStageContextMenuPluginConfig;
+};
+
+type WeaveStageContextMenuPluginConfig = {
+  xOffset?: number;
+  yOffset?: number;
+};
+
+type WeaveStageContextMenuPluginOnNodeContextMenuEvent = {
+  selection: WeaveSelection[];
+  point: Vector2d;
+  visible: boolean;
+};
+```
+
+## Parameters
+
+For `WeaveStageContextMenuPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageContextMenuPluginConfig` | Required | Config parameters for the plugin. |
+
+For `WeaveStageContextMenuPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `xOffset` | `number` |   | `4` | X-axis offset of the click point in pixels. |
+| `yOffset` | `number` |   | `4` | Y-axis offset of the click point in pixes |
+
+## Events
+
+### onNodeContextMenu
+
+```ts
+onNodeContextMenu: WeaveStageContextMenuPluginOnNodeContextMenuEvent;
+```
+
+The `onNodeContextMenu` event is called when an user triggers the context menu on a node or the stage.
 
 ---
 
@@ -7667,6 +7667,52 @@ onGroupContextChange: WeaveNodesSelectionPluginOnGroupContextChangeEvent;
 ```
 
 The `onGroupContextChange` event is called when the active group edit context changes. The payload is the `groupId` of the group that was entered, or `null` when the context was exited.
+
+---
+
+# WeaveStageDropAreaPlugin
+
+Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/plugins/stage-drop-area/
+
+## Overview
+
+The [WeaveStageDropAreaPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-drop-area/stage-drop-area.ts) class that enables drag-and-drop support on the canvas Stage. It lets users drop files, assets, or custom elements directly onto the canvas, triggering configurable actions like creating new nodes, importing images, or inserting custom components.
+
+This plugin enhances usability by providing a natural, intuitive way for users to bring external content into a Weave.js collaborative environment.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageDropArea`.
+
+## Import
+
+```shell
+import { WeaveStageDropAreaPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageDropAreaPlugin();
+```
+
+## TypeScript types
+
+```ts
+type WeaveStageDropPluginOnStageDropEvent = DragEvent;
+```
+
+## Events
+
+### onStageDrop
+
+```ts
+onStageDrop: WeaveStageDropPluginOnStageDropEvent;
+```
+
+The `onStageDrop` event is called when the user drops an element on the stage.
 
 ---
 
@@ -8057,52 +8103,6 @@ For `WeaveNodesSnappingPluginConfig`:
 | `style` | `SnappingManagerStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.style` | Defines the UI style of the guides. |
 | `targetDistanceStyle` | `GuideDistanceToTargetInfoStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.targetDistanceStyle` | Defines the UI style to show the distance from the selected target when creating / updating a custom guide. |
 | `getStaticGuides` | `WeaveGetStaticGuidesFunction` |   | `undefined` | Function that define the static guides to render. |
-
----
-
-# WeaveStageDropAreaPlugin
-
-Source: https://inditextech.github.io/weavejs/5.9.0/sdk/api-reference/plugins/stage-drop-area/
-
-## Overview
-
-The [WeaveStageDropAreaPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-drop-area/stage-drop-area.ts) class that enables drag-and-drop support on the canvas Stage. It lets users drop files, assets, or custom elements directly onto the canvas, triggering configurable actions like creating new nodes, importing images, or inserting custom components.
-
-This plugin enhances usability by providing a natural, intuitive way for users to bring external content into a Weave.js collaborative environment.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageDropArea`.
-
-## Import
-
-```shell
-import { WeaveStageDropAreaPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageDropAreaPlugin();
-```
-
-## TypeScript types
-
-```ts
-type WeaveStageDropPluginOnStageDropEvent = DragEvent;
-```
-
-## Events
-
-### onStageDrop
-
-```ts
-onStageDrop: WeaveStageDropPluginOnStageDropEvent;
-```
-
-The `onStageDrop` event is called when the user drops an element on the stage.
 
 ---
 
@@ -20933,6 +20933,87 @@ The `cleanup` method is called when the action finishes or the user cancel the a
 
 ---
 
+# Measure Tool
+
+Source: https://inditextech.github.io/weavejs/5.9.0/main/build/actions/measure-tool/
+
+![The Measure tool clicks point A and point B on a rectangle then the measure is dragged away from the rectangle and a second measure does the same for the height](../../../_images/actions/measure-tool-poster-light.png)
+
+## Introduction
+
+This action enables users to create new measure nodes on the canvas.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following element:
+
+- [Measure](../../nodes/measure/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveMeasureToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveMeasureToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("measureTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyMeasureToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("measureTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Measure Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user can follow this steps:
+
+- **Click** on the canvas, it will define the start point for the measure.
+- **Click** on the canvas again, it will define the end point for the measure.
+
+Then the measure node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Line Tool (deprecated)
 
 Source: https://inditextech.github.io/weavejs/5.9.0/main/build/actions/line-tool/
@@ -21015,87 +21096,6 @@ When active the user will follow this steps:
 You can also press **Shift** to snap the line to a set of predefined angles.
 
 This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Measure Tool
-
-Source: https://inditextech.github.io/weavejs/5.9.0/main/build/actions/measure-tool/
-
-![The Measure tool clicks point A and point B on a rectangle then the measure is dragged away from the rectangle and a second measure does the same for the height](../../../_images/actions/measure-tool-poster-light.png)
-
-## Introduction
-
-This action enables users to create new measure nodes on the canvas.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following element:
-
-- [Measure](../../nodes/measure/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveMeasureToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveMeasureToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("measureTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyMeasureToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("measureTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Measure Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user can follow this steps:
-
-- **Click** on the canvas, it will define the start point for the measure.
-- **Click** on the canvas again, it will define the end point for the measure.
-
-Then the measure node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -21348,6 +21348,51 @@ When triggered increases the zoom level of the canvas by one step.
 
 ---
 
+# Ellipse
+
+Source: https://inditextech.github.io/weavejs/5.9.0/main/build/nodes/ellipse/
+
+![A ellipse node on the canvas is selected then moved and resized with its corner handle](../../../_images/nodes/ellipse-poster-light.png)
+
+The Ellipse node is a simple, versatile primitive shape used to render ellipse elements on the canvas. Built on top of Konva’s [Ellipse](https://konvajs.org/api/Konva.Ellipse.html), it supports customizable properties such as position, axis radius, fill color, stroke, radius (on both axis), and more.
+
+They can also respond to interactions like dragging, resizing, or selection.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveEllipseNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveEllipseNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Ellipse Tool](../../actions/ellipse-tool/) that allows users to add Ellipse nodes to the application.
+
+---
+
 # Frame
 
 Source: https://inditextech.github.io/weavejs/5.9.0/main/build/nodes/frame/
@@ -21398,51 +21443,6 @@ const instance = new Weave({
 Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
 
 We provide an action named [Frame Tool](../../actions/ellipse-tool/) that allows users to add Frame nodes to the application.
-
----
-
-# Ellipse
-
-Source: https://inditextech.github.io/weavejs/5.9.0/main/build/nodes/ellipse/
-
-![A ellipse node on the canvas is selected then moved and resized with its corner handle](../../../_images/nodes/ellipse-poster-light.png)
-
-The Ellipse node is a simple, versatile primitive shape used to render ellipse elements on the canvas. Built on top of Konva’s [Ellipse](https://konvajs.org/api/Konva.Ellipse.html), it supports customizable properties such as position, axis radius, fill color, stroke, radius (on both axis), and more.
-
-They can also respond to interactions like dragging, resizing, or selection.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveEllipseNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveEllipseNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Ellipse Tool](../../actions/ellipse-tool/) that allows users to add Ellipse nodes to the application.
 
 ---
 

@@ -4,9 +4,9 @@ Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/actio
 
 ## Overview
 
-The [WeaveFrameToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/frame-tool/frame-tool.ts) class that allows users to create a new Frame node by clicking and dragging on the canvas. A frame acts as a visual container for organizing other nodes and structuring the workspace—similar to sections, groups, or modules in visual editors.
+The [WeaveFrameToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/frame-tool/frame-tool.ts) class that allows users to create a new Frame node by clicking on the canvas. A frame acts as a visual container for organizing other nodes and structuring the workspace—similar to sections, groups, or modules in visual editors.
 
-This action enables an intuitive, drag-to-create experience for defining new framed areas, which are immediately editable and collaborative.
+This action creates a frame of a predefined size at the click point and selects it. The frame is immediately editable and collaborative.
 
 Each interaction results in the creation of a [WeaveFrameNode](../nodes/frame.md), which can be moved and synchronized across all connected users.
 
@@ -55,3 +55,27 @@ For `WeaveFrameToolActionTriggerParams`:
 | `frameHeight` | `number` |   | `1050` | The frame format height (px) for the Frame. |
 | `frameOrientation` | `string` |   | `landscape` | The frame format orientation (landscape or portrait) for the Frame. |
 | `frameType` | `string` |   | `A4` | The frame format type (A1, A2, A3, A4 or custom) for the Frame. |
+
+## Events
+
+### onAddingFrame
+
+```ts
+onAddingFrame: WeaveFrameToolActionOnAddingEvent;
+```
+
+The `onAddingFrame` event is called when the tool is triggered, before the frame is added to the canvas.
+
+### onAddedFrame
+
+```ts
+onAddedFrame: WeaveFrameToolActionOnAddedEvent;
+```
+
+The `onAddedFrame` event is called when the frame is added to the canvas. Its payload is the id of the new frame:
+
+```ts
+type WeaveFrameToolActionOnAddedEvent = {
+  nodeId: string;
+};
+```

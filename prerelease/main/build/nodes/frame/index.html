@@ -1964,6 +1964,30 @@ Nodes, making it ideal for modular UIs, flow sections, or structured diagrams.</
 </div>
 </div>
 <div class="sect1">
+<h2 id="the-frame-title"><a class="anchor" href="#the-frame-title"></a>The frame title</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The title is always drawn fully on one line, also when it is wider than the frame, where it extends
+past the right edge. Line breaks in the title are shown as spaces. The whole visible title can be
+clicked to select the frame, while the selection outline, snapping and drop targets keep using the frame body.</p>
+</div>
+<div class="paragraph">
+<p>The distance between the title and the frame is the same whatever the zoom is when the frame is
+created or loaded. By default (<code>titleSizing: "legacy"</code>) the title has a constant size in canvas units, so
+it gets smaller on screen when zooming out. With <code>titleSizing: "screen"</code> the title keeps on screen the size it
+has at 100% zoom, at every zoom:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">titleSizing:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "screen"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>See the <a href="../../../../sdk/api-reference/nodes/frame/" class="xref page">Frame API reference</a> for details.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="selecting-and-moving-a-frame"><a class="anchor" href="#selecting-and-moving-a-frame"></a>Selecting and moving a frame</h2>
 <div class="sectionbody">
 <div class="paragraph">

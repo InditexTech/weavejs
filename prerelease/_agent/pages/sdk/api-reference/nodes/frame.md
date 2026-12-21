@@ -44,6 +44,7 @@ type WeaveFrameProperties = {
   fontSize: number;
   fontColor: string;
   titleMargin: number;
+  titleSizing: "legacy" | "screen";
   borderWidth: number;
   borderColor: string;
   edgeHitWidth: number;
@@ -85,7 +86,8 @@ For `WeaveFrameProperties`:
 | `fontStyle` | `string` |   | `check default values` | The font style to use on the frame title. |
 | `fontSize` | `string` |   | `check default values` | The font size to use on the frame title. |
 | `fontColor` | `string` |   | `check default values` | The font color to use on the frame title. |
-| `titleMargin` | `number` |   | `check default values` | The margin of the title (px) with the frame contents. |
+| `titleMargin` | `number` |   | `check default values` | The margin of the title (px, at 100% zoom) with the frame contents. It does not depend on the zoom at which the frame is rendered. |
+| `titleSizing` | `legacy` |   | `legacy` | How the title is sized. `legacy` keeps a constant size in canvas units, so it gets smaller on screen when zooming out. `screen` divides the font size, `titleMargin` and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame. |
 | `borderWidth` | `number` |   | `check default values` | The border width (px) of the frame. |
 | `borderColor` | `string` |   | `#000check default values0ff` | The border color (HEX with alpha) of the frame. |
 | `edgeHitWidth` | `number` |   | `6` | Minimum width (screen px) of the clickable band along each frame edge. The effective band, in canvas units, is the greater of `borderWidth` and `edgeHitWidth` divided by the current zoom, so edges stay selectable when zoomed out. |
@@ -104,6 +106,7 @@ const WEAVE_FRAME_NODE_DEFAULT_CONFIG = {
   fontSize: 20,
   fontColor: "#000000ff",
   titleMargin: 20,
+  titleSizing: "legacy",
   borderColor: "#000000ff",
   borderWidth: 1,
   edgeHitWidth: 6,
