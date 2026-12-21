@@ -2445,6 +2445,46 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
     expect(state.props.listening).toBe(true);
   });
 
+  it('40.8 a state update while cropping keeps the image in crop mode', () => {
+    const { node } = makeNode();
+    const { group, internalImage } = createRenderableGroup();
+    getPrivateNode(node).imageState['test-image'] = {
+      status: 'loaded',
+      loaded: true,
+      error: false,
+    };
+    group.setAttrs({ cropping: true });
+    group.listening(false);
+    internalImage.hide();
+
+    const state = node.serialize(group as unknown as WeaveElementInstance);
+    node.onUpdate(group as unknown as WeaveElementInstance, state.props);
+
+    expect(group.getAttrs().cropping).toBe(true);
+    expect(group.listening()).toBe(false);
+    expect(internalImage.isVisible()).toBe(false);
+  });
+
+  it('40.9 the real image arriving while cropping does not show the internal image', () => {
+    const { node } = makeNode();
+    const { group, internalImage } = createRenderableGroup();
+    vi.spyOn(node, 'preloadImage').mockImplementation((id, _url, handlers) => {
+      getPrivateNode(node).imageSource[id] =
+        makeMockImageElement() as unknown as HTMLImageElement;
+      handlers.onLoad();
+    });
+    group.setAttrs({ cropping: true });
+    internalImage.hide();
+
+    getPrivateNode(node).loadImage(
+      group.getAttrs() as ImageProps,
+      group,
+      false
+    );
+
+    expect(internalImage.isVisible()).toBe(false);
+  });
+
   it('40.7 triggerCrop without the internal image releases nothing it did not take', () => {
     const { node, mock } = makeNode();
     mock.getActiveAction.mockReturnValue(SELECTION_TOOL_ACTION_NAME);

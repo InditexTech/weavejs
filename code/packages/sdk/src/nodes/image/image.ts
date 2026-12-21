@@ -965,6 +965,7 @@ export class WeaveImageNode extends WeaveNode {
 
     const actualImageURL = `${nodeInstance.getAttrs().imageURL ?? ''}`;
     const nextImageURL = `${nextProps.imageURL ?? ''}`;
+    const isCropping = nodeInstance.getAttrs().cropping === true;
 
     nodeInstance.setAttrs({
       ...nextProps,
@@ -975,6 +976,13 @@ export class WeaveImageNode extends WeaveNode {
         ? { cropSize: nextProps.cropSize }
         : { cropSize: undefined }),
     });
+
+    // The crop mode is local: a state update (for example the saved URL of an
+    // upload that finishes) must not take the image out of it.
+    if (isCropping) {
+      nodeInstance.setAttrs({ cropping: true });
+      nodeInstance.listening(false);
+    }
 
     const imagePlaceholder = node.findOne(`#${id}-placeholder`) as
       | Konva.Rect
@@ -1073,14 +1081,16 @@ export class WeaveImageNode extends WeaveNode {
         scaleX: 1,
         scaleY: 1,
         rotation: 0,
-        visible: true,
+        visible: !isCropping,
         draggable: false,
         zIndex: 0,
       });
       this.updateImageCrop(nodeInstance as Konva.Group);
     }
 
-    this.cacheNode(nodeInstance);
+    if (!isCropping) {
+      this.cacheNode(nodeInstance);
+    }
   }
 
   preloadFallbackImage(
@@ -1334,7 +1344,7 @@ export class WeaveImageNode extends WeaveNode {
                 ? imageProps.height
                 : this.imageSource[id].height,
               image: imageSource,
-              visible: true,
+              visible: !image.getAttrs().cropping,
             });
 
             let sourceImageWidth = imageProps.width
@@ -1384,7 +1394,9 @@ export class WeaveImageNode extends WeaveNode {
               this.resolveAsyncElement(id);
             }
 
-            this.cacheNode(image);
+            if (!image.getAttrs().cropping) {
+              this.cacheNode(image);
+            }
           }
         },
         onError: (error) => {
