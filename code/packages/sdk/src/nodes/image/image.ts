@@ -43,6 +43,7 @@ export class WeaveImageNode extends WeaveNode {
   protected imageState!: Record<string, WeaveImageState>;
   protected imageTryoutAttempts!: Record<string, number>;
   protected imageTryoutIds!: Record<string, NodeJS.Timeout>;
+  protected imageReloadKeepsPrevious!: Record<string, boolean>;
   protected tapStart!: { x: number; y: number; time: number } | null;
   protected imageCrop!: WeaveImageCrop | null;
   protected nodeType: string = WEAVE_IMAGE_NODE_TYPE;
@@ -71,6 +72,7 @@ export class WeaveImageNode extends WeaveNode {
     this.imageState = {};
     this.imageTryoutIds = {};
     this.imageTryoutAttempts = {};
+    this.imageReloadKeepsPrevious = {};
     this.imageFallback = {};
     this.imageFallbackURL = {};
   }
@@ -1001,6 +1003,14 @@ export class WeaveImageNode extends WeaveNode {
       this.forceLoadImage(nodeInstance);
     }
 
+    if (
+      actualImageURL !== '' &&
+      nextImageURL !== '' &&
+      actualImageURL !== nextImageURL
+    ) {
+      this.reloadChangedImage(node);
+    }
+
     // Not loaded image
     if (!this.imageState[id ?? '']?.loaded) {
       imagePlaceholder?.setAttrs({
@@ -1037,7 +1047,11 @@ export class WeaveImageNode extends WeaveNode {
       });
     }
     // Loaded but image is corrupted
-    if (this.imageState[id ?? '']?.loaded && this.imageState[id ?? '']?.error) {
+    if (
+      this.imageState[id ?? '']?.loaded &&
+      this.imageState[id ?? '']?.error &&
+      !this.imageReloadKeepsPrevious[id ?? '']
+    ) {
       internalImage?.setAttrs({
         ...internalImageProps,
         ...(nodeAttrs.imageProperties ?? {}),
@@ -1060,7 +1074,8 @@ export class WeaveImageNode extends WeaveNode {
     // Loaded
     if (
       this.imageState[id ?? '']?.loaded &&
-      !this.imageState[id ?? '']?.error
+      (!this.imageState[id ?? '']?.error ||
+        this.imageReloadKeepsPrevious[id ?? ''])
     ) {
       internalImage?.setAttrs({
         ...internalImageProps,
@@ -1171,9 +1186,14 @@ export class WeaveImageNode extends WeaveNode {
       return;
     }
 
-    this.imageSource[imageId] = Konva.Util.createImageElement();
+    const imageElement = Konva.Util.createImageElement();
+    this.imageSource[imageId] = imageElement;
     this.imageSource[imageId].crossOrigin = this.config.crossOrigin;
     this.imageSource[imageId].onerror = () => {
+      if (this.imageSource[imageId] !== imageElement) {
+        return;
+      }
+
       if (!loadingTryout) {
         const stage = this.instance.getStage();
         const image = stage.findOne(`#${imageId}`);
@@ -1190,6 +1210,10 @@ export class WeaveImageNode extends WeaveNode {
     };
 
     this.imageSource[imageId].onload = () => {
+      if (this.imageSource[imageId] !== imageElement) {
+        return;
+      }
+
       if (this.imageSource[imageId].width === 0) {
         onError(
           new Error(`Invalid image provided`, {
@@ -1362,6 +1386,7 @@ export class WeaveImageNode extends WeaveNode {
             }
 
             if (!loadFallback) {
+              delete this.imageReloadKeepsPrevious[id];
               this.imageState[id] = {
                 status: 'loaded',
                 loaded: true,
@@ -1635,6 +1660,23 @@ export class WeaveImageNode extends WeaveNode {
     }
   }
 
+  private reloadChangedImage(node: Konva.Group): void {
+    const id = node.getAttrs().id ?? '';
+
+    if (this.imageCrop?.isCroppingNode(node)) {
+      this.closeCrop(node, WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
+    }
+
+    const state = this.imageState[id];
+    if (state?.loaded && !state.error) {
+      this.imageReloadKeepsPrevious[id] = true;
+    }
+
+    this.imageTryoutAttempts[id] = 0;
+
+    this.forceLoadImage(node);
+  }
+
   forceLoadFallbackImage(
     nodeInstance: WeaveElementInstance,
     dataURL: string
@@ -1666,6 +1708,8 @@ export class WeaveImageNode extends WeaveNode {
       clearTimeout(this.imageTryoutIds[nodeId]);
       delete this.imageTryoutIds[nodeId];
     }
+
+    delete this.imageReloadKeepsPrevious[nodeId];
 
     super.onDestroy(nodeInstance);
   }

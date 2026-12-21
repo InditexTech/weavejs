@@ -537,6 +537,10 @@ export class WeaveImageCrop {
     this.hide({ code: 'Enter' } as KeyboardEvent);
   }
 
+  isCroppingNode(node: Konva.Group): boolean {
+    return this.image === node;
+  }
+
   cancel() {
     this.hide({ code: 'Escape' } as KeyboardEvent);
   }
