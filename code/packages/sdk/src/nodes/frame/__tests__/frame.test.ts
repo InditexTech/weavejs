@@ -363,9 +363,11 @@ describe('WeaveFrameNode', () => {
       expect(title.listening()).toBe(false);
     });
 
-    it('6.3 text width() equals props.frameWidth', () => {
+    it('6.3 text has no fixed width, does not wrap and has no ellipsis', () => {
       const title = frame.findOne('#frame-id-title') as Konva.Text;
-      expect(title.width()).toBe(props.frameWidth);
+      expect(title.getAttrs().width).toBeUndefined();
+      expect(title.wrap()).toBe('none');
+      expect(title.ellipsis()).toBe(false);
     });
   });
 
@@ -543,6 +545,23 @@ describe('WeaveFrameNode', () => {
       node.onUpdate(frame, nextProps);
       const title = frame.findOne('#frame-id-title') as Konva.Text;
       expect(title.text()).toBe('New Title');
+    });
+
+    it('9.6b title height and position stay the same after an update at low zoom', () => {
+      const lowZoomStage = () => ({
+        ...createMockStage((selector: string) => frame.findOne(selector)),
+        scaleX: vi.fn().mockReturnValue(0.25),
+      });
+      mock.getStage.mockReturnValue(lowZoomStage());
+      frame = node.onRender(props) as GroupFrame;
+      mock.getStage.mockReturnValue(lowZoomStage());
+      const title = frame.findOne('#frame-id-title') as Konva.Text;
+      const before = { y: title.y(), height: title.height() };
+
+      node.onUpdate(frame, defaultProps({ title: 'Renamed' }));
+
+      expect(title.y()).toBe(before.y);
+      expect(title.height()).toBe(before.height);
     });
 
     it('9.7 skips title update when either title or selectionArea node is absent', () => {
@@ -744,20 +763,22 @@ describe('WeaveFrameNode', () => {
       expect(result.props.rotation).toBe(45);
     });
 
-    it('13.2 props.title is stored in the "stroke" field when truthy (existing behavior)', () => {
+    it('13.2 props.title is stored in the "title" prop, not in "stroke"', () => {
       const base = WeaveFrameNode.defaultState('n1');
       const result = WeaveFrameNode.addNodeState(base, { title: 'My Frame' });
-      expect(result.props.stroke).toBe('My Frame');
+      expect(result.props.title).toBe('My Frame');
+      expect(result.props.stroke).toBe(base.props.stroke);
     });
 
-    it('13.3 props.frameBackground also writes into "stroke" (overwrites title entry)', () => {
+    it('13.3 props.frameBackground is stored in "frameBackground" and keeps the title', () => {
       const base = WeaveFrameNode.defaultState('n1');
       const result = WeaveFrameNode.addNodeState(base, {
         title: 'Some Title',
         frameBackground: '#AABB',
       });
-      // frameBackground is processed after title, so stroke ends up as frameBackground
-      expect(result.props.stroke).toBe('#AABB');
+      expect(result.props.title).toBe('Some Title');
+      expect(result.props.frameBackground).toBe('#AABB');
+      expect(result.props.stroke).toBe(base.props.stroke);
     });
 
     it('13.4 includes borderColor when truthy', () => {
@@ -819,28 +840,14 @@ describe('WeaveFrameNode', () => {
       );
     });
 
-    it('14.3 borderColor is written into "stroke" when truthy', () => {
+    it('14.3 borderColor and borderWidth do not write into "stroke" or "strokeWidth"', () => {
       const prev = WeaveFrameNode.defaultState('n2');
       const result = WeaveFrameNode.updateNodeState(prev, {
         borderColor: '#FF0000',
+        borderWidth: 3,
       });
-      expect(result.props.stroke).toBe('#FF0000');
-    });
-
-    it('14.4 borderWidth is written into "strokeWidth" when truthy', () => {
-      const prev = WeaveFrameNode.defaultState('n2');
-      const result = WeaveFrameNode.updateNodeState(prev, { borderWidth: 3 });
-      expect(result.props.strokeWidth).toBe(3);
-    });
-
-    it('14.5 preserves prev stroke/strokeWidth when borderColor/borderWidth are falsy', () => {
-      const prev = WeaveFrameNode.defaultState('n2');
-      const result = WeaveFrameNode.updateNodeState(prev, {
-        borderColor: '',
-        borderWidth: 0,
-      });
-      expect(result.props.stroke).toBe('transparent'); // default
-      expect(result.props.strokeWidth).toBe(0); // default
+      expect(result.props.stroke).toBe(prev.props.stroke);
+      expect(result.props.strokeWidth).toBe(prev.props.strokeWidth);
     });
   });
 

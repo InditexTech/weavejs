@@ -5,6 +5,8 @@
 import Konva from 'konva';
 
 export class GroupFrame extends Konva.Group {
+  layoutTitle?: () => void;
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   getClientRect(config?: any) {
     const id = this.getAttr('id');

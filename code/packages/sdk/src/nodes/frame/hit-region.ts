@@ -11,6 +11,7 @@ export type FrameHitRegionParams = {
   edgeHitWidth: number;
   zoom: number;
   titleHeight: number;
+  titleWidth?: number;
 };
 
 export function getFrameEdgeBand(
@@ -24,14 +25,6 @@ export function getFrameEdgeBand(
   return { outer, inner };
 }
 
-export function getFrameTitleHeight(
-  measuredTextHeight: number,
-  titleMargin: number,
-  zoom: number
-): number {
-  return measuredTextHeight + (2 * titleMargin) / (zoom || 1);
-}
-
 export function buildFrameHitFunc({
   frameWidth,
   frameHeight,
@@ -39,6 +32,7 @@ export function buildFrameHitFunc({
   edgeHitWidth,
   zoom,
   titleHeight,
+  titleWidth = 0,
 }: FrameHitRegionParams): NonNullable<Konva.ShapeConfig['hitFunc']> {
   const { outer, inner } = getFrameEdgeBand(borderWidth, edgeHitWidth, zoom);
   const thickness = outer + inner;
@@ -49,7 +43,7 @@ export function buildFrameHitFunc({
     ctx.rect(
       -borderWidth / 2,
       -titleHeight,
-      frameWidth + borderWidth,
+      Math.max(frameWidth, titleWidth) + borderWidth,
       titleHeight
     );
     // top
