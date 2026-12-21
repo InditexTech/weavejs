@@ -183,17 +183,6 @@ export class WeaveImageNode extends WeaveNode {
       return;
     }
 
-    const lockAcquired = this.instance.setMutexLock({
-      nodeIds: [imageNode.id()],
-      operation: 'image-crop',
-    });
-
-    if (!lockAcquired) {
-      return;
-    }
-
-    stage.mode(WEAVE_STAGE_IMAGE_CROPPING_MODE);
-
     const image = stage.findOne(`#${imageNode.getAttrs().id}`) as
       | Konva.Group
       | undefined;
@@ -209,6 +198,17 @@ export class WeaveImageNode extends WeaveNode {
     if (!image || !internalImage || !cropGroup) {
       return;
     }
+
+    const lockAcquired = this.instance.setMutexLock({
+      nodeIds: [imageNode.id()],
+      operation: 'image-crop',
+    });
+
+    if (!lockAcquired) {
+      return;
+    }
+
+    stage.mode(WEAVE_STAGE_IMAGE_CROPPING_MODE);
 
     this.imageCrop = new WeaveImageCrop(
       this.instance,
@@ -1174,7 +1174,10 @@ export class WeaveImageNode extends WeaveNode {
     this.imageSource[imageId] = Konva.Util.createImageElement();
     this.imageSource[imageId].crossOrigin = this.config.crossOrigin;
     this.imageSource[imageId].onerror = () => {
-      if (!loadingTryout) {
+      const thumbnailShown =
+        this.config.imageFallback.enabled && !!this.imageFallback[imageId];
+
+      if (!loadingTryout && !thumbnailShown) {
         const stage = this.instance.getStage();
         const image = stage.findOne(`#${imageId}`);
         if (image) {
@@ -1283,6 +1286,12 @@ export class WeaveImageNode extends WeaveNode {
             this.imageTryoutIds[id] = setTimeout(() => {
               const node = this.instance.getStage().findOne(`#${id}`);
 
+              // The upload is still in progress: saveImageUrl sets the URL
+              // and starts the load of the real image.
+              if (node && !node.getAttrs().imageURL) {
+                return;
+              }
+
               if (node) {
                 this.imageTryoutAttempts[id] =
                   (this.imageTryoutAttempts[id] ?? 0) + 1;
@@ -1384,7 +1393,7 @@ export class WeaveImageNode extends WeaveNode {
             isInvalidImage = true;
           }
 
-          if (!this.config.imageFallback.enabled && !isInvalidImage) {
+          if (!isInvalidImage) {
             const tryoutAttempts = this.imageTryoutAttempts[id] ?? 0;
 
             if (
@@ -1615,6 +1624,17 @@ export class WeaveImageNode extends WeaveNode {
     // into width/height to prevent a flicker frame where the group is already at
     // the new size but the internalImage still holds the old (pre-transform) dimensions.
     this.updateImageCrop(node);
+  }
+
+  serialize(instance: WeaveElementInstance): WeaveStateElement {
+    const state = super.serialize(instance);
+
+    if (instance.getAttrs().cropping) {
+      state.props.cropping = false;
+      state.props.listening = true;
+    }
+
+    return state;
   }
 
   getIsAsync(): boolean {
