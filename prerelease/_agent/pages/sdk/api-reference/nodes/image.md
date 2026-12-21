@@ -312,6 +312,15 @@ forceLoadFallbackImage(nodeInstance: WeaveElementInstance, dataURL: string): voi
 
 Forces a fallback image to load on the given node instance using the provided data URL. Cancels any pending retry timers for that node and immediately caches and loads the fallback image. Useful when you want to programmatically supply a local data URL as a replacement for an image that failed to load from its remote URL.
 
+### Changing `imageURL`
+
+When `imageURL` changes from one non-empty value to a different one, every client loads the new image once. The stored strings are compared before `urlTransformer`, so changes to position, size, crop or flip never reload the image. Setting `imageURL` from empty to a URL keeps loading as before.
+
+- The previous bitmap is drawn until the new one has loaded. If the new URL fails to load, the previous bitmap stays and the error state is set (the error fallback is not drawn).
+- The pending delayed load of the old URL is cancelled and its retry counter is reset. The result of a superseded load is ignored.
+- If the local user has a crop open on the node, it is cancelled before the reload. Other clients only reload.
+- The node’s geometry and crop are kept and the image is drawn into the existing `imageInfo` box. When the new image has a different aspect ratio, update `width`, `height`, `imageInfo` and `uncroppedImage`, or reset the crop, in the same update.
+
 ## Konva.Node Augmentation
 
 This Node extends the `Konva.Node` class to define several functions:

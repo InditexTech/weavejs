@@ -2016,6 +2016,35 @@ users to add Image (one-by-one) nodes to the application.</p>
 </div>
 </div>
 <div class="sect1">
+<h2 id="replace-the-image"><a class="anchor" href="#replace-the-image"></a>Replace the image</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Changing <code>imageURL</code> of a loaded image node to a different URL (with <code>updateNode</code>, undo / redo, a remote user or a backend update) reloads the image once on every client:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">updateNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ ...</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">state</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">props:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { ...</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">state</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">props</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">imageURL:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> otherURL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } });</span></span></span></code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The previous image stays drawn until the new one has loaded, with no placeholder in between. If the new URL fails to load, the previous image stays and the error state is set.</p>
+</li>
+<li>
+<p>Position, size, crop and stacking order are kept. Moving, resizing, cropping or flipping an image never reloads it.</p>
+</li>
+<li>
+<p>If a user has a crop open on the image, that crop is cancelled before the reload.</p>
+</li>
+<li>
+<p>The new image is drawn into the existing size. If it has a different aspect ratio, update <code>width</code>, <code>height</code>, <code>imageInfo</code> and <code>uncroppedImage</code> in the same <code>updateNode</code> call, or reset the crop.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="flip-an-image"><a class="anchor" href="#flip-an-image"></a>Flip an image</h2>
 <div class="sectionbody">
 <div class="paragraph">

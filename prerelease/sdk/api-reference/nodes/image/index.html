@@ -1799,6 +1799,28 @@ Useful when you want to programmatically supply a local data URL as a replacemen
 failed to load from its remote URL.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="changing-imageurl"><a class="anchor" href="#changing-imageurl"></a>Changing <code>imageURL</code></h3>
+<div class="paragraph">
+<p>When <code>imageURL</code> changes from one non-empty value to a different one, every client loads the new image once. The stored strings are compared before <code>urlTransformer</code>, so changes to position, size, crop or flip never reload the image. Setting <code>imageURL</code> from empty to a URL keeps loading as before.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The previous bitmap is drawn until the new one has loaded. If the new URL fails to load, the previous bitmap stays and the error state is set (the error fallback is not drawn).</p>
+</li>
+<li>
+<p>The pending delayed load of the old URL is cancelled and its retry counter is reset. The result of a superseded load is ignored.</p>
+</li>
+<li>
+<p>If the local user has a crop open on the node, it is cancelled before the reload. Other clients only reload.</p>
+</li>
+<li>
+<p>The node&#8217;s geometry and crop are kept and the image is drawn into the existing <code>imageInfo</code> box. When the new image has a different aspect ratio, update <code>width</code>, <code>height</code>, <code>imageInfo</code> and <code>uncroppedImage</code>, or reset the crop, in the same update.</p>
+</li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
