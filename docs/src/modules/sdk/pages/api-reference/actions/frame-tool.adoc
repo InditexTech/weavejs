@@ -5,11 +5,11 @@
 == Overview
 
 The https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/frame-tool/frame-tool.ts[WeaveFrameToolAction]
-class that allows users to create a new Frame node by clicking and dragging on the canvas. A frame acts
+class that allows users to create a new Frame node by clicking on the canvas. A frame acts
 as a visual container for organizing other nodes and structuring the workspace—similar to sections, groups,
 or modules in visual editors.
 
-This action enables an intuitive, drag-to-create experience for defining new framed areas, which are immediately
+This action creates a frame of a predefined size at the click point and selects it. The frame is immediately
 editable and collaborative.
 
 Each interaction results in the creation of a xref:sdk:api-reference/nodes/frame.adoc[WeaveFrameNode],
@@ -67,3 +67,30 @@ For `WeaveFrameToolActionTriggerParams`:
 | mono:[frameOrientation] | mono:[string] |  | mono:[landscape] | The frame format orientation (landscape or portrait) for the Frame.
 | mono:[frameType] | mono:[string] |  | mono:[A4] | The frame format type (A1, A2, A3, A4 or custom) for the Frame.
 |===
+
+== Events
+
+=== onAddingFrame
+
+[source,ts]
+----
+onAddingFrame: WeaveFrameToolActionOnAddingEvent;
+----
+
+The `onAddingFrame` event is called when the tool is triggered, before the frame is added to the canvas.
+
+=== onAddedFrame
+
+[source,ts]
+----
+onAddedFrame: WeaveFrameToolActionOnAddedEvent;
+----
+
+The `onAddedFrame` event is called when the frame is added to the canvas. Its payload is the id of the new frame:
+
+[source,ts]
+----
+type WeaveFrameToolActionOnAddedEvent = {
+  nodeId: string;
+};
+----

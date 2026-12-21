@@ -1521,10 +1521,6 @@ export abstract class WeaveNode implements WeaveNodeBase {
     if (selectionPlugin) {
       const ids = [instance.getAttrs().id];
 
-      if (instance.getAttrs().nodeType === 'frame') {
-        ids.push(`${instance.getAttrs().id}-selector-area`);
-      }
-
       const selectedNodes = selectionPlugin.getSelectedNodes();
       const newSelectedNodes = selectedNodes.filter(
         (node) => !ids.includes(node.getAttrs().id)

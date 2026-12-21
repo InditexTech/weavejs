@@ -23,4 +23,4 @@ export type WeaveFrameToolProps = {
 };
 
 export type WeaveFrameToolActionOnAddingEvent = undefined;
-export type WeaveFrameToolActionOnAddedEvent = undefined;
+export type WeaveFrameToolActionOnAddedEvent = { nodeId: string };
