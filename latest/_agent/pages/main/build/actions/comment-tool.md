@@ -1,8 +1,8 @@
 # Comment Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/comment-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/comment-tool/
 
-![The Comment tool is picked in the toolbar then the canvas is clicked and a comment is typed and posted](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/comment-tool-poster-light.png)
+![The Comment tool is picked in the toolbar then the canvas is clicked and a comment is typed and posted](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/comment-tool-poster-light.png)
 
 ## Introduction
 

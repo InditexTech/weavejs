@@ -1,8 +1,8 @@
 # Users Selector
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/users-selector/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/users-selector/
 
-![Two teammates each select a rectangle and the selection only appears after each cursor arrives and clicks](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/users-selector-poster-light.png)
+![Two teammates each select a rectangle and the selection only appears after each cursor arrives and clicks](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/users-selector-poster-light.png)
 
 ## Introduction
 

@@ -1,10 +1,10 @@
 # Line Tool (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/line-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/line-tool/
 
 > **Deprecated**
 
-![A line is created on the canvas: the Line tool is picked in the toolbar and used with the crosshair and the new node is selected with its end handles](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/line-tool-poster-light.png)
+![A line is created on the canvas: the Line tool is picked in the toolbar and used with the crosshair and the new node is selected with its end handles](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/line-tool-poster-light.png)
 
 ## Introduction
 

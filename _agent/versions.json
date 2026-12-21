@@ -3,7 +3,7 @@
   "components": {
     "ROOT": {
       "title": "Weave.js",
-      "latest": "5.13.0",
+      "latest": "5.13.1",
       "versions": [
         {
           "version": "prerelease",
@@ -14,13 +14,21 @@
           "manifest": "https://inditextech.github.io/weavejs/prerelease/_agent/manifest.json"
         },
         {
-          "version": "5.13.0",
+          "version": "5.13.1",
           "prerelease": false,
           "latest": true,
+          "url": "https://inditextech.github.io/weavejs/5.13.1/",
+          "llms": "https://inditextech.github.io/weavejs/5.13.1/llms.txt",
+          "manifest": "https://inditextech.github.io/weavejs/5.13.1/_agent/manifest.json",
+          "alias": "https://inditextech.github.io/weavejs/latest/"
+        },
+        {
+          "version": "5.13.0",
+          "prerelease": false,
+          "latest": false,
           "url": "https://inditextech.github.io/weavejs/5.13.0/",
           "llms": "https://inditextech.github.io/weavejs/5.13.0/llms.txt",
-          "manifest": "https://inditextech.github.io/weavejs/5.13.0/_agent/manifest.json",
-          "alias": "https://inditextech.github.io/weavejs/latest/"
+          "manifest": "https://inditextech.github.io/weavejs/5.13.0/_agent/manifest.json"
         },
         {
           "version": "5.12.0",

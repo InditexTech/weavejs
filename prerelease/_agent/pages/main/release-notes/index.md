@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
+### [v5.13.1](5.13.1.md)
+
+*December 11, 2026* — The WebSockets and Azure Web PubSub stores move to ws 8.23.0, which fixes a denial of service.
+
 ### [v5.13.0](5.13.0.md)
 
 *December 2, 2026* — An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.

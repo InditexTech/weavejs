@@ -1,8 +1,8 @@
 # Connector Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/connector-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/connector-tool/
 
-![The Connector tool is picked in the toolbar then an anchor on one rectangle and an anchor on another are clicked and a connector joins them](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/connector-tool-poster-light.png)
+![The Connector tool is picked in the toolbar then an anchor on one rectangle and an anchor on another are clicked and a connector joins them](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/connector-tool-poster-light.png)
 
 ## Introduction
 

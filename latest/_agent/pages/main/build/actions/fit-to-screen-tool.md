@@ -1,8 +1,8 @@
 # Fit to Screen Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/fit-to-screen-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/fit-to-screen-tool/
 
-![The canvas is zoomed in on one corner then Fit to screen is clicked and all the nodes come into view](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/fit-to-screen-tool-poster-light.png)
+![The canvas is zoomed in on one corner then Fit to screen is clicked and all the nodes come into view](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/fit-to-screen-tool-poster-light.png)
 
 ## Introduction
 

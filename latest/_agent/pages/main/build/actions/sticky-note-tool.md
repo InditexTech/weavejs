@@ -1,8 +1,8 @@
 # Sticky Note Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/sticky-note-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/sticky-note-tool/
 
-![The Sticky note tool is picked and dragged out with the crosshair and the note is created empty and then its text is typed](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/sticky-note-tool-poster-light.png)
+![The Sticky note tool is picked and dragged out with the crosshair and the note is created empty and then its text is typed](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/sticky-note-tool-poster-light.png)
 
 ## Introduction
 

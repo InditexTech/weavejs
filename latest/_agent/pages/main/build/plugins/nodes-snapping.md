@@ -1,8 +1,8 @@
 # Nodes Snapping
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/nodes-snapping/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-snapping/
 
-![A rectangle snaps to another with a red guide across the whole stage then a third rectangle snaps to equal spacing with the same distance shown in both gaps](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/nodes-snapping-poster-light.png)
+![A rectangle snaps to another with a red guide across the whole stage then a third rectangle snaps to equal spacing with the same distance shown in both gaps](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/nodes-snapping-poster-light.png)
 
 ## Introduction
 

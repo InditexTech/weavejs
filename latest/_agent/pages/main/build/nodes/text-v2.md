@@ -1,8 +1,8 @@
 # Text (native editing)
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/text-v2/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/text-v2/
 
-![A rich text node is selected then a word is double clicked and made bold and two rows are selected and turned into a list with the floating toolbar](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/text-v2-poster-light.png)
+![A rich text node is selected then a word is double clicked and made bold and two rows are selected and turned into a list with the floating toolbar](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/text-v2-poster-light.png)
 
 The Text (native editing) node is a drop-in replacement for the [Text](text.md) node. Instead of overlaying a DOM textarea while you edit, it draws the caret and the selection directly on the canvas, so the text looks the same while editing and while idle, at any zoom level.
 

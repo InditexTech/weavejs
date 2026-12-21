@@ -1,8 +1,8 @@
 # Comment
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/comment/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/comment/
 
-![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/comment-poster-light.png)
+![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/comment-poster-light.png)
 
 The Comment node is a simple, versatile shape used to point to where an user added a comment to share with other peers, this node renders a shape that resembles an arrow pointing to some content on the stage.
 

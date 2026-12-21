@@ -1894,6 +1894,12 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
 
+## v5.13.1 — 2026-12-21
+
+### Security
+
+- [#1337](https://github.com/InditexTech/weavejs/issues/1337) Update ws, cross-spawn, body-parser and minimatch to fix open Dependabot alerts
+
 ## v5.13.0 — 2026-12-02
 
 ### Added
@@ -6092,26 +6098,6 @@ None.
 
 ---
 
-# v5.2.2
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.2.2/
-
-## 🔧 Dependency security upgrades.
-
-**Release date:** September 2, 2026
-
-A dependency update.
-
-## Fixes
-
-- Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.3.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.3.0/
@@ -6191,6 +6177,26 @@ One brush tool fix.
 ## Fixes
 
 - Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.2.2
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.2.2/
+
+## 🔧 Dependency security upgrades.
+
+**Release date:** September 2, 2026
+
+A dependency update.
+
+## Fixes
+
+- Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
 
 ## Migration Steps
 
@@ -7551,6 +7557,67 @@ const MyComponent = () => {
 
 ---
 
+# WeaveProvider
+
+Source: https://inditextech.github.io/weavejs/5.10.0/react/api-reference/providers/weave-provider/
+
+## Overview
+
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
+
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
+
+## Import
+
+```shell
+import { WeaveProvider } from "@inditextech/weave-react";
+```
+
+## types
+
+```ts
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
+```
+
+## Props
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+
+---
+
 # useWeave
 
 Source: https://inditextech.github.io/weavejs/5.10.0/react/api-reference/hooks/use-weave/
@@ -7641,67 +7708,6 @@ const MyComponent = () => {
   return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
 };
 ```
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.10.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
-
-```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
-};
-
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
-```
-
-## Props
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
 ---
 
@@ -8293,6 +8299,141 @@ Returns `true` if the database exists and the Weave map has at least one entry, 
 
 ---
 
+# WeaveStoreWebsockets
+
+Source: https://inditextech.github.io/weavejs/5.10.0/store-websockets/api-reference/client/weave-store-websockets/
+
+## Overview
+
+The WeaveStoreWebsockets class is a client-side store implementation in the Weave.js ecosystem that enables real-time collaboration using WebSockets. It connects to a compatible WebSocket server—such as [WeaveWebsocketsServer](../../server/weave-websockets-server/) to sync shared canvas state across all connected users.
+
+Built on top of Yjs and y-websocket, it acts as a bridge between the client-side Weave.js app and the remote backend, handling updates, awareness (presence), and document syncing with minimal setup.
+
+## Import
+
+```shell
+import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
+```
+
+## Instantiation
+
+```ts
+const store = new WeaveStoreWebsockets(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, websocketOptions: WeaveStoreWebsocketsOptions);
+```
+
+## Parameters
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
+| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
+| `websocketOptions.roomId` | `string` | Required |   | Room id that we want to join |
+| `websocketOptions.wsOptions` | `{ serverUrl: string; }` | Required |   | WebSocket underlying client properties |
+| `websocketOptions.callbacks` | `WeaveStoreWebsocketsCallbacks` |   | `{}` | Callbacks defined for the instance |
+
+## TypeScript types
+
+```ts
+type WeaveStoreWebsocketsConnectionStatusKeys =
+  keyof typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS;
+type WeaveStoreWebsocketsConnectionStatus =
+  (typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS)[WeaveStoreWebsocketsConnectionStatusKeys];
+
+type WeaveStoreWebsocketsCallbacks = {
+  onConnectionStatusChange?: (
+    status: WeaveStoreWebsocketsConnectionStatus,
+  ) => void;
+};
+
+type WeaveUser = {
+  name: string;
+  email: string;
+};
+
+type WeaveUndoManagerOptions = {
+  captureTimeout?: number;
+  trackedOrigins?: Set<any>;
+};
+
+type WeaveStoreOptions = {
+  getUser: () => WeaveUser;
+  undoManagerOptions?: WeaveUndoManagerOptions;
+};
+
+type WeaveStoreWebsocketsOptions = {
+  roomId: string;
+  wsOptions: {
+    serverUrl: string;
+  };
+  callbacks?: WeaveStoreWebsocketsCallbacks;
+};
+
+type FetchInitialState = (doc: Doc) => void;
+```
+
+## Events
+
+### onStateChange
+
+```ts
+onStateChange: WeaveStoreOnStateChangeEvent;
+```
+
+The `onStateChange` event is called when the shared-state changes.
+
+### onRoomLoaded
+
+```ts
+onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
+```
+
+The `onRoomLoaded` event is called when the room shared-state is loaded.
+
+### onUndoManagerStatusChange
+
+```ts
+onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
+```
+
+The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
+
+### onNodeChange
+
+```ts
+onNodeChange: WeaveStoreOnNodeChangeEvent;
+```
+
+The `onNodeChange` event is called when there is a single node selected and the node changes.
+
+## Methods
+
+### connect
+
+```ts
+connect(): Promise<void>
+```
+
+The `connect` method is called when an user tries to join a room.
+
+### disconnect
+
+```ts
+disconnect(): Promise<void>
+```
+
+The `disconnect` method is called when an user leaves a room.
+
+### setAwarenessInfo
+
+```ts
+setAwarenessInfo(field: string, value: unknown): void
+```
+
+This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
+
+---
+
 # WeaveAzureWebPubsubServer
 
 Source: https://inditextech.github.io/weavejs/5.10.0/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/
@@ -8605,141 +8746,6 @@ A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
 Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-azure-web-pubsub/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
-
----
-
-# WeaveStoreWebsockets
-
-Source: https://inditextech.github.io/weavejs/5.10.0/store-websockets/api-reference/client/weave-store-websockets/
-
-## Overview
-
-The WeaveStoreWebsockets class is a client-side store implementation in the Weave.js ecosystem that enables real-time collaboration using WebSockets. It connects to a compatible WebSocket server—such as [WeaveWebsocketsServer](../../server/weave-websockets-server/) to sync shared canvas state across all connected users.
-
-Built on top of Yjs and y-websocket, it acts as a bridge between the client-side Weave.js app and the remote backend, handling updates, awareness (presence), and document syncing with minimal setup.
-
-## Import
-
-```shell
-import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
-```
-
-## Instantiation
-
-```ts
-const store = new WeaveStoreWebsockets(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, websocketOptions: WeaveStoreWebsocketsOptions);
-```
-
-## Parameters
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
-| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
-| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
-| `websocketOptions.roomId` | `string` | Required |   | Room id that we want to join |
-| `websocketOptions.wsOptions` | `{ serverUrl: string; }` | Required |   | WebSocket underlying client properties |
-| `websocketOptions.callbacks` | `WeaveStoreWebsocketsCallbacks` |   | `{}` | Callbacks defined for the instance |
-
-## TypeScript types
-
-```ts
-type WeaveStoreWebsocketsConnectionStatusKeys =
-  keyof typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS;
-type WeaveStoreWebsocketsConnectionStatus =
-  (typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS)[WeaveStoreWebsocketsConnectionStatusKeys];
-
-type WeaveStoreWebsocketsCallbacks = {
-  onConnectionStatusChange?: (
-    status: WeaveStoreWebsocketsConnectionStatus,
-  ) => void;
-};
-
-type WeaveUser = {
-  name: string;
-  email: string;
-};
-
-type WeaveUndoManagerOptions = {
-  captureTimeout?: number;
-  trackedOrigins?: Set<any>;
-};
-
-type WeaveStoreOptions = {
-  getUser: () => WeaveUser;
-  undoManagerOptions?: WeaveUndoManagerOptions;
-};
-
-type WeaveStoreWebsocketsOptions = {
-  roomId: string;
-  wsOptions: {
-    serverUrl: string;
-  };
-  callbacks?: WeaveStoreWebsocketsCallbacks;
-};
-
-type FetchInitialState = (doc: Doc) => void;
-```
-
-## Events
-
-### onStateChange
-
-```ts
-onStateChange: WeaveStoreOnStateChangeEvent;
-```
-
-The `onStateChange` event is called when the shared-state changes.
-
-### onRoomLoaded
-
-```ts
-onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
-```
-
-The `onRoomLoaded` event is called when the room shared-state is loaded.
-
-### onUndoManagerStatusChange
-
-```ts
-onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
-```
-
-The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
-
-### onNodeChange
-
-```ts
-onNodeChange: WeaveStoreOnNodeChangeEvent;
-```
-
-The `onNodeChange` event is called when there is a single node selected and the node changes.
-
-## Methods
-
-### connect
-
-```ts
-connect(): Promise<void>
-```
-
-The `connect` method is called when an user tries to join a room.
-
-### disconnect
-
-```ts
-disconnect(): Promise<void>
-```
-
-The `disconnect` method is called when an user leaves a room.
-
-### setAwarenessInfo
-
-```ts
-setAwarenessInfo(field: string, value: unknown): void
-```
-
-This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
 
 ---
 
@@ -18743,6 +18749,236 @@ const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
 
 ---
 
+# WeaveConnectorNode
+
+Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/nodes/connector/
+
+## Overview
+
+The [WeaveConnectorNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/connector/connector.ts) class represents a line that connects two nodes pre-defined anchor points, the line is sticked to both nodes, if anyone of them moves, the line automatically adjusts and moves also.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `connector`.
+
+## Import
+
+```shell
+import { WeaveConnectorNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveConnectorNode(params?: WeaveConnectorNodeParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveConnectorLineTypeKeys = keyof typeof WEAVE_CONNECTOR_NODE_LINE_TYPE;
+type WeaveConnectorLineType =
+  (typeof WEAVE_CONNECTOR_NODE_LINE_TYPE)[WeaveConnectorLineTypeKeys];
+
+type WeaveConnectorNodeDecoratorTypeKeys =
+  keyof typeof WEAVE_CONNECTOR_NODE_DECORATOR_TYPE;
+type WeaveConnectorNodeDecoratorType =
+  (typeof WEAVE_CONNECTOR_NODE_DECORATOR_TYPE)[WeaveConnectorNodeDecoratorTypeKeys];
+
+type WeaveConnectorNodeDecoratorOriginKeys =
+  keyof typeof WEAVE_CONNECTOR_NODE_DECORATOR_ORIGIN;
+type WeaveConnectorNodeDecoratorOrigin =
+  (typeof WEAVE_CONNECTOR_NODE_DECORATOR_ORIGIN)[WeaveConnectorNodeDecoratorOriginKeys];
+
+type WeaveConnectorNodeProperties = {
+  style: {
+    line: {
+      stroke: string;
+      strokeWidth: number;
+      tension: number;
+      lineCap: "butt" | "round" | "square";
+      lineJoin: "bevel" | "round" | "miter";
+      dash: number[];
+      hitStrokeWidth: number;
+    };
+    anchorNode: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+      anchoredFill: string;
+      hoveredFill: string;
+      fill: string;
+    };
+    pointsHandler: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+      fill: string;
+    };
+    curvedControl: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+      fill: string;
+    };
+    dot: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+    };
+    arrow: {
+      size: number;
+      stroke: string;
+      strokeWidth: number;
+    };
+    selection: {
+      color: string;
+    };
+  };
+  handlerSnapping: {
+    activateThreshold: number;
+    releaseThreshold: number;
+  };
+  lineType: WeaveConnectorLineType;
+  startNodeDecoratorType: WeaveConnectorNodeDecoratorType;
+  endNodeDecoratorType: WeaveConnectorNodeDecoratorType;
+  transform?: WeaveNodeTransformerProperties;
+};
+
+type WeaveConnectorNodeParams = {
+  config: DeepPartial<WeaveConnectorNodeProperties>;
+};
+
+type WeaveConnectorAnchor = {
+  name: string;
+  point: Konva.Vector2d;
+};
+
+type WeaveAnchorSnap = {
+  name: string | undefined;
+  position: Konva.Vector2d;
+};
+
+type WeaveConnectorInfo =
+  | {
+      type: "node";
+      node: Konva.Node;
+      anchor: string;
+    }
+  | {
+      type: "point";
+      point: Konva.Vector2d;
+    };
+
+type WeaveConnectorPointPosition = "top" | "bottom" | "left" | "right";
+```
+
+## Parameters
+
+For `WeaveConnectorNodeParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `DeepPartial<WeaveConnectorNodeProperties>` | Required | Config parameters for the node. |
+
+For `WeaveConnectorNodeProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style.line.stroke` | `number` |   | `#000000` | Defines stroke (color) of the connector line |
+| `style.line.strokeWidth` | `number` |   | `1` | Width of the line |
+| `style.line.lineCap` | `butt` |   | `butt` | Defines the line-cap (how the line is terminated at their ends) of the line |
+| `style.line.lineJoin` | `bevel` |   | `miter` | Defines the line-join (how the line is connected - when multi segments like an elbow) of the line |
+| `style.line.dash` | `number[]` |   | `[]` | Defines the dashing properties of the line |
+| `style.line.hitStrokeWidth` | `number` |   | `10` | Defines the line hit stroke (making easies to select the line) |
+| `style.anchorNode.radius` | `number` |   | `7` | Defines the anchor node radius |
+| `style.anchorNode.stroke` | `string` |   | `#000000` | Defines the anchor border color |
+| `style.anchorNode.strokeWidth` | `number` |   | `1` | Defines the anchor border size |
+| `style.anchorNode.anchoredFill` | `string` |   | `#ff2c2c` | Defines the anchor fill color when selected (anchored) |
+| `style.anchorNode.hoveredFill` | `string` |   | `#ff2c2c` | Defines the anchor fill color when hovered |
+| `style.anchorNode.fill` | `string` |   | `#ffffff` | Defines the anchor fill color (normal state) |
+| `style.pointsHandler.radius` | `number` |   | `7` | Defines the handlers (that allow to move the connector) radius |
+| `style.pointsHandler.stroke` | `string` |   | `#000000` | Defines the handlers border color |
+| `style.pointsHandler.strokeWidth` | `number` |   | `1` | Defines the handlers border size |
+| `style.pointsHandler.fill` | `string` |   | `#ffffff` | Defines the handlers fill color |
+| `style.curvedControl.radius` | `number` |   | `7` | Defines the handler (for the curved line control) radius |
+| `style.curvedControl.stroke` | `string` |   | `#000000` | Defines the handler border color |
+| `style.curvedControl.strokeWidth` | `number` |   | `1` | Defines the handler border size |
+| `style.curvedControl.fill` | `string` |   | `#ffffff` | Defines the handler fill color |
+| `style.selection.color` | `string` |   | `#1a1aff` | The color when an connector is selected |
+| `style.dot.radius` | `number` |   | `4` | The radius of the start and end line dot decorator |
+| `style.dot.stroke` | `number` |   | `#000000` | The border color for the line dot decorator |
+| `style.dot.strokeWidth` | `number` |   | `1` | The border size for the line dot decorator |
+| `style.arrow.size` | `number` |   | `10` | The size of the start and end line arrow decorator |
+| `style.arrow.stroke` | `number` |   | `#000000` | The border color for the line arrow decorator |
+| `style.arrow.strokeWidth` | `number` |   | `1` | The border size for the line arrow decorator |
+| `handlerSnapping.activateThreshold` | `number` |   | `20` | Amount of pixels to activate the snapping to an anchor |
+| `handlerSnapping.releaseThreshold` | `number` |   | `25` | Amount of pixels to de-activate the snapping to an anchor |
+| `lineType` | `striWeaveConnectorLineTypeng` |   | `WEAVE_CONNECTOR_NODE_LINE_TYPE.STRAIGHT` | Default line type |
+| `startNodeDecoratorType` | `WeaveConnectorNodeDecoratorType` |   | `WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE` | Default start-line decorator type |
+| `endNodeDecoratorType` | `WeaveConnectorNodeDecoratorType` |   | `WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE` | Default end-line decorator type |
+
+## Default values
+
+```ts
+const WEAVE_CONNECTOR_NODE_DEFAULT_CONFIG: WeaveConnectorNodeProperties = {
+  style: {
+    line: {
+      stroke: "#000000",
+      strokeWidth: 1,
+      lineCap: "butt",
+      lineJoin: "miter",
+      dash: [],
+      hitStrokeWidth: 10,
+    },
+    anchorNode: {
+      radius: 7,
+      stroke: "#000000",
+      strokeWidth: 1,
+      anchoredFill: "#ff2c2c",
+      hoveredFill: "#ff2c2cff",
+      fill: "#ffffff",
+    },
+    pointsHandler: {
+      radius: 7,
+      stroke: "#000000",
+      strokeWidth: 1,
+      fill: "#ffffff",
+    },
+    curvedControl: {
+      radius: 7,
+      stroke: "#000000",
+      strokeWidth: 1,
+      fill: "#ffffff",
+    },
+    selection: {
+      color: "#1a1aff",
+    },
+    dot: {
+      radius: 4,
+      stroke: "#000000",
+      strokeWidth: 0,
+    },
+    arrow: {
+      size: 10,
+      stroke: "#000000",
+      strokeWidth: 0,
+    },
+  },
+  handlerSnapping: {
+    activateThreshold: 20,
+    releaseThreshold: 25,
+  },
+  lineType: WEAVE_CONNECTOR_NODE_LINE_TYPE.STRAIGHT,
+  startNodeDecoratorType: WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE,
+  endNodeDecoratorType: WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE,
+};
+```
+
+---
+
 # WeaveCommentNode
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/nodes/comment/
@@ -19122,236 +19358,6 @@ onCommentDragEnd: WeaveCommentNodeOnDragEndEvent;
 ```
 
 The `onCommentDragEnd` event is called when a comment finished a drag to change it’s position. Useful to update the model with the new (x,y) coordinates for the new position.
-
----
-
-# WeaveConnectorNode
-
-Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/nodes/connector/
-
-## Overview
-
-The [WeaveConnectorNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/connector/connector.ts) class represents a line that connects two nodes pre-defined anchor points, the line is sticked to both nodes, if anyone of them moves, the line automatically adjusts and moves also.
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `connector`.
-
-## Import
-
-```shell
-import { WeaveConnectorNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveConnectorNode(params?: WeaveConnectorNodeParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveConnectorLineTypeKeys = keyof typeof WEAVE_CONNECTOR_NODE_LINE_TYPE;
-type WeaveConnectorLineType =
-  (typeof WEAVE_CONNECTOR_NODE_LINE_TYPE)[WeaveConnectorLineTypeKeys];
-
-type WeaveConnectorNodeDecoratorTypeKeys =
-  keyof typeof WEAVE_CONNECTOR_NODE_DECORATOR_TYPE;
-type WeaveConnectorNodeDecoratorType =
-  (typeof WEAVE_CONNECTOR_NODE_DECORATOR_TYPE)[WeaveConnectorNodeDecoratorTypeKeys];
-
-type WeaveConnectorNodeDecoratorOriginKeys =
-  keyof typeof WEAVE_CONNECTOR_NODE_DECORATOR_ORIGIN;
-type WeaveConnectorNodeDecoratorOrigin =
-  (typeof WEAVE_CONNECTOR_NODE_DECORATOR_ORIGIN)[WeaveConnectorNodeDecoratorOriginKeys];
-
-type WeaveConnectorNodeProperties = {
-  style: {
-    line: {
-      stroke: string;
-      strokeWidth: number;
-      tension: number;
-      lineCap: "butt" | "round" | "square";
-      lineJoin: "bevel" | "round" | "miter";
-      dash: number[];
-      hitStrokeWidth: number;
-    };
-    anchorNode: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-      anchoredFill: string;
-      hoveredFill: string;
-      fill: string;
-    };
-    pointsHandler: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-      fill: string;
-    };
-    curvedControl: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-      fill: string;
-    };
-    dot: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-    };
-    arrow: {
-      size: number;
-      stroke: string;
-      strokeWidth: number;
-    };
-    selection: {
-      color: string;
-    };
-  };
-  handlerSnapping: {
-    activateThreshold: number;
-    releaseThreshold: number;
-  };
-  lineType: WeaveConnectorLineType;
-  startNodeDecoratorType: WeaveConnectorNodeDecoratorType;
-  endNodeDecoratorType: WeaveConnectorNodeDecoratorType;
-  transform?: WeaveNodeTransformerProperties;
-};
-
-type WeaveConnectorNodeParams = {
-  config: DeepPartial<WeaveConnectorNodeProperties>;
-};
-
-type WeaveConnectorAnchor = {
-  name: string;
-  point: Konva.Vector2d;
-};
-
-type WeaveAnchorSnap = {
-  name: string | undefined;
-  position: Konva.Vector2d;
-};
-
-type WeaveConnectorInfo =
-  | {
-      type: "node";
-      node: Konva.Node;
-      anchor: string;
-    }
-  | {
-      type: "point";
-      point: Konva.Vector2d;
-    };
-
-type WeaveConnectorPointPosition = "top" | "bottom" | "left" | "right";
-```
-
-## Parameters
-
-For `WeaveConnectorNodeParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `DeepPartial<WeaveConnectorNodeProperties>` | Required | Config parameters for the node. |
-
-For `WeaveConnectorNodeProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style.line.stroke` | `number` |   | `#000000` | Defines stroke (color) of the connector line |
-| `style.line.strokeWidth` | `number` |   | `1` | Width of the line |
-| `style.line.lineCap` | `butt` |   | `butt` | Defines the line-cap (how the line is terminated at their ends) of the line |
-| `style.line.lineJoin` | `bevel` |   | `miter` | Defines the line-join (how the line is connected - when multi segments like an elbow) of the line |
-| `style.line.dash` | `number[]` |   | `[]` | Defines the dashing properties of the line |
-| `style.line.hitStrokeWidth` | `number` |   | `10` | Defines the line hit stroke (making easies to select the line) |
-| `style.anchorNode.radius` | `number` |   | `7` | Defines the anchor node radius |
-| `style.anchorNode.stroke` | `string` |   | `#000000` | Defines the anchor border color |
-| `style.anchorNode.strokeWidth` | `number` |   | `1` | Defines the anchor border size |
-| `style.anchorNode.anchoredFill` | `string` |   | `#ff2c2c` | Defines the anchor fill color when selected (anchored) |
-| `style.anchorNode.hoveredFill` | `string` |   | `#ff2c2c` | Defines the anchor fill color when hovered |
-| `style.anchorNode.fill` | `string` |   | `#ffffff` | Defines the anchor fill color (normal state) |
-| `style.pointsHandler.radius` | `number` |   | `7` | Defines the handlers (that allow to move the connector) radius |
-| `style.pointsHandler.stroke` | `string` |   | `#000000` | Defines the handlers border color |
-| `style.pointsHandler.strokeWidth` | `number` |   | `1` | Defines the handlers border size |
-| `style.pointsHandler.fill` | `string` |   | `#ffffff` | Defines the handlers fill color |
-| `style.curvedControl.radius` | `number` |   | `7` | Defines the handler (for the curved line control) radius |
-| `style.curvedControl.stroke` | `string` |   | `#000000` | Defines the handler border color |
-| `style.curvedControl.strokeWidth` | `number` |   | `1` | Defines the handler border size |
-| `style.curvedControl.fill` | `string` |   | `#ffffff` | Defines the handler fill color |
-| `style.selection.color` | `string` |   | `#1a1aff` | The color when an connector is selected |
-| `style.dot.radius` | `number` |   | `4` | The radius of the start and end line dot decorator |
-| `style.dot.stroke` | `number` |   | `#000000` | The border color for the line dot decorator |
-| `style.dot.strokeWidth` | `number` |   | `1` | The border size for the line dot decorator |
-| `style.arrow.size` | `number` |   | `10` | The size of the start and end line arrow decorator |
-| `style.arrow.stroke` | `number` |   | `#000000` | The border color for the line arrow decorator |
-| `style.arrow.strokeWidth` | `number` |   | `1` | The border size for the line arrow decorator |
-| `handlerSnapping.activateThreshold` | `number` |   | `20` | Amount of pixels to activate the snapping to an anchor |
-| `handlerSnapping.releaseThreshold` | `number` |   | `25` | Amount of pixels to de-activate the snapping to an anchor |
-| `lineType` | `striWeaveConnectorLineTypeng` |   | `WEAVE_CONNECTOR_NODE_LINE_TYPE.STRAIGHT` | Default line type |
-| `startNodeDecoratorType` | `WeaveConnectorNodeDecoratorType` |   | `WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE` | Default start-line decorator type |
-| `endNodeDecoratorType` | `WeaveConnectorNodeDecoratorType` |   | `WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE` | Default end-line decorator type |
-
-## Default values
-
-```ts
-const WEAVE_CONNECTOR_NODE_DEFAULT_CONFIG: WeaveConnectorNodeProperties = {
-  style: {
-    line: {
-      stroke: "#000000",
-      strokeWidth: 1,
-      lineCap: "butt",
-      lineJoin: "miter",
-      dash: [],
-      hitStrokeWidth: 10,
-    },
-    anchorNode: {
-      radius: 7,
-      stroke: "#000000",
-      strokeWidth: 1,
-      anchoredFill: "#ff2c2c",
-      hoveredFill: "#ff2c2cff",
-      fill: "#ffffff",
-    },
-    pointsHandler: {
-      radius: 7,
-      stroke: "#000000",
-      strokeWidth: 1,
-      fill: "#ffffff",
-    },
-    curvedControl: {
-      radius: 7,
-      stroke: "#000000",
-      strokeWidth: 1,
-      fill: "#ffffff",
-    },
-    selection: {
-      color: "#1a1aff",
-    },
-    dot: {
-      radius: 4,
-      stroke: "#000000",
-      strokeWidth: 0,
-    },
-    arrow: {
-      size: 10,
-      stroke: "#000000",
-      strokeWidth: 0,
-    },
-  },
-  handlerSnapping: {
-    activateThreshold: 20,
-    releaseThreshold: 25,
-  },
-  lineType: WEAVE_CONNECTOR_NODE_LINE_TYPE.STRAIGHT,
-  startNodeDecoratorType: WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE,
-  endNodeDecoratorType: WEAVE_CONNECTOR_NODE_DECORATOR_TYPE.NONE,
-};
-```
 
 ---
 
@@ -21334,91 +21340,6 @@ Once clicked or click-drag finishes, the star is added to the canvas as a fully 
 
 ---
 
-# Stroke Tool
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/stroke-tool/
-
-![A single stroke with a round tip and an arrow tip is drawn on the canvas with the Stroke tool and is then selected with its end handles](../../../_images/actions/stroke-tool-poster-light.png)
-
-## Introduction
-
-This action allows users to draw a single-segment line on the canvas by click-and-drag. Also when the user press shift, the line is snapped to a defined set of angles.
-
-Each line is captured as a StrokeV2 Node with configurable styling, and is instantly synchronized across all connected users. Support to define the stroke tips are possible.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following elements:
-
-- [Stroke Single](../../nodes/stroke-single/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveStrokeToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveStrokeToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("lineTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyStrokeToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("strokeTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Stroke Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user will follow this steps:
-
-- **Click** or **Touch** on the canvas and drag to define the line.
-- Release **Click** or **Touch** to add the defined line to the canvas.
-
-You can also press **Shift** to snap the line to a set of predefined angles.
-
-This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
 # Text Tool
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/text-tool/
@@ -21508,6 +21429,91 @@ When active the user can:
 - **Click** on the canvas, it will create a new text node.
 
 After the node is added it can be edited by **double-click** or **double-touch** on it.
+
+---
+
+# Stroke Tool
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/stroke-tool/
+
+![A single stroke with a round tip and an arrow tip is drawn on the canvas with the Stroke tool and is then selected with its end handles](../../../_images/actions/stroke-tool-poster-light.png)
+
+## Introduction
+
+This action allows users to draw a single-segment line on the canvas by click-and-drag. Also when the user press shift, the line is snapped to a defined set of angles.
+
+Each line is captured as a StrokeV2 Node with configurable styling, and is instantly synchronized across all connected users. Support to define the stroke tips are possible.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Stroke Single](../../nodes/stroke-single/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveStrokeToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveStrokeToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("lineTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyStrokeToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("strokeTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Stroke Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user will follow this steps:
+
+- **Click** or **Touch** on the canvas and drag to define the line.
+- Release **Click** or **Touch** to add the defined line to the canvas.
+
+You can also press **Shift** to snap the line to a set of predefined angles.
+
+This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 

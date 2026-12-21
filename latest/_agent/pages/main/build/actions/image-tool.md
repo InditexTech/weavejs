@@ -1,8 +1,8 @@
 # Image Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/image-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/image-tool/
 
-![The Image tool is picked then the OS file picker opens and a file is chosen and a click on the canvas places the image there](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/image-tool-poster-light.png)
+![The Image tool is picked then the OS file picker opens and a file is chosen and a click on the canvas places the image there](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/image-tool-poster-light.png)
 
 ## Introduction
 

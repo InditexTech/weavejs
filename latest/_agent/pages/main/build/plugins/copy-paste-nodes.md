@@ -1,8 +1,8 @@
 # Copy &amp; Paste Nodes
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/copy-paste-nodes/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/copy-paste-nodes/
 
-![A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/copy-paste-nodes-poster-light.png)
+![A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/copy-paste-nodes-poster-light.png)
 
 ## Introduction
 

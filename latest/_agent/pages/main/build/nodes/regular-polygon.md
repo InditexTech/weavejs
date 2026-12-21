@@ -1,6 +1,6 @@
 # Regular Polygon (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/regular-polygon/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/regular-polygon/
 
 > **Deprecated**: Use [Polygon](polygon.md) instead.
 
@@ -9,7 +9,7 @@ Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/regular-po
 >
 > This node is deprecated. Use the [Polygon](polygon.md) node instead.
 
-![A regular pentagon node in a square box is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/regular-polygon-poster-light.png)
+![A regular pentagon node in a square box is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/regular-polygon-poster-light.png)
 
 The Regular Polygon node is a simple, versatile primitive shape used to render star elements on the canvas. Built on top of Konva’s [RegularPolygon](https://konvajs.org/api/Konva.RegularPolygon.html), it supports customizable properties such as amount of sides, position, radius, fill color, stroke, radius (on both axis), and more.
 

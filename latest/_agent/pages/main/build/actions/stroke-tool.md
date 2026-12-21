@@ -1,8 +1,8 @@
 # Stroke Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/stroke-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/stroke-tool/
 
-![A single stroke with a round tip and an arrow tip is drawn on the canvas with the Stroke tool and is then selected with its end handles](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/stroke-tool-poster-light.png)
+![A single stroke with a round tip and an arrow tip is drawn on the canvas with the Stroke tool and is then selected with its end handles](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/stroke-tool-poster-light.png)
 
 ## Introduction
 

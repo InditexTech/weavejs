@@ -1,8 +1,8 @@
 # Users Presence
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/users-presence/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/users-presence/
 
-![Two teammates Jon and Maya do different things at once Jon drags a rectangle and Maya resizes an ellipse and each shows a selection box in their own color](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/users-presence-poster-light.png)
+![Two teammates Jon and Maya do different things at once Jon drags a rectangle and Maya resizes an ellipse and each shows a selection box in their own color](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/users-presence-poster-light.png)
 
 ## Introduction
 

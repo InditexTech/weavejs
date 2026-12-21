@@ -1,6 +1,6 @@
 # WeaveImageNode
 
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/nodes/image/
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/nodes/image/
 
 ## Overview
 

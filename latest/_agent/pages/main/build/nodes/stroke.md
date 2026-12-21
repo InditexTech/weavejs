@@ -1,8 +1,8 @@
 # Stroke
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/stroke/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/stroke/
 
-![A freehand stroke node with an irregular hand drawn path is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/stroke-poster-light.png)
+![A freehand stroke node with an irregular hand drawn path is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/stroke-poster-light.png)
 
 The Stroke node represents a customizable free-line on the canvas. It supports features like stroke color, width, dash patterns.
 

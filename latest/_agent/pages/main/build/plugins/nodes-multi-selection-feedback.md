@@ -1,8 +1,8 @@
 # Nodes Multi-selection Feedback
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/nodes-multi-selection-feedback/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-multi-selection-feedback/
 
-![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/nodes-multi-selection-feedback-poster-light.png)
+![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/nodes-multi-selection-feedback-poster-light.png)
 
 ## Introduction
 

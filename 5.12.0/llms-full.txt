@@ -1462,6 +1462,12 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
 
+## v5.13.1 — 2026-12-21
+
+### Security
+
+- [#1337](https://github.com/InditexTech/weavejs/issues/1337) Update ws, cross-spawn, body-parser and minimatch to fix open Dependabot alerts
+
 ## v5.13.0 — 2026-12-02
 
 ### Added
@@ -4793,51 +4799,6 @@ None.
 
 ---
 
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
-# v2.10.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.10.0/
-
-## ⚡ CSS upscaling.
-
-**Release date:** December 11, 2025
-
-This release adds an option to improve performance.
-
-## Changes
-
-### Upscale via CSS Transforms
-
-Upscaling through CSS transforms is supported to improve performance.
-
-[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.0.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.0.0/
@@ -4908,29 +4869,44 @@ This change gives applications **full control over room loading strategies** and
 
 ---
 
-# v2.12.0
+# v1.3.1
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.12.0/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/1.3.1/
 
-## 🔗 Connectors.
+## 🔧 Image preload and edge panning fixes.
 
-**Release date:** December 19, 2025
+**Release date:** October 27, 2025
 
-This release adds connectors and aligns line styles.
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.10.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.10.0/
+
+## ⚡ CSS upscaling.
+
+**Release date:** December 11, 2025
+
+This release adds an option to improve performance.
 
 ## Changes
 
-### Connector Node and Action
+### Upscale via CSS Transforms
 
-A new connector node and action join shapes on the canvas.
+Upscaling through CSS transforms is supported to improve performance.
 
-[https://github.com/InditexTech/weavejs/issues/725](https://github.com/InditexTech/weavejs/issues/725)
-
-### Consistent Line, Arrow and Pen Styles
-
-The styles of the line, arrow and pen tools were homogenized.
-
-[https://github.com/InditexTech/weavejs/issues/857](https://github.com/InditexTech/weavejs/issues/857)
+[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
 
 ## Migration Steps
 
@@ -4959,6 +4935,36 @@ A new measure node and its action.
 ## Fixes
 
 - The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.12.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.12.0/
+
+## 🔗 Connectors.
+
+**Release date:** December 19, 2025
+
+This release adds connectors and aligns line styles.
+
+## Changes
+
+### Connector Node and Action
+
+A new connector node and action join shapes on the canvas.
+
+[https://github.com/InditexTech/weavejs/issues/725](https://github.com/InditexTech/weavejs/issues/725)
+
+### Consistent Line, Arrow and Pen Styles
+
+The styles of the line, arrow and pen tools were homogenized.
+
+[https://github.com/InditexTech/weavejs/issues/857](https://github.com/InditexTech/weavejs/issues/857)
 
 ## Migration Steps
 
@@ -4996,30 +5002,6 @@ None.
 
 ---
 
-# v2.15.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.15.0/
-
-## 📡 User change events.
-
-**Release date:** January 19, 2026
-
-This release exposes the changes a user makes.
-
-## Changes
-
-### Event for Atomic User Changes
-
-An event sends the atomic changes performed by the user instance.
-
-[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.14.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.14.0/
@@ -5049,47 +5031,23 @@ None.
 
 ---
 
-# v2.17.0
+# v2.15.0
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.17.0/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.15.0/
 
-## 🗂️ Store document access.
+## 📡 User change events.
 
-**Release date:** February 5, 2026
+**Release date:** January 19, 2026
 
-This release adds direct access to a store’s document.
-
-## Changes
-
-### API to Get a Store’s Document
-
-A new API returns the document of a store.
-
-[https://github.com/InditexTech/weavejs/issues/895](https://github.com/InditexTech/weavejs/issues/895)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.19.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.19.0/
-
-## 🚀 Image caching.
-
-**Release date:** February 11, 2026
-
-This release speeds up image nodes.
+This release exposes the changes a user makes.
 
 ## Changes
 
-### Image Node Caching
+### Event for Atomic User Changes
 
-The Image node can cache its rendering.
+An event sends the atomic changes performed by the user instance.
 
-[https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
+[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
 
 ## Migration Steps
 
@@ -5127,6 +5085,30 @@ None.
 
 ---
 
+# v2.17.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.17.0/
+
+## 🗂️ Store document access.
+
+**Release date:** February 5, 2026
+
+This release adds direct access to a store’s document.
+
+## Changes
+
+### API to Get a Store’s Document
+
+A new API returns the document of a store.
+
+[https://github.com/InditexTech/weavejs/issues/895](https://github.com/InditexTech/weavejs/issues/895)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.2.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.2.0/
@@ -5150,6 +5132,58 @@ The Azure Web PubSub store splits big messages into chunks.
 State operations are more transactional.
 
 [https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.19.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.19.0/
+
+## 🚀 Image caching.
+
+**Release date:** February 11, 2026
+
+This release speeds up image nodes.
+
+## Changes
+
+### Image Node Caching
+
+The Image node can cache its rendering.
+
+[https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.20.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.20.0/
+
+## 🔍 Cached image pixel ratio.
+
+**Release date:** February 12, 2026
+
+This release refines image caching.
+
+## Changes
+
+### Pixel Ratio for Cached Images
+
+When using the image cache, a config sets the pixel ratio of cached images.
+
+[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
+
+## Fixes
+
+- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
 
 ## Migration Steps
 
@@ -5186,34 +5220,6 @@ Holding Shift while dragging constrains the node to the horizontal or vertical a
 Images can be cropped by pressing Cmd/Ctrl on the corners.
 
 [https://github.com/InditexTech/weavejs/issues/925](https://github.com/InditexTech/weavejs/issues/925)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.20.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.20.0/
-
-## 🔍 Cached image pixel ratio.
-
-**Release date:** February 12, 2026
-
-This release refines image caching.
-
-## Changes
-
-### Pixel Ratio for Cached Images
-
-When using the image cache, a config sets the pixel ratio of cached images.
-
-[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
-
-## Fixes
-
-- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
 
 ## Migration Steps
 
@@ -5331,30 +5337,6 @@ None.
 
 ---
 
-# v2.5.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.5.0/
-
-## 📋 Copy and paste images.
-
-**Release date:** November 19, 2025
-
-This release lets users copy and paste images to and from other applications.
-
-## Changes
-
-### Copy and Paste Images To and From External Applications
-
-Images can be copied from and pasted into the canvas from external applications.
-
-[https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.4.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.4.0/
@@ -5372,6 +5354,30 @@ This release adds a simpler tool for drawing lines.
 A new tool draws lines in a simpler way.
 
 [https://github.com/InditexTech/weavejs/issues/789](https://github.com/InditexTech/weavejs/issues/789)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.5.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.5.0/
+
+## 📋 Copy and paste images.
+
+**Release date:** November 19, 2025
+
+This release lets users copy and paste images to and from other applications.
+
+## Changes
+
+### Copy and Paste Images To and From External Applications
+
+Images can be copied from and pasted into the canvas from external applications.
+
+[https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
 
 ## Migration Steps
 
@@ -5459,6 +5465,35 @@ The Azure Web PubSub store no longer depends on `Buffer` in the browser.
 
 - Text editing position now accounts for the canvas parent offset from the window ([#827](https://github.com/InditexTech/weavejs/issues/827))
 - Cropping failed to activate ([#829](https://github.com/InditexTech/weavejs/issues/829))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.1.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.1.0/
+
+## 📝 A smarter text node.
+
+**Release date:** March 6, 2026
+
+This release reworks the layout and interaction of the text node.
+
+## Changes
+
+### Smart Layout and UX for the Text Node
+
+The text node has a new smart layout and an improved editing experience.
+
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
 
 ## Migration Steps
 
@@ -5774,28 +5809,23 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v3.1.0
+# v3.3.0
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.1.0/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.3.0/
 
-## 📝 A smarter text node.
+## 📐 Angle lock when drawing strokes.
 
-**Release date:** March 6, 2026
+**Release date:** March 18, 2026
 
-This release reworks the layout and interaction of the text node.
+A small drawing improvement for stroke-based tools.
 
 ## Changes
 
-### Smart Layout and UX for the Text Node
+### Lock on Angles While Holding Shift
 
-The text node has a new smart layout and an improved editing experience.
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
 
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -5830,30 +5860,6 @@ The Image Tool API and its user experience were improved.
 ## Fixes
 
 - Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.3.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.3.0/
-
-## 📐 Angle lock when drawing strokes.
-
-**Release date:** March 18, 2026
-
-A small drawing improvement for stroke-based tools.
-
-## Changes
-
-### Lock on Angles While Holding Shift
-
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
-
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -5954,19 +5960,33 @@ None.
 
 ---
 
-# v3.9.1
+# v3.8.0
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.9.1/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.8.0/
 
-## 🔧 Azure Web PubSub client logging.
+## ⌨️ Smoother keyboard interaction.
 
-**Release date:** May 13, 2026
+**Release date:** April 24, 2026
 
-One cleanup.
+This release improves keyboard movement and exposes the room ID.
+
+## Changes
+
+### Stage Keyboard Move Without Shift
+
+The Stage Keyboard Move plugin supports moving nodes without holding Shift.
+
+[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
+
+### `roomId` Getter on the Store
+
+The room ID is exposed from the internal store instance.
+
+[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
 
 ## Fixes
 
-- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
+- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
 
 ## Migration Steps
 
@@ -6002,53 +6022,19 @@ None.
 
 ---
 
-# v3.8.0
+# v3.9.1
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.8.0/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.9.1/
 
-## ⌨️ Smoother keyboard interaction.
+## 🔧 Azure Web PubSub client logging.
 
-**Release date:** April 24, 2026
+**Release date:** May 13, 2026
 
-This release improves keyboard movement and exposes the room ID.
-
-## Changes
-
-### Stage Keyboard Move Without Shift
-
-The Stage Keyboard Move plugin supports moving nodes without holding Shift.
-
-[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
-
-### `roomId` Getter on the Store
-
-The room ID is exposed from the internal store instance.
-
-[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
+One cleanup.
 
 ## Fixes
 
-- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
-
-## Migration Steps
-
-None.
-
----
-
-# v4.1.1
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/4.1.1/
-
-## 🔧 Grouped images reparented into a frame.
-
-**Release date:** May 29, 2026
-
-One fix.
-
-## Fixes
-
-- Grouped images disappeared when reparented from the main layer to a frame ([#1085](https://github.com/InditexTech/weavejs/issues/1085))
+- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
 
 ## Migration Steps
 
@@ -6157,24 +6143,19 @@ const instance = new Weave({
 
 ---
 
-# v5.1.1
+# v4.1.1
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.1/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/4.1.1/
 
-## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
+## 🔧 Grouped images reparented into a frame.
 
-**Release date:** June 22, 2026
+**Release date:** May 29, 2026
 
-Security and stability fixes for the stores.
+One fix.
 
 ## Fixes
 
-- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
-- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
-
-## Security
-
-- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
+- Grouped images disappeared when reparented from the main layer to a frame ([#1085](https://github.com/InditexTech/weavejs/issues/1085))
 
 ## Migration Steps
 
@@ -6212,6 +6193,31 @@ If your application worked around the old behaviour (for example by remapping ID
 
 ---
 
+# v5.1.1
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.1/
+
+## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
+
+**Release date:** June 22, 2026
+
+Security and stability fixes for the stores.
+
+## Fixes
+
+- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
+- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
+
+## Security
+
+- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.1.2
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.2/
@@ -6233,26 +6239,6 @@ None.
 
 ---
 
-# v5.1.4
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.4/
-
-## 🔧 Azure Web PubSub room setup order.
-
-**Release date:** July 13, 2026
-
-One store fix.
-
-## Fixes
-
-- The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.3
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.3/
@@ -6266,6 +6252,26 @@ One interaction fix.
 ## Fixes
 
 - Dragging a node stacked on top of the current selection silently did nothing ([#1126](https://github.com/InditexTech/weavejs/issues/1126))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.1.4
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.4/
+
+## 🔧 Azure Web PubSub room setup order.
+
+**Release date:** July 13, 2026
+
+One store fix.
+
+## Fixes
+
+- The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
 
 ## Migration Steps
 
@@ -6443,55 +6449,6 @@ None. The default behaviour is unchanged.
 
 ---
 
-# v5.4.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.4.0/
-
-## 🔷 Clickable text.
-
-**Release date:** September 9, 2026
-
-This release lets a text node carry a URL, turning the whole text into a **clickable link**.
-
-## Changes
-
-### Hyperlinks on Text Nodes
-
-A text node can now carry a URL. When defined, the **whole text is clickable** and opens the link.
-
-See [Text](../../build/nodes/text/) for the node and its `link` property.
-
-[https://github.com/InditexTech/weavejs/issues/1167](https://github.com/InditexTech/weavejs/issues/1167)
-
-## Migration Steps
-
-None.
-
-> **Note**
-> 5.4.1 contains a brush tool fix only (pressure smoothing, stroke accuracy and drawing performance). See the [Changelog](../../changelog/).
-
----
-
-# v5.4.1
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.4.1/
-
-## 🔧 Brush tool pressure smoothing and performance.
-
-**Release date:** September 16, 2026
-
-One brush tool fix.
-
-## Fixes
-
-- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.6.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.6.0/
@@ -6548,6 +6505,55 @@ Node event listeners were registered on every render and never removed on destro
 
 ---
 
+# v5.4.1
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.4.1/
+
+## 🔧 Brush tool pressure smoothing and performance.
+
+**Release date:** September 16, 2026
+
+One brush tool fix.
+
+## Fixes
+
+- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.4.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.4.0/
+
+## 🔷 Clickable text.
+
+**Release date:** September 9, 2026
+
+This release lets a text node carry a URL, turning the whole text into a **clickable link**.
+
+## Changes
+
+### Hyperlinks on Text Nodes
+
+A text node can now carry a URL. When defined, the **whole text is clickable** and opens the link.
+
+See [Text](../../build/nodes/text/) for the node and its `link` property.
+
+[https://github.com/InditexTech/weavejs/issues/1167](https://github.com/InditexTech/weavejs/issues/1167)
+
+## Migration Steps
+
+None.
+
+> **Note**
+> 5.4.1 contains a brush tool fix only (pressure smoothing, stroke accuracy and drawing performance). See the [Changelog](../../changelog/).
+
+---
+
 # v5.7.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.7.0/
@@ -6592,31 +6598,6 @@ None required. Rich text is opt-in through node configuration.
 
 > **Note**
 > 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
-
----
-
-# v5.7.1
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.7.1/
-
-## 🔧 Text V2 fixes and dependency security updates.
-
-**Release date:** October 27, 2026
-
-Text editing fixes and a security update.
-
-## Fixes
-
-- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
-- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
-
-## Security
-
-- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -6669,6 +6650,31 @@ Optional lifecycle hooks were declared `abstract`, which forced every custom nod
 ## Migration Steps
 
 If you removed empty hook implementations only to satisfy the compiler, no change is needed; you can delete the empty overrides.
+
+---
+
+# v5.7.1
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.7.1/
+
+## 🔧 Text V2 fixes and dependency security updates.
+
+**Release date:** October 27, 2026
+
+Text editing fixes and a security update.
+
+## Fixes
+
+- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
+- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
+
+## Security
+
+- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -7157,6 +7163,67 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ---
 
+# WeaveProvider
+
+Source: https://inditextech.github.io/weavejs/5.12.0/react/api-reference/providers/weave-provider/
+
+## Overview
+
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
+
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
+
+## Import
+
+```shell
+import { WeaveProvider } from "@inditextech/weave-react";
+```
+
+## types
+
+```ts
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
+```
+
+## Props
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+
+---
+
 # useWeaveEvents
 
 Source: https://inditextech.github.io/weavejs/5.12.0/react/api-reference/hooks/use-weave-events/
@@ -7283,67 +7350,6 @@ const MyComponent = () => {
   return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
 };
 ```
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.12.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
-
-```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
-};
-
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
-```
-
-## Props
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
 ---
 
@@ -19365,6 +19371,612 @@ Then the video is added to the canvas as a fully functional node—ready. This a
 
 ---
 
+# Arrow (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/arrow/
+
+![A arrow node on the canvas is selected then moved and stretched from its end handle](../../../_images/nodes/arrow-poster-light.png)
+
+The Arrow node is a simple, versatile primitive shape used to render arrow elements on the canvas. Built on top of Konva’s [Arrow](https://konvajs.org/api/Konva.Arrow.html), it supports customizable properties such as position, several segments, fill color, stroke and more.
+
+They can also respond to interactions like dragging, resizing, or selection.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveArrowNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveArrowNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Arrow Tool](../../actions/arrow-tool/) that allows users to add Arrow nodes to the application.
+
+---
+
+# Comment
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/comment/
+
+![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](../../../_images/nodes/comment-poster-light.png)
+
+The Comment node is a simple, versatile shape used to point to where an user added a comment to share with other peers, this node renders a shape that resembles an arrow pointing to some content on the stage.
+
+When clicked, a function is called in order to render an overlay with the comment information over a DOM node, on it anyone can deploy an UI / UX to:
+
+- Edit the comment content.
+- Render the comment replies.
+- Create a new reply.
+- Edit a reply.
+- Mark the comment as resolved.
+- Delete the comment
+
+> **Warning**
+> Not shareable thought the room state
+>
+> This node is intended and designed to be used standalone, it doesn’t support to be shared via the room state mechanism.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveCommentNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveCommentNode({ (1)
+      config: { (2)
+        model, // here you define some utils to work with your Entity model (3)
+        formatDate, // define how to format the dates rendered by Weave.js (4)
+        createComment, // a callback that is called when you need to render the create comment UI (5)
+        viewComment, // a callback that is called when you need to render the view comment UI (6)
+      } (7)
+    }), (8)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+| **2** | Added in this step. |
+| **3** | Added in this step. |
+| **4** | Added in this step. |
+| **5** | Added in this step. |
+| **6** | Added in this step. |
+| **7** | Added in this step. |
+| **8** | Added in this step. |
+
+### UI configuration
+
+> **Note**
+> Check the [Comment Node](../../../../sdk/api-reference/nodes/comment/) API to know how it can be customized.
+>
+> Use the node
+>
+> Once the node is registered you can use
+>
+> - The [Comment tool](../../actions/comment-tool/) action to manage the comments of a room.
+> - The [Comments Renderer plugin](../../plugins/comments-renderer/) to render the comments on a special layer that is not shared using the room state mechanism.
+>
+> While the Comment nodes are rendered with the [Comments Renderer plugin](../../plugins/comments-renderer/), interaction with the node is handled here, so if you want to for example view the comment details, when the Comment node is clicked a callback function is called, so you can render your Comment UI in order to handle that comment.
+
+---
+
+# Connector
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/connector/
+
+![A connector node joins two rectangles and follows when the second one is moved](../../../_images/nodes/connector-poster-light.png)
+
+The Connector node is a complex node used to render a line between two elements anchors, if the elements move the line also does automatically.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveConnectorNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveConnectorNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Connector Tool](../../actions/connector-tool/) that allows users to add Connector nodes to the application in a simple and intuitive way.
+
+---
+
+# Group
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/group/
+
+![Two rectangles are selected with a marquee grouped from the context menu and moved together as one](../../../_images/nodes/group-poster-light.png)
+
+The Group node is a container for organizing multiple nodes into a single, movable and transformable unit. Based on Konva’s [Group](https://konvajs.org/api/Konva.Group.html), it allows you to nest shapes or other groups together, enabling you to apply transformations like positioning, scaling, rotation,or selection as one unified object.
+
+Groups are useful for structuring complex UIs, building reusable components, or enabling drag-and-drop behavior across multiple elements. They help keep your canvas scene organized and easier to manipulate programmatically.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveGroupNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveGroupNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+> **Warning**
+> The Group node is a layering node, it doesn’t render anything visual to the end user, its normally used through the contextual menu to group selected nodes or un-group a group. Check the [Weave](../../../../sdk/api-reference/weave/) class API to learn about the [Group Management](../../../../sdk/api-reference/weave/#group-management) API.
+>
+> Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+## Group Edit Mode
+
+When the [Nodes Selection](../../plugins/nodes-selection/) plugin is registered, users can enter **Group Edit Mode** to select and manipulate individual child nodes inside a group without ungrouping it first.
+
+### Entering edit mode
+
+**Double-click** a group on the canvas. The group enters edit context: its direct children become individually selectable and draggable, and any selection outside the group is cleared.
+
+### Interacting with children
+
+While in edit mode:
+
+- **Click** a child node to select it. Standard single/multi-selection and transformer handles work as usual, scoped to the group.
+- **Drag** a child node to reposition it within the group. Snapping guides respect the group boundary.
+- Actions like delete, copy, or move are applied only to the selected child(ren).
+
+### Exiting edit mode
+
+Exit the group context using any of the following:
+
+- **Click** anywhere outside the group on the canvas.
+- Press the **Escape** key.
+- The context is also exited automatically if the group node is removed.
+
+### Programmatic access
+
+The active group context is managed by `WeaveNodesSelectionPlugin`. See the [plugin API reference](../../../../sdk/api-reference/plugins/nodes-selection/#group-context) for the `enterGroupContext`, `exitGroupContext`, and `getActiveGroupContext` methods, as well as the `onGroupContextChange` event.
+
+---
+
+# Image
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/image/
+
+![An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally](../../../_images/nodes/image-poster-light.png)
+
+The Image Node allows you to render images directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, it supports properties like position, scale, opacity, and filters.
+
+Image nodes are perfect for adding visual references, icons, or user-uploaded media to your collaborative canvas. They supporting selection, resizing, and drag-and-drop—and and can be extended with plugins for features like cropping, masking, or annotations.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveImageNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveImageNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Image Tool](../../actions/image-tool/) that allows users to add Image (one-by-one) nodes to the application.
+
+## Flip an image
+
+Image nodes can be flipped horizontally and vertically without generating a new asset:
+
+```ts
+const imageNode = instance.getStage().findOne("#imageId") as Konva.Group;
+
+instance.flipImage(imageNode, { axis: "horizontal" });
+instance.flipImage(imageNode, { axis: "vertical" });
+
+// or directly on the node
+imageNode.flipHorizontal();
+imageNode.flipVertical();
+```
+
+- Both axes are independent: the state persists them as the `flipX` and `flipY` booleans.
+- Flipping the same axis twice restores the original image.
+- Position, size, rotation and stacking order are not changed, and each flip is a single undo / redo step.
+- The flip is kept when resizing, rotating, cropping, grouping, copy / pasting and when rendering on the server.
+- Calling it while the image is being cropped has no effect.
+
+See the [WeaveImageNode API reference](../../../../sdk/api-reference/nodes/image/) for details.
+
+---
+
+# Line (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/line/
+
+![A line node on the canvas is selected then moved and stretched from its end handle](../../../_images/nodes/line-poster-light.png)
+
+The Line node represents a customizable straight or curved line on the canvas. Built on top of Konva’s [Line](https://konvajs.org/api/Konva.Line.html), it supports features like multiple points, stroke color, width, dash patterns, and smoothing options.
+
+Line Nodes are ideal for drawing connectors, paths, or annotations between elements. They can be static or interactive, and are often used in diagramming tools, flow editors, and visual programming interfaces.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveLineNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveLineNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide two actions:
+
+- [Pen Tool](../../actions/pen-tool/) that allows users to add Line nodes, to the application by specifying all segments one-by-one (a line is a collection of points, and lines are rendered among them).
+- [Brush Tool](../../actions/brush-tool/) that allows users to add Line nodes, to the application by free-hand (mouse or digital pencil).
+
+---
+
+# Measure
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/measure/
+
+![A measure node sits along the top of a rectangle and its end is dragged to the rectangle corner so it reads the rectangle width](../../../_images/nodes/measure-poster-light.png)
+
+The Measure node is a complex node used to render a representation of the the distance between two points on the canvas. It needs:
+
+- A measure unit, e.g. meters, centimeters, milimeters, or inches.
+- A reference measure. A distance you previously know based on the measure unit.
+- A reference distance. The distance between two points on the canvas that represent the reference measure.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveMeasureNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveMeasureNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Measure Tool](../../actions/measure-tool/) that allows users to add Measure nodes to the application in a simple way.
+
+---
+
+# Polygon
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/polygon/
+
+![A regular octagon polygon node on the canvas is selected then moved and resized with its corner handle](../../../_images/nodes/polygon-poster-light.png)
+
+The Polygon node is a versatile primitive shape used to render polygon elements on the canvas. Unlike the [Regular Polygon](../regular-polygon/) node, it is based on a set of explicit vertex points and an inner bounding rectangle, enabling arbitrary convex polygons to be rendered with a consistent, inside-stroke border.
+
+It supports customizable properties such as position, fill color, stroke, and an optional inline text label.
+
+They can also respond to interactions like dragging, resizing, or selection.
+
+## Presets
+
+The polygon node ships with six built-in presets, each defining the normalized vertex positions and the largest inscribed axis-aligned rectangle (used for label placement):
+
+| Preset ID | Label | Sides |
+| --- | --- | --- |
+| `triangle` | Triangle | 3 |
+| `diamond` | Diamond | 4 |
+| `pentagon` | Pentagon | 5 |
+| `hexagon` | Hexagon | 6 |
+| `octagon` | Octagon | 8 |
+| `decagon` | Decagon | 10 |
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeavePolygonNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeavePolygonNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Polygon Tool](../../actions/polygon-tool/) that allows users to add Polygon nodes to the application.
+
+---
+
+# Star
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/star/
+
+![A five point star node on the canvas in a square box is selected then moved and resized with its corner handle](../../../_images/nodes/star-poster-light.png)
+
+The Star node is a simple, versatile primitive shape used to render star elements on the canvas. Built on top of Konva’s [Star](https://konvajs.org/api/Konva.Star.html), it supports customizable properties such as amount of points, position, inner and outer radius, fill color, stroke, radius (on both axis), and more.
+
+They can also respond to interactions like dragging, resizing, or selection.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveStarNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveStarNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide two actions:
+
+- [Star Tool](../../actions/text-tool/) that allows users to add Star nodes to the application.
+
+---
+
+# Sticky Note
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/sticky-note/
+
+![A sticky note is moved made bigger and its text is changed from Idea to Ship the docs](../../../_images/nodes/sticky-note-poster-light.png)
+
+The Sticky Note node renders a paper-like note on the canvas with a drop shadow, top adhesive strip, bottom-right dog-ear fold flap, an optional author attribution row, and an inline editable label.
+
+Built with Konva shapes and wired into Weave.js’s shared shape-label engine, sticky notes support dragging, live resizing without distorting the fold corner or tape strip, rotation, selection via both the sheet and the fold flap, and double-click text editing (using either the `legacy` DOM overlay or the `native` on-canvas rich-text editor).
+
+## Features
+
+- **Curated pastel palette**: Exports `STICKY_NOTE_PASTEL_COLORS` with 8 colors (Yellow `#FEF08A`, Mint `#A7F3D0`, Rose `#FECDD3`, Lavender `#DDD6FE`, Sky `#BAE6FD`, Amber `#FDE68A`, Coral `#FFEDD5`, White `#F9FAFB`).
+- **3D paper geometry**: Main sheet with single ambient drop shadow, top adhesive tape accent, and bottom-right dog-ear folded flap.
+- **Shape-label engine**: Supports `label*` styling props, rich-text `labelBlocks`, auto-growing height when text exceeds bounds, and minimum size enforcement via `getNodeMinSize`.
+- **Optional author attribution**: Displays an optional `author` footer preserved as provided without forced casing or prefixes.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveStickyNoteNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveStickyNoteNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Sticky Note Tool](../../actions/sticky-note-tool/) that allows users to add Sticky Note nodes to the canvas.
+
+---
+
+# Video
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/video/
+
+![A video node on the canvas is selected then played and its progress bar advances](../../../_images/nodes/video-poster-light.png)
+
+The Video Node allows you to render and play videos directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, and [Konva Animation](https://konvajs.org/api/Konva.Animation.html) it supports properties play, pause and progress tracking.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveVideoNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveVideoNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Video Tool](../../actions/video-tool/) that allows users to add Video (one-by-one) nodes to the application.
+
+---
+
 # Comments Renderer
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/build/plugins/comments-renderer/
@@ -20482,612 +21094,6 @@ const instance = new Weave({
 ### Use the plugin
 
 Once the plugin is registered if more than one users are connected to the [room](../../../glossary/#room), instance, users will be able to see the other users operations in real-time, and the others users can see theirs.
-
----
-
-# Arrow (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/arrow/
-
-![A arrow node on the canvas is selected then moved and stretched from its end handle](../../../_images/nodes/arrow-poster-light.png)
-
-The Arrow node is a simple, versatile primitive shape used to render arrow elements on the canvas. Built on top of Konva’s [Arrow](https://konvajs.org/api/Konva.Arrow.html), it supports customizable properties such as position, several segments, fill color, stroke and more.
-
-They can also respond to interactions like dragging, resizing, or selection.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveArrowNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveArrowNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Arrow Tool](../../actions/arrow-tool/) that allows users to add Arrow nodes to the application.
-
----
-
-# Comment
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/comment/
-
-![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](../../../_images/nodes/comment-poster-light.png)
-
-The Comment node is a simple, versatile shape used to point to where an user added a comment to share with other peers, this node renders a shape that resembles an arrow pointing to some content on the stage.
-
-When clicked, a function is called in order to render an overlay with the comment information over a DOM node, on it anyone can deploy an UI / UX to:
-
-- Edit the comment content.
-- Render the comment replies.
-- Create a new reply.
-- Edit a reply.
-- Mark the comment as resolved.
-- Delete the comment
-
-> **Warning**
-> Not shareable thought the room state
->
-> This node is intended and designed to be used standalone, it doesn’t support to be shared via the room state mechanism.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveCommentNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveCommentNode({ (1)
-      config: { (2)
-        model, // here you define some utils to work with your Entity model (3)
-        formatDate, // define how to format the dates rendered by Weave.js (4)
-        createComment, // a callback that is called when you need to render the create comment UI (5)
-        viewComment, // a callback that is called when you need to render the view comment UI (6)
-      } (7)
-    }), (8)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-| **2** | Added in this step. |
-| **3** | Added in this step. |
-| **4** | Added in this step. |
-| **5** | Added in this step. |
-| **6** | Added in this step. |
-| **7** | Added in this step. |
-| **8** | Added in this step. |
-
-### UI configuration
-
-> **Note**
-> Check the [Comment Node](../../../../sdk/api-reference/nodes/comment/) API to know how it can be customized.
->
-> Use the node
->
-> Once the node is registered you can use
->
-> - The [Comment tool](../../actions/comment-tool/) action to manage the comments of a room.
-> - The [Comments Renderer plugin](../../plugins/comments-renderer/) to render the comments on a special layer that is not shared using the room state mechanism.
->
-> While the Comment nodes are rendered with the [Comments Renderer plugin](../../plugins/comments-renderer/), interaction with the node is handled here, so if you want to for example view the comment details, when the Comment node is clicked a callback function is called, so you can render your Comment UI in order to handle that comment.
-
----
-
-# Connector
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/connector/
-
-![A connector node joins two rectangles and follows when the second one is moved](../../../_images/nodes/connector-poster-light.png)
-
-The Connector node is a complex node used to render a line between two elements anchors, if the elements move the line also does automatically.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveConnectorNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveConnectorNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Connector Tool](../../actions/connector-tool/) that allows users to add Connector nodes to the application in a simple and intuitive way.
-
----
-
-# Group
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/group/
-
-![Two rectangles are selected with a marquee grouped from the context menu and moved together as one](../../../_images/nodes/group-poster-light.png)
-
-The Group node is a container for organizing multiple nodes into a single, movable and transformable unit. Based on Konva’s [Group](https://konvajs.org/api/Konva.Group.html), it allows you to nest shapes or other groups together, enabling you to apply transformations like positioning, scaling, rotation,or selection as one unified object.
-
-Groups are useful for structuring complex UIs, building reusable components, or enabling drag-and-drop behavior across multiple elements. They help keep your canvas scene organized and easier to manipulate programmatically.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveGroupNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveGroupNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-> **Warning**
-> The Group node is a layering node, it doesn’t render anything visual to the end user, its normally used through the contextual menu to group selected nodes or un-group a group. Check the [Weave](../../../../sdk/api-reference/weave/) class API to learn about the [Group Management](../../../../sdk/api-reference/weave/#group-management) API.
->
-> Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-## Group Edit Mode
-
-When the [Nodes Selection](../../plugins/nodes-selection/) plugin is registered, users can enter **Group Edit Mode** to select and manipulate individual child nodes inside a group without ungrouping it first.
-
-### Entering edit mode
-
-**Double-click** a group on the canvas. The group enters edit context: its direct children become individually selectable and draggable, and any selection outside the group is cleared.
-
-### Interacting with children
-
-While in edit mode:
-
-- **Click** a child node to select it. Standard single/multi-selection and transformer handles work as usual, scoped to the group.
-- **Drag** a child node to reposition it within the group. Snapping guides respect the group boundary.
-- Actions like delete, copy, or move are applied only to the selected child(ren).
-
-### Exiting edit mode
-
-Exit the group context using any of the following:
-
-- **Click** anywhere outside the group on the canvas.
-- Press the **Escape** key.
-- The context is also exited automatically if the group node is removed.
-
-### Programmatic access
-
-The active group context is managed by `WeaveNodesSelectionPlugin`. See the [plugin API reference](../../../../sdk/api-reference/plugins/nodes-selection/#group-context) for the `enterGroupContext`, `exitGroupContext`, and `getActiveGroupContext` methods, as well as the `onGroupContextChange` event.
-
----
-
-# Image
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/image/
-
-![An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally](../../../_images/nodes/image-poster-light.png)
-
-The Image Node allows you to render images directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, it supports properties like position, scale, opacity, and filters.
-
-Image nodes are perfect for adding visual references, icons, or user-uploaded media to your collaborative canvas. They supporting selection, resizing, and drag-and-drop—and and can be extended with plugins for features like cropping, masking, or annotations.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveImageNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveImageNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Image Tool](../../actions/image-tool/) that allows users to add Image (one-by-one) nodes to the application.
-
-## Flip an image
-
-Image nodes can be flipped horizontally and vertically without generating a new asset:
-
-```ts
-const imageNode = instance.getStage().findOne("#imageId") as Konva.Group;
-
-instance.flipImage(imageNode, { axis: "horizontal" });
-instance.flipImage(imageNode, { axis: "vertical" });
-
-// or directly on the node
-imageNode.flipHorizontal();
-imageNode.flipVertical();
-```
-
-- Both axes are independent: the state persists them as the `flipX` and `flipY` booleans.
-- Flipping the same axis twice restores the original image.
-- Position, size, rotation and stacking order are not changed, and each flip is a single undo / redo step.
-- The flip is kept when resizing, rotating, cropping, grouping, copy / pasting and when rendering on the server.
-- Calling it while the image is being cropped has no effect.
-
-See the [WeaveImageNode API reference](../../../../sdk/api-reference/nodes/image/) for details.
-
----
-
-# Line (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/line/
-
-![A line node on the canvas is selected then moved and stretched from its end handle](../../../_images/nodes/line-poster-light.png)
-
-The Line node represents a customizable straight or curved line on the canvas. Built on top of Konva’s [Line](https://konvajs.org/api/Konva.Line.html), it supports features like multiple points, stroke color, width, dash patterns, and smoothing options.
-
-Line Nodes are ideal for drawing connectors, paths, or annotations between elements. They can be static or interactive, and are often used in diagramming tools, flow editors, and visual programming interfaces.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveLineNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveLineNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide two actions:
-
-- [Pen Tool](../../actions/pen-tool/) that allows users to add Line nodes, to the application by specifying all segments one-by-one (a line is a collection of points, and lines are rendered among them).
-- [Brush Tool](../../actions/brush-tool/) that allows users to add Line nodes, to the application by free-hand (mouse or digital pencil).
-
----
-
-# Measure
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/measure/
-
-![A measure node sits along the top of a rectangle and its end is dragged to the rectangle corner so it reads the rectangle width](../../../_images/nodes/measure-poster-light.png)
-
-The Measure node is a complex node used to render a representation of the the distance between two points on the canvas. It needs:
-
-- A measure unit, e.g. meters, centimeters, milimeters, or inches.
-- A reference measure. A distance you previously know based on the measure unit.
-- A reference distance. The distance between two points on the canvas that represent the reference measure.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveMeasureNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveMeasureNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Measure Tool](../../actions/measure-tool/) that allows users to add Measure nodes to the application in a simple way.
-
----
-
-# Polygon
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/polygon/
-
-![A regular octagon polygon node on the canvas is selected then moved and resized with its corner handle](../../../_images/nodes/polygon-poster-light.png)
-
-The Polygon node is a versatile primitive shape used to render polygon elements on the canvas. Unlike the [Regular Polygon](../regular-polygon/) node, it is based on a set of explicit vertex points and an inner bounding rectangle, enabling arbitrary convex polygons to be rendered with a consistent, inside-stroke border.
-
-It supports customizable properties such as position, fill color, stroke, and an optional inline text label.
-
-They can also respond to interactions like dragging, resizing, or selection.
-
-## Presets
-
-The polygon node ships with six built-in presets, each defining the normalized vertex positions and the largest inscribed axis-aligned rectangle (used for label placement):
-
-| Preset ID | Label | Sides |
-| --- | --- | --- |
-| `triangle` | Triangle | 3 |
-| `diamond` | Diamond | 4 |
-| `pentagon` | Pentagon | 5 |
-| `hexagon` | Hexagon | 6 |
-| `octagon` | Octagon | 8 |
-| `decagon` | Decagon | 10 |
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeavePolygonNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeavePolygonNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Polygon Tool](../../actions/polygon-tool/) that allows users to add Polygon nodes to the application.
-
----
-
-# Star
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/star/
-
-![A five point star node on the canvas in a square box is selected then moved and resized with its corner handle](../../../_images/nodes/star-poster-light.png)
-
-The Star node is a simple, versatile primitive shape used to render star elements on the canvas. Built on top of Konva’s [Star](https://konvajs.org/api/Konva.Star.html), it supports customizable properties such as amount of points, position, inner and outer radius, fill color, stroke, radius (on both axis), and more.
-
-They can also respond to interactions like dragging, resizing, or selection.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveStarNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveStarNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide two actions:
-
-- [Star Tool](../../actions/text-tool/) that allows users to add Star nodes to the application.
-
----
-
-# Sticky Note
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/sticky-note/
-
-![A sticky note is moved made bigger and its text is changed from Idea to Ship the docs](../../../_images/nodes/sticky-note-poster-light.png)
-
-The Sticky Note node renders a paper-like note on the canvas with a drop shadow, top adhesive strip, bottom-right dog-ear fold flap, an optional author attribution row, and an inline editable label.
-
-Built with Konva shapes and wired into Weave.js’s shared shape-label engine, sticky notes support dragging, live resizing without distorting the fold corner or tape strip, rotation, selection via both the sheet and the fold flap, and double-click text editing (using either the `legacy` DOM overlay or the `native` on-canvas rich-text editor).
-
-## Features
-
-- **Curated pastel palette**: Exports `STICKY_NOTE_PASTEL_COLORS` with 8 colors (Yellow `#FEF08A`, Mint `#A7F3D0`, Rose `#FECDD3`, Lavender `#DDD6FE`, Sky `#BAE6FD`, Amber `#FDE68A`, Coral `#FFEDD5`, White `#F9FAFB`).
-- **3D paper geometry**: Main sheet with single ambient drop shadow, top adhesive tape accent, and bottom-right dog-ear folded flap.
-- **Shape-label engine**: Supports `label*` styling props, rich-text `labelBlocks`, auto-growing height when text exceeds bounds, and minimum size enforcement via `getNodeMinSize`.
-- **Optional author attribution**: Displays an optional `author` footer preserved as provided without forced casing or prefixes.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveStickyNoteNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveStickyNoteNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Sticky Note Tool](../../actions/sticky-note-tool/) that allows users to add Sticky Note nodes to the canvas.
-
----
-
-# Video
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/video/
-
-![A video node on the canvas is selected then played and its progress bar advances](../../../_images/nodes/video-poster-light.png)
-
-The Video Node allows you to render and play videos directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, and [Konva Animation](https://konvajs.org/api/Konva.Animation.html) it supports properties play, pause and progress tracking.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveVideoNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveVideoNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Video Tool](../../actions/video-tool/) that allows users to add Video (one-by-one) nodes to the application.
 
 ---
 
@@ -24358,123 +24364,6 @@ When triggered increases the zoom level of the canvas by one step.
 
 ---
 
-# Nodes Multi-selection Feedback
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/plugins/nodes-multi-selection-feedback/
-
-![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
-
-## Introduction
-
-This plugin enables more feedback to users when selecting multiple nodes on the canvas.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also:
-
-- Customize the transformer style.
-
-For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered when multi-selection, more feedback is provided to the end user.
-
----
-
-# Users Selector
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/build/plugins/users-selector/
-
-![Two teammates each select a rectangle and the selection only appears after each cursor arrives and clicks](../../../_images/plugins/users-selector-poster-light.png)
-
-## Introduction
-
-This plugin displays real-time the user selection for all connected users on the canvas. Each selector is typically painted with the user related color, allowing collaborators to see where others are selecting in real time.
-
-This plugin enhances awareness and coordination in multi-user sessions, making collaboration feel more intuitive and dynamic. It integrates with Weave.js’s presence system and updates instantly as users move their mouse or interact with the canvas.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveUsersSelectionPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const getUser = () => { (1)
-  id: 'user-id', (2)
-  email: 'useremail@corp.com', (3)
-  name: 'User' (4)
-}
-
-const getUserColor = (user: WeaveUser) => getUserBackgroundColor(user?.name ?? "#000000") (5)
-
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveUsersSelectionPlugin({ (6)
-      config: { (7)
-        getUser, (8)
-        getUserColor, (9)
-      }, (10)
-    }), (11)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-| **2** | Added in this step. |
-| **3** | Added in this step. |
-| **4** | Added in this step. |
-| **5** | Added in this step. |
-| **6** | Added in this step. |
-| **7** | Added in this step. |
-| **8** | Added in this step. |
-| **9** | Added in this step. |
-| **10** | Added in this step. |
-| **11** | Added in this step. |
-
-### Use the plugin
-
-Once the plugin is registered if more than one users are connected to the [room](../../../glossary/#room), the instance user will be able to see what the other users are selecting, and the others users can see theirs.
-
----
-
 # Ellipse
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/build/nodes/ellipse/
@@ -24842,6 +24731,123 @@ Notes:
 There is no size limit. When the serialized content passes `sizeWarning.threshold` (200000 characters by default) the `onTextSizeWarning` event is emitted, so your application can warn users or decide what to do.
 
 See [WeaveTextV2Node](../../../../sdk/api-reference/nodes/text-v2/) for the full reference: configuration, events and the content model.
+
+---
+
+# Nodes Multi-selection Feedback
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/plugins/nodes-multi-selection-feedback/
+
+![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
+
+## Introduction
+
+This plugin enables more feedback to users when selecting multiple nodes on the canvas.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also:
+
+- Customize the transformer style.
+
+For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered when multi-selection, more feedback is provided to the end user.
+
+---
+
+# Users Selector
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/build/plugins/users-selector/
+
+![Two teammates each select a rectangle and the selection only appears after each cursor arrives and clicks](../../../_images/plugins/users-selector-poster-light.png)
+
+## Introduction
+
+This plugin displays real-time the user selection for all connected users on the canvas. Each selector is typically painted with the user related color, allowing collaborators to see where others are selecting in real time.
+
+This plugin enhances awareness and coordination in multi-user sessions, making collaboration feel more intuitive and dynamic. It integrates with Weave.js’s presence system and updates instantly as users move their mouse or interact with the canvas.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveUsersSelectionPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const getUser = () => { (1)
+  id: 'user-id', (2)
+  email: 'useremail@corp.com', (3)
+  name: 'User' (4)
+}
+
+const getUserColor = (user: WeaveUser) => getUserBackgroundColor(user?.name ?? "#000000") (5)
+
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveUsersSelectionPlugin({ (6)
+      config: { (7)
+        getUser, (8)
+        getUserColor, (9)
+      }, (10)
+    }), (11)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+| **2** | Added in this step. |
+| **3** | Added in this step. |
+| **4** | Added in this step. |
+| **5** | Added in this step. |
+| **6** | Added in this step. |
+| **7** | Added in this step. |
+| **8** | Added in this step. |
+| **9** | Added in this step. |
+| **10** | Added in this step. |
+| **11** | Added in this step. |
+
+### Use the plugin
+
+Once the plugin is registered if more than one users are connected to the [room](../../../glossary/#room), the instance user will be able to see what the other users are selecting, and the others users can see theirs.
 
 ---
 

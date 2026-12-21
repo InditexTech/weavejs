@@ -1,6 +1,6 @@
 # WeaveRegularPolygonNode (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/nodes/regular-polygon/
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/nodes/regular-polygon/
 
 > **Deprecated**: Use [WeavePolygonNode](polygon.md) instead.
 

@@ -1,8 +1,8 @@
 # Brush Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/brush-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/brush-tool/
 
-![A freehand stroke is drawn on the canvas: the Brush tool is picked in the toolbar and dragged along a wave then the stroke is selected](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/brush-tool-poster-light.png)
+![A freehand stroke is drawn on the canvas: the Brush tool is picked in the toolbar and dragged along a wave then the stroke is selected](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/brush-tool-poster-light.png)
 
 ## Introduction
 

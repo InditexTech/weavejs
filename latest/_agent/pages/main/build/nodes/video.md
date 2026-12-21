@@ -1,8 +1,8 @@
 # Video
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/video/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/video/
 
-![A video node on the canvas is selected then played and its progress bar advances](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/video-poster-light.png)
+![A video node on the canvas is selected then played and its progress bar advances](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/video-poster-light.png)
 
 The Video Node allows you to render and play videos directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, and [Konva Animation](https://konvajs.org/api/Konva.Animation.html) it supports properties play, pause and progress tracking.
 

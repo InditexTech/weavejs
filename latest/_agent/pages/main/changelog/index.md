@@ -1,6 +1,6 @@
 # Changelog
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/changelog/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/changelog/
 
 Weave.js’s own changelog is `code/CHANGELOG.md` in the [source repository](https://github.com/InditexTech/weavejs) — the unabridged, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-format record, grouped into Added/Changed/Fixed/Removed sections under an `## [Unreleased]` heading until a version is actually cut.
 
@@ -14,6 +14,12 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > `[Unreleased]` — what’s landed but not yet cut into a release — is never mirrored
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
+
+## v5.13.1 — 2026-12-21
+
+### Security
+
+- [#1337](https://github.com/InditexTech/weavejs/issues/1337) Update ws, cross-spawn, body-parser and minimatch to fix open Dependabot alerts
 
 ## v5.13.0 — 2026-12-02
 

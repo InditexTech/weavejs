@@ -1,10 +1,10 @@
 # Arrow Tool (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/arrow-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/arrow-tool/
 
 > **Deprecated**
 
-![A arrow is created on the canvas: the Arrow tool is picked in the toolbar and used with the crosshair and the new node is selected with its end handles](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/arrow-tool-poster-light.png)
+![A arrow is created on the canvas: the Arrow tool is picked in the toolbar and used with the crosshair and the new node is selected with its end handles](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/arrow-tool-poster-light.png)
 
 ## Introduction
 

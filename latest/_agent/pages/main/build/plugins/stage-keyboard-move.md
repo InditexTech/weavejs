@@ -1,8 +1,8 @@
 # Stage Keyboard Move
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/stage-keyboard-move/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/stage-keyboard-move/
 
-![A selected rectangle moves in instant steps with Shift and the arrow keys](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/stage-keyboard-move-poster-light.png)
+![A selected rectangle moves in instant steps with Shift and the arrow keys](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/stage-keyboard-move-poster-light.png)
 
 ## Introduction
 

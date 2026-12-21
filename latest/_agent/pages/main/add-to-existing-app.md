@@ -1,6 +1,6 @@
 # Add Weave.js to an existing app
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/add-to-existing-app/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/add-to-existing-app/
 
 This page adds a Weave.js canvas to an application you already have. To start a new project, follow the [Quickstart](quickstart.md) instead: it sets up the same canvas from an empty folder, with or without an AI agent.
 
@@ -16,11 +16,11 @@ The canvas here runs in the browser on the [Standalone store](build/stores/stand
 
 ```shell
 npm install \
-  @inditextech/weave-react@5.13.0 \
-  @inditextech/weave-renderer-konva-base@5.13.0 \
-  @inditextech/weave-sdk@5.13.0 \
-  @inditextech/weave-store-standalone@5.13.0 \
-  @inditextech/weave-types@5.13.0 \
+  @inditextech/weave-react@5.13.1 \
+  @inditextech/weave-renderer-konva-base@5.13.1 \
+  @inditextech/weave-sdk@5.13.1 \
+  @inditextech/weave-store-standalone@5.13.1 \
+  @inditextech/weave-types@5.13.1 \
   konva@10.0.2 yjs@13.6.27
 ```
 

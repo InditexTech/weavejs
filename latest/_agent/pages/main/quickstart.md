@@ -1,6 +1,6 @@
 # Quickstart
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/quickstart/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/quickstart/
 
 **Weave.js** is a framework for building collaborative visual tools. In this quickstart you use an AI coding agent to set up a Weave.js canvas that runs on your machine, on the [Standalone store](build/stores/standalone-store.md): no backend, no cloud service. You add the Weave.js Docs MCP, install the skills, and send one prompt.
 
@@ -23,13 +23,13 @@ The [Weave.js Docs MCP](weave-docs-mcp.md) gives your agent the documentation an
 - GitHub Copilot CLI
 
 ```bash
-opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@5.13.0
+opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@5.13.1
 ```
 
 The command writes `opencode.json` in the project, and OpenCode starts the server in the project folder. Start a new session so the tools are loaded.
 
 ```bash
-claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@5.13.0
+claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@5.13.1
 ```
 
 The command writes `.mcp.json` in the project. Claude Code asks you to approve a project server the first time you start it there. Check it with `claude mcp list`.
@@ -39,17 +39,17 @@ Add it to the project’s `.codex/config.toml`, which Codex reads for trusted pr
 ```toml
 [mcp_servers.weave-docs]
 command = "npx"
-args = ["-y", "@inditextech/weave-mcp@5.13.0"]
+args = ["-y", "@inditextech/weave-mcp@5.13.1"]
 ```
 
-To add it for every project instead, run `codex mcp add weave-docs — npx -y @inditextech/weave-mcp@5.13.0`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
+To add it for every project instead, run `codex mcp add weave-docs — npx -y @inditextech/weave-mcp@5.13.1`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
 
 Create `.mcp.json` in the project root, the file Claude Code also uses:
 
 ```json
 {
   "mcpServers": {
-    "weave-docs": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@5.13.0"] }
+    "weave-docs": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@5.13.1"] }
   }
 }
 ```
@@ -63,7 +63,7 @@ The [MCP page](weave-docs-mcp.md) has the setup for other agents and a prompt th
 In the project folder:
 
 ```bash
-npx skills add InditexTech/weavejs@5.13.0 --skill 'weave-*'
+npx skills add InditexTech/weavejs@5.13.1 --skill 'weave-*'
 ```
 
 This installs the [Weave.js skills](skills.md): `weave-quickstart` and the workflow skills for custom nodes, upgrades, sync problems and server-side rendering. The command downloads the Weave.js repository, copies the skills into your project (`.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, and a link in `.claude/skills` for Claude Code) and writes a `skills-lock.json`.
@@ -106,11 +106,11 @@ package.json
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
-    "@inditextech/weave-react": "5.13.0",
-    "@inditextech/weave-renderer-konva-base": "5.13.0",
-    "@inditextech/weave-sdk": "5.13.0",
-    "@inditextech/weave-store-standalone": "5.13.0",
-    "@inditextech/weave-types": "5.13.0",
+    "@inditextech/weave-react": "5.13.1",
+    "@inditextech/weave-renderer-konva-base": "5.13.1",
+    "@inditextech/weave-sdk": "5.13.1",
+    "@inditextech/weave-store-standalone": "5.13.1",
+    "@inditextech/weave-types": "5.13.1",
     "konva": "10.0.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",

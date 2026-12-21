@@ -1,8 +1,8 @@
 # WebSockets
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/stores/websockets-store/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/stores/websockets-store/
 
-![A rectangle dragged in client A sends an update through the WebSocket server and moves in client B](https://inditextech.github.io/weavejs/5.13.0/main/_images/stores/websockets-store-poster-light.png)
+![A rectangle dragged in client A sends an update through the WebSocket server and moves in client B](https://inditextech.github.io/weavejs/5.13.1/main/_images/stores/websockets-store-poster-light.png)
 
 ## Introduction
 

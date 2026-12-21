@@ -1,8 +1,8 @@
 # Text
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/text/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/text/
 
-![A text node on the canvas is selected moved and edited by double clicking it](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/text-poster-light.png)
+![A text node on the canvas is selected moved and edited by double clicking it](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/text-poster-light.png)
 
 The Text node is used to display editable or static text on the canvas. Based on Konva’s [Text](https://konvajs.org/api/Konva.Text.html) shape, it supports rich styling options including font size, family, color, alignment, and line height.
 

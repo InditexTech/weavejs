@@ -62,10 +62,10 @@
 - [v5.1.5](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.1.5.md): Text selection and selection event fixes.
 - [v5.10.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.10.0.md): README link fix and Dependabot security fixes.
 - [v5.2.1](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.2.1.md): Rectangle resize, crop cursor and ungroup resize fixes.
-- [v5.2.2](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.2.2.md): Dependency security upgrades.
 - [v5.3.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.3.0.md): Opt-in "fully enclosed" drag-selection.
 - [v5.4.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.4.0.md): Hyperlinks on text nodes.
 - [v5.4.1](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.4.1.md): Brush tool pressure smoothing and performance.
+- [v5.2.2](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.2.2.md): Dependency security upgrades.
 - [v5.6.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.6.0.md): ESM-only packages made explicit, optional native canvas peers, shape modifiers and image flipping.
 - [v5.7.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.7.0.md): Native on-canvas text editing, rich text and a new shape label engine.
 - [v5.7.1](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.7.1.md): Text V2 fixes and dependency security updates.
@@ -142,8 +142,8 @@
 - [Move Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/move-tool.md): Activate the panning or movement of the canvas
 - [Rectangle Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/rectangle-tool.md): Add a rectangle to the canvas
 - [Star Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/star-tool.md): Add a star to the canvas
-- [Stroke Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/stroke-tool.md): Add a simple line to the canvas
 - [Text Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/text-tool.md): Add text to the canvas
+- [Stroke Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/stroke-tool.md): Add a simple line to the canvas
 - [Zoom Out Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/zoom-out-tool.md): Decreases one step the stage zoom level
 - [Nodes](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/index.md): Nodes maintained by Weave.js team
 - [Stroke Single](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/stroke-single.md): Draw a single-stroke line on the canvas
@@ -156,8 +156,8 @@
 - [Overview](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
 - [Setup](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/react/setup.md): React Helper library API setup
 - [useWeaveEvents](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
-- [useWeave](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
 - [WeaveProvider](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
+- [useWeave](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
 
 ## Azure Web Pubsub Store
 
@@ -229,8 +229,8 @@
 - [WeaveVideoToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/video-tool.md): Add a video to the canvas
 - [WeaveZoomOutToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/zoom-out-tool.md): Tool to export the stage as an image
 - [WeaveArrowNode (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/arrow.md): Ellipse node API Reference
-- [WeaveCommentNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/comment.md): Comment node API Reference
 - [WeaveConnectorNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/connector.md): Connector node API Reference
+- [WeaveCommentNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/comment.md): Comment node API Reference
 - [WeaveLayerNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/layer.md): Layer node API Reference
 - [WeaveMeasureNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/measure.md): Measure node API Reference
 - [WeavePolygonNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/polygon.md): Polygon node API Reference

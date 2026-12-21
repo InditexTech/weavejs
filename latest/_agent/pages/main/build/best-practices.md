@@ -1,6 +1,6 @@
 # Best practices
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/best-practices/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/best-practices/
 
 These rules come from the mistakes that are most common when building with Weave.js. They apply to every application, whether a person or an AI coding agent writes it. Each rule links to the page that explains it.
 

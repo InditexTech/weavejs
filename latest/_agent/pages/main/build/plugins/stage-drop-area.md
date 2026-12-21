@@ -1,8 +1,8 @@
 # Stage Drop Area
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/stage-drop-area/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/stage-drop-area/
 
-![A file is dragged from a Finder window onto the canvas and dropped and an image node appears where it was dropped](https://inditextech.github.io/weavejs/5.13.0/main/_images/plugins/stage-drop-area-poster-light.png)
+![A file is dragged from a Finder window onto the canvas and dropped and an image node appears where it was dropped](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/stage-drop-area-poster-light.png)
 
 ## Introduction
 

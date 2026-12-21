@@ -1,8 +1,8 @@
 # Video Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/video-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/video-tool/
 
-![The Video tool is picked then the OS file picker opens and a video file is chosen and a click on the canvas places the video there](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/video-tool-poster-light.png)
+![The Video tool is picked then the OS file picker opens and a video file is chosen and a click on the canvas places the video there](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/video-tool-poster-light.png)
 
 ## Introduction
 

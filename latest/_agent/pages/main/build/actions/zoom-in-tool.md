@@ -1,8 +1,8 @@
 # Zoom In Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/zoom-in-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/zoom-in-tool/
 
-![The Zoom in button is clicked twice and the canvas and grid zoom in step by step](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/zoom-in-tool-poster-light.png)
+![The Zoom in button is clicked twice and the canvas and grid zoom in step by step](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/zoom-in-tool-poster-light.png)
 
 ## Introduction
 

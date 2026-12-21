@@ -1,8 +1,8 @@
 # Measure Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/measure-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/measure-tool/
 
-![The Measure tool clicks point A and point B on a rectangle then the measure is dragged away from the rectangle and a second measure does the same for the height](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/measure-tool-poster-light.png)
+![The Measure tool clicks point A and point B on a rectangle then the measure is dragged away from the rectangle and a second measure does the same for the height](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/measure-tool-poster-light.png)
 
 ## Introduction
 

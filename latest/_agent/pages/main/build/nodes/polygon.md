@@ -1,8 +1,8 @@
 # Polygon
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/polygon/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/polygon/
 
-![A regular octagon polygon node on the canvas is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.0/main/_images/nodes/polygon-poster-light.png)
+![A regular octagon polygon node on the canvas is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/polygon-poster-light.png)
 
 The Polygon node is a versatile primitive shape used to render polygon elements on the canvas. Unlike the [Regular Polygon](regular-polygon.md) node, it is based on a set of explicit vertex points and an inner bounding rectangle, enabling arbitrary convex polygons to be rendered with a consistent, inside-stroke border.
 

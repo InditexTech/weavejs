@@ -1,10 +1,10 @@
 # Pen Tool (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/actions/pen-tool/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/pen-tool/
 
 > **Deprecated**
 
-![A freehand stroke is drawn on the canvas: the Pen tool is picked in the toolbar and dragged along a wave then the stroke is selected](https://inditextech.github.io/weavejs/5.13.0/main/_images/actions/pen-tool-poster-light.png)
+![A freehand stroke is drawn on the canvas: the Pen tool is picked in the toolbar and dragged along a wave then the stroke is selected](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/pen-tool-poster-light.png)
 
 ## Introduction
 
