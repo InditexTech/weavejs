@@ -16,6 +16,9 @@ export const WEAVE_FRAME_NODE_DEFAULT_CONFIG = {
   borderColor: '#000000',
   borderWidth: 1,
   edgeHitWidth: 6,
+  titleEdit: {
+    enabled: false,
+  },
   onTargetEnter: {
     borderColor: '#FF6863FF',
     fill: '#FFFFFFFF',
