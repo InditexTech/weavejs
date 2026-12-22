@@ -14,7 +14,10 @@ import type {
 } from './types';
 import throttle from 'lodash/throttle';
 import { mergeExceptArrays } from '@/utils/utils';
-import { DEFAULT_THROTTLE_MS } from '@/constants';
+import {
+  DEFAULT_THROTTLE_MS,
+  WEAVE_LOW_QUALITY_RENDER_ATTR,
+} from '@/constants';
 
 export class WeaveStageMinimapPlugin extends WeavePlugin {
   getLayerName = undefined;
@@ -118,13 +121,20 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
 
     this.hideLayers();
 
-    const stageCanvas = stage.toCanvas({
-      pixelRatio: 1 / stage.scaleX(),
-      x: box.x,
-      y: box.y,
-      width: box.width,
-      height: box.height,
-    });
+    // the minimap does not need the full resolution of the images
+    stage.setAttr(WEAVE_LOW_QUALITY_RENDER_ATTR, true);
+    let stageCanvas: HTMLCanvasElement;
+    try {
+      stageCanvas = stage.toCanvas({
+        pixelRatio: 1 / stage.scaleX(),
+        x: box.x,
+        y: box.y,
+        width: box.width,
+        height: box.height,
+      });
+    } finally {
+      stage.setAttr(WEAVE_LOW_QUALITY_RENDER_ATTR, false);
+    }
     const imageBitmap = await createImageBitmap(stageCanvas);
 
     this.showLayers();

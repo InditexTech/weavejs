@@ -25,8 +25,21 @@ import {
 } from '@/utils/utils';
 import type { WeaveContextMenuPlugin } from '../context-menu/context-menu';
 import type { WeaveStageGridPlugin } from '../stage-grid/stage-grid';
+import type { WeaveStagePanningPlugin } from '../stage-panning/stage-panning';
 import { DEFAULT_THROTTLE_MS } from '@/constants';
+import {
+  beginStageMotion,
+  endStageMotion,
+  holdStageMotion,
+} from '@/utils/stage-motion';
 import type { BoundingBox } from '@inditextech/weave-types';
+
+const WHEEL_NOTCH_DELTA = 100;
+const WHEEL_IMPULSE_LIMIT = 3;
+const WHEEL_LINE_HEIGHT_PX = 33;
+const WHEEL_PAGE_HEIGHT_PX = 400;
+const MAX_SCALE_CHANGE_PER_TICK = 0.15;
+const MAX_DIRECT_SCALE_CHANGE = 0.4;
 
 export class WeaveStageZoomPlugin extends WeavePlugin {
   protected previousPointer!: string | null;
@@ -41,6 +54,8 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
   private zooming!: boolean;
   private isTrackpad!: boolean;
   private zoomVelocity!: number;
+  private pendingImpulse = 0;
+  private pendingZoomFrame: number | undefined;
   private zoomInertiaType: WeaveStageZoomType =
     WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
   defaultStep: number = 3;
@@ -84,17 +99,11 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
     const mainLayer = this.instance.getMainLayer();
 
     const handleDraw = () => {
-      const minimumZoom = this.minimumZoom();
-      if (this.updatedMinimumZoom && minimumZoom < this.config.zoomSteps[0]) {
-        this.updatedMinimumZoom = true;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const [_, ...restSteps] = this.config.zoomSteps;
-        this.config.zoomSteps = [minimumZoom, ...restSteps];
+      if (this.getStagePanningPlugin()?.isPanning()) {
+        return;
       }
-      if (!this.updatedMinimumZoom && minimumZoom < this.config.zoomSteps[0]) {
-        this.updatedMinimumZoom = true;
-        this.config.zoomSteps = [minimumZoom, ...this.config.zoomSteps];
-      }
+
+      this.updateMinimumZoomStep();
     };
 
     mainLayer?.on('draw', throttle(handleDraw, DEFAULT_THROTTLE_MS));
@@ -109,6 +118,15 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
 
     if (mainLayer) {
       const oldScale = stage.scaleX();
+
+      if (!this.zooming && !this.pinching) {
+        holdStageMotion(
+          stage,
+          'zoom-step',
+          this.config.performance,
+          this.config.performance.stepSettleMs
+        );
+      }
 
       const actScale = stage.scale();
       actScale.x = scale;
@@ -285,6 +303,24 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
       pointer ? false : true,
       pointer
     );
+  }
+
+  updateMinimumZoomStep(): void {
+    const minimumZoom = this.minimumZoom();
+    if (this.updatedMinimumZoom && minimumZoom < this.config.zoomSteps[0]) {
+      this.updatedMinimumZoom = true;
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const [_, ...restSteps] = this.config.zoomSteps;
+      this.config.zoomSteps = [minimumZoom, ...restSteps];
+    }
+    if (!this.updatedMinimumZoom && minimumZoom < this.config.zoomSteps[0]) {
+      this.updatedMinimumZoom = true;
+      this.config.zoomSteps = [minimumZoom, ...this.config.zoomSteps];
+    }
+  }
+
+  private getStagePanningPlugin() {
+    return this.instance.getPlugin<WeaveStagePanningPlugin>('stagePanning');
   }
 
   minimumZoom(): number {
@@ -655,6 +691,7 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
           e.stopPropagation();
 
           this.pinching = true;
+          beginStageMotion(stage, 'pinching', this.config.performance);
 
           const touch1 = e.touches[0];
           const touch2 = e.touches[1];
@@ -724,6 +761,7 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
               stage.scaleX() * (dist / lastDist)
             )
           );
+          beginStageMotion(stage, 'pinching', this.config.performance);
           this.setZoom(newScale, false, newCenter);
 
           const dx = newCenter.x - lastCenter.x;
@@ -743,15 +781,19 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
       { passive: false, signal: this.instance.getEventsController().signal }
     );
 
-    stage.getContent().addEventListener(
-      'touchend',
-      () => {
-        this.pinching = false;
-        lastDist = 0;
-        lastCenter = null;
-      },
-      { passive: false, signal: this.instance.getEventsController().signal }
-    );
+    const handleTouchEnd = () => {
+      this.pinching = false;
+      endStageMotion(stage, 'pinching');
+      lastDist = 0;
+      lastCenter = null;
+    };
+
+    for (const eventName of ['touchend', 'touchcancel']) {
+      stage.getContent().addEventListener(eventName, handleTouchEnd, {
+        passive: false,
+        signal: this.instance.getEventsController().signal,
+      });
+    }
 
     let doZoom = false;
 
@@ -798,43 +840,112 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
         return;
       }
 
-      const delta = e.deltaY > 0 ? 1 : -1;
-      this.zoomVelocity += delta;
-
+      this.zoomInertiaType = WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
       this.isTrackpad = Math.abs(e.deltaY) < 15 && e.deltaMode === 0;
+
+      // every wheel event adds its own amount, in proportion to how far the
+      // wheel moved, so a fast or long movement zooms more than a short one
+      const impulse = Math.max(
+        -WHEEL_IMPULSE_LIMIT,
+        Math.min(
+          WHEEL_IMPULSE_LIMIT,
+          this.normalizeWheelDelta(e) / WHEEL_NOTCH_DELTA
+        )
+      );
+
+      if (!this.config.zoomInertia.enabled) {
+        this.queueDirectZoom(impulse);
+        return;
+      }
+
+      const maxVelocity = MAX_SCALE_CHANGE_PER_TICK / this.getInertiaStep();
+      this.zoomVelocity = Math.max(
+        -maxVelocity,
+        Math.min(maxVelocity, this.zoomVelocity + impulse)
+      );
 
       if (!this.zooming) {
         this.zooming = true;
-        this.zoomInertiaType = WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
+        beginStageMotion(
+          this.instance.getStage(),
+          'zooming',
+          this.config.performance
+        );
         requestAnimationFrame(this.zoomTick.bind(this));
       }
     };
 
-    // CAREFUL: previously was 30ms
-    const throttledHandleWheel = throttle(handleWheel, DEFAULT_THROTTLE_MS);
-
-    window.addEventListener('wheel', throttledHandleWheel, {
+    window.addEventListener('wheel', handleWheel, {
       signal: this.instance.getEventsController().signal,
       passive: true,
     });
   }
 
+  private normalizeWheelDelta(e: WheelEvent): number {
+    if (e.deltaMode === 1) {
+      return e.deltaY * WHEEL_LINE_HEIGHT_PX;
+    }
+    if (e.deltaMode === 2) {
+      return e.deltaY * WHEEL_PAGE_HEIGHT_PX;
+    }
+    return e.deltaY;
+  }
+
+  // Without inertia the zoom stops with the wheel. Each wheel event still zooms
+  // as much as it would with inertia once the glide has finished, and the
+  // events of one frame are applied together.
+  private queueDirectZoom(impulse: number) {
+    this.pendingImpulse += impulse;
+
+    if (this.pendingZoomFrame !== undefined) {
+      return;
+    }
+
+    this.pendingZoomFrame = requestAnimationFrame(() => {
+      this.pendingZoomFrame = undefined;
+
+      const impulseToApply = this.pendingImpulse;
+      this.pendingImpulse = 0;
+
+      const stage = this.instance.getStage();
+      const pointer = stage.getPointerPosition();
+      if (!pointer || impulseToApply === 0) {
+        return;
+      }
+
+      const glide = 1 / Math.max(0.01, 1 - this.config.zoomInertia.friction);
+      const change = Math.max(
+        -MAX_DIRECT_SCALE_CHANGE,
+        Math.min(
+          MAX_DIRECT_SCALE_CHANGE,
+          impulseToApply * this.getInertiaStep() * glide
+        )
+      );
+
+      const zoomSteps = this.config.zoomSteps;
+      const newScale = Math.max(
+        zoomSteps[0],
+        Math.min(zoomSteps[zoomSteps.length - 1], stage.scaleX() * (1 - change))
+      );
+
+      this.setZoom(newScale, false, pointer);
+    });
+  }
+
+  private getInertiaStep(): number {
+    if (this.zoomInertiaType !== WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL) {
+      return 1;
+    }
+
+    return this.isTrackpad
+      ? this.config.zoomInertia.trackpadStep
+      : this.config.zoomInertia.mouseWheelStep;
+  }
+
   getInertiaScale() {
     const stage = this.instance.getStage();
 
-    let step = 1;
-    if (
-      this.zoomInertiaType === WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL &&
-      !this.isTrackpad
-    ) {
-      step = this.config.zoomInertia.mouseWheelStep;
-    }
-    if (
-      this.zoomInertiaType === WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL &&
-      this.isTrackpad
-    ) {
-      step = this.config.zoomInertia.trackpadStep;
-    }
+    const step = this.getInertiaStep();
 
     const oldScale = stage.scaleX();
     let newScale = oldScale * (1 - this.zoomVelocity * step);
@@ -852,6 +963,7 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
   zoomTick() {
     if (Math.abs(this.zoomVelocity) < 0.001) {
       this.zooming = false;
+      endStageMotion(this.instance.getStage(), 'zooming');
       return;
     }
 
@@ -862,9 +974,17 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
     }
 
     if (!pointer) {
+      this.zooming = false;
+      this.zoomVelocity = 0;
+      endStageMotion(this.instance.getStage(), 'zooming');
       return;
     }
 
+    beginStageMotion(
+      this.instance.getStage(),
+      'zooming',
+      this.config.performance
+    );
     this.setZoom(this.getInertiaScale(), false, pointer);
     this.zoomVelocity *= this.config.zoomInertia.friction;
 

@@ -7,7 +7,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/weave', () => ({ Weave: class Weave {} }));
-vi.mock('lodash/throttle', () => ({ default: (fn: (...args: unknown[]) => unknown) => fn }));
+vi.mock('lodash/throttle', () => ({
+  default: (fn: (...args: unknown[]) => unknown) => fn,
+}));
 vi.mock('@/utils/utils', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/utils/utils')>();
   return {
@@ -18,7 +20,10 @@ vi.mock('@/utils/utils', async (importOriginal) => {
 });
 
 import { WeaveStagePanningPlugin } from '../stage-panning';
-import { WEAVE_STAGE_PANNING_KEY } from '../constants';
+import {
+  WEAVE_STAGE_PANNING_KEY,
+  WEAVE_STAGE_PANNING_WHEEL_IDLE_MS,
+} from '../constants';
 import { MOVE_TOOL_ACTION_NAME } from '@/actions/move-tool/constants';
 import { isInShadowDOM, getTopmostShadowHost } from '@/utils/utils';
 
@@ -49,20 +54,29 @@ function makeTarget(id = 'node-1') {
 function makeStage() {
   const container = makeContainer();
   const stageHandlers: Record<string, Handler> = {};
+  const contentHandlers: Record<string, Handler> = {};
+  const content = {
+    addEventListener: vi.fn((event: string, handler: Handler) => {
+      contentHandlers[event] = handler;
+    }),
+    setPointerCapture: vi.fn(),
+  };
   const stage = {
     container: vi.fn().mockReturnValue(container),
     getPointerPosition: vi.fn().mockReturnValue({ x: 100, y: 100 }),
     x: vi.fn().mockReturnValue(0),
     y: vi.fn().mockReturnValue(0),
+    position: vi.fn(),
+    getLayers: vi.fn().mockReturnValue([]),
     scaleX: vi.fn().mockReturnValue(1),
     scaleY: vi.fn().mockReturnValue(1),
     size: vi.fn().mockReturnValue({ width: 1000, height: 800 }),
     on: vi.fn((event: string, handler: Handler) => {
       stageHandlers[event] = handler;
     }),
-    getContent: vi.fn().mockReturnValue({ addEventListener: vi.fn() }),
+    getContent: vi.fn().mockReturnValue(content),
   };
-  return { stage, container, stageHandlers };
+  return { stage, container, stageHandlers, content, contentHandlers };
 }
 
 function makeWeave(stage: ReturnType<typeof makeStage>['stage']) {
@@ -82,8 +96,11 @@ function makeWeave(stage: ReturnType<typeof makeStage>['stage']) {
   };
 }
 
-function setup(params?: ConstructorParameters<typeof WeaveStagePanningPlugin>[0]) {
-  const { stage, container, stageHandlers } = makeStage();
+function setup(
+  params?: ConstructorParameters<typeof WeaveStagePanningPlugin>[0]
+) {
+  const { stage, container, stageHandlers, content, contentHandlers } =
+    makeStage();
   const weave = makeWeave(stage);
   const plugin = new WeaveStagePanningPlugin(params);
   // @ts-expect-error — accessing protected instance for test setup
@@ -92,12 +109,29 @@ function setup(params?: ConstructorParameters<typeof WeaveStagePanningPlugin>[0]
   const windowListenerSpy = vi.spyOn(window, 'addEventListener');
   plugin.onInit();
   const spyCalls = windowListenerSpy.mock.calls;
-  const keydownHandler = spyCalls.find((c) => c[0] === 'keydown')?.[1] as Handler | undefined;
-  const keyupHandler = spyCalls.find((c) => c[0] === 'keyup')?.[1] as Handler | undefined;
-  const wheelHandler = spyCalls.find((c) => c[0] === 'wheel')?.[1] as Handler | undefined;
+  const keydownHandler = spyCalls.find((c) => c[0] === 'keydown')?.[1] as
+    | Handler
+    | undefined;
+  const keyupHandler = spyCalls.find((c) => c[0] === 'keyup')?.[1] as
+    | Handler
+    | undefined;
+  const wheelHandler = spyCalls.find((c) => c[0] === 'wheel')?.[1] as
+    | Handler
+    | undefined;
   windowListenerSpy.mockRestore();
 
-  return { plugin, stage, container, stageHandlers, weave, keydownHandler, keyupHandler, wheelHandler };
+  return {
+    plugin,
+    stage,
+    container,
+    stageHandlers,
+    content,
+    contentHandlers,
+    weave,
+    keydownHandler,
+    keyupHandler,
+    wheelHandler,
+  };
 }
 
 function pdEvt(overrides: Record<string, unknown> = {}) {
@@ -128,7 +162,9 @@ describe('WeaveStagePanningPlugin - constructor + initialize()', () => {
   });
 
   it('1.2 custom config → merges with defaults', () => {
-    const plugin = new WeaveStagePanningPlugin({ config: { edgePan: { offset: 50, speed: 10 } } });
+    const plugin = new WeaveStagePanningPlugin({
+      config: { edgePan: { offset: 50, speed: 10 } },
+    });
     // @ts-expect-error — accessing private/protected member for test assertions
     expect(plugin.config.edgePan.offset).toBe(50);
     // @ts-expect-error — accessing private/protected member for test assertions
@@ -422,21 +458,162 @@ describe('WeaveStagePanningPlugin - pointermove', () => {
   it('8.5 !isDragging → returns early, no stage move', () => {
     const { stageHandlers, weave, stage } = setup();
     stageHandlers['pointermove'](pmEvt());
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
     expect(weave.emitEvent).not.toHaveBeenCalled();
   });
 
-  it('8.6 isDragging + pos + lastPos → moves stage by dx/dy, emits onStageMove', () => {
+  it('8.6 isDragging + pos + lastPos → moves stage by dx/dy on next frame, emits onStageMove', () => {
+    vi.useFakeTimers();
     const { weave, stage, stageHandlers } = setup();
     weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
     stage.getPointerPosition.mockReturnValueOnce({ x: 50, y: 50 }); // lastPos in pointerdown
     stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
     stage.getPointerPosition.mockReturnValue({ x: 80, y: 70 });
     stageHandlers['pointermove'](pmEvt({ clientX: 80, clientY: 70 }));
-    expect(stage.x).toHaveBeenCalledWith(30); // 0 + (80-50)
-    expect(stage.y).toHaveBeenCalledWith(20); // 0 + (70-50)
+    expect(stage.position).not.toHaveBeenCalled();
+    vi.advanceTimersToNextFrame();
+    expect(stage.position).toHaveBeenCalledTimes(1);
+    expect(stage.position).toHaveBeenCalledWith({ x: 30, y: 20 }); // 0 + (80-50), 0 + (70-50)
     expect(weave.emitEvent).toHaveBeenCalledWith('onStageMove');
+    vi.useRealTimers();
+  });
+
+  it('8.7 several moves in one frame → one stage update with the summed delta', () => {
+    vi.useFakeTimers();
+    const { weave, stage, stageHandlers } = setup();
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stage.getPointerPosition.mockReturnValueOnce({ x: 0, y: 0 });
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    for (const x of [10, 25, 40]) {
+      stage.getPointerPosition.mockReturnValue({ x, y: 0 });
+      stageHandlers['pointermove'](pmEvt({ clientX: x }));
+    }
+    vi.advanceTimersToNextFrame();
+    expect(stage.position).toHaveBeenCalledTimes(1);
+    expect(stage.position).toHaveBeenCalledWith({ x: 40, y: 0 });
+    vi.useRealTimers();
+  });
+
+  it('8.8 pointerup applies the pending movement and ends the pan', () => {
+    vi.useFakeTimers();
+    const { plugin, weave, stage, stageHandlers } = setup();
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stage.getPointerPosition.mockReturnValueOnce({ x: 0, y: 0 });
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    stage.getPointerPosition.mockReturnValue({ x: 12, y: 7 });
+    stageHandlers['pointermove'](pmEvt());
+    expect(plugin.isPanning()).toBe(true);
+    stageHandlers['pointerup']({ evt: { pointerId: 1 } });
+    expect(stage.position).toHaveBeenCalledWith({ x: 12, y: 7 });
+    expect(plugin.isPanning()).toBe(false);
+    vi.advanceTimersToNextFrame();
+    expect(stage.position).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
+  });
+
+  it('8.10 emits onPanStart once when the pan begins and onPanEnd when it ends', () => {
+    vi.useFakeTimers();
+    const { weave, stage, stageHandlers } = setup();
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stage.getPointerPosition.mockReturnValueOnce({ x: 0, y: 0 });
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    for (const x of [5, 10, 15]) {
+      stage.getPointerPosition.mockReturnValue({ x, y: 0 });
+      stageHandlers['pointermove'](pmEvt({ clientX: x }));
+    }
+    const calls = () => weave.emitEvent.mock.calls.map((c: unknown[]) => c[0]);
+    expect(calls().filter((n: unknown) => n === 'onPanStart')).toHaveLength(1);
+    expect(calls()).not.toContain('onPanEnd');
+    stageHandlers['pointerup']({ evt: { pointerId: 1 } });
+    expect(calls().filter((n: unknown) => n === 'onPanEnd')).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  it('8.11 pauses hit testing on the listening layers while panning and restores it with one redraw', () => {
+    vi.useFakeTimers();
+    const { weave, stage, stageHandlers } = setup();
+    const makeLayer = (listening: boolean) => {
+      let value = listening;
+      return {
+        getCanvas: () => ({ getPixelRatio: () => 1, setPixelRatio: vi.fn() }),
+        listening: vi.fn((v?: boolean) => {
+          if (v === undefined) return value;
+          value = v;
+        }),
+        batchDraw: vi.fn(),
+      };
+    };
+    const on = makeLayer(true);
+    const alsoOn = makeLayer(true);
+    const off = makeLayer(false);
+    stage.getLayers.mockReturnValue([on, alsoOn, off]);
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stage.getPointerPosition.mockReturnValueOnce({ x: 0, y: 0 });
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    stage.getPointerPosition.mockReturnValue({ x: 5, y: 0 });
+    stageHandlers['pointermove'](pmEvt());
+    expect(on.listening()).toBe(false);
+    expect(alsoOn.listening()).toBe(false);
+    stage.getPointerPosition.mockReturnValue({ x: 9, y: 0 });
+    stageHandlers['pointermove'](pmEvt({ clientX: 9 }));
+    expect(on.batchDraw).not.toHaveBeenCalled();
+    stageHandlers['pointerup']({ evt: { pointerId: 1 } });
+    expect(on.listening()).toBe(true);
+    expect(alsoOn.listening()).toBe(true);
+    expect(off.listening()).toBe(false);
+    expect(on.batchDraw).toHaveBeenCalledTimes(1);
+    expect(alsoOn.batchDraw).toHaveBeenCalledTimes(1);
+    expect(off.batchDraw).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+
+  it('8.12 captures the pointer when a pan starts, so it keeps going outside the canvas', () => {
+    const { weave, content, stageHandlers } = setup();
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1, pointerId: 7 }));
+    expect(content.setPointerCapture).toHaveBeenCalledWith(7);
+  });
+
+  it('8.13 does not capture the pointer when no pan starts', () => {
+    const { content, stageHandlers } = setup();
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    expect(content.setPointerCapture).not.toHaveBeenCalled();
+  });
+
+  it('8.14 losing the pointer capture while panning ends the pan', () => {
+    vi.useFakeTimers();
+    const { plugin, weave, stage, stageHandlers, contentHandlers } = setup();
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stage.getPointerPosition.mockReturnValueOnce({ x: 0, y: 0 });
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    stage.getPointerPosition.mockReturnValue({ x: 12, y: 0 });
+    stageHandlers['pointermove'](pmEvt());
+    expect(plugin.isPanning()).toBe(true);
+    contentHandlers['lostpointercapture']({ pointerId: 1 });
+    expect(plugin.isPanning()).toBe(false);
+    expect(stage.position).toHaveBeenCalledWith({ x: 12, y: 0 });
+    vi.useRealTimers();
+  });
+
+  it('8.9 ending a pan asks the zoom plugin to update the minimum zoom once', () => {
+    vi.useFakeTimers();
+    const { weave, stage, stageHandlers } = setup();
+    const zoom = { updateMinimumZoomStep: vi.fn() };
+    weave.getPlugin.mockImplementation((name: string) =>
+      name === 'stageZoom' ? zoom : undefined
+    );
+    weave.getActiveAction.mockReturnValue(MOVE_TOOL_ACTION_NAME);
+    stage.getPointerPosition.mockReturnValueOnce({ x: 0, y: 0 });
+    stageHandlers['pointerdown'](pdEvt({ buttons: 1 }));
+    stage.getPointerPosition.mockReturnValue({ x: 5, y: 5 });
+    stageHandlers['pointermove'](pmEvt());
+    expect(zoom.updateMinimumZoomStep).not.toHaveBeenCalled();
+    stageHandlers['pointerup']({ evt: { pointerId: 1 } });
+    expect(zoom.updateMinimumZoomStep).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 });
 
@@ -494,21 +671,27 @@ describe('WeaveStagePanningPlugin - handleWheel early exits', () => {
   it('10.1 ctrlKey=true → returns early, no stage move', () => {
     const { stage, wheelHandler } = setup();
     wheelHandler!(wEvt({ ctrlKey: true }));
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
   });
 
   it('10.2 metaKey=true → returns early', () => {
     const { stage, wheelHandler } = setup();
     wheelHandler!(wEvt({ metaKey: true }));
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
   });
 
   it('10.3 buttons===4 → returns early', () => {
     const { stage, wheelHandler } = setup();
     wheelHandler!(wEvt({ buttons: 4 }));
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
   });
 
@@ -516,27 +699,57 @@ describe('WeaveStagePanningPlugin - handleWheel early exits', () => {
     const { plugin, stage, wheelHandler } = setup();
     plugin.disable();
     wheelHandler!(wEvt());
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
   });
 
   it('10.5 getClosestParentWithWeaveId returns different element → returns early', () => {
     const { weave, stage, wheelHandler } = setup();
-    weave.getClosestParentWithWeaveId.mockReturnValue(document.createElement('div'));
+    weave.getClosestParentWithWeaveId.mockReturnValue(
+      document.createElement('div')
+    );
     wheelHandler!(wEvt());
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
   });
 
-  it('10.6 normal wheel → cancels contextMenu long press, moves stage, emits onStageMove', () => {
+  it('10.6 normal wheel → cancels contextMenu long press, moves stage on next frame, emits onStageMove', () => {
+    vi.useFakeTimers();
     const { weave, stage, wheelHandler } = setup();
     const mockContextMenu = { cancelLongPressTimer: vi.fn() };
     weave.getPlugin.mockReturnValue(mockContextMenu);
     wheelHandler!(wEvt({ deltaX: 10, deltaY: 20 }));
     expect(mockContextMenu.cancelLongPressTimer).toHaveBeenCalled();
-    expect(stage.x).toHaveBeenCalledWith(-10); // 0 - 10
-    expect(stage.y).toHaveBeenCalledWith(-20); // 0 - 20
+    vi.advanceTimersToNextFrame();
+    expect(stage.position).toHaveBeenCalledWith({ x: -10, y: -20 }); // 0 - 10, 0 - 20
     expect(weave.emitEvent).toHaveBeenCalledWith('onStageMove');
+    vi.useRealTimers();
+  });
+
+  it('10.7 wheel events within a frame add up their deltas', () => {
+    vi.useFakeTimers();
+    const { stage, wheelHandler } = setup();
+    wheelHandler!(wEvt({ deltaX: 3, deltaY: 4 }));
+    wheelHandler!(wEvt({ deltaX: 5, deltaY: 6 }));
+    wheelHandler!(wEvt({ deltaX: 1, deltaY: 1 }));
+    vi.advanceTimersToNextFrame();
+    expect(stage.position).toHaveBeenCalledTimes(1);
+    expect(stage.position).toHaveBeenCalledWith({ x: -9, y: -11 });
+    vi.useRealTimers();
+  });
+
+  it('10.8 wheel pan ends after the idle time', () => {
+    vi.useFakeTimers();
+    const { plugin, wheelHandler } = setup();
+    wheelHandler!(wEvt());
+    expect(plugin.isPanning()).toBe(true);
+    vi.advanceTimersByTime(WEAVE_STAGE_PANNING_WHEEL_IDLE_MS + 20);
+    expect(plugin.isPanning()).toBe(false);
+    vi.useRealTimers();
   });
 });
 
@@ -557,7 +770,9 @@ describe('WeaveStagePanningPlugin - handleWheel shadow DOM', () => {
     const { weave, stage, wheelHandler } = setup();
     (isInShadowDOM as ReturnType<typeof vi.fn>).mockReturnValue(true);
     const mockShadowHost = { elementFromPoint: vi.fn().mockReturnValue(null) };
-    (getTopmostShadowHost as ReturnType<typeof vi.fn>).mockReturnValue(mockShadowHost);
+    (getTopmostShadowHost as ReturnType<typeof vi.fn>).mockReturnValue(
+      mockShadowHost
+    );
     weave.getClosestParentWithWeaveId.mockReturnValue(stage.container());
     wheelHandler!({
       clientX: 500,
@@ -575,8 +790,13 @@ describe('WeaveStagePanningPlugin - handleWheel shadow DOM', () => {
 // ─── Suite 12: dragstart ──────────────────────────────────────────────────────
 
 describe('WeaveStagePanningPlugin - dragstart', () => {
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
 
   it('12.1 target already in panEdgeTargets → early return, no new interval', () => {
     const { plugin, stageHandlers } = setup();
@@ -601,7 +821,9 @@ describe('WeaveStagePanningPlugin - dragstart', () => {
     stage.getPointerPosition.mockReturnValue(null);
     stageHandlers['dragstart']({ target: makeTarget() });
     vi.advanceTimersByTime(17);
-    const setterCalls = stage.x.mock.calls.filter((c: unknown[]) => c.length > 0);
+    const setterCalls = stage.x.mock.calls.filter(
+      (c: unknown[]) => c.length > 0
+    );
     expect(setterCalls).toHaveLength(0);
   });
 
@@ -612,15 +834,20 @@ describe('WeaveStagePanningPlugin - dragstart', () => {
     stageHandlers['dragstart']({ target });
     vi.advanceTimersByTime(17);
     expect(target.x).toHaveBeenCalledWith(-20); // 0 - speed(20)/scaleX(1)
-    expect(stage.x).toHaveBeenCalledWith(20);   // 0 + speed(20)
+    expect(stage.x).toHaveBeenCalledWith(20); // 0 + speed(20)
   });
 });
 
 // ─── Suite 13: dragstart — edge directions ────────────────────────────────────
 
 describe('WeaveStagePanningPlugin - dragstart edge directions', () => {
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
 
   it('13.1 near right edge → target.x adjusted, stage.x moved left', () => {
     const { stage, stageHandlers } = setup();
@@ -639,7 +866,7 @@ describe('WeaveStagePanningPlugin - dragstart edge directions', () => {
     stageHandlers['dragstart']({ target });
     vi.advanceTimersByTime(17);
     expect(target.y).toHaveBeenCalledWith(-20); // 0 - speed/scaleY
-    expect(stage.y).toHaveBeenCalledWith(20);   // 0 + speed
+    expect(stage.y).toHaveBeenCalledWith(20); // 0 + speed
   });
 
   it('13.3 near bottom edge → target.y adjusted, stage.y moved up', () => {
@@ -650,6 +877,37 @@ describe('WeaveStagePanningPlugin - dragstart edge directions', () => {
     vi.advanceTimersByTime(17);
     expect(target.y).toHaveBeenCalledWith(20); // 0 + speed/scaleY
     expect(stage.y).toHaveBeenCalledWith(-20); // 0 - speed
+  });
+
+  it('13.5 auto-panning near an edge lowers the resolution but keeps hit testing, and restores it on dragend', () => {
+    const { stage, stageHandlers } = setup();
+    let listening = true;
+    const canvas = {
+      pixelRatio: 2,
+      getPixelRatio: () => canvas.pixelRatio,
+      setPixelRatio: vi.fn((r: number) => {
+        canvas.pixelRatio = r;
+      }),
+    };
+    const layer = {
+      getCanvas: () => canvas,
+      listening: vi.fn((v?: boolean) => {
+        if (v === undefined) return listening;
+        listening = v;
+      }),
+      draw: vi.fn(),
+      batchDraw: vi.fn(),
+    };
+    stage.getLayers.mockReturnValue([layer]);
+    stage.getPointerPosition.mockReturnValue({ x: 990, y: 400 });
+    stageHandlers['dragstart']({ target: makeTarget('node-1') });
+    vi.advanceTimersByTime(17);
+    expect(canvas.pixelRatio).toBe(1);
+    expect(listening).toBe(true);
+
+    stageHandlers['dragend']();
+    expect(canvas.pixelRatio).toBe(2);
+    expect(listening).toBe(true);
   });
 
   it('13.4 not near any edge → no target/stage movement', () => {
@@ -668,8 +926,13 @@ describe('WeaveStagePanningPlugin - dragstart edge directions', () => {
 // ─── Suite 14: dragend ────────────────────────────────────────────────────────
 
 describe('WeaveStagePanningPlugin - dragend', () => {
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
 
   it('14.1 dragend → cleanupEdgeMoveIntervals called (panEdgeTargets cleared, interval cleared)', () => {
     const { plugin, stage, stageHandlers } = setup();
@@ -690,7 +953,10 @@ describe('WeaveStagePanningPlugin - container CSS setup on onInit()', () => {
     const content = stage.getContent();
     expect(container.style.touchAction).toBe('none');
     expect(container.style.userSelect).toBe('none');
-    expect(container.style.setProperty).toHaveBeenCalledWith('-webkit-user-drag', 'none');
+    expect(container.style.setProperty).toHaveBeenCalledWith(
+      '-webkit-user-drag',
+      'none'
+    );
     expect(content.addEventListener).toHaveBeenCalledWith(
       'touchmove',
       expect.any(Function),
@@ -722,8 +988,24 @@ describe('WeaveStagePanningPlugin - getDistance()', () => {
 describe('WeaveStagePanningPlugin - getTouchCenter()', () => {
   it('18.1 exactly 2 pointers → returns midpoint', () => {
     const { plugin, stageHandlers } = setup();
-    stageHandlers['pointerdown'](pdEvt({ pointerId: 1, clientX: 0, clientY: 0, pointerType: 'touch', buttons: 1 }));
-    stageHandlers['pointerdown'](pdEvt({ pointerId: 2, clientX: 100, clientY: 200, pointerType: 'touch', buttons: 1 }));
+    stageHandlers['pointerdown'](
+      pdEvt({
+        pointerId: 1,
+        clientX: 0,
+        clientY: 0,
+        pointerType: 'touch',
+        buttons: 1,
+      })
+    );
+    stageHandlers['pointerdown'](
+      pdEvt({
+        pointerId: 2,
+        clientX: 100,
+        clientY: 200,
+        pointerType: 'touch',
+        buttons: 1,
+      })
+    );
     expect(plugin.getTouchCenter()).toEqual({ x: 50, y: 100 });
   });
 
@@ -759,8 +1041,13 @@ describe('WeaveStagePanningPlugin - plugin getters', () => {
 // ─── Suite 20: getCurrentPointer / cleanupEdgeMoveIntervals / enable / disable
 
 describe('WeaveStagePanningPlugin - getCurrentPointer / cleanup / enable / disable', () => {
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.clearAllMocks();
+  });
 
   it('20.1 getCurrentPointer() returns currentPointer', () => {
     const { plugin } = setup();

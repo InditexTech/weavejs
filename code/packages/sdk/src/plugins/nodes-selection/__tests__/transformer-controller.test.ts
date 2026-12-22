@@ -1438,8 +1438,75 @@ describe('TransformerController', () => {
         callbacks.getNodesSelectionFeedbackPlugin as ReturnType<typeof vi.fn>
       ).mockReturnValue(selFeedback);
       weave._trigger('onUndoChange');
-      expect(n1.handleSelectNode).toHaveBeenCalled();
-      expect(n2.handleSelectNode).toHaveBeenCalled();
+      // the undone state is not in the nodes yet: nothing is made before the render
+      expect(n1.handleSelectNode).not.toHaveBeenCalled();
+      expect(n2.handleSelectNode).not.toHaveBeenCalled();
+      weave._trigger('onRender');
+      expect(n1.handleSelectNode).toHaveBeenCalledTimes(1);
+      expect(n2.handleSelectNode).toHaveBeenCalledTimes(1);
+    });
+
+    it('makes the halos again after the render only once, and not on later renders', () => {
+      const { ctrl, weave, callbacks } = makeController();
+      const tr = ctrl.getTransformer();
+      const n1 = makeKonvaNode({ id: 'n1' });
+      const n2 = makeKonvaNode({ id: 'n2' });
+      (tr.nodes as ReturnType<typeof vi.fn>).mockReturnValue([n1, n2]);
+      const selLayer = weave.getSelectionLayer()!;
+      (selLayer.find as ReturnType<typeof vi.fn>).mockReturnValue([]);
+      const selFeedback = { cleanupSelectedHalos: vi.fn() };
+      (
+        callbacks.getNodesSelectionFeedbackPlugin as ReturnType<typeof vi.fn>
+      ).mockReturnValue(selFeedback);
+
+      weave._trigger('onUndoChange');
+      weave._trigger('onRender');
+      weave._trigger('onRender');
+
+      expect(n1.handleSelectNode).toHaveBeenCalledTimes(1);
+    });
+
+    it('removes the halos right away, so none stays where the nodes were before the undo', () => {
+      const { ctrl, weave, callbacks } = makeController();
+      const tr = ctrl.getTransformer();
+      const halo = { destroy: vi.fn() };
+      const selLayer = weave.getSelectionLayer()!;
+      (selLayer.find as ReturnType<typeof vi.fn>).mockReturnValue([halo]);
+      const selFeedback = { cleanupSelectedHalos: vi.fn() };
+      (
+        callbacks.getNodesSelectionFeedbackPlugin as ReturnType<typeof vi.fn>
+      ).mockReturnValue(selFeedback);
+      (tr.nodes as ReturnType<typeof vi.fn>).mockReturnValue([
+        makeKonvaNode({ id: 'n1' }),
+        makeKonvaNode({ id: 'n2' }),
+      ]);
+
+      weave._trigger('onRedoChange');
+
+      expect(halo.destroy).toHaveBeenCalled();
+      expect(selFeedback.cleanupSelectedHalos).toHaveBeenCalled();
+    });
+
+    it('makes them again after a short time when no render follows', () => {
+      vi.useFakeTimers();
+      const { ctrl, weave, callbacks } = makeController();
+      const tr = ctrl.getTransformer();
+      const n1 = makeKonvaNode({ id: 'n1' });
+      const n2 = makeKonvaNode({ id: 'n2' });
+      (tr.nodes as ReturnType<typeof vi.fn>).mockReturnValue([n1, n2]);
+      const selLayer = weave.getSelectionLayer()!;
+      (selLayer.find as ReturnType<typeof vi.fn>).mockReturnValue([]);
+      const selFeedback = { cleanupSelectedHalos: vi.fn() };
+      (
+        callbacks.getNodesSelectionFeedbackPlugin as ReturnType<typeof vi.fn>
+      ).mockReturnValue(selFeedback);
+
+      weave._trigger('onUndoChange');
+      expect(n1.handleSelectNode).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(350);
+
+      expect(n1.handleSelectNode).toHaveBeenCalledTimes(1);
+      vi.useRealTimers();
     });
 
     it('calls handleDeselectNode when exactly 1 node on undo/redo', () => {
@@ -1454,6 +1521,7 @@ describe('TransformerController', () => {
         callbacks.getNodesSelectionFeedbackPlugin as ReturnType<typeof vi.fn>
       ).mockReturnValue(selFeedback);
       weave._trigger('onUndoChange');
+      weave._trigger('onRender');
       expect(n1.handleDeselectNode).toHaveBeenCalled();
     });
 

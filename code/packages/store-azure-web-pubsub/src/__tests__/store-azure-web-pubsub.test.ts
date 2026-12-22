@@ -254,7 +254,7 @@ describe('WeaveStoreAzureWebPubsub', () => {
         WEAVE_STORE_CONNECTION_STATUS.DISCONNECTED
       );
       expect(testStore.started).toBe(false);
-      expect(provider.awareness.on).toHaveBeenCalledWith(
+      expect(provider.awareness.on).not.toHaveBeenCalledWith(
         'update',
         expect.any(Function)
       );
@@ -598,7 +598,7 @@ describe('WeaveStoreAzureWebPubsub', () => {
       expect(testStore.started).toBe(false);
       expect(mockState.WeaveStoreAzureWebPubSubSyncClient).toHaveBeenCalledTimes(2);
       expect(secondProvider).not.toBe(firstProvider);
-      expect(secondProvider.awareness.on).toHaveBeenCalledWith(
+      expect(secondProvider.awareness.on).not.toHaveBeenCalledWith(
         'update',
         expect.any(Function)
       );

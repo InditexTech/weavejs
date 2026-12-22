@@ -137,8 +137,9 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
     );
 
     const awareness = this.provider.awareness;
-    awareness.on('update', this.handleAwarenessChange.bind(this));
-    awareness.on('change', this.handleAwarenessChange.bind(this));
+    // 'change' fires for every added, updated or removed state, and 'update'
+    // adds only the periodic renewals: listening to both handled each change twice
+    awareness.on('change', this.awarenessChangeHandler);
 
     window.addEventListener('beforeunload', () => {
       const awareness = this.provider.awareness;
@@ -248,6 +249,10 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
   destroy(): void {
     void this.destroyIndexedDb();
   }
+
+  private readonly awarenessChangeHandler = () => {
+    this.handleAwarenessChange();
+  };
 
   handleAwarenessChange(emit: boolean = true): void {
     if (!this.instance) {
