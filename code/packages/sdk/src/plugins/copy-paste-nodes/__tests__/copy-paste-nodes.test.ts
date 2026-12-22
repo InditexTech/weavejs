@@ -409,11 +409,11 @@ describe('WeaveCopyPasteNodesPlugin - isWeaveData()', () => {
     expect(plugin.toPaste.weaveMinPoint).toEqual({ x: 0, y: 0 });
   });
 
-  it('5.2 valid JSON without weave/weaveMinPoint → returns true, toPaste NOT set', () => {
+  it('5.2 valid JSON without weave/weaveMinPoint → returns false, toPaste NOT set', () => {
     const { plugin } = setup();
     // @ts-expect-error — calling private method for test
     const result = plugin.isWeaveData('{"hello":"world"}');
-    expect(result).toBe(true);
+    expect(result).toBe(false);
     // @ts-expect-error — reading private field for assertion
     expect(plugin.toPaste).toBeUndefined();
   });
@@ -430,105 +430,289 @@ describe('WeaveCopyPasteNodesPlugin - isWeaveData()', () => {
 describe('WeaveCopyPasteNodesPlugin - keydown handler', () => {
   function captureKeydownHandler() {
     const spy = vi.spyOn(window, 'addEventListener');
-    const { plugin, weave } = setup({ selectedNodes: [] });
+    const { plugin, weave, stage } = setup({ selectedNodes: [] });
     const call = spy.mock.calls.find(([event]) => event === 'keydown');
-    const handler = call?.[1] as ((e: unknown) => Promise<void>) | undefined;
+    const handler = call?.[1] as ((e: unknown) => void) | undefined;
     spy.mockRestore();
-    return { plugin, weave, handler: handler! };
+    return { plugin, weave, stage, handler: handler! };
   }
 
-  it('6.1 Ctrl+C when focused → handleCopy called (emits onPrepareCopy)', async () => {
+  const catcher = () =>
+    document.getElementById(WEAVE_COPY_PASTE_PASTE_CATCHER_ID) as HTMLElement;
+
+  it('6.1 Ctrl+C when focused → catcher focused with a selection, native copy not cancelled, nothing written', () => {
     const { weave, handler } = captureKeydownHandler();
     const e = { code: 'KeyC', ctrlKey: true, metaKey: false, preventDefault: vi.fn() };
-    await handler(e);
-    expect(weave.emitEvent).toHaveBeenCalledWith('onPrepareCopy');
+    handler(e);
+    expect(document.activeElement).toBe(catcher());
+    expect(window.getSelection()?.toString()).not.toBe('');
+    expect(e.preventDefault).not.toHaveBeenCalled();
+    expect(navigator.clipboard.write).not.toHaveBeenCalled();
+    expect(weave.emitEvent).not.toHaveBeenCalled();
   });
 
-  it('6.2 Meta+C when focused → handleCopy called', async () => {
-    const { weave, handler } = captureKeydownHandler();
-    const e = { code: 'KeyC', ctrlKey: false, metaKey: true, preventDefault: vi.fn() };
-    await handler(e);
-    expect(weave.emitEvent).toHaveBeenCalledWith('onPrepareCopy');
-  });
-
-  it('6.3 Ctrl+V when focused + enabled → focusPasteCatcher called, no early return', async () => {
+  it('6.2 Meta+C when focused → catcher focused', () => {
     const { handler } = captureKeydownHandler();
-    const e = { code: 'KeyV', ctrlKey: true, metaKey: false, preventDefault: vi.fn() };
-    await handler(e);
-    // focusPasteCatcher called — catcher.focus() should have been invoked
-    const catcher = document.getElementById(WEAVE_COPY_PASTE_PASTE_CATCHER_ID);
-    expect(catcher).not.toBeNull();
+    handler({ code: 'KeyC', ctrlKey: false, metaKey: true, preventDefault: vi.fn() });
+    expect(document.activeElement).toBe(catcher());
   });
 
-  it('6.4 Ctrl+V when focused + disabled → focusCatcher then early return', async () => {
+  it('6.3 Ctrl+V when focused + enabled → catcher focused', () => {
+    const { handler } = captureKeydownHandler();
+    handler({ code: 'KeyV', ctrlKey: true, metaKey: false, preventDefault: vi.fn() });
+    expect(document.activeElement).toBe(catcher());
+  });
+
+  it('6.4 Ctrl+V / Ctrl+C when disabled → catcher not focused, no event', () => {
     const { plugin, weave, handler } = captureKeydownHandler();
     plugin.disable();
-    const e = { code: 'KeyV', ctrlKey: true, metaKey: false, preventDefault: vi.fn() };
-    await handler(e);
-    // Plugin is disabled, no further action; emitEvent NOT called beyond this point
+    handler({ code: 'KeyV', ctrlKey: true, metaKey: false, preventDefault: vi.fn() });
+    handler({ code: 'KeyC', ctrlKey: true, metaKey: false, preventDefault: vi.fn() });
+    expect(document.activeElement).not.toBe(catcher());
     expect(weave.emitEvent).not.toHaveBeenCalled();
   });
 
-  it('6.5 Ctrl+C when stage NOT focused → handleCopy not called', async () => {
-    const spy = vi.spyOn(window, 'addEventListener');
-    const { weave, stage } = setup({ selectedNodes: [] });
+  it('6.5 Ctrl+C when stage NOT focused → nothing happens', () => {
+    const { weave, stage, handler } = captureKeydownHandler();
     stage.isFocused.mockReturnValue(false);
-    const call = spy.mock.calls.find(([event]) => event === 'keydown');
-    const handler = call?.[1] as (e: unknown) => Promise<void>;
-    spy.mockRestore();
-    await handler({ code: 'KeyC', ctrlKey: true, metaKey: false, preventDefault: vi.fn() });
+    handler({ code: 'KeyC', ctrlKey: true, metaKey: false, preventDefault: vi.fn() });
+    expect(document.activeElement).not.toBe(catcher());
     expect(weave.emitEvent).not.toHaveBeenCalled();
+  });
+});
+
+// ─── native clipboard helpers ─────────────────────────────────────────────────
+
+function makeClipboardData(opts: {
+  text?: string;
+  html?: string;
+  files?: File[];
+} = {}) {
+  const store: Record<string, string> = {};
+  if (opts.text !== undefined) store['text/plain'] = opts.text;
+  if (opts.html !== undefined) store['text/html'] = opts.html;
+  return {
+    getData: vi.fn((type: string) => store[type] ?? ''),
+    setData: vi.fn((type: string, value: string) => {
+      store[type] = value;
+    }),
+    files: opts.files ?? [],
+    items: [],
+    store,
+  };
+}
+
+function fireNative(
+  type: 'copy' | 'paste',
+  clipboardData: ReturnType<typeof makeClipboardData> | null
+) {
+  const catcher = document.getElementById(
+    WEAVE_COPY_PASTE_PASTE_CATCHER_ID
+  ) as HTMLElement;
+  const e = new Event(type, { cancelable: true });
+  Object.defineProperty(e, 'clipboardData', { value: clipboardData });
+  catcher.dispatchEvent(e);
+  return e;
+}
+
+// ─── Suite 6b: native copy event ──────────────────────────────────────────────
+
+describe('WeaveCopyPasteNodesPlugin - native copy event (no clipboard permission)', () => {
+  it('6b.1 nodes selected, Clipboard API missing → JSON set on clipboardData, onCopy without error, stage refocused', () => {
+    installClipboard(undefined);
+    const { weave, stageContainer } = setup({
+      selectedNodes: [makeKonvaNode()],
+      nodeHandler: makeNodeHandler(),
+    });
+    const focus = vi.spyOn(stageContainer, 'focus');
+    const data = makeClipboardData();
+    const e = fireNative('copy', data);
+
+    expect(e.defaultPrevented).toBe(true);
+    expect(data.setData).toHaveBeenCalledWith('text/plain', expect.any(String));
+    expect(JSON.parse(data.store['text/plain']).weave).toBeDefined();
+    expect(weave.emitEvent).toHaveBeenCalledWith('onPrepareCopy');
+    expect(weave.emitEvent).toHaveBeenCalledWith('onCopy');
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it('6b.2 nothing selected → no events, clipboard untouched, default prevented', () => {
+    const { weave } = setup({ selectedNodes: [] });
+    const data = makeClipboardData();
+    const e = fireNative('copy', data);
+
+    expect(e.defaultPrevented).toBe(true);
+    expect(data.setData).not.toHaveBeenCalled();
+    expect(weave.emitEvent).not.toHaveBeenCalled();
+  });
+
+  it('6b.3 disabled → nothing copied, no events', () => {
+    const { plugin, weave } = setup({
+      selectedNodes: [makeKonvaNode()],
+      nodeHandler: makeNodeHandler(),
+    });
+    plugin.disable();
+    const data = makeClipboardData();
+    fireNative('copy', data);
+
+    expect(data.setData).not.toHaveBeenCalled();
+    expect(weave.emitEvent).not.toHaveBeenCalled();
+  });
+
+  it('6b.4 no clipboardData → onCopy with error', () => {
+    const { weave } = setup({
+      selectedNodes: [makeKonvaNode()],
+      nodeHandler: makeNodeHandler(),
+    });
+    fireNative('copy', null);
+
+    expect(weave.emitEvent).toHaveBeenCalledWith(
+      'onCopy',
+      expect.objectContaining({ error: expect.any(Error) })
+    );
   });
 });
 
 // ─── Suite 7: initEvents - catcher paste handler ──────────────────────────────
 
-describe('WeaveCopyPasteNodesPlugin - catcher paste handler', () => {
-  async function firePaste() {
-    const catcher = document.getElementById(
-      WEAVE_COPY_PASTE_PASTE_CATCHER_ID
-    ) as HTMLElement;
-    const e = new Event('paste');
-    catcher.dispatchEvent(e);
-    // let async handler settle
-    await vi.runAllTimersAsync();
+describe('WeaveCopyPasteNodesPlugin - native paste event (no clipboard permission)', () => {
+  function blockClipboard() {
+    installClipboard(
+      makeClipboard({
+        read: vi.fn().mockRejectedValue(new DOMException('blocked', 'NotAllowedError')),
+        readText: vi.fn().mockRejectedValue(new DOMException('blocked', 'NotAllowedError')),
+      })
+    );
   }
 
-  beforeEach(() => vi.useFakeTimers());
+  function emitted(weave: { emitEvent: unknown }, name: string) {
+    return ((weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls as [
+      string,
+      Record<string, unknown>,
+    ][])
+      .filter((c) => c[0] === name)
+      .map((c) => c[1]);
+  }
 
-  it('7.1 clipboard unavailable → items undefined, handler returns early', async () => {
+  it('7.1 Clipboard API missing and empty clipboard → returns early, stage refocused', () => {
     installClipboard(undefined);
-    const { weave } = setup();
-    await firePaste();
+    const { weave, stageContainer } = setup();
+    const focus = vi.spyOn(stageContainer, 'focus');
+    fireNative('paste', makeClipboardData());
+    expect(weave.emitEvent).not.toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it('7.2 disabled → nothing happens', () => {
+    const { plugin, weave } = setup();
+    plugin.disable();
+    fireNative('paste', makeClipboardData({ text: 'hello' }));
     expect(weave.emitEvent).not.toHaveBeenCalled();
   });
 
-  it('7.2 items empty → handler returns early', async () => {
-    installClipboard(makeClipboard({ read: vi.fn().mockResolvedValue([]) }));
-    const { weave } = setup();
-    await firePaste();
-    expect(weave.emitEvent).not.toHaveBeenCalled();
-  });
-
-  it('7.3 hasWeaveData=true → handlePaste called (stateTransactional invoked)', async () => {
-    installClipboard(
-      makeClipboard({ readText: vi.fn().mockResolvedValue(makeWeaveDataStr()) })
-    );
+  it('7.3 Weave data with access blocked → nodes pasted, Clipboard API never read', () => {
+    blockClipboard();
     const { weave } = setup({ nodeHandler: makeNodeHandler() });
-    await firePaste();
+    fireNative('paste', makeClipboardData({ text: makeWeaveDataStr() }));
     expect(weave.stateTransactional).toHaveBeenCalled();
+    expect(weave.addNodeNT).toHaveBeenCalled();
+    expect(navigator.clipboard.read).not.toHaveBeenCalled();
+    expect(navigator.clipboard.readText).not.toHaveBeenCalled();
   });
 
-  it('7.4 hasWeaveData=false → sendExternalPasteEvent (onPasteExternal emitted)', async () => {
-    installClipboard(
-      makeClipboard({ readText: vi.fn().mockResolvedValue('not-json') })
-    );
+  it('7.4 text with access blocked → onPasteExternal with text and one text/plain item', async () => {
+    blockClipboard();
     const { weave } = setup();
-    await firePaste();
-    expect(weave.emitEvent).toHaveBeenCalledWith(
-      'onPasteExternal',
-      expect.objectContaining({ positionCalculated: true })
-    );
+    fireNative('paste', makeClipboardData({ text: 'hello' }));
+
+    const [event] = emitted(weave, 'onPasteExternal');
+    expect(event.positionCalculated).toBe(true);
+    expect(event.text).toBe('hello');
+    expect(event.files).toEqual([]);
+    const items = event.items as ClipboardItem[];
+    expect(items).toHaveLength(1);
+    expect(items[0].types).toEqual(['text/plain']);
+    const blob = await items[0].getType('text/plain');
+    expect(blob.type).toBe('text/plain');
+    expect(blob.size).toBe(5);
+    expect(navigator.clipboard.read).not.toHaveBeenCalled();
+  });
+
+  it('7.5 text and html → one item with both types', () => {
+    const { weave } = setup();
+    fireNative('paste', makeClipboardData({ text: 'hi', html: '<b>hi</b>' }));
+    const [event] = emitted(weave, 'onPasteExternal');
+    expect((event.items as ClipboardItem[])[0].types).toEqual([
+      'text/plain',
+      'text/html',
+    ]);
+  });
+
+  it('7.6 one image → files has it, one item of its type, no text', async () => {
+    const png = new File(['x'], 'a.png', { type: 'image/png' });
+    const { weave } = setup();
+    fireNative('paste', makeClipboardData({ files: [png] }));
+    const [event] = emitted(weave, 'onPasteExternal');
+    expect(event.text).toBeUndefined();
+    expect(event.files).toEqual([png]);
+    const items = event.items as ClipboardItem[];
+    expect(items).toHaveLength(1);
+    expect(items[0].types).toEqual(['image/png']);
+    expect(await items[0].getType('image/png')).toBe(png);
+  });
+
+  it('7.7 several files → files has all, one item per file', () => {
+    const a = new File(['a'], 'a.png', { type: 'image/png' });
+    const b = new File(['b'], 'b.jpg', { type: 'image/jpeg' });
+    const { weave } = setup();
+    fireNative('paste', makeClipboardData({ files: [a, b] }));
+    const [event] = emitted(weave, 'onPasteExternal');
+    expect(event.files).toEqual([a, b]);
+    expect((event.items as ClipboardItem[]).map((i) => i.types[0])).toEqual([
+      'image/png',
+      'image/jpeg',
+    ]);
+  });
+
+  it('7.8 text and image → one item whose types hold both', () => {
+    const png = new File(['x'], 'a.png', { type: 'image/png' });
+    const { weave } = setup();
+    fireNative('paste', makeClipboardData({ text: 'caption', files: [png] }));
+    const [event] = emitted(weave, 'onPasteExternal');
+    expect(event.text).toBe('caption');
+    const items = event.items as ClipboardItem[];
+    expect(items).toHaveLength(1);
+    expect(items[0].types).toEqual(['text/plain', 'image/png']);
+  });
+
+  it('7.9 unrelated JSON → external paste, no node added', () => {
+    const { weave } = setup({ nodeHandler: makeNodeHandler() });
+    fireNative('paste', makeClipboardData({ text: '{"a":1}' }));
+    expect(emitted(weave, 'onPasteExternal')).toHaveLength(1);
+    expect(weave.addNodeNT).not.toHaveBeenCalled();
+  });
+
+  it('7.10 invalid paste target → onPaste with InvalidPasteTarget, nothing thrown, stage refocused', () => {
+    const { weave, stageContainer } = setup({
+      nodeHandler: makeNodeHandler(),
+      config: { canPasteOnto: () => false },
+    });
+    const focus = vi.spyOn(stageContainer, 'focus');
+    expect(() =>
+      fireNative('paste', makeClipboardData({ text: makeWeaveDataStr() }))
+    ).not.toThrow();
+    const [event] = emitted(weave, 'onPaste');
+    expect((event.error as Error).cause).toBe('InvalidPasteTarget');
+    expect(weave.addNodeNT).not.toHaveBeenCalled();
+    expect(focus).toHaveBeenCalled();
+  });
+
+  it('7.11 default prevented and stage refocused after an external paste', () => {
+    const { stageContainer } = setup();
+    const focus = vi.spyOn(stageContainer, 'focus');
+    const e = fireNative('paste', makeClipboardData({ text: 'x' }));
+    expect(e.defaultPrevented).toBe(true);
+    expect(focus).toHaveBeenCalled();
   });
 });
 
@@ -546,13 +730,12 @@ describe('WeaveCopyPasteNodesPlugin - copy() / handleCopy()', () => {
     expect(weave.emitEvent).not.toHaveBeenCalled();
   });
 
-  it('8.2 no selected nodes → emits onPrepareCopy then returns', async () => {
+  it('8.2 no selected nodes → no copy event is emitted', async () => {
     const { plugin, weave } = setup({ selectedNodes: [] });
     const p = plugin.copy();
     await vi.runAllTimersAsync();
     await p;
-    expect(weave.emitEvent).toHaveBeenCalledWith('onPrepareCopy');
-    expect(weave.emitEvent).not.toHaveBeenCalledWith('onCopy', expect.anything());
+    expect(weave.emitEvent).not.toHaveBeenCalled();
   });
 
   it('8.3 copy() → handleCopyAsWeaveData → emits onCopy', async () => {
@@ -594,6 +777,26 @@ describe('WeaveCopyPasteNodesPlugin - copy() / handleCopy()', () => {
     );
   });
 
+  it('8.5b write blocked → exactly one onCopy with cause ClipboardAccessBlocked', async () => {
+    installClipboard(
+      makeClipboard({
+        write: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')),
+      })
+    );
+    const { plugin, weave } = setup({
+      selectedNodes: [makeKonvaNode()],
+      nodeHandler: makeNodeHandler(),
+    });
+    const p = plugin.copy();
+    await vi.runAllTimersAsync();
+    await p;
+    const calls = (weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls.filter(
+      (c) => c[0] === 'onCopy'
+    );
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1].error.cause).toBe('ClipboardAccessBlocked');
+  });
+
   it('8.6 writeClipboardImage fails (clipboard undefined) → emits onCopy with error', async () => {
     installClipboard(undefined);
     const node = makeKonvaNode();
@@ -603,7 +806,9 @@ describe('WeaveCopyPasteNodesPlugin - copy() / handleCopy()', () => {
     await p;
     expect(weave.emitEvent).toHaveBeenCalledWith(
       'onCopy',
-      expect.objectContaining({ error: expect.any(Error) })
+      expect.objectContaining({
+        error: expect.objectContaining({ cause: 'ClipboardApiUnavailable' }),
+      })
     );
   });
 });
@@ -675,13 +880,16 @@ describe('WeaveCopyPasteNodesPlugin - handleCopyAsWeaveData branches', () => {
 // ─── Suite 10: handlePaste via paste() - basic flow ───────────────────────────
 
 describe('WeaveCopyPasteNodesPlugin - handlePaste (basic)', () => {
-  it('10.1 toPaste undefined (valid JSON without weave) → stateTransactional called but addNodeNT not called', async () => {
+  it('10.1 valid JSON without weave payload → external paste, addNodeNT not called', async () => {
     installClipboard(
       makeClipboard({ readText: vi.fn().mockResolvedValue('{"hello":"world"}') })
     );
     const { plugin, weave } = setup({ nodeHandler: makeNodeHandler() });
     await plugin.paste();
-    expect(weave.stateTransactional).toHaveBeenCalled();
+    expect(weave.emitEvent).toHaveBeenCalledWith(
+      'onPasteExternal',
+      expect.anything()
+    );
     expect(weave.addNodeNT).not.toHaveBeenCalled();
   });
 
@@ -979,21 +1187,41 @@ describe('WeaveCopyPasteNodesPlugin - paste() external paths', () => {
     );
   });
 
-  it('12.3 readText throws (non-InvalidPasteTarget) → emits onPaste error, falls through to external', async () => {
+  it('12.3 readText blocked → exactly one onPaste with cause ClipboardAccessBlocked, no onPasteExternal', async () => {
     installClipboard(
-      makeClipboard({ readText: vi.fn().mockRejectedValue(new Error('permission')) })
+      makeClipboard({
+        readText: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')),
+        read: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')),
+      })
     );
     const { plugin, weave } = setup();
     await plugin.paste();
-    expect(weave.emitEvent).toHaveBeenCalledWith(
-      'onPaste',
-      expect.objectContaining({ error: expect.any(Error) })
+    const calls = (weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0][0]).toBe('onPaste');
+    expect(calls[0][1].error.cause).toBe('ClipboardAccessBlocked');
+    expect(navigator.clipboard.read).not.toHaveBeenCalled();
+  });
+
+  it('12.3b Clipboard API missing → one onPaste with cause ClipboardApiUnavailable', async () => {
+    installClipboard(undefined);
+    const { plugin, weave } = setup();
+    await plugin.paste();
+    const calls = (weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1].error.cause).toBe('ClipboardApiUnavailable');
+  });
+
+  it('12.3c readText fails for another reason → one onPaste with that error unchanged', async () => {
+    const failure = new Error('boom');
+    installClipboard(
+      makeClipboard({ readText: vi.fn().mockRejectedValue(failure) })
     );
-    // Falls through to clipboard.read() → emits onPasteExternal
-    expect(weave.emitEvent).toHaveBeenCalledWith(
-      'onPasteExternal',
-      expect.anything()
-    );
+    const { plugin, weave } = setup();
+    await plugin.paste();
+    const calls = (weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls;
+    expect(calls).toHaveLength(1);
+    expect(calls[0][1].error).toBe(failure);
   });
 
   it('12.4 clipboard.read() throws → emits onPaste with error', async () => {
@@ -1008,7 +1236,7 @@ describe('WeaveCopyPasteNodesPlugin - paste() external paths', () => {
     const calls = (weave.emitEvent as ReturnType<typeof vi.fn>).mock
       .calls as [string, unknown][];
     const onPasteCalls = calls.filter((c) => c[0] === 'onPaste');
-    expect(onPasteCalls.length).toBeGreaterThan(0);
+    expect(onPasteCalls).toHaveLength(1);
   });
 });
 
@@ -1049,6 +1277,30 @@ describe('WeaveCopyPasteNodesPlugin - getAvailablePasteMode()', () => {
     const { plugin } = setup();
     const mode = await plugin.getAvailablePasteMode(vi.fn());
     expect(mode).toBe(WEAVE_COPY_PASTE_PASTE_MODES.CLIPBOARD_API_ERROR);
+  });
+
+  it('13.6 access blocked → returns CLIPBOARD_API_ERROR', async () => {
+    installClipboard(
+      makeClipboard({
+        readText: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')),
+      })
+    );
+    const { plugin } = setup();
+    expect(await plugin.getAvailablePasteMode(vi.fn())).toBe(
+      WEAVE_COPY_PASTE_PASTE_MODES.CLIPBOARD_API_ERROR
+    );
+  });
+
+  it('13.7 unrelated JSON on the clipboard → not INTERNAL, goes to the external check', async () => {
+    installClipboard(
+      makeClipboard({ readText: vi.fn().mockResolvedValue('{"a":1}') })
+    );
+    const { plugin } = setup();
+    const canHandle = vi.fn().mockResolvedValue(true);
+    expect(await plugin.getAvailablePasteMode(canHandle)).toBe(
+      WEAVE_COPY_PASTE_PASTE_MODES.EXTERNAL
+    );
+    expect(canHandle).toHaveBeenCalled();
   });
 
   it('13.5 readText not weave, canHandleExternal=false → returns NOT_ALLOWED', async () => {
