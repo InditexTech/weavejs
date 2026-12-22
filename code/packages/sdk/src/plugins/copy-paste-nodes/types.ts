@@ -5,6 +5,7 @@
 import Konva from 'konva';
 import {
   COPY_PASTE_NODES_PLUGIN_STATE,
+  WEAVE_COPY_PASTE_ERROR_CAUSES,
   WEAVE_COPY_PASTE_PASTE_MODES,
 } from './constants';
 import {
@@ -28,9 +29,16 @@ export type WeaveCopyPasteNodesPluginOnPasteEvent = {
 export type WeaveCopyPasteNodesPluginOnPasteExternalEvent = {
   items?: ClipboardItems;
   dataList?: DataTransferItemList;
+  text?: string;
+  files?: File[];
   positionCalculated: boolean;
   position: Konva.Vector2d;
 };
+
+export type WeaveCopyPasteErrorCauseKeys =
+  keyof typeof WEAVE_COPY_PASTE_ERROR_CAUSES;
+export type WeaveCopyPasteErrorCause =
+  (typeof WEAVE_COPY_PASTE_ERROR_CAUSES)[WeaveCopyPasteErrorCauseKeys];
 
 export type WeaveCopyPastePasteModeKeys =
   keyof typeof WEAVE_COPY_PASTE_PASTE_MODES;
