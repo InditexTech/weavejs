@@ -52,6 +52,9 @@ export interface TransformerCallbacks {
  * registers all transformer-level event handlers. Business-logic callbacks are
  * injected to keep this class decoupled from WeaveNodesSelectionPlugin internals.
  */
+// If no render follows an undo or redo, the halos are made again after this.
+const HALO_REFRESH_FALLBACK_MS = 300;
+
 export class TransformerController {
   private readonly instance: Weave;
   private readonly config: WeaveNodesSelectionConfig;
@@ -73,6 +76,8 @@ export class TransformerController {
 
   /** Mirrors the previous transformer node list for undo/redo handling. */
   private prevSelectedNodes: Konva.Node[] = [];
+  private haloRefreshPending = false;
+  private haloRefreshTimer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     instance: Weave,
@@ -252,7 +257,7 @@ export class TransformerController {
         });
       }
 
-      this.instance.getHooks().callHook('weave:onTransformerTransformStart', {
+      void this.instance.getHooks().callHook('weave:onTransformerTransformStart', {
         e,
         nodes: selectedNodes,
       });
@@ -269,7 +274,7 @@ export class TransformerController {
       this.callbacks.triggerSelectedNodesEvent();
 
       const selectedNodes = this.tr.nodes();
-      this.instance.getHooks().callHook('weave:onTransformerTransform', {
+      void this.instance.getHooks().callHook('weave:onTransformerTransform', {
         e,
         nodes: selectedNodes,
       });
@@ -320,7 +325,7 @@ export class TransformerController {
       this.tr.forceUpdate();
       this.callbacks.triggerSelectedNodesEvent();
 
-      this.instance.getHooks().callHook('weave:onTransformerTransformEnd', {
+      void this.instance.getHooks().callHook('weave:onTransformerTransformEnd', {
         e,
         nodes: selectedNodes,
       });
@@ -415,7 +420,7 @@ export class TransformerController {
 
       e.cancelBubble = true;
 
-      this.instance.getHooks().callHook('weave:onTransformerDragStart', {
+      void this.instance.getHooks().callHook('weave:onTransformerDragStart', {
         e,
         nodes: this.currentDragSelectedNodes,
       });
@@ -438,7 +443,7 @@ export class TransformerController {
 
       e.cancelBubble = true;
 
-      this.instance.getHooks().callHook('weave:onTransformerDragMove', {
+      void this.instance.getHooks().callHook('weave:onTransformerDragMove', {
         e,
         nodes: this.currentDragSelectedNodes,
       });
@@ -527,7 +532,7 @@ export class TransformerController {
 
       e.cancelBubble = true;
 
-      this.instance.getHooks().callHook('weave:onTransformerDragEnd', {
+      void this.instance.getHooks().callHook('weave:onTransformerDragEnd', {
         e,
         nodes: this.currentDragSelectedNodes,
       });
@@ -715,6 +720,14 @@ export class TransformerController {
     this.instance.addEventListener('onRedoChange', () => {
       this.handleUndoRedoSelectionChange();
     });
+
+    // The undone (or redone) state reaches the nodes in the next render, after
+    // the undo event, so the halos are made again once that render is done.
+    this.instance.addEventListener('onRender', () => {
+      if (this.haloRefreshPending) {
+        this.recreateHalosAfterUndoRedo();
+      }
+    });
   }
 
   private handleUndoRedoSelectionChange(): void {
@@ -722,22 +735,52 @@ export class TransformerController {
     const selectionFeedbackPlugin =
       this.callbacks.getNodesSelectionFeedbackPlugin();
 
-    if (selectionLayer && selectionFeedbackPlugin) {
-      selectionLayer.find(`.selection-halo`).forEach((node) => node.destroy());
-      selectionFeedbackPlugin.cleanupSelectedHalos();
-
-      const currentSelectedNodes = this.tr.nodes();
-      if (currentSelectedNodes.length > 1) {
-        for (const node of currentSelectedNodes) {
-          node.handleSelectNode();
-        }
-      }
-
-      if (currentSelectedNodes.length === 1) {
-        currentSelectedNodes[0].handleDeselectNode();
-      }
-
-      this.prevSelectedNodes = currentSelectedNodes;
+    if (!selectionLayer || !selectionFeedbackPlugin) {
+      return;
     }
+
+    // the halos are where the nodes were before the undo
+    selectionLayer.find(`.selection-halo`).forEach((node) => node.destroy());
+    selectionFeedbackPlugin.cleanupSelectedHalos();
+
+    this.haloRefreshPending = true;
+    clearTimeout(this.haloRefreshTimer);
+    this.haloRefreshTimer = setTimeout(() => {
+      this.recreateHalosAfterUndoRedo();
+    }, HALO_REFRESH_FALLBACK_MS);
+  }
+
+  private recreateHalosAfterUndoRedo(): void {
+    if (!this.haloRefreshPending) {
+      return;
+    }
+
+    this.haloRefreshPending = false;
+    clearTimeout(this.haloRefreshTimer);
+    this.haloRefreshTimer = undefined;
+
+    const selectionLayer = this.instance.getSelectionLayer();
+    const selectionFeedbackPlugin =
+      this.callbacks.getNodesSelectionFeedbackPlugin();
+
+    if (!selectionLayer || !selectionFeedbackPlugin) {
+      return;
+    }
+
+    selectionLayer.find(`.selection-halo`).forEach((node) => node.destroy());
+    selectionFeedbackPlugin.cleanupSelectedHalos();
+
+    const currentSelectedNodes = this.tr.nodes();
+    if (currentSelectedNodes.length > 1) {
+      for (const node of currentSelectedNodes) {
+        node.handleSelectNode();
+      }
+    }
+
+    if (currentSelectedNodes.length === 1) {
+      currentSelectedNodes[0].handleDeselectNode();
+    }
+
+    this.prevSelectedNodes = currentSelectedNodes;
   }
 }

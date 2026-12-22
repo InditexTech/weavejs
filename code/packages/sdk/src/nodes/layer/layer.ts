@@ -9,11 +9,27 @@ import {
   type WeaveStateElement,
 } from '@inditextech/weave-types';
 import { WeaveNode } from '../node';
-import { WEAVE_LAYER_NODE_TYPE } from './constants';
+import {
+  WEAVE_LAYER_NODE_DEFAULT_CONFIG,
+  WEAVE_LAYER_NODE_TYPE,
+} from './constants';
+import type { WeaveLayerNodeParams, WeaveLayerNodeProperties } from './types';
+import { mergeExceptArrays } from '@/utils/utils';
+import { enableViewportCulling } from '@/utils/viewport-culling';
 
 export class WeaveLayerNode extends WeaveNode {
   protected nodeType: string = WEAVE_LAYER_NODE_TYPE;
+  protected config: WeaveLayerNodeProperties;
   initialize = undefined;
+
+  constructor(params?: WeaveLayerNodeParams) {
+    super();
+
+    this.config = mergeExceptArrays(
+      WEAVE_LAYER_NODE_DEFAULT_CONFIG,
+      params?.config ?? {}
+    );
+  }
 
   onRender(props: WeaveElementAttributes): WeaveElementInstance {
     const layer = new Konva.Layer({
@@ -23,6 +39,14 @@ export class WeaveLayerNode extends WeaveNode {
     layer.canMoveToContainer = function (): boolean {
       return true;
     };
+
+    if (!this.instance.isServerSide()) {
+      enableViewportCulling(
+        layer,
+        () => this.instance.getStage(),
+        () => this.config.performance.viewportCulling
+      );
+    }
 
     return layer;
   }

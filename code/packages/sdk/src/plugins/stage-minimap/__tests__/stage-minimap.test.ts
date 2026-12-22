@@ -93,6 +93,7 @@ function makeStage(opts: {
     height: vi.fn().mockReturnValue(opts.height ?? 600),
     on: vi.fn(),
     toCanvas: vi.fn().mockReturnValue({}),
+    setAttr: vi.fn(),
   };
 }
 
@@ -397,6 +398,26 @@ describe('WeaveStageMinimapPlugin — updateMinimapContent() branches', () => {
     const showOrder = selectionLayer.show.mock.invocationCallOrder[0];
     expect(hideOrder).toBeLessThan(toCanvasOrder);
     expect(toCanvasOrder).toBeLessThan(showOrder);
+  });
+
+  it('7.3b marks the render as low quality only while toCanvas() runs', async () => {
+    const stage = makeStage();
+    const seen: unknown[] = [];
+    stage.toCanvas = vi.fn(() => {
+      seen.push(
+        stage.setAttr.mock.calls
+          .filter((c: unknown[]) => c[0] === 'weaveLowQualityRender')
+          .at(-1)?.[1]
+      );
+      return {};
+    });
+    const { plugin } = makePlugin({ stage });
+    await plugin.setupMinimap();
+    expect(seen).toEqual([true]);
+    expect(stage.setAttr).toHaveBeenLastCalledWith(
+      'weaveLowQualityRender',
+      false
+    );
   });
 
   it('7.4 createImageBitmap called with the result of stage.toCanvas()', async () => {

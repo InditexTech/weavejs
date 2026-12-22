@@ -4,6 +4,7 @@
 
 import type { DeepPartial } from '@inditextech/weave-types';
 import type { WEAVE_STAGE_ZOOM_TYPE } from './constants';
+import type { WeaveStageMotionOptions } from '@/utils/stage-motion';
 
 export type WeaveStageZoomTypeKeys = keyof typeof WEAVE_STAGE_ZOOM_TYPE;
 export type WeaveStageZoomType =
@@ -37,9 +38,13 @@ export type WeaveStageZoomPluginConfig = {
     padding: number;
   };
   zoomInertia: {
+    enabled: boolean;
     friction: number;
     mouseWheelStep: number;
     trackpadStep: number;
+  };
+  performance: WeaveStageMotionOptions & {
+    stepSettleMs: number;
   };
 };
 

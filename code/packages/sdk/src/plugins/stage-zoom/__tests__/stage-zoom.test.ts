@@ -7,14 +7,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/weave', () => ({ Weave: class Weave {} }));
-vi.mock('lodash/throttle', () => ({ default: (fn: (...a: unknown[]) => unknown) => fn }));
-vi.mock('@/plugins/nodes-selection/nodes-selection', () => ({ WeaveNodesSelectionPlugin: class {} }));
+vi.mock('lodash/throttle', () => ({
+  default: (fn: (...a: unknown[]) => unknown) => fn,
+}));
+vi.mock('@/plugins/nodes-selection/nodes-selection', () => ({
+  WeaveNodesSelectionPlugin: class {},
+}));
 
 vi.mock('@/utils/utils', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/utils/utils')>();
   return {
     ...actual,
-    getBoundingBox: vi.fn().mockReturnValue({ x: 0, y: 0, width: 200, height: 100 }),
+    getBoundingBox: vi
+      .fn()
+      .mockReturnValue({ x: 0, y: 0, width: 200, height: 100 }),
     isInShadowDOM: vi.fn().mockReturnValue(false),
     getTopmostShadowHost: vi.fn().mockReturnValue(null),
   };
@@ -32,9 +38,23 @@ import {
 
 type R = Record<string, unknown>;
 
+function makeLayer() {
+  let value = true;
+  return {
+    getCanvas: () => ({ getPixelRatio: () => 1, setPixelRatio: vi.fn() }),
+    listening: vi.fn((v?: boolean) => {
+      if (v === undefined) return value;
+      value = v;
+    }),
+    batchDraw: vi.fn(),
+  };
+}
+
 function makeStageContainer() {
   return {
-    getBoundingClientRect: vi.fn().mockReturnValue({ width: 1000, height: 800 }),
+    getBoundingClientRect: vi
+      .fn()
+      .mockReturnValue({ width: 1000, height: 800 }),
     clientWidth: 1000,
     clientHeight: 800,
   };
@@ -50,7 +70,10 @@ function makeStageContent() {
   };
 }
 
-function makeMockStage(container = makeStageContainer(), content = makeStageContent()) {
+function makeMockStage(
+  container = makeStageContainer(),
+  content = makeStageContent()
+) {
   return {
     scaleX: vi.fn().mockReturnValue(1),
     scaleY: vi.fn().mockReturnValue(1),
@@ -64,6 +87,7 @@ function makeMockStage(container = makeStageContainer(), content = makeStageCont
     setAttrs: vi.fn(),
     container: vi.fn().mockReturnValue(container),
     batchDraw: vi.fn(),
+    getLayers: vi.fn().mockReturnValue([]),
     fire: vi.fn(),
     getPointerPosition: vi.fn().mockReturnValue(null),
     findOne: vi.fn().mockReturnValue(null),
@@ -80,12 +104,17 @@ function makeMockMainLayer() {
       if (event === 'draw') drawHandlers.push(handler);
     }),
     getChildren: vi.fn().mockReturnValue([]),
-    getClientRect: vi.fn().mockReturnValue({ x: 0, y: 0, width: 200, height: 100 }),
+    getClientRect: vi
+      .fn()
+      .mockReturnValue({ x: 0, y: 0, width: 200, height: 100 }),
     _triggerDraw: () => drawHandlers.forEach((h) => h()),
   };
 }
 
-function makeMockWeave(stage = makeMockStage(), mainLayer: ReturnType<typeof makeMockMainLayer> | null = makeMockMainLayer()) {
+function makeMockWeave(
+  stage = makeMockStage(),
+  mainLayer: ReturnType<typeof makeMockMainLayer> | null = makeMockMainLayer()
+) {
   return {
     getStage: vi.fn().mockReturnValue(stage),
     getMainLayer: vi.fn().mockReturnValue(mainLayer),
@@ -95,7 +124,10 @@ function makeMockWeave(stage = makeMockStage(), mainLayer: ReturnType<typeof mak
     getEventsController: vi.fn().mockReturnValue(new AbortController()),
     getClosestParentWithWeaveId: vi.fn().mockReturnValue(stage._container),
     getChildLogger: vi.fn().mockReturnValue({
-      debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn(),
+      debug: vi.fn(),
+      info: vi.fn(),
+      warn: vi.fn(),
+      error: vi.fn(),
     }),
   };
 }
@@ -104,7 +136,10 @@ function makePlugin(config?: R) {
   return new WeaveStageZoomPlugin(config ? { config } : undefined);
 }
 
-function registerPlugin(plugin: WeaveStageZoomPlugin, weave: ReturnType<typeof makeMockWeave>) {
+function registerPlugin(
+  plugin: WeaveStageZoomPlugin,
+  weave: ReturnType<typeof makeMockWeave>
+) {
   plugin.register(weave as unknown as Parameters<typeof plugin.register>[0]);
 }
 
@@ -117,7 +152,13 @@ describe('WeaveStageZoomPlugin', () => {
   let mainLayer: ReturnType<typeof makeMockMainLayer>;
 
   beforeEach(() => {
-    vi.stubGlobal('requestAnimationFrame', vi.fn((fn: FrameRequestCallback) => { fn(0); return 0; }));
+    vi.stubGlobal(
+      'requestAnimationFrame',
+      vi.fn((fn: FrameRequestCallback) => {
+        fn(0);
+        return 0;
+      })
+    );
     stage = makeMockStage();
     mainLayer = makeMockMainLayer();
     mockWeave = makeMockWeave(stage, mainLayer);
@@ -135,13 +176,19 @@ describe('WeaveStageZoomPlugin', () => {
   describe('constructor', () => {
     it('1.1 no params → defaults applied', () => {
       const cfg = (plugin as unknown as R)['config'] as R;
-      expect((cfg['zoomSteps'] as number[])).toEqual(WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps);
+      expect(cfg['zoomSteps'] as number[]).toEqual(
+        WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps
+      );
       expect(cfg['defaultZoom']).toBe(1);
       expect((cfg['fitToScreen'] as R)['padding']).toBe(40);
     });
 
     it('1.2 custom config merged via mergeExceptArrays', () => {
-      const p = makePlugin({ defaultZoom: 1, zoomSteps: [0.5, 1, 2], fitToScreen: { padding: 10 } });
+      const p = makePlugin({
+        defaultZoom: 1,
+        zoomSteps: [0.5, 1, 2],
+        fitToScreen: { padding: 10 },
+      });
       const cfg = (p as unknown as R)['config'] as R;
       expect((cfg['fitToScreen'] as R)['padding']).toBe(10);
     });
@@ -198,7 +245,9 @@ describe('WeaveStageZoomPlugin', () => {
       mockWeave.getMainLayer.mockReturnValue(null);
       stage.scale.mockClear();
       plugin.setZoom(2);
-      expect(stage.scale).not.toHaveBeenCalledWith(expect.objectContaining({ x: 2 }));
+      expect(stage.scale).not.toHaveBeenCalledWith(
+        expect.objectContaining({ x: 2 })
+      );
     });
 
     it('3.2 centered=true → stage.position called with center-based coords', () => {
@@ -225,7 +274,10 @@ describe('WeaveStageZoomPlugin', () => {
       plugin.setZoom(1);
       expect(stage.batchDraw).toHaveBeenCalled();
       expect(stage.fire).toHaveBeenCalledWith('onZoomChange', {}, true);
-      expect(mockWeave.emitEvent).toHaveBeenCalledWith('onZoomChange', expect.objectContaining({ scale: 1 }));
+      expect(mockWeave.emitEvent).toHaveBeenCalledWith(
+        'onZoomChange',
+        expect.objectContaining({ scale: 1 })
+      );
       expect(mockPlugin.onRender).toHaveBeenCalled();
     });
   });
@@ -240,7 +292,8 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('4.2 canZoomIn() returns true when not at max step', () => {
       (plugin as unknown as R)['actualStep'] = 5;
-      (plugin as unknown as R)['actualScale'] = WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps[5];
+      (plugin as unknown as R)['actualScale'] =
+        WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps[5];
       expect(plugin.canZoomIn()).toBe(true);
     });
 
@@ -258,13 +311,15 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('4.5 canZoomOut() returns true when not at min step', () => {
       (plugin as unknown as R)['actualStep'] = 5;
-      (plugin as unknown as R)['actualScale'] = WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps[5];
+      (plugin as unknown as R)['actualScale'] =
+        WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps[5];
       expect(plugin.canZoomOut()).toBe(true);
     });
 
     it('4.6 canZoomOut() returns false when at min step (actualStep=0)', () => {
       (plugin as unknown as R)['actualStep'] = 0;
-      (plugin as unknown as R)['actualScale'] = WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps[0];
+      (plugin as unknown as R)['actualScale'] =
+        WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps[0];
       expect(plugin.canZoomOut()).toBe(false);
     });
   });
@@ -374,7 +429,9 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('7.2 step < 0 → throws "Defined step X is out of bounds"', () => {
-      expect(() => plugin.zoomToStep(-1)).toThrow('Defined step -1 is out of bounds');
+      expect(() => plugin.zoomToStep(-1)).toThrow(
+        'Defined step -1 is out of bounds'
+      );
     });
 
     it('7.3 step >= zoomSteps.length → throws', () => {
@@ -409,12 +466,19 @@ describe('WeaveStageZoomPlugin', () => {
     it('8.3 mainLayer empty children → returns zoomSteps[defaultStep]', () => {
       mainLayer.getChildren.mockReturnValue([]);
       const steps = WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps;
-      expect(plugin.minimumZoom()).toBe(steps[(plugin as unknown as R)['defaultStep'] as number]);
+      expect(plugin.minimumZoom()).toBe(
+        steps[(plugin as unknown as R)['defaultStep'] as number]
+      );
     });
 
     it('8.4 mainLayer has children → calculates scale from bounding box + padding', () => {
       mainLayer.getChildren.mockReturnValue([{}]);
-      mainLayer.getClientRect.mockReturnValue({ x: 0, y: 0, width: 200, height: 100 });
+      mainLayer.getClientRect.mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 200,
+        height: 100,
+      });
       stage.width.mockReturnValue(1000);
       stage.height.mockReturnValue(800);
       const result = plugin.minimumZoom();
@@ -425,7 +489,12 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('8.5 taller content → returns scaleY (min of scaleX and scaleY)', () => {
       mainLayer.getChildren.mockReturnValue([{}]);
-      mainLayer.getClientRect.mockReturnValue({ x: 0, y: 0, width: 1000, height: 200 });
+      mainLayer.getClientRect.mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 1000,
+        height: 200,
+      });
       stage.width.mockReturnValue(500);
       stage.height.mockReturnValue(800);
       const result = plugin.minimumZoom();
@@ -447,45 +516,104 @@ describe('WeaveStageZoomPlugin', () => {
       plugin.onInit();
       // Set state so minimumZoom returns a value less than first step
       mainLayer.getChildren.mockReturnValue([{}]);
-      mainLayer.getClientRect.mockReturnValue({ x: 0, y: 0, width: 100000, height: 100000 });
+      mainLayer.getClientRect.mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 100000,
+        height: 100000,
+      });
       stage.width.mockReturnValue(100);
       stage.height.mockReturnValue(100);
       // minimumZoom = (100-80)/100000 ≈ 0.0002, which is < 0.01 (first step)
       (plugin as unknown as R)['updatedMinimumZoom'] = false;
-      const stepsBefore = [...((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]];
+      const stepsBefore = [
+        ...(((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]),
+      ];
       mainLayer._triggerDraw();
-      const stepsAfter = ((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[];
-      expect(stepsAfter.length).toBe(stepsBefore.length + 1);
+      const stepsAfter = ((plugin as unknown as R)['config'] as R)[
+        'zoomSteps'
+      ] as number[];
+      expect(stepsAfter).toHaveLength(stepsBefore.length + 1);
       expect((plugin as unknown as R)['updatedMinimumZoom']).toBe(true);
     });
 
     it('9.3 draw: updatedMinimumZoom=true + minimumZoom < zoomSteps[0] → replaces first step (length unchanged)', () => {
       plugin.onInit();
       mainLayer.getChildren.mockReturnValue([{}]);
-      mainLayer.getClientRect.mockReturnValue({ x: 0, y: 0, width: 100000, height: 100000 });
+      mainLayer.getClientRect.mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 100000,
+        height: 100000,
+      });
       stage.width.mockReturnValue(100);
       stage.height.mockReturnValue(100);
       (plugin as unknown as R)['updatedMinimumZoom'] = true;
-      const stepsBefore = [...((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]];
+      const stepsBefore = [
+        ...(((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]),
+      ];
       mainLayer._triggerDraw();
-      const stepsAfter = ((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[];
+      const stepsAfter = ((plugin as unknown as R)['config'] as R)[
+        'zoomSteps'
+      ] as number[];
       // length stays same (replace first step)
-      expect(stepsAfter.length).toBe(stepsBefore.length);
+      expect(stepsAfter).toHaveLength(stepsBefore.length);
     });
 
     it('9.4 draw: minimumZoom >= zoomSteps[0] → no change to zoomSteps', () => {
       plugin.onInit();
       mainLayer.getChildren.mockReturnValue([{}]);
-      mainLayer.getClientRect.mockReturnValue({ x: 0, y: 0, width: 10, height: 5 });
+      mainLayer.getClientRect.mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 10,
+        height: 5,
+      });
       stage.width.mockReturnValue(1000);
       stage.height.mockReturnValue(800);
       // minimumZoom = (1000-80)/10 = 92 > 0.01
       (plugin as unknown as R)['updatedMinimumZoom'] = false;
-      const stepsBefore = [...((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]];
+      const stepsBefore = [
+        ...(((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]),
+      ];
       mainLayer._triggerDraw();
-      const stepsAfter = ((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[];
+      const stepsAfter = ((plugin as unknown as R)['config'] as R)[
+        'zoomSteps'
+      ] as number[];
       expect(stepsAfter).toEqual(stepsBefore);
       expect((plugin as unknown as R)['updatedMinimumZoom']).toBe(false);
+    });
+  });
+
+  describe('onInit() — draw handler while panning', () => {
+    it('9.5 draw while the stage is being panned → does not measure the content', () => {
+      mockWeave.getPlugin.mockImplementation((name: string) =>
+        name === 'stagePanning' ? { isPanning: () => true } : undefined
+      );
+      plugin.onInit();
+      mainLayer.getClientRect.mockClear();
+      mainLayer._triggerDraw();
+      expect(mainLayer.getClientRect).not.toHaveBeenCalled();
+    });
+
+    it('9.6 updateMinimumZoomStep() measures the content and updates the steps', () => {
+      mainLayer.getChildren.mockReturnValue([{}]);
+      mainLayer.getClientRect.mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 100000,
+        height: 100000,
+      });
+      stage.width.mockReturnValue(100);
+      stage.height.mockReturnValue(100);
+      const stepsBefore = [
+        ...(((plugin as unknown as R)['config'] as R)['zoomSteps'] as number[]),
+      ];
+      plugin.updateMinimumZoomStep();
+      const stepsAfter = ((plugin as unknown as R)['config'] as R)[
+        'zoomSteps'
+      ] as number[];
+      expect(stepsAfter).toHaveLength(stepsBefore.length + 1);
     });
   });
 
@@ -516,16 +644,30 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('10.4 bounds.width=0 → centers stage, zooms to default', () => {
-      mainLayer.getChildren.mockReturnValue([{ getAttrs: () => ({ visible: true, name: 'mynode' }) }]);
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 0, y: 0, width: 0, height: 100 });
+      mainLayer.getChildren.mockReturnValue([
+        { getAttrs: () => ({ visible: true, name: 'mynode' }) },
+      ]);
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 100,
+      });
       stage.position.mockClear();
       plugin.fitToScreen();
       expect(stage.position).toHaveBeenCalledWith({ x: 500, y: 400 });
     });
 
     it('10.5 normal path → getBoundingBox called, stage scaled and positioned, setZoom called', () => {
-      mainLayer.getChildren.mockReturnValue([{ getAttrs: () => ({ visible: true, name: 'mynode' }) }]);
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 100, y: 50, width: 200, height: 100 });
+      mainLayer.getChildren.mockReturnValue([
+        { getAttrs: () => ({ visible: true, name: 'mynode' }) },
+      ]);
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 100,
+        y: 50,
+        width: 200,
+        height: 100,
+      });
       stage.batchDraw.mockClear();
       plugin.fitToScreen();
       expect(getBoundingBox).toHaveBeenCalled();
@@ -533,8 +675,15 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('10.6 overrideZoom=false → scale clamped to zoomSteps bounds', () => {
-      mainLayer.getChildren.mockReturnValue([{ getAttrs: () => ({ visible: true, name: 'mynode' }) }]);
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 0, y: 0, width: 1, height: 1 }); // would produce huge scale
+      mainLayer.getChildren.mockReturnValue([
+        { getAttrs: () => ({ visible: true, name: 'mynode' }) },
+      ]);
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 1,
+        height: 1,
+      }); // would produce huge scale
       stage.batchDraw.mockClear();
       plugin.fitToScreen({ overrideZoom: false });
       expect(stage.batchDraw).toHaveBeenCalled();
@@ -559,7 +708,12 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('11.3 getBoundingBox returns width=0 → returns early', () => {
       stage.findOne.mockReturnValue({ id: 'n1' });
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 0, y: 0, width: 0, height: 100 });
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 100,
+      });
       stage.batchDraw.mockClear();
       plugin.fitToNodes(['node1']);
       expect(stage.batchDraw).not.toHaveBeenCalled();
@@ -567,7 +721,12 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('11.4 valid nodes → stage.findOne called, getBoundingBox used, fitToElements invoked', () => {
       stage.findOne.mockReturnValue({ getAttrs: () => ({}), id: () => 'n1' });
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 10, y: 10, width: 200, height: 100 });
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 10,
+        y: 10,
+        width: 200,
+        height: 100,
+      });
       stage.batchDraw.mockClear();
       plugin.fitToNodes(['node1']);
       expect(stage.findOne).toHaveBeenCalledWith('#node1');
@@ -593,7 +752,11 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('12.3 no nodes selected (transformer.getNodes()=[]) → returns early', () => {
-      const selectionPlugin = { getTransformer: vi.fn().mockReturnValue({ getNodes: vi.fn().mockReturnValue([]) }) };
+      const selectionPlugin = {
+        getTransformer: vi
+          .fn()
+          .mockReturnValue({ getNodes: vi.fn().mockReturnValue([]) }),
+      };
       mockWeave.getPlugin.mockReturnValue(selectionPlugin);
       stage.batchDraw.mockClear();
       plugin.fitToSelection();
@@ -602,9 +765,18 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('12.4 bounds.width=0 → returns early', () => {
       const mockNode = { getAttrs: () => ({}) };
-      const selectionPlugin = { getTransformer: vi.fn().mockReturnValue({ getNodes: vi.fn().mockReturnValue([mockNode]) }) };
+      const selectionPlugin = {
+        getTransformer: vi
+          .fn()
+          .mockReturnValue({ getNodes: vi.fn().mockReturnValue([mockNode]) }),
+      };
       mockWeave.getPlugin.mockReturnValue(selectionPlugin);
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 0, y: 0, width: 0, height: 100 });
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 100,
+      });
       stage.batchDraw.mockClear();
       plugin.fitToSelection();
       expect(stage.batchDraw).not.toHaveBeenCalled();
@@ -612,9 +784,18 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('12.5 valid selection → fitToElements invoked, setZoom called', () => {
       const mockNode = { getAttrs: () => ({}) };
-      const selectionPlugin = { getTransformer: vi.fn().mockReturnValue({ getNodes: vi.fn().mockReturnValue([mockNode]) }) };
+      const selectionPlugin = {
+        getTransformer: vi
+          .fn()
+          .mockReturnValue({ getNodes: vi.fn().mockReturnValue([mockNode]) }),
+      };
       mockWeave.getPlugin.mockReturnValue(selectionPlugin);
-      vi.mocked(getBoundingBox).mockReturnValue({ x: 10, y: 10, width: 200, height: 100 });
+      vi.mocked(getBoundingBox).mockReturnValue({
+        x: 10,
+        y: 10,
+        width: 200,
+        height: 100,
+      });
       stage.batchDraw.mockClear();
       plugin.fitToSelection();
       expect(stage.batchDraw).toHaveBeenCalled();
@@ -660,22 +841,33 @@ describe('WeaveStageZoomPlugin', () => {
       stage._container.clientHeight = 800;
       stage.position.mockClear();
       // box: 10x10 + 2*40 padding << 1000x800 visible → fits
-      plugin.fitToArea({ x: 0, y: 0, width: 10, height: 10 }, { smartZoom: true });
+      plugin.fitToArea(
+        { x: 0, y: 0, width: 10, height: 10 },
+        { smartZoom: true }
+      );
       // Should only pan: stage.position called once (no setZoom(1,...) which would call batchDraw twice)
       expect(stage.position).toHaveBeenCalled();
     });
 
     it('14.2 smartZoom=false (default) → setZoom(1, false) called before fitting', () => {
       const emitCalls: unknown[][] = [];
-      mockWeave.emitEvent.mockImplementation((...args) => { emitCalls.push(args); });
-      plugin.fitToArea({ x: 0, y: 0, width: 200, height: 100 }, { smartZoom: false });
+      mockWeave.emitEvent.mockImplementation((...args) => {
+        emitCalls.push(args);
+      });
+      plugin.fitToArea(
+        { x: 0, y: 0, width: 200, height: 100 },
+        { smartZoom: false }
+      );
       // emitEvent called at least once (from setZoom(1,...))
       expect(emitCalls.length).toBeGreaterThanOrEqual(1);
     });
 
     it('14.3 overrideZoom=false → scale clamped to zoomSteps bounds', () => {
       stage.batchDraw.mockClear();
-      plugin.fitToArea({ x: 0, y: 0, width: 1, height: 1 }, { overrideZoom: false });
+      plugin.fitToArea(
+        { x: 0, y: 0, width: 1, height: 1 },
+        { overrideZoom: false }
+      );
       // still completes without error (clamped)
       expect(stage.batchDraw).toHaveBeenCalled();
     });
@@ -700,7 +892,10 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('15.1 touchstart with 1 touch → pinching not set', () => {
-      contentHandlers['touchstart']?.({ preventDefault: vi.fn(), touches: [{}] });
+      contentHandlers['touchstart']?.({
+        preventDefault: vi.fn(),
+        touches: [{}],
+      });
       expect((plugin as unknown as R)['pinching']).toBe(false);
     });
 
@@ -737,6 +932,42 @@ describe('WeaveStageZoomPlugin', () => {
       (plugin as unknown as R)['pinching'] = true;
       contentHandlers['touchend']?.();
       expect((plugin as unknown as R)['pinching']).toBe(false);
+    });
+
+    it('15.6 a touch that is cancelled ends the pinch and gives the stage back its full quality', async () => {
+      await new Promise((r) => setTimeout(r, 200));
+      const layer = makeLayer();
+      stage.getLayers.mockReturnValue([layer]);
+      contentHandlers['touchstart']?.({
+        touches: [
+          { clientX: 0, clientY: 0 },
+          { clientX: 10, clientY: 10 },
+        ],
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      });
+      expect(layer.listening()).toBe(false);
+      contentHandlers['touchcancel']?.();
+      expect(layer.listening()).toBe(true);
+      expect(plugin.isPinching()).toBe(false);
+    });
+
+    it('15.5 pinch pauses hit testing on touchstart and resumes it on touchend', async () => {
+      await new Promise((r) => setTimeout(r, 200));
+      const layer = makeLayer();
+      stage.getLayers.mockReturnValue([layer]);
+      contentHandlers['touchstart']?.({
+        touches: [
+          { clientX: 0, clientY: 0 },
+          { clientX: 10, clientY: 10 },
+        ],
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      });
+      expect(layer.listening()).toBe(false);
+      contentHandlers['touchend']?.();
+      expect(layer.listening()).toBe(true);
+      expect(layer.batchDraw).toHaveBeenCalledTimes(1);
     });
 
     it('15.5 touchmove with 2 touches + no lastCenter → sets lastCenter, returns', () => {
@@ -788,14 +1019,25 @@ describe('WeaveStageZoomPlugin', () => {
       const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
       plugin.onInit();
       // Capture the two wheel handlers registered on window
-      const wheelCalls = addEventListenerSpy.mock.calls.filter((c) => c[0] === 'wheel');
-      wheelImmediateHandler = wheelCalls[0]?.[1] as (e: Partial<WheelEvent>) => void;
+      const wheelCalls = addEventListenerSpy.mock.calls.filter(
+        (c) => c[0] === 'wheel'
+      );
+      wheelImmediateHandler = wheelCalls[0]?.[1] as (
+        e: Partial<WheelEvent>
+      ) => void;
       wheelHandler = wheelCalls[1]?.[1] as (e: Partial<WheelEvent>) => void;
     });
 
     it('16.1 handleWheelImmediate: !enabled → doZoom=false', () => {
       plugin.disable();
-      const e = { ctrlKey: true, metaKey: false, clientX: 0, clientY: 0, deltaMode: 0, preventDefault: vi.fn() };
+      const e = {
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
+        preventDefault: vi.fn(),
+      };
       wheelImmediateHandler(e);
       // Subsequent handleWheel should not trigger zoomTick
       stage.batchDraw.mockClear();
@@ -804,7 +1046,14 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('16.2 handleWheelImmediate: no ctrl/meta → doZoom=false', () => {
-      const e = { ctrlKey: false, metaKey: false, clientX: 0, clientY: 0, deltaMode: 0, preventDefault: vi.fn() };
+      const e = {
+        ctrlKey: false,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
+        preventDefault: vi.fn(),
+      };
       wheelImmediateHandler(e);
       stage.batchDraw.mockClear();
       wheelHandler({ deltaY: 1 });
@@ -813,7 +1062,11 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('16.3 handleWheelImmediate: ctrl + correct element → doZoom=true, preventDefault called', () => {
       const e = {
-        ctrlKey: true, metaKey: false, clientX: 0, clientY: 0, deltaMode: 0,
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
         preventDefault: vi.fn(),
       };
       wheelImmediateHandler(e);
@@ -825,8 +1078,17 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('16.4 handleWheelImmediate: ctrl + wrong element → doZoom=false', () => {
-      mockWeave.getClosestParentWithWeaveId.mockReturnValue(document.createElement('div'));
-      const e = { ctrlKey: true, metaKey: false, clientX: 0, clientY: 0, deltaMode: 0, preventDefault: vi.fn() };
+      mockWeave.getClosestParentWithWeaveId.mockReturnValue(
+        document.createElement('div')
+      );
+      const e = {
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
+        preventDefault: vi.fn(),
+      };
       wheelImmediateHandler(e);
       stage.batchDraw.mockClear();
       wheelHandler({ deltaY: 1 });
@@ -842,7 +1104,11 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('16.6 handleWheel: doZoom=true → zoomVelocity updated, zooming=true, rAF called', () => {
       const e = {
-        ctrlKey: true, metaKey: false, clientX: 0, clientY: 0, deltaMode: 0,
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
         preventDefault: vi.fn(),
       };
       wheelImmediateHandler(e);
@@ -852,33 +1118,58 @@ describe('WeaveStageZoomPlugin', () => {
       wheelHandler({ deltaY: 10 });
       expect(requestAnimationFrame).toHaveBeenCalled();
     });
+
+    it('16.7 wheel zoom pauses hit testing and resumes it when the inertia ends', async () => {
+      await new Promise((r) => setTimeout(r, 200));
+      const layer = makeLayer();
+      stage.getLayers.mockReturnValue([layer]);
+      wheelImmediateHandler({
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
+        preventDefault: vi.fn(),
+      });
+      stage.getPointerPosition.mockReturnValue({ x: 50, y: 50 });
+      vi.stubGlobal('requestAnimationFrame', vi.fn());
+      wheelHandler({ deltaY: 10 });
+      expect(layer.listening()).toBe(false);
+      (plugin as unknown as R)['zoomVelocity'] = 0.0005;
+      plugin.zoomTick();
+      expect(layer.listening()).toBe(true);
+      expect(layer.batchDraw).toHaveBeenCalledTimes(1);
+    });
   });
 
   // ── Suite 17: getInertiaScale() / zoomTick() ──────────────────────────────
 
   describe('getInertiaScale() / zoomTick()', () => {
     it('17.1 getInertiaScale(): MOUSE_WHEEL + !isTrackpad → uses mouseWheelStep', () => {
-      (plugin as unknown as R)['zoomInertiaType'] = WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
+      (plugin as unknown as R)['zoomInertiaType'] =
+        WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
       (plugin as unknown as R)['isTrackpad'] = false;
       (plugin as unknown as R)['zoomVelocity'] = 1;
       stage.scaleX.mockReturnValue(1);
       const result = plugin.getInertiaScale();
-      // step = mouseWheelStep = 0.01; newScale = 1 * (1 - 1 * 0.01) = 0.99
-      expect(result).toBeCloseTo(0.99);
+      // step = mouseWheelStep = 0.025; newScale = 1 * (1 - 1 * 0.025) = 0.975
+      expect(result).toBeCloseTo(0.975);
     });
 
     it('17.2 getInertiaScale(): MOUSE_WHEEL + isTrackpad → uses trackpadStep', () => {
-      (plugin as unknown as R)['zoomInertiaType'] = WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
+      (plugin as unknown as R)['zoomInertiaType'] =
+        WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
       (plugin as unknown as R)['isTrackpad'] = true;
       (plugin as unknown as R)['zoomVelocity'] = 1;
       stage.scaleX.mockReturnValue(1);
       const result = plugin.getInertiaScale();
-      // step = trackpadStep = 0.005; newScale = 1 * (1 - 1 * 0.005) = 0.995
-      expect(result).toBeCloseTo(0.995);
+      // step = trackpadStep = 0.1; newScale = 1 * (1 - 1 * 0.1) = 0.9
+      expect(result).toBeCloseTo(0.9);
     });
 
     it('17.3 getInertiaScale(): PINCH_ZOOM type → step stays 1', () => {
-      (plugin as unknown as R)['zoomInertiaType'] = WEAVE_STAGE_ZOOM_TYPE.PINCH_ZOOM;
+      (plugin as unknown as R)['zoomInertiaType'] =
+        WEAVE_STAGE_ZOOM_TYPE.PINCH_ZOOM;
       (plugin as unknown as R)['isTrackpad'] = false;
       (plugin as unknown as R)['zoomVelocity'] = 1;
       stage.scaleX.mockReturnValue(1);
@@ -897,7 +1188,8 @@ describe('WeaveStageZoomPlugin', () => {
 
     it('17.5 zoomTick(): MOUSE_WHEEL but no pointer → returns early', () => {
       (plugin as unknown as R)['zoomVelocity'] = 5;
-      (plugin as unknown as R)['zoomInertiaType'] = WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
+      (plugin as unknown as R)['zoomInertiaType'] =
+        WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
       stage.getPointerPosition.mockReturnValue(null);
       stage.batchDraw.mockClear();
       // Stub rAF to NOT auto-call fn to avoid infinite loop
@@ -906,9 +1198,22 @@ describe('WeaveStageZoomPlugin', () => {
       expect(stage.batchDraw).not.toHaveBeenCalled();
     });
 
+    it('17.5b zoomTick(): no pointer → the zoom stops, so the next wheel can start it again', () => {
+      (plugin as unknown as R)['zoomVelocity'] = 5;
+      (plugin as unknown as R)['zooming'] = true;
+      (plugin as unknown as R)['zoomInertiaType'] =
+        WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
+      stage.getPointerPosition.mockReturnValue(null);
+      vi.stubGlobal('requestAnimationFrame', vi.fn());
+      plugin.zoomTick();
+      expect((plugin as unknown as R)['zooming']).toBe(false);
+      expect((plugin as unknown as R)['zoomVelocity']).toBe(0);
+    });
+
     it('17.6 zoomTick(): valid pointer → setZoom called, velocity reduced by friction, rAF scheduled', () => {
       (plugin as unknown as R)['zoomVelocity'] = 5;
-      (plugin as unknown as R)['zoomInertiaType'] = WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
+      (plugin as unknown as R)['zoomInertiaType'] =
+        WEAVE_STAGE_ZOOM_TYPE.MOUSE_WHEEL;
       stage.getPointerPosition.mockReturnValue({ x: 100, y: 100 });
       stage.batchDraw.mockClear();
       vi.stubGlobal('requestAnimationFrame', vi.fn()); // don't auto-recurse
@@ -916,6 +1221,173 @@ describe('WeaveStageZoomPlugin', () => {
       expect(stage.batchDraw).toHaveBeenCalled();
       // velocity reduced: 5 * 0.9 = 4.5
       expect((plugin as unknown as R)['zoomVelocity']).toBeCloseTo(4.5);
+    });
+  });
+
+  describe('wheel zoom amount', () => {
+    let wheelImmediateHandler: (e: Partial<WheelEvent>) => void;
+    let wheelHandler: (e: Partial<WheelEvent>) => void;
+
+    beforeEach(() => {
+      Object.defineProperty(document, 'elementFromPoint', {
+        value: vi.fn().mockReturnValue(null),
+        writable: true,
+        configurable: true,
+      });
+      const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+      plugin.onInit();
+      const wheelCalls = addEventListenerSpy.mock.calls.filter(
+        (c) => c[0] === 'wheel'
+      );
+      wheelImmediateHandler = wheelCalls[0]?.[1] as (
+        e: Partial<WheelEvent>
+      ) => void;
+      wheelHandler = wheelCalls[1]?.[1] as (e: Partial<WheelEvent>) => void;
+      wheelImmediateHandler({
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
+        preventDefault: vi.fn(),
+      });
+      vi.stubGlobal('requestAnimationFrame', vi.fn());
+    });
+
+    const velocity = () => (plugin as unknown as R)['zoomVelocity'] as number;
+
+    it('17d.1 a mouse wheel notch (100) adds one unit of velocity, as before', () => {
+      wheelHandler({ deltaY: 100, deltaMode: 0 });
+      expect(velocity()).toBeCloseTo(1);
+    });
+
+    it('17d.2 the amount is proportional to how far the wheel moved', () => {
+      wheelHandler({ deltaY: 40, deltaMode: 0 });
+      expect(velocity()).toBeCloseTo(0.4);
+    });
+
+    it('17d.3 every event counts: none is dropped by a throttle', () => {
+      for (let i = 0; i < 5; i++) {
+        wheelHandler({ deltaY: -20, deltaMode: 0 });
+      }
+      expect(velocity()).toBeCloseTo(-1);
+    });
+
+    it('17d.4 line mode (Firefox) is converted to pixels', () => {
+      wheelHandler({ deltaY: 3, deltaMode: 1 });
+      expect(velocity()).toBeCloseTo(0.99);
+    });
+
+    it('17d.5 one event cannot add more than the impulse limit', () => {
+      wheelHandler({ deltaY: 5000, deltaMode: 0 });
+      expect(velocity()).toBeLessThanOrEqual(3);
+    });
+
+    it('17d.6 the velocity never makes a single tick change the scale by more than 15%', () => {
+      for (let i = 0; i < 100; i++) {
+        wheelHandler({ deltaY: 10, deltaMode: 0 });
+      }
+      const step = ((plugin as unknown as R)['config'] as R)[
+        'zoomInertia'
+      ] as R;
+      expect(velocity() * (step['trackpadStep'] as number)).toBeLessThanOrEqual(
+        0.15 + 1e-9
+      );
+    });
+  });
+
+  describe('wheel zoom without inertia', () => {
+    let wheelImmediateHandler: (e: Partial<WheelEvent>) => void;
+    let wheelHandler: (e: Partial<WheelEvent>) => void;
+    let frames: Array<() => void>;
+
+    beforeEach(() => {
+      Object.defineProperty(document, 'elementFromPoint', {
+        value: vi.fn().mockReturnValue(null),
+        writable: true,
+        configurable: true,
+      });
+      ((plugin as unknown as R)['config'] as R)['zoomInertia'] = {
+        ...(((plugin as unknown as R)['config'] as R)['zoomInertia'] as R),
+        enabled: false,
+      };
+      const addEventListenerSpy = vi.spyOn(window, 'addEventListener');
+      plugin.onInit();
+      const wheelCalls = addEventListenerSpy.mock.calls.filter(
+        (c) => c[0] === 'wheel'
+      );
+      wheelImmediateHandler = wheelCalls[0]?.[1] as (
+        e: Partial<WheelEvent>
+      ) => void;
+      wheelHandler = wheelCalls[1]?.[1] as (e: Partial<WheelEvent>) => void;
+      wheelImmediateHandler({
+        ctrlKey: true,
+        metaKey: false,
+        clientX: 0,
+        clientY: 0,
+        deltaMode: 0,
+        preventDefault: vi.fn(),
+      });
+      frames = [];
+      vi.stubGlobal(
+        'requestAnimationFrame',
+        vi.fn((cb: () => void) => frames.push(cb))
+      );
+      stage.getPointerPosition.mockReturnValue({ x: 100, y: 100 });
+      stage.scaleX.mockReturnValue(1);
+      stage.scale.mockClear();
+    });
+
+    it('17e.1 does not start the inertia loop and leaves no velocity behind', () => {
+      wheelHandler({ deltaY: -100, deltaMode: 0 });
+      expect((plugin as unknown as R)['zooming']).toBe(false);
+      expect((plugin as unknown as R)['zoomVelocity']).toBe(0);
+    });
+
+    it('17e.2 zooms once per frame by what the glide would have added up to', () => {
+      wheelHandler({ deltaY: -100, deltaMode: 0 });
+      expect(stage.scale).not.toHaveBeenCalled();
+      frames.forEach((cb) => cb());
+      // impulse -1 * mouseWheelStep 0.025 / (1 - friction 0.9) = 25% in
+      const scale = stage.scale.mock.calls.at(-1)?.[0] as { x: number };
+      expect(scale.x).toBeCloseTo(1.25, 1);
+    });
+
+    it('17e.3 events in the same frame are applied together', () => {
+      wheelHandler({ deltaY: -100, deltaMode: 0 });
+      wheelHandler({ deltaY: -100, deltaMode: 0 });
+      expect(frames).toHaveLength(1);
+      frames.forEach((cb) => cb());
+      const scale = stage.scale.mock.calls.at(-1)?.[0] as { x: number };
+      expect(scale.x).toBeCloseTo(1.4, 1);
+    });
+
+    it('17e.4 does nothing when there is no pointer over the stage', () => {
+      stage.getPointerPosition.mockReturnValue(null);
+      wheelHandler({ deltaY: -100, deltaMode: 0 });
+      frames.forEach((cb) => cb());
+      expect(stage.scale).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('motion mode on single zoom steps', () => {
+    it('17c.1 a zoom step moves the stage in the cheap mode and leaves it after the settle time', async () => {
+      await new Promise((r) => setTimeout(r, 200));
+      const layer = makeLayer();
+      stage.getLayers.mockReturnValue([layer]);
+      plugin.setZoom(0.5);
+      expect(layer.listening()).toBe(false);
+      await new Promise((r) => setTimeout(r, 200));
+      expect(layer.listening()).toBe(true);
+    });
+
+    it('17c.2 while a zoom gesture is running, steps do not hold the cheap mode on their own', async () => {
+      await new Promise((r) => setTimeout(r, 200));
+      const layer = makeLayer();
+      stage.getLayers.mockReturnValue([layer]);
+      (plugin as unknown as R)['zooming'] = true;
+      plugin.setZoom(0.5);
+      expect(layer.listening()).toBe(true);
     });
   });
 
@@ -954,7 +1426,9 @@ describe('WeaveStageZoomPlugin', () => {
     });
 
     it('18.7 getZoomSteps() → returns config.zoomSteps', () => {
-      expect(plugin.getZoomSteps()).toEqual(WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps);
+      expect(plugin.getZoomSteps()).toEqual(
+        WEAVE_STAGE_ZOOM_DEFAULT_CONFIG.zoomSteps
+      );
     });
 
     it('18.8 enable() → enabled=true; disable() → enabled=false', () => {

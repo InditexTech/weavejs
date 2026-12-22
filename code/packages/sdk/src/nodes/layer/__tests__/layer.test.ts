@@ -129,6 +129,31 @@ describe('WeaveLayerNode', () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       expect((layer as any).canMoveToContainer()).toBe(true);
     });
+
+    it('2.4 skips the children out of the view when it draws on the screen', () => {
+      const { node } = makeNode();
+      const layer = node.onRender(defaultProps()) as Konva.Layer;
+      expect(Object.prototype.hasOwnProperty.call(layer, '_drawChildren')).toBe(true);
+    });
+
+    it('2.5 does not do it on the server', () => {
+      const server = makeNode();
+      server.mock.isServerSide.mockReturnValue(true);
+      const serverLayer = server.node.onRender(defaultProps()) as Konva.Layer;
+      expect(Object.prototype.hasOwnProperty.call(serverLayer, '_drawChildren')).toBe(false);
+    });
+
+    it('2.6 the culling can be turned off with the config', () => {
+      const node = new WeaveLayerNode({
+        config: { performance: { viewportCulling: { enabled: false } } },
+      });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      expect((node as any).config.performance.viewportCulling).toEqual({
+        enabled: false,
+        margin: 0.5,
+        minChildren: 10,
+      });
+    });
   });
 
   // -------------------------------------------------------------------------

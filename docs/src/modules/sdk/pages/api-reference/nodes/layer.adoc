@@ -50,5 +50,52 @@ use the stores `initialState` configuration property on server-side.
 
 [source,ts]
 ----
-new WeaveLayerNode();
+new WeaveLayerNode(params?: WeaveLayerNodeParams);
 ----
+
+== TypeScript types
+
+[source,ts]
+----
+type WeaveViewportCullingConfig = {
+  enabled: boolean;
+  margin: number;
+  minChildren: number;
+};
+
+type WeaveLayerNodeProperties = {
+  performance: {
+    viewportCulling: WeaveViewportCullingConfig;
+  };
+};
+
+type WeaveLayerNodeParams = {
+  config?: DeepPartial<WeaveLayerNodeProperties>;
+};
+----
+
+== Parameters
+
+For `WeaveLayerNodeParams`:
+
+[cols="4*"]
+|===
+| Property | Type | Required | Description
+
+| mono:[config] | mono:[DeepPartial<WeaveLayerNodeProperties>] |  | Config parameters for the node.
+|===
+
+For `WeaveLayerNodeProperties`:
+
+[cols="5*"]
+|===
+| Property | Type | Required | Default | Description
+
+| mono:[performance.viewportCulling.enabled] | mono:[boolean] |  | mono:[true] | When the layer draws on the screen, it skips the nodes (its direct children) that are out of the visible area, so the cost of a frame depends on what is visible and not on how many nodes the board has.
+| mono:[performance.viewportCulling.margin] | mono:[number] |  | mono:[0.5] | How far outside the visible area nodes are still drawn, as a fraction of the stage width and height.
+| mono:[performance.viewportCulling.minChildren] | mono:[number] |  | mono:[10] | Layers with fewer children than this are always drawn whole.
+|===
+
+== Viewport culling
+
+Only draws into the layer's own canvases (scene and hit) are culled. Exports, clones of nodes, thumbnails and anything drawn on another canvas get every node, so they are not affected. Nodes are tested with their client rectangle, which includes strokes and shadows, plus the margin.

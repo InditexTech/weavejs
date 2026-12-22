@@ -33,6 +33,11 @@ export const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     cache: {
       enabled: false,
     },
+    downscale: {
+      enabled: true,
+      minSourceWidth: 1024,
+      settleMs: 150,
+    },
   },
   style: {
     placeholder: {
