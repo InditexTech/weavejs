@@ -225,7 +225,7 @@ export class WeaveImagesToolAction extends WeaveAction {
 
       if (this.state === WEAVE_IMAGES_TOOL_STATE.SELECTED_POSITION) {
         this.instance.emitEvent<undefined>('onSelectedPositionImages');
-        this.handleAdding();
+        void this.handleAdding();
       }
     });
 
@@ -244,7 +244,7 @@ export class WeaveImagesToolAction extends WeaveAction {
 
     if (position) {
       this.setState(WEAVE_IMAGES_TOOL_STATE.SELECTED_POSITION);
-      this.handleAdding(position);
+      void this.handleAdding(position);
       return;
     }
 
@@ -656,7 +656,7 @@ export class WeaveImagesToolAction extends WeaveAction {
       return;
     }
 
-    this.addImages(params?.position);
+    void this.addImages(params?.position);
   }
 
   saveImageUrl(nodeId: string, imageURL: string) {
@@ -709,7 +709,7 @@ export class WeaveImagesToolAction extends WeaveAction {
     const nodesIds = this.nodesIds;
     this.nodesIds = new Set();
     this.toAdd = 0;
-    this.waitForImagesToBeAdded(nodesIds);
+    void this.waitForImagesToBeAdded(nodesIds);
 
     this.instance.emitEvent<undefined>('onFinishedImages');
 

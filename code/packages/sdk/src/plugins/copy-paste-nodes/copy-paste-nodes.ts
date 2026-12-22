@@ -564,7 +564,7 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
         selectedNodes
       );
       await this.writeClipboardImage(imageBase64Data);
-      this.finishHandleCopy();
+      void this.finishHandleCopy();
     } catch (ex) {
       this.instance.emitEvent<WeaveCopyPasteNodesPluginOnCopyEvent>('onCopy', {
         error: ex as Error,
@@ -633,7 +633,7 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
 
     try {
       await this.writeClipboardData(JSON.stringify(copyClipboard));
-      this.finishHandleCopy();
+      void this.finishHandleCopy();
     } catch (ex) {
       this.instance.emitEvent<WeaveCopyPasteNodesPluginOnCopyEvent>('onCopy', {
         error: ex as Error,
