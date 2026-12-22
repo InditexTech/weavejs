@@ -259,6 +259,8 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/plugins/copy-paste-nodes.adoc and sdk:api-reference/plugins/copy-paste-nodes.adoc (paste at a point, `paddingOnPaste` scope, `fitOnPaste`, `paste` options) | `code/packages/sdk/src/plugins/copy-paste-nodes/{copy-paste-nodes,types,constants}.ts` | unreleased (5.14.0) |
 | sdk:api-reference/plugins/stage-zoom.adoc and sdk:api-reference/actions/fit-to-selection-tool.adoc (`onlyIfNeeded`: smart zoom leaves the camera when the nodes are visible) | `code/packages/sdk/src/plugins/stage-zoom/stage-zoom.ts` (`fitToElements`) | unreleased (5.14.0) |
 | sdk:api-reference/actions/image-tool.adoc, images-tool.adoc and video-tool.adoc (`position` is in stage coordinates without a `container`, local with one) | `code/packages/sdk/src/actions/shared/stage-point.ts`, `code/packages/sdk/src/actions/{image-tool,images-tool,video-tool}/*.ts` | unreleased (5.14.0) |
+| main:build/nodes/image.adoc (replace the image) | `code/packages/sdk/src/nodes/image/{image,crop}.ts` (`onUpdate`, `reloadChangedImage`, `preloadImage`) | unreleased (5.14.0) |
+| sdk:api-reference/nodes/image.adoc (changing `imageURL`) | `code/packages/sdk/src/nodes/image/{image,crop}.ts` (`onUpdate`, `reloadChangedImage`, `preloadImage`) | unreleased (5.14.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |
