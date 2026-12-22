@@ -533,7 +533,7 @@ describe('WeaveStageZoomPlugin', () => {
       const stepsAfter = ((plugin as unknown as R)['config'] as R)[
         'zoomSteps'
       ] as number[];
-      expect(stepsAfter.length).toBe(stepsBefore.length + 1);
+      expect(stepsAfter).toHaveLength(stepsBefore.length + 1);
       expect((plugin as unknown as R)['updatedMinimumZoom']).toBe(true);
     });
 
@@ -557,7 +557,7 @@ describe('WeaveStageZoomPlugin', () => {
         'zoomSteps'
       ] as number[];
       // length stays same (replace first step)
-      expect(stepsAfter.length).toBe(stepsBefore.length);
+      expect(stepsAfter).toHaveLength(stepsBefore.length);
     });
 
     it('9.4 draw: minimumZoom >= zoomSteps[0] → no change to zoomSteps', () => {
@@ -613,7 +613,7 @@ describe('WeaveStageZoomPlugin', () => {
       const stepsAfter = ((plugin as unknown as R)['config'] as R)[
         'zoomSteps'
       ] as number[];
-      expect(stepsAfter.length).toBe(stepsBefore.length + 1);
+      expect(stepsAfter).toHaveLength(stepsBefore.length + 1);
     });
   });
 

@@ -131,6 +131,36 @@ const resumeLayersHitTesting = (motion: StageMotion) => {
   motion.hitTestingPaused = false;
 };
 
+// Saves what each layer had, and lowers its resolution when asked to. The
+// canvases are blank after the change, the caller draws them.
+const saveLayers = (
+  stage: Konva.Stage,
+  options: WeaveStageMotionOptions
+): SavedLayer[] => {
+  const { enabled, pixelRatioFactor } = options.lowResolutionWhileMoving;
+
+  return stage.getLayers().map((layer) => {
+    const canvas = layer.getCanvas();
+    const fullPixelRatio = canvas.getPixelRatio();
+    const reducedRatio = Math.max(1, fullPixelRatio * pixelRatioFactor);
+    const reducePixelRatio = enabled && reducedRatio < fullPixelRatio;
+
+    if (reducePixelRatio) {
+      fullPixelRatios.set(canvas, fullPixelRatio);
+      canvas.setPixelRatio(reducedRatio);
+    }
+
+    skipEmptyDrawing(layer);
+
+    return {
+      layer,
+      listening: layer.listening(),
+      fullPixelRatio,
+      reducedPixelRatio: reducePixelRatio,
+    };
+  });
+};
+
 /**
  * Makes the stage cheaper to draw while it moves continuously (panning,
  * zooming): the layers stop drawing and hit testing their hit canvases, and
@@ -156,28 +186,7 @@ export const beginStageMotion = (
   const firstReason = motion.reasons.size === 0;
 
   if (firstReason) {
-    const { enabled, pixelRatioFactor } = options.lowResolutionWhileMoving;
-
-    motion.layers = stage.getLayers().map((layer) => {
-      const canvas = layer.getCanvas();
-      const fullPixelRatio = canvas.getPixelRatio();
-      const reducedRatio = Math.max(1, fullPixelRatio * pixelRatioFactor);
-      const reducePixelRatio = enabled && reducedRatio < fullPixelRatio;
-
-      if (reducePixelRatio) {
-        fullPixelRatios.set(canvas, fullPixelRatio);
-        canvas.setPixelRatio(reducedRatio);
-      }
-
-      skipEmptyDrawing(layer);
-
-      return {
-        layer,
-        listening: layer.listening(),
-        fullPixelRatio,
-        reducedPixelRatio: reducePixelRatio,
-      };
-    });
+    motion.layers = saveLayers(stage, options);
   }
 
   motion.reasons.set(reason, reasonOptions.pauseHitTesting ?? true);
@@ -187,12 +196,10 @@ export const beginStageMotion = (
   }
 
   if (firstReason) {
-    for (const saved of motion.layers) {
-      // resizing a canvas clears it: redraw right away, so it is never shown empty
-      if (saved.reducedPixelRatio) {
-        saved.layer.draw();
-      }
-    }
+    // resizing a canvas clears it: redraw right away, so it is never shown empty
+    motion.layers
+      .filter((saved) => saved.reducedPixelRatio)
+      .forEach((saved) => saved.layer.draw());
   }
 
   armWatchdog(stage, reason);

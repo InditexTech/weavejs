@@ -925,7 +925,7 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
       const zoomSteps = this.config.zoomSteps;
       const newScale = Math.max(
         zoomSteps[0],
-        Math.min(zoomSteps[zoomSteps.length - 1], stage.scaleX() * (1 - change))
+        Math.min(zoomSteps.at(-1) ?? 1, stage.scaleX() * (1 - change))
       );
 
       this.setZoom(newScale, false, pointer);

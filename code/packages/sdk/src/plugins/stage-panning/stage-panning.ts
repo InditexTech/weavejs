@@ -124,12 +124,10 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
       this.instance.emitEvent('onPanStart');
     }
 
-    if (this.pendingFrame === undefined) {
-      this.pendingFrame = window.requestAnimationFrame(() => {
-        this.pendingFrame = undefined;
-        this.flushPan();
-      });
-    }
+    this.pendingFrame ??= window.requestAnimationFrame(() => {
+      this.pendingFrame = undefined;
+      this.flushPan();
+    });
   }
 
   private flushPan() {

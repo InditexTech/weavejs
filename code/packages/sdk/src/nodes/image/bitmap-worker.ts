@@ -76,10 +76,10 @@ type Pending = {
 
 const hash = (value: string): number => {
   let result = 0;
-  for (let i = 0; i < value.length; i++) {
-    result = (result * 31 + value.charCodeAt(i)) | 0;
+  for (const character of value) {
+    result = (result * 31 + (character.codePointAt(0) ?? 0)) % 2_147_483_647;
   }
-  return Math.abs(result);
+  return result;
 };
 
 /**

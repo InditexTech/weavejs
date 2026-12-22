@@ -70,7 +70,7 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
       providerTest.on('synced', () => {
         const docHasContent = doc.getMap('weave').size > 0;
         doc.destroy();
-        providerTest.destroy();
+        void providerTest.destroy();
         resolve(docHasContent);
       });
     });
@@ -222,7 +222,7 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
     this.init();
 
     this.setup();
-    this.connect();
+    void this.connect();
   }
 
   async connect(extraParams?: Record<string, string>): Promise<void> {

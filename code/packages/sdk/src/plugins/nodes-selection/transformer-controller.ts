@@ -257,7 +257,7 @@ export class TransformerController {
         });
       }
 
-      this.instance.getHooks().callHook('weave:onTransformerTransformStart', {
+      void this.instance.getHooks().callHook('weave:onTransformerTransformStart', {
         e,
         nodes: selectedNodes,
       });
@@ -274,7 +274,7 @@ export class TransformerController {
       this.callbacks.triggerSelectedNodesEvent();
 
       const selectedNodes = this.tr.nodes();
-      this.instance.getHooks().callHook('weave:onTransformerTransform', {
+      void this.instance.getHooks().callHook('weave:onTransformerTransform', {
         e,
         nodes: selectedNodes,
       });
@@ -325,7 +325,7 @@ export class TransformerController {
       this.tr.forceUpdate();
       this.callbacks.triggerSelectedNodesEvent();
 
-      this.instance.getHooks().callHook('weave:onTransformerTransformEnd', {
+      void this.instance.getHooks().callHook('weave:onTransformerTransformEnd', {
         e,
         nodes: selectedNodes,
       });
@@ -420,7 +420,7 @@ export class TransformerController {
 
       e.cancelBubble = true;
 
-      this.instance.getHooks().callHook('weave:onTransformerDragStart', {
+      void this.instance.getHooks().callHook('weave:onTransformerDragStart', {
         e,
         nodes: this.currentDragSelectedNodes,
       });
@@ -443,7 +443,7 @@ export class TransformerController {
 
       e.cancelBubble = true;
 
-      this.instance.getHooks().callHook('weave:onTransformerDragMove', {
+      void this.instance.getHooks().callHook('weave:onTransformerDragMove', {
         e,
         nodes: this.currentDragSelectedNodes,
       });
@@ -532,7 +532,7 @@ export class TransformerController {
 
       e.cancelBubble = true;
 
-      this.instance.getHooks().callHook('weave:onTransformerDragEnd', {
+      void this.instance.getHooks().callHook('weave:onTransformerDragEnd', {
         e,
         nodes: this.currentDragSelectedNodes,
       });

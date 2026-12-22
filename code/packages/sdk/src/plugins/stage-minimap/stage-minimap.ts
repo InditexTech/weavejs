@@ -190,7 +190,7 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
   }
 
   onRender(): void {
-    this.setupMinimap();
+    void this.setupMinimap();
   }
 
   onInit(): void {

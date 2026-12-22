@@ -177,18 +177,19 @@ export class WeaveImageLod {
       return original;
     }
 
+    const id = shape.getAttr('nodeId') as string | undefined;
+
     if (ctx.canvas !== layer.getCanvas()) {
       // a render that does not need the full quality (the minimap) takes what
       // is already made, and never waits for it
-      if (liveStage?.getAttr(WEAVE_LOW_QUALITY_RENDER_ATTR)) {
-        const entry = this.entries.get(shape.getAttr('nodeId') as string);
+      if (id && liveStage?.getAttr(WEAVE_LOW_QUALITY_RENDER_ATTR)) {
+        const entry = this.entries.get(id);
         return entry?.bitmap ?? entry?.staleBitmap ?? original;
       }
 
       return original;
     }
 
-    const id = shape.getAttr('nodeId') as string | undefined;
     if (!id) {
       return original;
     }
@@ -197,54 +198,79 @@ export class WeaveImageLod {
     this.want(id, shape, original, needed);
 
     const entry = this.entries.get(id);
-    if (entry?.bitmap) {
-      if (entry.bitmapWidth >= needed * 0.9) {
+    const bitmap = this.bitmapToDraw(entry, needed, shape);
+    if (bitmap) {
+      return bitmap;
+    }
+
+    if (this.isWaitingForBitmap(id, entry, original)) {
+      return null;
+    }
+
+    return original;
+  }
+
+  private bitmapToDraw(
+    entry: LodEntry | undefined,
+    needed: number,
+    shape: Konva.Image
+  ): ImageBitmap | undefined {
+    if (!entry) {
+      return undefined;
+    }
+
+    if (entry.bitmap) {
+      // A larger bitmap is on its way: keep drawing the smaller one, a little
+      // soft for a moment, instead of decoding the original on the main thread.
+      if (
+        entry.bitmapWidth >= needed * 0.9 ||
+        entry.wantedWidth > entry.bitmapWidth
+      ) {
         return entry.bitmap;
       }
 
-      // A larger bitmap is on its way: keep drawing the smaller one, a little
-      // soft for a moment, instead of decoding the original on the main thread.
-      if (entry.wantedWidth > entry.bitmapWidth) {
-        return entry.bitmap;
-      }
+      return undefined;
     }
 
     // The node loaded another image (the final one after a fallback): keep
     // showing the bitmap of the previous one until the new one is ready, so the
     // swap does not go through the placeholder.
-    if (
-      entry &&
-      !entry.bitmap &&
-      entry.staleBitmap &&
-      entry.wantedWidth !== 0 &&
-      !shape.cropWidth()
-    ) {
+    if (entry.staleBitmap && entry.wantedWidth !== 0 && !shape.cropWidth()) {
       return entry.staleBitmap;
     }
 
-    // No bitmap yet, and one is being made: wait for it instead of decoding
-    // the large original on the main thread. But never for long: an image that
-    // does not get its bitmap is drawn from the original.
+    return undefined;
+  }
+
+  // No bitmap yet, and one is being made: wait for it instead of decoding the
+  // large original on the main thread. But never for long: an image that does
+  // not get its bitmap is drawn from the original.
+  private isWaitingForBitmap(
+    id: string,
+    entry: LodEntry | undefined,
+    original: ImageSource
+  ): boolean {
     if (
-      this.supported &&
-      entry &&
-      !entry.bitmap &&
-      !entry.failed &&
-      !entry.gaveUp &&
-      entry.wantedWidth !== 0 &&
-      this.sourceWidth(original) >= this.config().minSourceWidth
+      !this.supported ||
+      !entry ||
+      entry.bitmap ||
+      entry.failed ||
+      entry.gaveUp ||
+      entry.wantedWidth === 0 ||
+      this.sourceWidth(original) < this.config().minSourceWidth
     ) {
-      entry.waitingSince ??= Date.now();
-
-      if (Date.now() - entry.waitingSince < MAX_WAIT_MS) {
-        return null;
-      }
-
-      entry.gaveUp = true;
-      this.notifyReady(shape.getAttr('nodeId') as string, entry, false);
+      return false;
     }
 
-    return original;
+    entry.waitingSince ??= Date.now();
+
+    if (Date.now() - entry.waitingSince < MAX_WAIT_MS) {
+      return true;
+    }
+
+    entry.gaveUp = true;
+    this.notifyReady(id, entry, false);
+    return false;
   }
 
   private neededWidth(
