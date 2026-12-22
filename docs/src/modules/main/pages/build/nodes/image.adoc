@@ -79,4 +79,100 @@ imageNode.flipVertical();
 * The flip is kept when resizing, rotating, cropping, grouping, copy / pasting and when rendering on the server.
 * Calling it while the image is being cropped has no effect.
 
+== Adjust an image
+
+Image nodes can be adjusted with the pictures controls known from office suites: sharpness, brightness, contrast, saturation and temperature, plus one-click recolour (black and white, sepia, washout, or a tint in one colour). The result is not a filter applied while drawing: when the user applies the adjustments, the SDK renders a new picture at full resolution and the node points to it. Because the node then points to an ordinary image file, every renderer shows it with no extra work: collaborators, thumbnails, client exports, Safari, and the server-side renders, whatever SDK version the backend runs.
+
+The SDK provides the pixel maths and the full-resolution render. Your application owns the controls, the upload and the storage.
+
+=== Preview while the user adjusts
+
+Call `previewAdjustments` for every change of the controls. The image on the canvas follows the values, on this client only: nothing is saved, and other users, copy and paste and the exports do not see the preview.
+
+[source,ts]
+----
+const imageHandler = instance.getNodeHandler<WeaveImageNode>("image");
+const imageNode = instance.getStage().findOne("#imageId") as Konva.Group;
+
+// the user drags a slider
+imageHandler.previewAdjustments(imageNode, { ...adjustments, brightness: 30 });
+
+// the user cancels
+imageHandler.previewAdjustments(imageNode, null);
+----
+
+* The preview is made from the original, in a Web Worker, on a copy reduced to 1600 pixels (`adjustments.previewMaxSide`), so it is fast and it matches the picture you apply.
+* While the user adjusts, hold a node lock with the `image-adjust` operation, so that two users do not adjust the same image at once.
+* The preview goes away when the image is deselected or removed, and when the image is replaced by the adjusted file, once it has loaded.
+
+=== Apply the adjustments
+
+[source,ts]
+----
+const imageHandler = instance.getNodeHandler<WeaveImageNode>("image");
+const imageNode = instance.getStage().findOne("#imageId") as Konva.Group;
+
+const adjustments: WeaveImageAdjustments = {
+  sharpness: 20,     // -100 to 100
+  brightness: 12,    // -100 to 100
+  contrast: 10,      // -100 to 100
+  saturation: 100,   // 0 to 400, 100 is unchanged
+  temperature: 5200, // 1500 to 11500 K, 6500 is unchanged
+  recolor: null,     // or { type: "grayscale" | "sepia" | "washout" } or { type: "tint", color: "#27466e" }
+  version: 1,
+};
+
+// the full-resolution file, computed from the original in a Web Worker
+const blob = await imageHandler.renderAdjustedImage(imageNode, adjustments, {
+  type: "image/jpeg", // the type of the original; PNG keeps transparency
+  quality: 0.92,
+});
+const { imageId, imageURL } = await upload(blob); // your upload
+
+const node = imageHandler.serialize(imageNode);
+
+instance.updateNode({
+  ...node,
+  props: {
+    ...node.props,
+    imageId,
+    imageURL,
+    adjustments,
+    originalImageId: node.props.originalImageId ?? node.props.imageId,
+    originalImageURL: node.props.originalImageURL ?? node.props.imageURL,
+  },
+});
+----
+
+* The picture is made from `originalImageURL` when the node has one, so editing again always starts from the original and quality never degrades from stacked edits.
+* The picture has the pixel size of the original, so `imageInfo`, crop and flip stay valid.
+* The type is the one you ask for, or the one of the original (JPEG, PNG or WebP). JPEG and WebP default to quality 0.92 and PNG keeps the alpha channel. Check `blob.type`: a browser that cannot encode the type you ask for (WebP in Safari) gives another one.
+* The work runs in a Web Worker. The image server has to allow CORS requests for the image files, as it does for downscaled drawing.
+* An image of more than 16.7 million pixels (the largest canvas iOS Safari creates) is rejected with an error, and not rendered blank. Raise `adjustments.maxPixels` in the node configuration if your users do not use iOS. GIFs and other animated images are rejected, because they would be flattened to one frame.
+* Calling it again for the same image cancels the render that is not finished.
+* There is no need to remove the preview after `updateNode`: it goes away on its own once the adjusted file has loaded, with no flash of the unadjusted picture. If you call `previewAdjustments(imageNode, null)` it waits in the same way.
+
+The same pixel maths is available for backends and tests as `applyImageAdjustments`, with the same bytes in browsers and in Node.
+
+=== Edit again and reset
+
+Open the controls with the values of `adjustments` and render again: the new picture is made from the original. To reset the image, update the node with the original and without the adjustment properties, in one `updateNode` call, which is one undo step:
+
+[source,ts]
+----
+const node = imageHandler.serialize(imageNode);
+const { adjustments, originalImageId, originalImageURL, ...props } = node.props;
+
+instance.updateNode({
+  ...node,
+  props: { ...props, imageId: originalImageId, imageURL: originalImageURL },
+});
+----
+
+=== Exports
+
+Client and server-side exports draw the file the node points to, so they include the adjustments with no extra code.
+
+Moving or resizing an image that is locked with `image-adjust` does not release the lock.
+
 See the xref:sdk:api-reference/nodes/image.adoc[WeaveImageNode API reference] for details.
