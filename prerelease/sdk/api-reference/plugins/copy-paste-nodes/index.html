@@ -1323,6 +1323,12 @@ whiteboard-style applications.</p>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  [</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"CLIPBOARD_API_NOT_SUPPORTED"</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">]:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "clipboard-api-not-supported"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">} </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">as</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> const</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> WEAVE_COPY_PASTE_ERROR_CAUSES</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  [</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"CLIPBOARD_ACCESS_BLOCKED"</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">]:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "ClipboardAccessBlocked"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  [</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"CLIPBOARD_API_UNAVAILABLE"</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">]:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "ClipboardApiUnavailable"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  [</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"INVALID_PASTE_TARGET"</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">]:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "InvalidPasteTarget"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">} </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">as</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> const</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> WEAVE_COPY_PASTE_CONFIG_DEFAULT</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">  canPasteOnto</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">node</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveStateElement</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">atTarget</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Container</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> targetType</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">atTarget</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getAttrs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">().</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeType</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
@@ -1349,6 +1355,8 @@ whiteboard-style applications.</p>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveCopyPasteNodesPluginOnPasteExternalEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  items</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">ClipboardItems</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  dataList</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">DataTransferItemList</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  text</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  files</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">File</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[];</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  positionCalculated</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  position</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Vector2d</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
@@ -1491,7 +1499,12 @@ whiteboard-style applications.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>This method copy the selected nodes to the clipboard.</p>
+<p>This method copy the selected nodes to the clipboard, using the asynchronous Clipboard API, which needs the
+browser&#8217;s clipboard permission. Nothing is emitted when no node is selected.</p>
+</div>
+<div class="paragraph">
+<p>If the browser blocks the access, <code>onCopy</code> is emitted once with an <code>Error</code> whose <code>cause</code> is
+<code>ClipboardAccessBlocked</code>. If the Clipboard API does not exist, the <code>cause</code> is <code>ClipboardApiUnavailable</code>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1512,6 +1525,12 @@ whiteboard-style applications.</p>
 <p>When <code>position</code> (in screen pixels) and <code>relativePosition</code> (in stage coordinates) are given, the top-left
 corner of the pasted nodes is placed on that point, on the canvas or inside a frame, on every repeated paste.
 <code>paddingOnPaste</code> is not applied in this case.</p>
+</div>
+<div class="paragraph">
+<p>This method reads the clipboard with the asynchronous Clipboard API, which needs the browser&#8217;s clipboard
+permission. If the browser blocks the access, <code>onPaste</code> is emitted once (not twice) with an <code>Error</code> whose <code>cause</code>
+is <code>ClipboardAccessBlocked</code>, or <code>ClipboardApiUnavailable</code> if the API does not exist. Only text that holds
+a Weave payload is pasted as nodes, any other text is an external paste.</p>
 </div>
 <div class="paragraph">
 <p>After pasting internal nodes the camera is fitted to them unless <code>options.fit</code> (or, when it is not set, the
@@ -1594,7 +1613,12 @@ the method will return <code>clipboard-api-not-supported</code>.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>The <code>onCopy</code> event is called when an user triggered a copy action and the copy finished.</p>
+<p>The <code>onCopy</code> event is called when an user triggered a copy action and the copy finished. If it failed, the
+<code>error</code> property holds the reason, see <a href="#error-causes">Error causes</a>.</p>
+</div>
+<div class="paragraph">
+<p>The keyboard shortcut <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>C</kbd> uses the browser&#8217;s copy event and needs no clipboard
+permission. <code>onPrepareCopy</code> is emitted right before a copy of selected nodes, and not when nothing is selected.</p>
 </div>
 </div>
 <div class="sect2">
@@ -1619,7 +1643,88 @@ the method will return <code>clipboard-api-not-supported</code>.</p>
 <p>The <code>onPasteExternal</code> event is called when an user triggers a paste action from elements
 external to the actual tab of the browser.</p>
 </div>
+<div class="paragraph">
+<p>With the keyboard shortcut <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>V</kbd>, which needs no clipboard permission, the event carries
+the pasted <code>text</code> and <code>files</code> and also <code>items</code> built from the same data. The text, the files and the items are
+available at once, so a handler can read them without any permission. <code>positionCalculated</code> is <code>true</code> and <code>position</code>
+is the centre of the visible stage.</p>
 </div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Clipboard</th>
+<th class="tableblock halign-left valign-top"><code>text</code> and <code>files</code></th>
+<th class="tableblock halign-left valign-top"><code>items</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Text</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the text, no files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one item with <code>text/plain</code> (and <code>text/html</code> if present)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One image</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no text, the image</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one item with the type of the image</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Several files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no text, all files</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one item per file</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Text and image</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the text, the image</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one item with the types of both</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p><code>paste()</code> fills only <code>items</code>.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="error-causes"><a class="anchor" href="#error-causes"></a>Error causes</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">error</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">cause</span></span></span></code></pre>
+</div>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Cause</th>
+<th class="tableblock halign-left valign-top">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">ClipboardAccessBlocked</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The browser blocks the clipboard permission. Sent by <code>copy()</code> in <code>onCopy</code> and by <code>paste()</code> in <code>onPaste</code>, once. Keyboard shortcuts are not affected.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">ClipboardApiUnavailable</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Clipboard API does not exist, for example outside a secure context.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">InvalidPasteTarget</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The copied nodes cannot be pasted onto the target, see <code>canPasteOnto</code>. Also sent by a keyboard paste.</p></td>
+</tr>
+</tbody>
+</table></div></div>
 </div>
 </div>
 </article>
