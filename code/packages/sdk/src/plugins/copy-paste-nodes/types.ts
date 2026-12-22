@@ -69,6 +69,11 @@ export type WeaveCanPasteOntoFunction = (
 export type WeaveCopyPasteNodesPluginConfig = {
   canPasteOnto: WeaveCanPasteOntoFunction;
   paddingOnPaste: PaddingOnPaste;
+  fitOnPaste: boolean;
+};
+
+export type WeaveCopyPasteNodesPluginPasteOptions = {
+  fit?: boolean;
 };
 
 export type WeaveCopyPasteNodesPluginParams = {

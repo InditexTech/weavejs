@@ -100,9 +100,7 @@ function makeMockWeave() {
     getAttrs: vi.fn().mockReturnValue({ id: 'main-layer-id' }),
   };
 
-  const defaultContainer = {
-    getAttrs: vi.fn().mockReturnValue({ id: 'container-id' }),
-  };
+  const defaultContainer = mainLayer;
 
   const stage = {
     container: vi.fn().mockReturnValue(stageContainer),
@@ -969,6 +967,62 @@ describe('WeaveImageToolAction', () => {
       };
       await (action as unknown as R)['handleAdding']('test-uuid', { x: 100, y: 200 });
       expect(handler.create).toHaveBeenCalled();
+    });
+
+    describe('stage point over a frame', () => {
+      const frameContainer = () => ({
+        getAttrs: vi.fn().mockReturnValue({ id: 'frame-1', nodeType: 'frame' }),
+        getAbsoluteTransform: vi.fn().mockReturnValue({
+          copy: () => ({
+            invert: () => ({
+              point: vi.fn().mockReturnValue({ x: 700, y: 700 }),
+            }),
+          }),
+        }),
+      });
+
+      it('14.4a stage point + no explicit container → converted to frame-local coordinates', async () => {
+        const handler = makeImageNodeHandler();
+        handler.getImageSource.mockReturnValue({ width: 400, height: 300 });
+        mockWeave.getNodeHandler.mockReturnValue(handler);
+        const frame = frameContainer();
+        mockWeave.getMousePointer.mockReturnValue({
+          mousePoint: { x: -2300, y: -1800 },
+          container: frame,
+        });
+        (action as unknown as R)['imageAction'] = {
+          'test-uuid': makeImageActionEntry({ container: undefined }),
+        };
+        await (action as unknown as R)['handleAdding']('test-uuid', {
+          x: -2300,
+          y: -1800,
+        });
+        const props = (handler.create as ReturnType<typeof vi.fn>).mock.calls[0][1];
+        expect(props.x).toBe(700);
+        expect(props.y).toBe(700);
+        expect(frame.getAbsoluteTransform).toHaveBeenCalledWith(
+          mockWeave.getMainLayer()
+        );
+      });
+
+      it('14.4b explicit container (stage drop) → position kept as given', async () => {
+        const handler = makeImageNodeHandler();
+        handler.getImageSource.mockReturnValue({ width: 400, height: 300 });
+        mockWeave.getNodeHandler.mockReturnValue(handler);
+        const frame = frameContainer();
+        mockWeave.getMousePointer.mockReturnValue({
+          mousePoint: { x: 50, y: 60 },
+          container: frame,
+        });
+        (action as unknown as R)['imageAction'] = {
+          'test-uuid': makeImageActionEntry({ container: frame }),
+        };
+        await (action as unknown as R)['handleAdding']('test-uuid', { x: 50, y: 60 });
+        const props = (handler.create as ReturnType<typeof vi.fn>).mock.calls[0][1];
+        expect(props.x).toBe(50);
+        expect(props.y).toBe(60);
+        expect(frame.getAbsoluteTransform).not.toHaveBeenCalled();
+      });
     });
 
     it('14.5 nodeHandler (image) null → no node created', async () => {

@@ -129,6 +129,9 @@ function makeMockWeave() {
 
   const defaultContainer = {
     getAttrs: vi.fn().mockReturnValue({ id: 'container-id' }),
+    getAbsoluteTransform: vi.fn().mockReturnValue({
+      copy: () => ({ invert: () => ({ point: (p: unknown) => p }) }),
+    }),
   };
 
   const selectionPlugin = { setSelectedNodes: vi.fn() };
@@ -718,6 +721,42 @@ describe('WeaveImagesToolAction', () => {
       expect((action as unknown as R)['tempPointerFeedbackNode']).toBeNull();
       expect(mockWeave._utilityLayer.batchDraw).toHaveBeenCalled();
       expect(mockWeave._stageContainer.style.cursor).toBe('default');
+    });
+
+    it('12.1a stage point over a frame → images start at the frame-local point, frame as container', async () => {
+      const frame = {
+        getAttrs: vi.fn().mockReturnValue({ id: 'frame-1' }),
+        getAbsoluteTransform: vi.fn().mockReturnValue({
+          copy: () => ({ invert: () => ({ point: () => ({ x: 700, y: 700 }) }) }),
+        }),
+      };
+      mockWeave.getMousePointer.mockReturnValue({
+        mousePoint: { x: -2300, y: -1800 },
+        container: frame,
+      });
+      (action as unknown as R)['imagesURL'] = mockImagesURL;
+      (action as unknown as R)['uploadType'] = WEAVE_IMAGES_TOOL_UPLOAD_TYPE.IMAGE_URL;
+      await (action as unknown as R)['handleAdding']({ x: -2300, y: -1800 });
+      const params = mockWeave.triggerAction.mock.calls[0][1];
+      expect(params.position).toEqual({ x: 700, y: 700 });
+      expect(params.container).toBe(frame);
+    });
+
+    it('12.1b explicit container (stage drop) → position kept local', async () => {
+      const frame = {
+        getAttrs: vi.fn().mockReturnValue({ id: 'frame-1' }),
+        getAbsoluteTransform: vi.fn(),
+      };
+      mockWeave.getMousePointer.mockReturnValue({
+        mousePoint: { x: 50, y: 60 },
+        container: frame,
+      });
+      (action as unknown as R)['container'] = frame;
+      (action as unknown as R)['imagesURL'] = mockImagesURL;
+      (action as unknown as R)['uploadType'] = WEAVE_IMAGES_TOOL_UPLOAD_TYPE.IMAGE_URL;
+      await (action as unknown as R)['handleAdding']({ x: 50, y: 60 });
+      expect(frame.getAbsoluteTransform).not.toHaveBeenCalled();
+      expect(mockWeave.triggerAction.mock.calls[0][1].position).toEqual({ x: 50, y: 60 });
     });
 
     it('12.2 imageToolActionHandler null → early return', async () => {

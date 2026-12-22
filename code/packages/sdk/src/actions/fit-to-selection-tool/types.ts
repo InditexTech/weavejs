@@ -6,4 +6,5 @@ export type WeaveFitToSelectionToolActionParams = {
   previousAction: string;
   smartZoom?: boolean;
   overrideZoom?: boolean;
+  onlyIfNeeded?: boolean;
 };

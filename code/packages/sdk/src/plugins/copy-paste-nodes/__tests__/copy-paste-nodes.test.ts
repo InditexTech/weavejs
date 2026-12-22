@@ -833,6 +833,123 @@ describe('WeaveCopyPasteNodesPlugin - handlePaste with position', () => {
     expect(firstNode.props.x).toBe(15);
     expect(firstNode.props.y).toBe(30);
   });
+
+  it('11.4 position + paddingOnPaste enabled → lands on the point on every repeated paste', async () => {
+    installClipboard(
+      makeClipboard({ readText: vi.fn().mockResolvedValue(makeWeaveDataStr()) })
+    );
+    (containerOverCursor as ReturnType<typeof vi.fn>).mockReturnValue(null);
+    const { plugin, weave } = setup({
+      nodeHandler: makeNodeHandler(),
+      config: { paddingOnPaste: { enabled: true, paddingX: 20, paddingY: 20 } },
+    });
+
+    await plugin.paste({ x: 100, y: 200 }, { x: 100, y: 200 });
+    await plugin.paste({ x: 100, y: 200 }, { x: 100, y: 200 });
+
+    const calls = (weave.addNodeNT as ReturnType<typeof vi.fn>).mock
+      .calls as [{ props: { x: number; y: number } }, string][];
+    expect(calls).toHaveLength(2);
+    for (const [node] of calls) {
+      expect(node.props.x).toBe(100);
+      expect(node.props.y).toBe(200);
+    }
+  });
+
+  it('11.5 plain paste after a paste at a point → offset by one padding step only', async () => {
+    installClipboard(
+      makeClipboard({ readText: vi.fn().mockResolvedValue(makeWeaveDataStr()) })
+    );
+    (containerOverCursor as ReturnType<typeof vi.fn>).mockReturnValue(null);
+    const { plugin, weave } = setup({
+      nodeHandler: makeNodeHandler(),
+      config: { paddingOnPaste: { enabled: true, paddingX: 5, paddingY: 10 } },
+    });
+
+    await plugin.paste({ x: 100, y: 200 }, { x: 100, y: 200 });
+    await plugin.paste();
+
+    const calls = (weave.addNodeNT as ReturnType<typeof vi.fn>).mock
+      .calls as [{ props: { x: number; y: number } }, string][];
+    expect(calls[1][0].props.x).toBe(15);
+    expect(calls[1][0].props.y).toBe(30);
+  });
+});
+
+describe('WeaveCopyPasteNodesPlugin - fitOnPaste', () => {
+  async function pasteAndComplete(
+    config: Record<string, unknown> | undefined,
+    options?: { fit?: boolean }
+  ) {
+    installClipboard(
+      makeClipboard({ readText: vi.fn().mockResolvedValue(makeWeaveDataStr()) })
+    );
+    const { plugin, weave, eventListeners, stage } = setup({
+      nodeHandler: makeNodeHandler(),
+      config,
+    });
+    await plugin.paste(undefined, undefined, options);
+    const addedNode = { getAttrs: vi.fn().mockReturnValue({ id: 'new-uuid' }) };
+    stage.findOne = vi.fn().mockReturnValue(addedNode);
+    eventListeners['onNodeRenderedAdded']?.(addedNode);
+    return weave;
+  }
+
+  it('default → camera fitted', async () => {
+    const weave = await pasteAndComplete(undefined);
+    expect(weave.triggerAction).toHaveBeenCalledWith(
+      'fitToSelectionTool',
+      expect.anything()
+    );
+  });
+
+  it('plain paste → fit is not limited to when needed (previous behaviour)', async () => {
+    const weave = await pasteAndComplete(undefined);
+    expect(weave.triggerAction).toHaveBeenCalledWith(
+      'fitToSelectionTool',
+      expect.objectContaining({ smartZoom: true, onlyIfNeeded: false })
+    );
+  });
+
+  it('paste at a point → fit only when needed', async () => {
+    installClipboard(
+      makeClipboard({ readText: vi.fn().mockResolvedValue(makeWeaveDataStr()) })
+    );
+    (containerOverCursor as ReturnType<typeof vi.fn>).mockReturnValue(null);
+    const { plugin, weave, eventListeners, stage } = setup({
+      nodeHandler: makeNodeHandler(),
+    });
+    await plugin.paste({ x: 100, y: 200 }, { x: 100, y: 200 });
+    const addedNode = { getAttrs: vi.fn().mockReturnValue({ id: 'new-uuid' }) };
+    stage.findOne = vi.fn().mockReturnValue(addedNode);
+    eventListeners['onNodeRenderedAdded']?.(addedNode);
+    expect(weave.triggerAction).toHaveBeenCalledWith(
+      'fitToSelectionTool',
+      expect.objectContaining({ smartZoom: true, onlyIfNeeded: true })
+    );
+  });
+
+  it('config fitOnPaste=false → not fitted, onPaste still emitted', async () => {
+    const weave = await pasteAndComplete({ fitOnPaste: false });
+    expect(weave.triggerAction).not.toHaveBeenCalled();
+    expect(weave.emitEvent).toHaveBeenCalledWith(
+      'onPaste',
+      expect.objectContaining({ pastedNodes: ['new-uuid'] })
+    );
+  });
+
+  it('call fit=false over default config → not fitted', async () => {
+    const weave = await pasteAndComplete(undefined, { fit: false });
+    expect(weave.triggerAction).not.toHaveBeenCalled();
+  });
+
+  it('call fit=true over config fitOnPaste=false → fitted', async () => {
+    const weave = await pasteAndComplete({ fitOnPaste: false }, { fit: true });
+    expect(weave.triggerAction).toHaveBeenCalledWith(
+      'fitToSelectionTool',
+      expect.anything()
+    );
+  });
 });
 
 // ─── Suite 12: paste() external paths ────────────────────────────────────────

@@ -53,6 +53,9 @@ function makeMockWeave() {
   const mockContainer = {
     getAttrs: vi.fn().mockReturnValue({ id: 'container-id' }),
     id: vi.fn().mockReturnValue('container-id'),
+    getAbsoluteTransform: vi.fn().mockReturnValue({
+      copy: () => ({ invert: () => ({ point: (p: unknown) => p }) }),
+    }),
   };
 
   const mockVideoEl = { src: '', play: vi.fn(), pause: vi.fn() } as unknown as HTMLVideoElement;
@@ -415,6 +418,46 @@ describe('WeaveVideoToolAction', () => {
       const createArgs = (mockWeave._videoNodeHandler.create as ReturnType<typeof vi.fn>).mock.calls[0][1];
       expect(createArgs.x).toBe(0);
       expect(createArgs.y).toBe(0);
+    });
+
+    it('8.7a stage point over a frame → video created at the frame-local point', () => {
+      const frame = {
+        getAttrs: vi.fn().mockReturnValue({ id: 'frame-1' }),
+        getAbsoluteTransform: vi.fn().mockReturnValue({
+          copy: () => ({ invert: () => ({ point: () => ({ x: 700, y: 700 }) }) }),
+        }),
+      };
+      mockWeave.getMousePointer.mockReturnValue({
+        mousePoint: { x: -2300, y: -1800 },
+        container: frame,
+      });
+      (action as unknown as R)['videoId'] = 'test-uuid';
+      (action as unknown as R)['videoParams'] = mockVideoParams;
+      (action as unknown as R)['container'] = undefined;
+      (action as unknown as R)['handleAdding']({ x: -2300, y: -1800 });
+      const createArgs = (mockWeave._videoNodeHandler.create as ReturnType<typeof vi.fn>).mock.calls[0][1];
+      expect(createArgs.x).toBe(700);
+      expect(createArgs.y).toBe(700);
+      expect(mockWeave.addNode.mock.calls[0][1]).toBe('frame-1');
+    });
+
+    it('8.7b explicit container (stage drop) → position kept local', () => {
+      const frame = {
+        getAttrs: vi.fn().mockReturnValue({ id: 'frame-1' }),
+        getAbsoluteTransform: vi.fn(),
+      };
+      mockWeave.getMousePointer.mockReturnValue({
+        mousePoint: { x: 50, y: 60 },
+        container: frame,
+      });
+      (action as unknown as R)['videoId'] = 'test-uuid';
+      (action as unknown as R)['videoParams'] = mockVideoParams;
+      (action as unknown as R)['container'] = frame;
+      (action as unknown as R)['handleAdding']({ x: 50, y: 60 });
+      const createArgs = (mockWeave._videoNodeHandler.create as ReturnType<typeof vi.fn>).mock.calls[0][1];
+      expect(createArgs.x).toBe(50);
+      expect(createArgs.y).toBe(60);
+      expect(frame.getAbsoluteTransform).not.toHaveBeenCalled();
     });
 
     it('8.8 this.container undefined → falls back to getMousePointer container', () => {

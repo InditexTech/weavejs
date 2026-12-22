@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { resolveActionPoint } from '../shared/stage-point';
 import { v4 as uuidv4 } from 'uuid';
 import Konva from 'konva';
 import { type Vector2d } from 'konva/lib/types';
@@ -224,7 +225,7 @@ export class WeaveImagesToolAction extends WeaveAction {
 
       if (this.state === WEAVE_IMAGES_TOOL_STATE.SELECTED_POSITION) {
         this.instance.emitEvent<undefined>('onSelectedPositionImages');
-        this.handleAdding();
+        void this.handleAdding();
       }
     });
 
@@ -243,7 +244,7 @@ export class WeaveImagesToolAction extends WeaveAction {
 
     if (position) {
       this.setState(WEAVE_IMAGES_TOOL_STATE.SELECTED_POSITION);
-      this.handleAdding(position);
+      void this.handleAdding(position);
       return;
     }
 
@@ -382,7 +383,18 @@ export class WeaveImagesToolAction extends WeaveAction {
 
     stage.container().style.cursor = 'default';
 
-    const { mousePoint, container } = this.instance.getMousePointer(position);
+    const { mousePoint: pointerPoint, container } =
+      this.instance.getMousePointer(position);
+
+    const mousePoint = resolveActionPoint({
+      position,
+      mousePoint: pointerPoint,
+      explicitContainer: this.container,
+      container: this.forceMainContainer
+        ? this.instance.getMainLayer()
+        : container,
+      mainLayer: this.instance.getMainLayer(),
+    });
 
     this.clickPoint = mousePoint;
     this.container = this.container ?? (container as Konva.Layer | Konva.Group);
@@ -644,7 +656,7 @@ export class WeaveImagesToolAction extends WeaveAction {
       return;
     }
 
-    this.addImages(params?.position);
+    void this.addImages(params?.position);
   }
 
   saveImageUrl(nodeId: string, imageURL: string) {
@@ -697,7 +709,7 @@ export class WeaveImagesToolAction extends WeaveAction {
     const nodesIds = this.nodesIds;
     this.nodesIds = new Set();
     this.toAdd = 0;
-    this.waitForImagesToBeAdded(nodesIds);
+    void this.waitForImagesToBeAdded(nodesIds);
 
     this.instance.emitEvent<undefined>('onFinishedImages');
 
