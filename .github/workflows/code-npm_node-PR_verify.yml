@@ -88,3 +88,36 @@ jobs:
           echo "app-version=$(jq ".version" code/package.json)" >> "$GITHUB_OUTPUT"
           echo "app-name=$(yq -oy '.name' code/package.json)" >> "$GITHUB_OUTPUT"
           echo "github-repository=$(echo $GITHUB_REPOSITORY | cut -d'/' -f2)" >> "$GITHUB_OUTPUT"
+
+  browser-tests:
+    name: Code / Browser tests
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout / Branch Head
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: NPM / Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: code/.tool-versions
+          cache: npm
+          cache-dependency-path: code/package-lock.json
+
+      - name: NPM / Install dependencies
+        working-directory: code
+        run: |
+          npm ci
+
+      - name: Playwright / Install browsers
+        working-directory: code/packages/sdk
+        run: |
+          npx playwright install --with-deps chromium webkit
+
+      - name: SDK / Run tests in Chromium and WebKit
+        working-directory: code/packages/sdk
+        run: |
+          npm run test:browser
