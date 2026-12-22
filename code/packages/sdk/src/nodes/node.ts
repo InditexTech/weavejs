@@ -94,6 +94,9 @@ export const addNodeInstanceListener = <T>(
   instance.addEventListener<T>(event, callback);
 };
 
+const NODE_DRAG_LOCK_OPERATION = 'node-drag';
+const NODE_TRANSFORM_LOCK_OPERATION = 'node-transform';
+
 // Keys of the listeners registered by setupDefaultNodeEvents.
 const DEFAULT_NODE_LISTENER_KEYS = ['onNodesChange', 'onSelectionState'];
 
@@ -425,6 +428,26 @@ export abstract class WeaveNode implements WeaveNodeBase {
   }
 
   /**
+   * Releases the lock taken by a drag or a transform. A lock that a drag or a
+   * transform did not take (for example `image-adjust`, held while the user
+   * moves the node) is kept.
+   */
+  private releaseOwnMutexLock(): void {
+    const user = this.instance.getStore().getUser();
+    const lock = this.instance.getLockDetails(user.id);
+
+    if (
+      lock &&
+      lock.operation !== NODE_DRAG_LOCK_OPERATION &&
+      lock.operation !== NODE_TRANSFORM_LOCK_OPERATION
+    ) {
+      return;
+    }
+
+    this.instance.releaseMutexLock();
+  }
+
+  /**
    * Tells whether a node is currently selected.
    *
    * @param ele - The node instance.
@@ -599,7 +622,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
           this.instance.setMutexLock({
             nodeIds: [e.target.id()],
-            operation: 'node-transform',
+            operation: NODE_TRANSFORM_LOCK_OPERATION,
           });
         }
       });
@@ -644,7 +667,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         const node = e.target;
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.releaseMutexLock();
+          this.releaseOwnMutexLock();
         }
 
         if (e.target.getAttrs()._revertStrokeScaleEnabled === true) {
@@ -828,7 +851,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         if (this.getNodesSelectionPlugin()?.getSelectedNodes().length === 1) {
           this.instance.setMutexLock({
             nodeIds: [e.target.id()],
-            operation: 'node-drag',
+            operation: NODE_DRAG_LOCK_OPERATION,
           });
         }
       });
@@ -966,7 +989,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         // }
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.releaseMutexLock();
+          this.releaseOwnMutexLock();
           this.getNodesSelectionFeedbackPlugin()?.showSelectionHalo(nodeTarget);
           this.getNodesSelectionFeedbackPlugin()?.updateSelectionHalo(
             nodeTarget

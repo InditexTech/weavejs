@@ -2,11 +2,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_IMAGE_ADJUSTMENTS_WORKER_SOURCE } from './adjustments/worker-source';
+
 // The worker is created from this source, as a Blob, so it does not depend on
 // where the bundler or the app serves files from. It downloads the image (from
 // the HTTP cache when it can), keeps the files up to a limit, and makes the
 // bitmap, so neither the download nor the decode go through the main thread.
-const WORKER_SOURCE = `
+// It also renders adjusted images, with the source of the adjustments.
+export const WORKER_SOURCE = `
 const LIMIT = ${256 * 1024 * 1024};
 const files = new Map();
 const downloads = new Map();
@@ -48,7 +51,14 @@ async function getFile(url) {
   return download;
 }
 
+${WEAVE_IMAGE_ADJUSTMENTS_WORKER_SOURCE}
+
 self.onmessage = async (event) => {
+  if (event.data.type) {
+    await handleAdjustmentsMessage(event.data);
+    return;
+  }
+
   const { id, url, width } = event.data;
   try {
     const blob = await getFile(url);
@@ -69,8 +79,16 @@ self.onmessage = async (event) => {
 const POOL_SIZE = 2;
 const REQUEST_TIMEOUT_MS = 30_000;
 
+type WorkerReply = {
+  id: number;
+  ok: boolean;
+  bitmap?: ImageBitmap;
+  blob?: Blob;
+  error?: { code: string; message: string };
+};
+
 type Pending = {
-  resolve: (bitmap: ImageBitmap | undefined) => void;
+  resolve: (reply: WorkerReply | undefined) => void;
   timer: ReturnType<typeof setTimeout>;
 };
 
@@ -107,7 +125,24 @@ export class WeaveBitmapWorker {
     );
   }
 
-  create(url: string, width?: number): Promise<ImageBitmap | undefined> {
+  async create(url: string, width?: number): Promise<ImageBitmap | undefined> {
+    const reply = await this.request(url, { url, width });
+
+    return reply?.ok ? reply.bitmap : undefined;
+  }
+
+  /**
+   * Sends a message to the worker that holds the file of `url`, and resolves
+   * with its reply. Resolves with `undefined` when a worker cannot answer (no
+   * worker support, a CSP that blocks workers, a worker that fails or does not
+   * answer in `timeoutMs`), so the caller can do the work on the main thread.
+   * The `id` of the message is set here.
+   */
+  request(
+    url: string,
+    message: Record<string, unknown>,
+    timeoutMs: number = REQUEST_TIMEOUT_MS
+  ): Promise<WorkerReply | undefined> {
     if (!this.isAvailable()) {
       return Promise.resolve(undefined);
     }
@@ -122,15 +157,31 @@ export class WeaveBitmapWorker {
       const timer = setTimeout(() => {
         this.pending.delete(id);
         resolve(undefined);
-      }, REQUEST_TIMEOUT_MS);
+      }, timeoutMs);
       this.pending.set(id, { resolve, timer });
 
       try {
-        worker.postMessage({ id, url, width });
+        worker.postMessage({ ...message, id });
       } catch {
         this.settle(id, undefined);
       }
     });
+  }
+
+  /**
+   * Sends a message to the worker that holds the file of `url` and does not
+   * wait for an answer.
+   */
+  post(url: string, message: Record<string, unknown>): void {
+    if (!this.isAvailable()) {
+      return;
+    }
+
+    try {
+      this.pickWorker(url)?.postMessage({ ...message, id: ++this.sequence });
+    } catch {
+      // the worker is gone, and so are its sessions
+    }
   }
 
   destroy() {
@@ -146,12 +197,8 @@ export class WeaveBitmapWorker {
         for (let i = 0; i < POOL_SIZE; i++) {
           const worker = new Worker(this.objectURL);
           worker.onmessage = (event: MessageEvent) => {
-            const { id, ok, bitmap } = event.data as {
-              id: number;
-              ok: boolean;
-              bitmap?: ImageBitmap;
-            };
-            this.settle(id, ok ? bitmap : undefined);
+            const reply = event.data as WorkerReply;
+            this.settle(reply.id, reply);
           };
           worker.onerror = () => this.disable();
           worker.onmessageerror = () => this.disable();
@@ -167,15 +214,15 @@ export class WeaveBitmapWorker {
     return this.workers[hash(url) % this.workers.length];
   }
 
-  private settle(id: number, bitmap: ImageBitmap | undefined) {
+  private settle(id: number, reply: WorkerReply | undefined) {
     const pending = this.pending.get(id);
     if (!pending) {
-      bitmap?.close();
+      reply?.bitmap?.close();
       return;
     }
     clearTimeout(pending.timer);
     this.pending.delete(id);
-    pending.resolve(bitmap);
+    pending.resolve(reply);
   }
 
   private disable() {

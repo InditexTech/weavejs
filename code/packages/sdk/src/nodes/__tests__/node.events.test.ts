@@ -170,6 +170,7 @@ function createMockInstance() {
     getNodeHandler: vi.fn().mockReturnValue(mockNodeHandler),
     setMutexLock: vi.fn().mockReturnValue(true),
     releaseMutexLock: vi.fn(),
+    getLockDetails: vi.fn().mockReturnValue(undefined),
     getStore: vi.fn().mockReturnValue({
       getUser: vi.fn().mockReturnValue({ id: 'user-1' }),
     }),
@@ -509,6 +510,31 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       fireKonvaEvent(group, 'transformend', { target: group, evt: {} });
 
       expect(mock.releaseMutexLock).toHaveBeenCalled();
+    });
+
+    it('4.1b releases the lock a transform took', () => {
+      const { node, mock } = makeNode();
+      const group = createGroup();
+      mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
+      mock.getLockDetails.mockReturnValue({ operation: 'node-transform' });
+
+      node.setupDefaultNodeEvents(group);
+      fireKonvaEvent(group, 'transformend', { target: group, evt: {} });
+
+      expect(mock.getLockDetails).toHaveBeenCalledWith('user-1');
+      expect(mock.releaseMutexLock).toHaveBeenCalled();
+    });
+
+    it('4.1c keeps a lock that a transform did not take (image-adjust)', () => {
+      const { node, mock } = makeNode();
+      const group = createGroup();
+      mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
+      mock.getLockDetails.mockReturnValue({ operation: 'image-adjust' });
+
+      node.setupDefaultNodeEvents(group);
+      fireKonvaEvent(group, 'transformend', { target: group, evt: {} });
+
+      expect(mock.releaseMutexLock).not.toHaveBeenCalled();
     });
 
     it('4.2 does not release mutex when no node is selected', () => {
@@ -1162,6 +1188,39 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       });
 
       expect(mock.releaseMutexLock).toHaveBeenCalled();
+    });
+
+    it('8.7b releases the lock a drag took', () => {
+      const { node, mock } = makeNode();
+      const group = createGroup();
+      mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
+      mock.getLockDetails.mockReturnValue({ operation: 'node-drag' });
+
+      node.setupDefaultNodeEvents(group);
+      fireKonvaEvent(group, 'dragend', {
+        target: group,
+        evt: {},
+        cancelBubble: false,
+      });
+
+      expect(mock.getLockDetails).toHaveBeenCalledWith('user-1');
+      expect(mock.releaseMutexLock).toHaveBeenCalled();
+    });
+
+    it('8.7c keeps a lock that a drag did not take (image-adjust)', () => {
+      const { node, mock } = makeNode();
+      const group = createGroup();
+      mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
+      mock.getLockDetails.mockReturnValue({ operation: 'image-adjust' });
+
+      node.setupDefaultNodeEvents(group);
+      fireKonvaEvent(group, 'dragend', {
+        target: group,
+        evt: {},
+        cancelBubble: false,
+      });
+
+      expect(mock.releaseMutexLock).not.toHaveBeenCalled();
     });
 
     it('8.8 shows and updates selection halo for a single selected node', () => {

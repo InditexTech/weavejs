@@ -26,14 +26,24 @@ import {
 } from './types';
 import { WeaveImageCrop } from './crop';
 import { WeaveImageLod } from './lod';
+import { WeaveBitmapWorker } from './bitmap-worker';
+import { WeaveImageAdjuster } from './adjustments/adjuster';
+import { WeaveImagePreview } from './adjustments/preview';
+import type {
+  WeaveImageAdjustedRenderOptions,
+  WeaveImageAdjustmentErrorCause,
+  WeaveImageAdjustments,
+} from './adjustments/types';
 import {
   WEAVE_IMAGE_CROP_ANCHOR_POSITION,
   WEAVE_IMAGE_CROP_END_TYPE,
+  WEAVE_IMAGE_ADJUSTMENT_PROPS,
   WEAVE_IMAGE_DEFAULT_CONFIG,
   WEAVE_IMAGE_NODE_TYPE,
   WEAVE_STAGE_IMAGE_CROPPING_MODE,
 } from './constants';
 import { WEAVE_STAGE_DEFAULT_MODE } from '../stage/constants';
+import { weaveImageAdjustmentsSchema } from './adjustments/schema';
 import { mergeExceptArrays } from '@/utils/utils';
 import { doPreloadCursors } from '@/utils/cursors';
 
@@ -41,6 +51,9 @@ export class WeaveImageNode extends WeaveNode {
   protected config: WeaveImageProperties;
   protected imageBitmapCache!: Record<string, ImageBitmap>;
   protected imageLod!: WeaveImageLod;
+  protected bitmapWorker!: WeaveBitmapWorker;
+  protected imageAdjuster!: WeaveImageAdjuster;
+  protected imagePreview!: WeaveImagePreview;
   protected imageSource!: Record<string, HTMLImageElement>;
   protected imageFallback!: Record<string, HTMLImageElement>;
   protected imageState!: Record<string, WeaveImageState>;
@@ -72,9 +85,27 @@ export class WeaveImageNode extends WeaveNode {
     this.imageCrop = null;
     this.imageBitmapCache = {};
     this.imageLod?.releaseAll();
+    this.bitmapWorker?.destroy();
+    this.bitmapWorker = new WeaveBitmapWorker();
     this.imageLod = new WeaveImageLod(
       () => this.config.performance.downscale,
-      (id, bitmap) => this.emitDisplayReady(id, bitmap, false)
+      (id, bitmap) => this.emitDisplayReady(id, bitmap, false),
+      this.bitmapWorker
+    );
+    this.imageAdjuster = new WeaveImageAdjuster(
+      this.bitmapWorker,
+      () => this.config.adjustments
+    );
+    this.imagePreview?.clearAll();
+    this.imagePreview = new WeaveImagePreview(
+      this.bitmapWorker,
+      () => this.config.adjustments,
+      (id) => this.redrawImage(id),
+      (id, error) =>
+        this.logger?.warn(
+          { id, cause: error.cause },
+          `The adjustments preview of the image failed: ${error.message}`
+        )
     );
     this.imageSource = {};
     this.imageState = {};
@@ -337,6 +368,147 @@ export class WeaveImageNode extends WeaveNode {
     internalImage.offsetY(flipY ? internalImage.height() : 0);
   }
 
+  /**
+   * Renders the adjusted picture of an image node at full resolution and
+   * returns it as a `Blob`, for the app to upload and then swap into the node
+   * (`imageURL`, `imageId`, `adjustments`, `originalImageId` and
+   * `originalImageURL`) with one `updateNode`.
+   *
+   * It is computed from `originalImageURL` when the node has one, otherwise
+   * from `imageURL`, so edits never stack, and it has the pixel size of the
+   * original, so `imageInfo`, crop and flip stay valid. It runs in a Web
+   * Worker when it can. A new render of the same node cancels the one that is
+   * not finished.
+   *
+   * @param imageNode - The image node instance.
+   * @param adjustments - The adjustments to apply.
+   * @param options - The type, the quality and a signal to cancel the render.
+   * @returns The adjusted image. Its `type` is the one the browser encoded.
+   * @throws An `Error` whose `cause` is a `WeaveImageAdjustmentErrorCause`.
+   */
+  // The picture the adjustments start from: the original when the node has
+  // one. Absolute, as a worker has no base URL to resolve a relative one with.
+  private getAdjustmentSourceURL(imageNode: Konva.Group): string | undefined {
+    const attrs = imageNode.getAttrs();
+    const sourceURL: string = attrs.originalImageURL || attrs.imageURL || '';
+    if (sourceURL === '') {
+      return undefined;
+    }
+
+    const transformed =
+      this.config.urlTransformer?.(sourceURL, imageNode) ?? sourceURL;
+
+    try {
+      return new URL(transformed, globalThis.document?.baseURI).href;
+    } catch {
+      return transformed;
+    }
+  }
+
+  /**
+   * Shows a preview of an adjustment on the image, on this client only. The
+   * preview is not saved, and other clients, copy and paste, clones and the
+   * client and server-side exports do not see it. It is computed from the
+   * original picture (`originalImageURL` when the node has one), so previews
+   * never stack, and it works with crop, flip, rotation, downscaled drawing
+   * and node caching.
+   *
+   * Call it for every change of the values: only the newest values are shown
+   * when they arrive faster than they can be computed. `null` removes the
+   * preview. It is also removed when the node is removed or deselected, and
+   * when the image of the node is replaced, once the new image has loaded.
+   * It does nothing on the server, and when the preview cannot be computed (a
+   * GIF, an image that cannot be loaded).
+   *
+   * @param imageNode - The image node instance.
+   * @param adjustments - The adjustments to preview, or `null` to remove it.
+   * @throws An `Error` with the cause `InvalidImageNode` when the element is
+   * not an image node, and a `RangeError` when the tint colour is not a hex
+   * colour.
+   */
+  previewAdjustments(
+    imageNode: Konva.Group,
+    adjustments: Partial<WeaveImageAdjustments> | null
+  ): void {
+    const attrs = imageNode.getAttrs();
+
+    if (attrs.nodeType !== WEAVE_IMAGE_NODE_TYPE) {
+      throw new Error('Provided element is not a valid image node.', {
+        cause: 'InvalidImageNode',
+      });
+    }
+
+    if (this.instance.isServerSide()) {
+      return;
+    }
+
+    const id: string = attrs.id ?? '';
+
+    if (adjustments === null) {
+      // the image is being replaced (the usual call after the update of the
+      // node): the preview stays until the new one has loaded
+      if (this.imageReloadKeepsPrevious[id]) {
+        this.imagePreview.clearWhenLoaded(id);
+        return;
+      }
+      this.imagePreview.clear(id);
+      this.cacheNode(imageNode as WeaveElementInstance);
+      return;
+    }
+
+    const url = this.getAdjustmentSourceURL(imageNode);
+    if (!url) {
+      return;
+    }
+
+    // a cache holds what was drawn, and the preview is not in it
+    if (!this.imagePreview.has(id)) {
+      imageNode.clearCache();
+    }
+    this.imagePreview.set(id, url, adjustments);
+  }
+
+  private redrawImage(id: string): void {
+    this.instance.getStage()?.findOne(`#${id}-image`)?.getLayer()?.batchDraw();
+  }
+
+  async renderAdjustedImage(
+    imageNode: Konva.Group,
+    adjustments: Partial<WeaveImageAdjustments>,
+    options: WeaveImageAdjustedRenderOptions = {}
+  ): Promise<Blob> {
+    const fail = (message: string, cause: WeaveImageAdjustmentErrorCause) =>
+      new Error(message, { cause });
+
+    const attrs = imageNode.getAttrs();
+
+    if (attrs.nodeType !== WEAVE_IMAGE_NODE_TYPE) {
+      throw fail(
+        'Provided element is not a valid image node.',
+        'InvalidImageNode'
+      );
+    }
+
+    if (this.instance.isServerSide()) {
+      throw fail(
+        'Adjusted images can only be rendered in a browser',
+        'RenderUnavailable'
+      );
+    }
+
+    const url = this.getAdjustmentSourceURL(imageNode);
+    if (!url) {
+      throw fail('The image node has no image', 'ErrorLoadingImage');
+    }
+
+    return this.imageAdjuster.render({
+      nodeId: attrs.id ?? '',
+      url,
+      adjustments,
+      options,
+    });
+  }
+
   loadAsyncElement(nodeId: string) {
     this.instance.loadAsyncElement(nodeId, WEAVE_IMAGE_NODE_TYPE);
   }
@@ -490,7 +662,8 @@ export class WeaveImageNode extends WeaveNode {
         () =>
           internalImage.image() as HTMLImageElement | ImageBitmap | undefined,
         () => this.config.style.placeholder.fill,
-        () => this.instance.getStage()
+        () => this.instance.getStage(),
+        () => this.imagePreview.get(id)
       );
     }
 
@@ -689,6 +862,19 @@ export class WeaveImageNode extends WeaveNode {
       });
     }
 
+    // the preview of an adjustment is for the image that is being adjusted
+    this.setNodeInstanceListener(
+      image,
+      'onNodesChange',
+      () => {
+        if (this.imagePreview.has(id) && !this.isNodeSelected(image)) {
+          this.imagePreview.clear(id);
+          this.cacheNode(image);
+        }
+      },
+      'imagePreviewSelection'
+    );
+
     image.on('onSelectionCleared', () => {
       const transformer = this.getSelectionPlugin()?.getTransformer();
 
@@ -717,6 +903,13 @@ export class WeaveImageNode extends WeaveNode {
   }
 
   cacheNode(nodeInstance: WeaveElementInstance): void {
+    if (
+      this.imagePreview.hasAny() &&
+      this.imagePreview.has(nodeInstance.getAttrs().id ?? '')
+    ) {
+      return;
+    }
+
     if (this.config.performance.cache.enabled) {
       nodeInstance.clearCache();
       nodeInstance.cache({
@@ -998,6 +1191,15 @@ export class WeaveImageNode extends WeaveNode {
         : { cropSize: undefined }),
     });
 
+    // setAttrs only adds: props that left the state (undo of the first Apply,
+    // Reset, a remote update) must leave the node, or the next move or resize
+    // would write them back
+    for (const key of WEAVE_IMAGE_ADJUSTMENT_PROPS) {
+      if (nextProps[key] === undefined) {
+        delete nodeInstance.attrs[key];
+      }
+    }
+
     // The crop mode is local: a state update (for example the saved URL of an
     // upload that finishes) must not take the image out of it.
     if (isCropping) {
@@ -1021,6 +1223,11 @@ export class WeaveImageNode extends WeaveNode {
     delete internalImageProps.imageProperties;
     delete internalImageProps.imageURL;
     delete internalImageProps.zIndex;
+
+    // the preview was made for the image that is being replaced
+    if (actualImageURL !== nextImageURL && nextImageURL !== '') {
+      this.imagePreview.clearWhenLoaded(`${id}`);
+    }
 
     if (actualImageURL === '' && nextImageURL !== '') {
       nodeInstance.setAttrs({
@@ -1456,6 +1663,7 @@ export class WeaveImageNode extends WeaveNode {
       this.updateImageCrop(image);
 
       if (!useFallback) {
+        this.imagePreview.imageLoaded(id);
         this.notifyDisplayReady(id, internalImage);
         this.resolveAsyncElement(id);
       }
@@ -1771,6 +1979,7 @@ export class WeaveImageNode extends WeaveNode {
     // the stage owns the bitmaps
     if (nodeInstance.getStage?.() === this.instance.getStage()) {
       this.imageLod.release(nodeId);
+      this.imagePreview.clear(nodeId);
     }
 
     super.onDestroy(nodeInstance);
@@ -1795,6 +2004,7 @@ export class WeaveImageNode extends WeaveNode {
       error: true,
     };
 
+    this.imagePreview.imageLoaded(imageId);
     this.emitDisplayReady(imageId, false, true);
     this.resolveAsyncElement(imageId);
 
@@ -1932,6 +2142,13 @@ export class WeaveImageNode extends WeaveNode {
         cropping: props.cropping,
         ...(props.flipX !== undefined && { flipX: props.flipX }),
         ...(props.flipY !== undefined && { flipY: props.flipY }),
+        ...(props.adjustments && { adjustments: props.adjustments }),
+        ...(props.originalImageId && {
+          originalImageId: props.originalImageId,
+        }),
+        ...(props.originalImageURL && {
+          originalImageURL: props.originalImageURL,
+        }),
       },
     });
   }
@@ -1969,6 +2186,13 @@ export class WeaveImageNode extends WeaveNode {
         cropping: nextProps.cropping,
         ...(nextProps.flipX !== undefined && { flipX: nextProps.flipX }),
         ...(nextProps.flipY !== undefined && { flipY: nextProps.flipY }),
+        ...(nextProps.adjustments && { adjustments: nextProps.adjustments }),
+        ...(nextProps.originalImageId && {
+          originalImageId: nextProps.originalImageId,
+        }),
+        ...(nextProps.originalImageURL && {
+          originalImageURL: nextProps.originalImageURL,
+        }),
       },
     });
   }
@@ -2039,6 +2263,19 @@ export class WeaveImageNode extends WeaveNode {
           .boolean()
           .optional()
           .describe('Whether the image is flipped vertically'),
+        adjustments: weaveImageAdjustmentsSchema.optional(),
+        originalImageId: z
+          .string()
+          .optional()
+          .describe(
+            'The id of the image before any adjustment, used to reset or re-edit the adjustments.'
+          ),
+        originalImageURL: z
+          .string()
+          .optional()
+          .describe(
+            'The URL of the image before any adjustment, used to reset or re-edit the adjustments.'
+          ),
       }),
     });
 

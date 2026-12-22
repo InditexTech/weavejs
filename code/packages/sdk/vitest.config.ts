@@ -24,7 +24,7 @@ export default defineConfig({
     setupFiles: path.resolve(__dirname, 'vitest.setup.ts'),
 
     include: ['**/*.test.ts'],
-    exclude: ['**/node_modules/**'],
+    exclude: ['**/node_modules/**', '**/*.browser.test.ts'],
 
     typecheck: {
       enabled: true,

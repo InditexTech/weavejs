@@ -1,0 +1,31 @@
+// SPDX-FileCopyrightText: 2025 2025 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+//
+// SPDX-License-Identifier: Apache-2.0
+
+import path from 'path';
+import { defineConfig } from 'vitest/config';
+import { playwright } from '@vitest/browser-playwright';
+
+// Runs the tests that have to give the same result in every browser engine.
+// The unit tests run in Node with `vitest.config.ts`.
+export default defineConfig({
+  resolve: {
+    alias: {
+      ['@']: path.resolve(__dirname, './src'),
+    },
+  },
+  test: {
+    globals: false,
+    include: [
+      'src/**/*.browser.test.ts',
+      'src/nodes/image/adjustments/__tests__/reference.test.ts',
+    ],
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright(),
+      screenshotFailures: false,
+      instances: [{ browser: 'chromium' }, { browser: 'webkit' }],
+    },
+  },
+});
