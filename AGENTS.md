@@ -256,6 +256,8 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | sdk:api-reference/actions/frame-tool.adoc (single-click creation, Events: `onAddingFrame`, `onAddedFrame`) | `code/packages/sdk/src/actions/frame-tool/{frame-tool,types}.ts`, `code/packages/sdk/src/nodes/frame/frame.ts` | unreleased (5.14.0) |
 | main:build/nodes/frame.adoc (title: full single line, `titleSizing`) | `code/packages/sdk/src/nodes/frame/{frame,title-layout,hit-region,types,constants}.ts` | unreleased (5.14.0) |
 | sdk:api-reference/nodes/frame.adoc (`titleSizing`, `titleMargin`) | `code/packages/sdk/src/nodes/frame/{frame,title-layout,hit-region,types,constants}.ts` | unreleased (5.14.0) |
+| main:build/nodes/image.adoc (replace the image) | `code/packages/sdk/src/nodes/image/{image,crop}.ts` (`onUpdate`, `reloadChangedImage`, `preloadImage`) | unreleased (5.14.0) |
+| sdk:api-reference/nodes/image.adoc (changing `imageURL`) | `code/packages/sdk/src/nodes/image/{image,crop}.ts` (`onUpdate`, `reloadChangedImage`, `preloadImage`) | unreleased (5.14.0) |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
 | main:release-notes/5.4.0.adoc | `code/CHANGELOG.md` (`[5.4.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.4.0 |

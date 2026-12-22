@@ -2526,3 +2526,161 @@ describe('WeaveImageNode instance listeners lifecycle', () => {
     expect(counts()).toEqual(events.map(() => 0));
   });
 });
+
+describe('WeaveImageNode imageURL change reload', () => {
+  const URL_A = 'http://example.com/a.jpg';
+  const URL_B = 'http://example.com/b.jpg';
+  const URL_C = 'http://example.com/c.jpg';
+
+  function setup(imageURL = URL_A) {
+    const { node, mock } = makeNode();
+    const priv = getPrivateNode(node);
+    const group = node.onRender(defaultProps({ imageURL })) as Konva.Group;
+    mock.getStage().findOne.mockReturnValue(group);
+    priv.imageState['test-image'] = {
+      status: 'loaded',
+      loaded: true,
+      error: false,
+    };
+    const loadSpy = vi.spyOn(priv, 'loadImage').mockImplementation(() => {});
+    return { node, mock, priv, group, loadSpy };
+  }
+
+  it('42.1 empty to URL loads once', () => {
+    const { node, mock, priv, group } = setup('');
+    mock.getStage().findOne.mockReturnValue(group);
+    const loadSpy = vi.spyOn(priv, 'loadImage').mockImplementation(() => {});
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+
+    expect(loadSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('42.2 URL A to URL A does not load', () => {
+    const { node, group, loadSpy } = setup();
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_A, x: 40, width: 300 }));
+
+    expect(loadSpy).not.toHaveBeenCalled();
+  });
+
+  it('42.3 URL A to URL B loads B once and cancels the pending load of A', () => {
+    vi.useFakeTimers();
+    const { node, priv, group, loadSpy } = setup();
+    const pending = vi.fn();
+    priv.imageTryoutIds['test-image'] = setTimeout(pending, 1000);
+    priv.imageTryoutAttempts['test-image'] = 3;
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+    vi.advanceTimersByTime(2000);
+
+    expect(pending).not.toHaveBeenCalled();
+    expect(priv.imageTryoutIds['test-image']).toBeUndefined();
+    expect(priv.imageTryoutAttempts['test-image']).toBe(0);
+    expect(loadSpy).toHaveBeenCalledTimes(1);
+    expect(loadSpy.mock.calls[0][0].imageURL).toBe(URL_B);
+  });
+
+  it('42.4 URL A to URL B while cropping cancels the crop and loads B', () => {
+    const { node, priv, group, loadSpy } = setup();
+    const order: string[] = [];
+    priv.imageCrop = {
+      isCroppingNode: (n: Konva.Group) => n === group,
+      cancel: vi.fn(() => order.push('cancel')),
+    } as unknown as WeaveImageCrop;
+    loadSpy.mockImplementation(() => {
+      order.push('load');
+    });
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+
+    expect(order).toEqual(['cancel', 'load']);
+  });
+
+  it('42.5 a client with no crop on that node does not touch crop state', () => {
+    const { node, priv, group, loadSpy } = setup();
+    const cancel = vi.fn();
+    priv.imageCrop = {
+      isCroppingNode: () => false,
+      cancel,
+    } as unknown as WeaveImageCrop;
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+
+    expect(cancel).not.toHaveBeenCalled();
+    expect(loadSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('42.6 the upload flow loads once in total', () => {
+    const { node, mock, priv, group } = setup('');
+    mock.getStage().findOne.mockReturnValue(group);
+    const loadSpy = vi.spyOn(priv, 'loadImage').mockImplementation(() => {});
+
+    group.setAttr('imageURL', URL_B);
+    node.forceLoadImage(group);
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+
+    expect(loadSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('42.7 A to B to C applies only C', () => {
+    const { node, mock } = makeNode();
+    const priv = getPrivateNode(node);
+    const group = node.onRender(defaultProps({ imageURL: URL_A })) as Konva.Group;
+    mock.getStage().findOne.mockReturnValue(group);
+    priv.imageState['test-image'] = {
+      status: 'loaded',
+      loaded: true,
+      error: false,
+    };
+    const elements: MockImageElement[] = [];
+    vi.spyOn(Konva.Util, 'createImageElement').mockImplementation(() => {
+      const el = makeMockImageElement();
+      elements.push(el);
+      return el as unknown as HTMLImageElement;
+    });
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+    node.onUpdate(group, defaultProps({ imageURL: URL_C }));
+    expect(elements).toHaveLength(2);
+
+    elements[1].onload?.();
+    const internalImage = group.findOne('#test-image-image') as Konva.Image;
+    expect(internalImage.image()).toBe(elements[1]);
+
+    elements[0].onload?.();
+    expect(internalImage.image()).toBe(elements[1]);
+    expect(priv.imageSource['test-image']).toBe(elements[1]);
+  });
+
+  it('42.8 a failed reload keeps the previous bitmap and sets the error state', () => {
+    const { node, mock } = makeNode();
+    const priv = getPrivateNode(node);
+    const group = node.onRender(defaultProps({ imageURL: URL_A })) as Konva.Group;
+    mock.getStage().findOne.mockReturnValue(group);
+    priv.imageState['test-image'] = {
+      status: 'loaded',
+      loaded: true,
+      error: false,
+    };
+    const previous = makeMockImageElement() as unknown as HTMLImageElement;
+    const internalImage = group.findOne('#test-image-image') as Konva.Image;
+    internalImage.setAttrs({ image: previous, visible: true });
+    priv.imageFallback['test-image'] = makeMockImageElement() as unknown as HTMLImageElement;
+    const elements: MockImageElement[] = [];
+    vi.spyOn(Konva.Util, 'createImageElement').mockImplementation(() => {
+      const el = makeMockImageElement();
+      elements.push(el);
+      return el as unknown as HTMLImageElement;
+    });
+    priv.config.imageLoading.maxRetryAttempts = 0;
+
+    node.onUpdate(group, defaultProps({ imageURL: URL_B }));
+    elements[0].onerror?.();
+    node.onUpdate(group, defaultProps({ imageURL: URL_B, x: 5 }));
+
+    expect(priv.imageState['test-image'].error).toBe(true);
+    expect(internalImage.image()).toBe(previous);
+    expect(internalImage.visible()).toBe(true);
+  });
+});
