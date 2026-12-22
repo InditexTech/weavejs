@@ -27,10 +27,12 @@ import { mergeExceptArrays } from '@/utils/utils';
 import { GroupFrame } from './group-frame';
 import { buildFrameHitFunc, getFrameEdgeBand } from './hit-region';
 import { getFrameTitleDisplayText, getFrameTitleLayout } from './title-layout';
+import { WeaveFrameTitleEditor } from './title-editor';
 
 export class WeaveFrameNode extends WeaveNode {
   private readonly config: WeaveFrameProperties;
   protected nodeType: string = WEAVE_FRAME_NODE_TYPE;
+  private titleEditor: WeaveFrameTitleEditor | undefined;
   initialize = undefined;
 
   constructor(params?: WeaveFrameNodeParams) {
@@ -307,6 +309,7 @@ export class WeaveFrameNode extends WeaveNode {
     this.setupDefaultNodeEvents(frame);
 
     let titleWidth = 0;
+    let titleStripHeight = 0;
     let baseTitleMetrics:
       | { text: string; width: number; height: number }
       | undefined;
@@ -353,6 +356,7 @@ export class WeaveFrameNode extends WeaveNode {
       });
 
       titleWidth = layout.textWidth;
+      titleStripHeight = layout.stripHeight;
       text.text(displayText);
       text.fontSize(layout.fontSize);
       text.y(-layout.stripHeight);
@@ -376,6 +380,40 @@ export class WeaveFrameNode extends WeaveNode {
     };
 
     frame.layoutTitle = () => layoutTitle();
+
+    const isPointerOnTitle = () => {
+      const pointer = stage.getPointerPosition();
+      if (!pointer) {
+        return false;
+      }
+      const local = frame.getAbsoluteTransform().copy().invert().point(pointer);
+      const width = Math.max(
+        (frame.getAttrs().frameWidth as number | undefined) ?? 0,
+        titleWidth
+      );
+      return (
+        local.x >= 0 &&
+        local.x <= width &&
+        local.y >= -titleStripHeight &&
+        local.y <= 0
+      );
+    };
+
+    frame.dblClick = () => {
+      if (!this.config.titleEdit.enabled) {
+        return;
+      }
+      if (this.getTitleEditor().isEditing()) {
+        return;
+      }
+      if (!(this.isSelecting() && this.isNodeSelected(frame))) {
+        return;
+      }
+      if (!isPointerOnTitle()) {
+        return;
+      }
+      this.openTitleEditor(frame);
+    };
 
     this.setNodeInstanceListener(frame, 'onZoomChange', () => {
       layoutTitle();
@@ -443,6 +481,53 @@ export class WeaveFrameNode extends WeaveNode {
     layoutTitle(true);
 
     return frame;
+  }
+
+  private getTitleEditor(): WeaveFrameTitleEditor {
+    if (!this.titleEditor) {
+      this.titleEditor = new WeaveFrameTitleEditor(this.instance);
+    }
+    return this.titleEditor;
+  }
+
+  private openTitleEditor(frame: GroupFrame): boolean {
+    return this.getTitleEditor().open({
+      frame,
+      config: this.config,
+      commit: (title) => {
+        const live = this.instance
+          .getStage()
+          .findOne<GroupFrame>(`#${frame.id()}`);
+        if (!live) {
+          return;
+        }
+        live.setAttr('title', title);
+        this.instance.updateNode(this.serialize(live));
+      },
+    });
+  }
+
+  /**
+   * Opens the in-place title editor on a frame, for example from a "Rename"
+   * entry of the app UI. It does nothing when `titleEdit.enabled` is not set,
+   * when another title is being edited or when the frame is locked.
+   *
+   * @param frame - The frame instance.
+   * @returns `true` when the editor opened.
+   */
+  triggerTitleEdit(frame: Konva.Node): boolean {
+    if (!this.config.titleEdit.enabled) {
+      return false;
+    }
+    return this.openTitleEditor(frame as GroupFrame);
+  }
+
+  onDestroy(nodeInstance: WeaveElementInstance): void {
+    const id = nodeInstance.getAttrs().id as string | undefined;
+    if (id && this.titleEditor?.isEditingFrame(id)) {
+      this.titleEditor.cancel();
+    }
+    super.onDestroy(nodeInstance);
   }
 
   onUpdate(

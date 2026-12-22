@@ -14,10 +14,12 @@ export type WeaveFrameToolActionTriggerParams = {
   frameHeight?: number;
   frameOrientation?: string;
   frameType?: string;
+  editTitleOnCreate?: boolean;
 };
 
 export type WeaveFrameToolProps = {
   title: string;
+  editTitleOnCreate?: boolean;
   editing: boolean;
   opacity: number;
 };

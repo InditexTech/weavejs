@@ -521,6 +521,98 @@ describe('WeaveFrameToolAction', () => {
     });
   });
 
+  // ── Suite 10b: editTitleOnCreate ──────────────────────────────────────────
+
+  describe('editTitleOnCreate', () => {
+    const frameHandler = () => ({
+      ...makeMockNodeHandler(),
+      triggerTitleEdit: vi.fn(),
+    });
+
+    function place(params: Record<string, unknown>, handler = frameHandler()) {
+      mockWeave.getNodeHandler.mockReturnValue(handler);
+      action.trigger(vi.fn(), params as never);
+      (action as unknown as R)['state'] = FRAME_TOOL_STATE.ADDING;
+      (action as unknown as R)['handleAdding']();
+      return handler;
+    }
+
+    it('10b.1 the option is not passed to the created node', () => {
+      const handler = place({ title: 'Moodboard', editTitleOnCreate: true });
+      const created = handler.create.mock.calls[0][1];
+      expect(created.title).toBe('Moodboard');
+      expect(created).not.toHaveProperty('editTitleOnCreate');
+    });
+
+    it('10b.2 opens the editor on the created frame after it is selected', () => {
+      const handler = place({ editTitleOnCreate: true });
+      const node = { id: 'frame-1' };
+      mockWeave._stage.findOne.mockReturnValue(node);
+      const order: string[] = [];
+      const selPlugin = {
+        setSelectedNodes: vi.fn(() => order.push('select')),
+      };
+      mockWeave.getPlugin.mockReturnValue(selPlugin);
+      mockWeave.triggerAction.mockImplementation(() => order.push('tool'));
+      handler.triggerTitleEdit.mockImplementation(() => order.push('edit'));
+
+      action.cleanup();
+
+      expect(handler.triggerTitleEdit).toHaveBeenCalledWith(node);
+      expect(order).toEqual(['select', 'tool', 'edit']);
+    });
+
+    it('10b.3 frame not rendered yet: opens once it is rendered and selected', () => {
+      const handler = place({ editTitleOnCreate: true });
+      mockWeave._stage.findOne.mockReturnValue(undefined);
+      const selPlugin = { setSelectedNodes: vi.fn() };
+      mockWeave.getPlugin.mockReturnValue(selPlugin);
+      action.cleanup();
+      expect(handler.triggerTitleEdit).not.toHaveBeenCalled();
+
+      const listener = mockWeave.addEventListener.mock.calls.find(
+        (c) => c[0] === 'onNodeRenderedAdded'
+      )![1] as (n: unknown) => void;
+      const frameId = mockWeave.emitEvent.mock.calls.find(
+        (c) => c[0] === 'onAddedFrame'
+      )![1].nodeId;
+      const rendered = { id: () => frameId, getParent: () => ({}) };
+      listener(rendered);
+
+      expect(selPlugin.setSelectedNodes).toHaveBeenCalledWith([rendered]);
+      expect(handler.triggerTitleEdit).toHaveBeenCalledWith(rendered);
+    });
+
+    it('10b.4 option absent: no editor', () => {
+      const handler = place({ title: 'Plain' });
+      mockWeave._stage.findOne.mockReturnValue({ id: 'frame-1' });
+      mockWeave.getPlugin.mockReturnValue({ setSelectedNodes: vi.fn() });
+      action.cleanup();
+      expect(handler.triggerTitleEdit).not.toHaveBeenCalled();
+    });
+
+    it('10b.5 tool cancelled before placing a frame: no editor', () => {
+      const handler = frameHandler();
+      mockWeave.getNodeHandler.mockReturnValue(handler);
+      action.trigger(vi.fn(), { editTitleOnCreate: true } as never);
+      mockWeave.getPlugin.mockReturnValue({ setSelectedNodes: vi.fn() });
+      action.cleanup();
+      expect(handler.triggerTitleEdit).not.toHaveBeenCalled();
+    });
+
+    it('10b.6 the option does not carry over to the next frame', () => {
+      const handler = place({ editTitleOnCreate: true });
+      mockWeave._stage.findOne.mockReturnValue({ id: 'frame-1' });
+      mockWeave.getPlugin.mockReturnValue({ setSelectedNodes: vi.fn() });
+      action.cleanup();
+      expect(handler.triggerTitleEdit).toHaveBeenCalledTimes(1);
+
+      place({ title: 'Next' }, handler);
+      action.cleanup();
+      expect(handler.triggerTitleEdit).toHaveBeenCalledTimes(1);
+    });
+  });
+
   // ── Suite 11: setCursor ───────────────────────────────────────────────────
 
   describe('setCursor (private, via trigger)', () => {

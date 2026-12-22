@@ -53,6 +53,7 @@ You can also optionally pass information to the tool as:
 * Frame title.
 * Frame width and height.
 * Frame orientation (portrait or landscape).
+* Whether to open the title editor on the new frame (`editTitleOnCreate`).
 
 To lean more check the xref:sdk:api-reference/actions/frame-tool.adoc[WeaveFrameToolAction]
 plugin API.
@@ -86,5 +87,16 @@ When active the user:
 
 Then the frame is added to the canvas, selected, as a fully functional node—ready.
 The `onAddedFrame` event carries the `nodeId` of the new frame, for example to focus its title field.
+To name a frame as soon as it is created, enable the title editor on the xref:main:build/nodes/frame.adoc[Frame] node
+(`titleEdit: { enabled: true }`) and trigger the tool with `editTitleOnCreate`:
+
+[source,ts]
+----
+instance.triggerAction("frameTool", { title: "Moodboard", editTitleOnCreate: true });
+----
+
+Once the frame is created and selected, an input opens over its title so the user can type the name. Nothing opens
+when title editing is not enabled on the node.
+
 This action integrates seamlessly with Weave.js's real-time state system,
 ensuring the new element appears instantly for all connected users.

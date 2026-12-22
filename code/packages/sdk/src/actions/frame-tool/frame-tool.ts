@@ -27,6 +27,7 @@ export class WeaveFrameToolAction extends WeaveAction {
   protected clickPoint!: Konva.Vector2d | null;
   protected cancelAction!: () => void;
   protected templateId: string | null = null;
+  protected editTitleOnCreate: boolean = false;
   protected pendingSelectionListener: ((node: Konva.Node) => void) | null =
     null;
   onPropsChange = undefined;
@@ -134,8 +135,12 @@ export class WeaveFrameToolAction extends WeaveAction {
     const nodeHandler = this.instance.getNodeHandler<WeaveFrameNode>('frame');
 
     if (nodeHandler) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { editTitleOnCreate, ...frameProps } = this.props;
+      this.editTitleOnCreate = !!editTitleOnCreate;
+
       const node = nodeHandler.create(this.frameId, {
-        ...this.props,
+        ...frameProps,
         x: this.clickPoint.x,
         y: this.clickPoint.y,
       });
@@ -188,6 +193,9 @@ export class WeaveFrameToolAction extends WeaveAction {
 
     const selectionPlugin =
       this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
+    const editTitle = this.editTitleOnCreate;
+    this.editTitleOnCreate = false;
+
     if (selectionPlugin) {
       const frameId = this.frameId;
       const node = frameId ? stage.findOne(`#${frameId}`) : undefined;
@@ -195,9 +203,13 @@ export class WeaveFrameToolAction extends WeaveAction {
         selectionPlugin.setSelectedNodes([node]);
       } else if (frameId) {
         // addNode only writes the state: the Konva node renders later.
-        this.selectWhenRendered(frameId, selectionPlugin);
+        this.selectWhenRendered(frameId, selectionPlugin, editTitle);
       }
       this.instance.triggerAction(SELECTION_TOOL_ACTION_NAME);
+
+      if (node && editTitle) {
+        this.openTitleEditor(node);
+      }
     }
 
     this.frameId = null;
@@ -217,9 +229,16 @@ export class WeaveFrameToolAction extends WeaveAction {
     }
   }
 
+  private openTitleEditor(frame: Konva.Node) {
+    this.instance
+      .getNodeHandler<WeaveFrameNode>('frame')
+      ?.triggerTitleEdit(frame);
+  }
+
   private selectWhenRendered(
     frameId: string,
-    selectionPlugin: WeaveNodesSelectionPlugin
+    selectionPlugin: WeaveNodesSelectionPlugin,
+    editTitle: boolean = false
   ) {
     this.clearPendingSelectionListener();
 
@@ -230,6 +249,9 @@ export class WeaveFrameToolAction extends WeaveAction {
       }
       this.clearPendingSelectionListener();
       selectionPlugin.setSelectedNodes([rendered]);
+      if (editTitle) {
+        this.openTitleEditor(rendered);
+      }
     };
 
     this.pendingSelectionListener = onRendered;

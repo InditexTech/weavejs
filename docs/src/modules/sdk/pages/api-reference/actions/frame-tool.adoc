@@ -45,6 +45,7 @@ type WeaveFrameToolActionTriggerParams = {
   frameHeight?: number;
   frameOrientation?: string;
   frameType?: string;
+  editTitleOnCreate?: boolean;
 };
 ----
 
@@ -66,6 +67,7 @@ For `WeaveFrameToolActionTriggerParams`:
 | mono:[frameHeight] | mono:[number] |  | mono:[1050] | The frame format height (px) for the Frame.
 | mono:[frameOrientation] | mono:[string] |  | mono:[landscape] | The frame format orientation (landscape or portrait) for the Frame.
 | mono:[frameType] | mono:[string] |  | mono:[A4] | The frame format type (A1, A2, A3, A4 or custom) for the Frame.
+| mono:[editTitleOnCreate] | mono:[boolean] |  | mono:[false] | Opens the title editor of the xref:sdk:api-reference/nodes/frame.adoc[Frame] on the created frame, once it is selected, so it is named in one go. It has no effect when mono:[titleEdit.enabled] is not set on the node. It is not saved as a property of the frame.
 |===
 
 == Events
