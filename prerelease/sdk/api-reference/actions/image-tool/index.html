@@ -1491,7 +1491,7 @@ which can be resized, moved, and synchronized across all connected users.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">position</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">Vector2d</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Position the image in this coordinates provided by the vector.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Position the content at this point. Without a <code>container</code>, the point is in stage coordinates and is converted to the coordinates of the frame under it, so the content lands at that point inside the frame. With a <code>container</code> (for example on a stage drop), the point is local to that container.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">forceMainContainer</code></p></td>

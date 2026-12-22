@@ -155,7 +155,7 @@ For `WeaveImageToolActionTriggerParams`:
 | `uploadImageFunction` | `WeaveImageToolActionUploadFunction` |   | An image that will upload the provided file. |
 | `imageId` | `string` |   | An external Id for the image. It’s saved as imageId prop on the node. |
 | `options` | `any` |   | The options for the HTMLImageElement DOM element. Useful for CORS support. |
-| `position` | `Vector2d` |   | Position the image in this coordinates provided by the vector. |
+| `position` | `Vector2d` |   | Position the content at this point. Without a `container`, the point is in stage coordinates and is converted to the coordinates of the frame under it, so the content lands at that point inside the frame. With a `container` (for example on a stage drop), the point is local to that container. |
 | `forceMainContainer` | `boolean` |   | Force the image to be added in the main container and not on the container identified by the pointer. |
 
 When triggering the tool, a `WeaveImageToolActionTriggerReturn` object is returned, this object contains:

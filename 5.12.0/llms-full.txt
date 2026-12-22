@@ -154,34 +154,6 @@ const MyApp = () => {
 
 ---
 
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.12.0/store-azure-web-pubsub/setup/
-
-## Dependencies
-
-### Backend-side dependencies
-
-- [canvas](https://www.npmjs.com/package/canvas) package
-- [@azure/web-pubsub](https://www.npmjs.com/package/@azure/web-pubsub) package
-- [y-protocols](https://www.npmjs.com/package/y-protocols) package
-- [yjs](https://www.npmjs.com/package/yjs) package
-
-### Frontend-side dependencies
-
-This package is dependant on:
-
-- [Weave.js types](../../types/) package
-- [Weave.js SDK](../../sdk/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-store-azure-web-pubsub
-```
-
----
-
 # Overview
 
 Source: https://inditextech.github.io/weavejs/5.12.0/store-standalone/
@@ -218,6 +190,34 @@ Explanation:
 - **`(1)`**: Import the Weave.js store dependencies.
 - **`(2)`**: Define the room data to load (normally a Yjs binary)
 - **`(3)`**: Instantiate the `WeaveStoreStandalone` class.
+
+---
+
+# Setup
+
+Source: https://inditextech.github.io/weavejs/5.12.0/store-azure-web-pubsub/setup/
+
+## Dependencies
+
+### Backend-side dependencies
+
+- [canvas](https://www.npmjs.com/package/canvas) package
+- [@azure/web-pubsub](https://www.npmjs.com/package/@azure/web-pubsub) package
+- [y-protocols](https://www.npmjs.com/package/y-protocols) package
+- [yjs](https://www.npmjs.com/package/yjs) package
+
+### Frontend-side dependencies
+
+This package is dependant on:
+
+- [Weave.js types](../../types/) package
+- [Weave.js SDK](../../sdk/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-store-azure-web-pubsub
+```
 
 ---
 
@@ -770,6 +770,32 @@ npm install @inditextech/weave-sdk
 
 ---
 
+# Setup
+
+Source: https://inditextech.github.io/weavejs/5.12.0/store-standalone/setup/
+
+## Dependencies
+
+### External dependencies
+
+- [canvas](https://www.npmjs.com/package/canvas) package
+- [yjs](https://www.npmjs.com/package/yjs) package
+
+### Package dependencies
+
+This package is dependant on:
+
+- [Weave.js types](../../types/) package
+- [Weave.js SDK](../../sdk/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-store-standalone
+```
+
+---
+
 # Overview
 
 Source: https://inditextech.github.io/weavejs/5.12.0/store-azure-web-pubsub/
@@ -981,32 +1007,6 @@ Explanation:
 | **6** | We set the room Id where we want to connect to. |
 | **7** | Define url where we want to connect and fetch the connection URL to the Azure Web PubSub. |
 | **8** | Set the instantiated store to the Weave instance. |
-
----
-
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.12.0/store-standalone/setup/
-
-## Dependencies
-
-### External dependencies
-
-- [canvas](https://www.npmjs.com/package/canvas) package
-- [yjs](https://www.npmjs.com/package/yjs) package
-
-### Package dependencies
-
-This package is dependant on:
-
-- [Weave.js types](../../types/) package
-- [Weave.js SDK](../../sdk/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-store-standalone
-```
 
 ---
 
@@ -4799,27 +4799,6 @@ None.
 
 ---
 
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.0.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.0.0/
@@ -4890,6 +4869,30 @@ This change gives applications **full control over room loading strategies** and
 
 ---
 
+# v2.10.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.10.0/
+
+## ⚡ CSS upscaling.
+
+**Release date:** December 11, 2025
+
+This release adds an option to improve performance.
+
+## Changes
+
+### Upscale via CSS Transforms
+
+Upscaling through CSS transforms is supported to improve performance.
+
+[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.11.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.11.0/
@@ -4918,23 +4921,20 @@ None.
 
 ---
 
-# v2.10.0
+# v1.3.1
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.10.0/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/1.3.1/
 
-## ⚡ CSS upscaling.
+## 🔧 Image preload and edge panning fixes.
 
-**Release date:** December 11, 2025
+**Release date:** October 27, 2025
 
-This release adds an option to improve performance.
+Two fixes.
 
-## Changes
+## Fixes
 
-### Upscale via CSS Transforms
-
-Upscaling through CSS transforms is supported to improve performance.
-
-[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
 
 ## Migration Steps
 
@@ -5133,6 +5133,34 @@ None.
 
 ---
 
+# v2.20.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.20.0/
+
+## 🔍 Cached image pixel ratio.
+
+**Release date:** February 12, 2026
+
+This release refines image caching.
+
+## Changes
+
+### Pixel Ratio for Cached Images
+
+When using the image cache, a config sets the pixel ratio of cached images.
+
+[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
+
+## Fixes
+
+- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.2.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.2.0/
@@ -5156,34 +5184,6 @@ The Azure Web PubSub store splits big messages into chunks.
 State operations are more transactional.
 
 [https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.20.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.20.0/
-
-## 🔍 Cached image pixel ratio.
-
-**Release date:** February 12, 2026
-
-This release refines image caching.
-
-## Changes
-
-### Pixel Ratio for Cached Images
-
-When using the image cache, a config sets the pixel ratio of cached images.
-
-[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
-
-## Fixes
-
-- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
 
 ## Migration Steps
 
@@ -5247,6 +5247,36 @@ None.
 
 ---
 
+# v2.23.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.23.0/
+
+## ⚡ Performance.
+
+**Release date:** February 25, 2026
+
+This release improves performance.
+
+## Changes
+
+### Faster Selection
+
+Selection performance was improved.
+
+[https://github.com/InditexTech/weavejs/issues/937](https://github.com/InditexTech/weavejs/issues/937)
+
+### Faster Text Editing
+
+The text node is faster when editing.
+
+[https://github.com/InditexTech/weavejs/issues/938](https://github.com/InditexTech/weavejs/issues/938)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.22.0/
@@ -5276,36 +5306,6 @@ On Image nodes, the `urlTransform` property now also receives the node.
 The crop is adjusted when an image is downscaled, keeping its aspect ratio.
 
 [https://github.com/InditexTech/weavejs/issues/935](https://github.com/InditexTech/weavejs/issues/935)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.23.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/2.23.0/
-
-## ⚡ Performance.
-
-**Release date:** February 25, 2026
-
-This release improves performance.
-
-## Changes
-
-### Faster Selection
-
-Selection performance was improved.
-
-[https://github.com/InditexTech/weavejs/issues/937](https://github.com/InditexTech/weavejs/issues/937)
-
-### Faster Text Editing
-
-The text node is faster when editing.
-
-[https://github.com/InditexTech/weavejs/issues/938](https://github.com/InditexTech/weavejs/issues/938)
 
 ## Migration Steps
 
@@ -5780,35 +5780,6 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v3.1.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.1.0/
-
-## 📝 A smarter text node.
-
-**Release date:** March 6, 2026
-
-This release reworks the layout and interaction of the text node.
-
-## Changes
-
-### Smart Layout and UX for the Text Node
-
-The text node has a new smart layout and an improved editing experience.
-
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.2.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.2.0/
@@ -5843,6 +5814,35 @@ None.
 
 ---
 
+# v3.1.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.1.0/
+
+## 📝 A smarter text node.
+
+**Release date:** March 6, 2026
+
+This release reworks the layout and interaction of the text node.
+
+## Changes
+
+### Smart Layout and UX for the Text Node
+
+The text node has a new smart layout and an improved editing experience.
+
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.3.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.3.0/
@@ -5860,6 +5860,30 @@ A small drawing improvement for stroke-based tools.
 The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
 
 [https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.6.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.6.0/
+
+## 📤 Export a canvas area.
+
+**Release date:** April 7, 2026
+
+This release lets you export an arbitrary area of the canvas.
+
+## Changes
+
+### Export an Area of the Canvas
+
+Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+
+[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
 
 ## Migration Steps
 
@@ -5894,30 +5918,6 @@ Weave.js now supports Node.js 24.x LTS.
 ## Fixes
 
 - Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.6.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/3.6.0/
-
-## 📤 Export a canvas area.
-
-**Release date:** April 7, 2026
-
-This release lets you export an arbitrary area of the canvas.
-
-## Changes
-
-### Export an Area of the Canvas
-
-Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
-
-[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
 
 ## Migration Steps
 
@@ -6042,6 +6042,26 @@ None.
 
 ---
 
+# v4.1.1
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/4.1.1/
+
+## 🔧 Grouped images reparented into a frame.
+
+**Release date:** May 29, 2026
+
+One fix.
+
+## Fixes
+
+- Grouped images disappeared when reparented from the main layer to a frame ([#1085](https://github.com/InditexTech/weavejs/issues/1085))
+
+## Migration Steps
+
+None.
+
+---
+
 # v4.0.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/4.0.0/
@@ -6143,19 +6163,24 @@ const instance = new Weave({
 
 ---
 
-# v4.1.1
+# v5.1.1
 
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/4.1.1/
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.1/
 
-## 🔧 Grouped images reparented into a frame.
+## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
 
-**Release date:** May 29, 2026
+**Release date:** June 22, 2026
 
-One fix.
+Security and stability fixes for the stores.
 
 ## Fixes
 
-- Grouped images disappeared when reparented from the main layer to a frame ([#1085](https://github.com/InditexTech/weavejs/issues/1085))
+- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
+- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
+
+## Security
+
+- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
 
 ## Migration Steps
 
@@ -6193,31 +6218,6 @@ If your application worked around the old behaviour (for example by remapping ID
 
 ---
 
-# v5.1.1
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.1/
-
-## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
-
-**Release date:** June 22, 2026
-
-Security and stability fixes for the stores.
-
-## Fixes
-
-- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
-- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
-
-## Security
-
-- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.2
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.2/
@@ -6232,6 +6232,26 @@ Two interaction fixes.
 
 - Avoid double interaction to drag ([#1122](https://github.com/InditexTech/weavejs/issues/1122))
 - Fix text editing trigger inconsistencies when creating consecutive text nodes ([#1123](https://github.com/InditexTech/weavejs/issues/1123))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.1.4
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.4/
+
+## 🔧 Azure Web PubSub room setup order.
+
+**Release date:** July 13, 2026
+
+One store fix.
+
+## Fixes
+
+- The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
 
 ## Migration Steps
 
@@ -6273,26 +6293,6 @@ Two selection fixes.
 
 - Text selection: the cursor had to be inside the text box to select from the first character; it now matches PowerPoint/Illustrator behavior ([#1130](https://github.com/InditexTech/weavejs/issues/1130))
 - `onNodesChange` was not emitted on single-click selection of a draggable node (regression) ([#1131](https://github.com/InditexTech/weavejs/issues/1131))
-
-## Migration Steps
-
-None.
-
----
-
-# v5.1.4
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.1.4/
-
-## 🔧 Azure Web PubSub room setup order.
-
-**Release date:** July 13, 2026
-
-One store fix.
-
-## Fixes
-
-- The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
 
 ## Migration Steps
 
@@ -6498,6 +6498,53 @@ None.
 
 ---
 
+# v5.7.0
+
+Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.7.0/
+
+## 🔷 Text editing moves onto the canvas.
+
+**Release date:** October 26, 2026
+
+This release replaces the DOM textarea overlay used to edit text with a **native on-canvas editor**, and adds rich text formatting.
+
+## Changes
+
+### Native On-Canvas Text Editing
+
+The text node is edited directly on the canvas instead of through a DOM textarea overlay. The editor is part of the stage, so it renders like the rest of the canvas.
+
+See [Text V2](../../build/nodes/text-v2/).
+
+[https://github.com/InditexTech/weavejs/issues/1224](https://github.com/InditexTech/weavejs/issues/1224)
+
+### Rich Text Formatting
+
+The text node supports rich text formatting, enabled through the node configuration.
+
+[https://github.com/InditexTech/weavejs/issues/1225](https://github.com/InditexTech/weavejs/issues/1225)
+
+### Shape Labels Use the Same Text Engine
+
+Labels on rectangle, ellipse and polygon nodes now use the same native text engine and editor session, so editing a label behaves like editing a text node.
+
+[https://github.com/InditexTech/weavejs/issues/1226](https://github.com/InditexTech/weavejs/issues/1226)
+
+## Fixes
+
+- Some node types registered per-render event listeners that were never removed ([#1215](https://github.com/InditexTech/weavejs/issues/1215))
+- Grouping and ungrouping leaked the event listeners of the moved nodes' descendants ([#1214](https://github.com/InditexTech/weavejs/issues/1214))
+- The server backend setup set the backend flag even when the native backend failed to load ([#1222](https://github.com/InditexTech/weavejs/issues/1222))
+
+## Migration Steps
+
+None required. Rich text is opt-in through node configuration.
+
+> **Note**
+> 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
+
+---
+
 # v5.6.0
 
 Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.6.0/
@@ -6551,53 +6598,6 @@ Node event listeners were registered on every render and never removed on destro
 
 1. If you load a Weave.js package with `require()`, make sure you run Node.js 20.19+ or 22.12+, or switch to `import`.
 2. If you render on the server, install the native canvas peer yourself. See [Server-side rendering](../../build/server-side-rendering/).
-
----
-
-# v5.7.0
-
-Source: https://inditextech.github.io/weavejs/5.12.0/main/release-notes/5.7.0/
-
-## 🔷 Text editing moves onto the canvas.
-
-**Release date:** October 26, 2026
-
-This release replaces the DOM textarea overlay used to edit text with a **native on-canvas editor**, and adds rich text formatting.
-
-## Changes
-
-### Native On-Canvas Text Editing
-
-The text node is edited directly on the canvas instead of through a DOM textarea overlay. The editor is part of the stage, so it renders like the rest of the canvas.
-
-See [Text V2](../../build/nodes/text-v2/).
-
-[https://github.com/InditexTech/weavejs/issues/1224](https://github.com/InditexTech/weavejs/issues/1224)
-
-### Rich Text Formatting
-
-The text node supports rich text formatting, enabled through the node configuration.
-
-[https://github.com/InditexTech/weavejs/issues/1225](https://github.com/InditexTech/weavejs/issues/1225)
-
-### Shape Labels Use the Same Text Engine
-
-Labels on rectangle, ellipse and polygon nodes now use the same native text engine and editor session, so editing a label behaves like editing a text node.
-
-[https://github.com/InditexTech/weavejs/issues/1226](https://github.com/InditexTech/weavejs/issues/1226)
-
-## Fixes
-
-- Some node types registered per-render event listeners that were never removed ([#1215](https://github.com/InditexTech/weavejs/issues/1215))
-- Grouping and ungrouping leaked the event listeners of the moved nodes' descendants ([#1214](https://github.com/InditexTech/weavejs/issues/1214))
-- The server backend setup set the backend flag even when the native backend failed to load ([#1222](https://github.com/InditexTech/weavejs/issues/1222))
-
-## Migration Steps
-
-None required. Rich text is opt-in through node configuration.
-
-> **Note**
-> 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
 
 ---
 
@@ -7450,6 +7450,117 @@ new WeaveArrowToolAction();
 
 ---
 
+# WeaveConnectorToolAction
+
+Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/connector-tool/
+
+## Overview
+
+The [WeaveConnectorToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/connector-tool/connector-tool.ts) class allows users to add connector to the canvas by click-and-click onto pre-defined anchors on the canvas elements.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `connectorTool`.
+
+## Import
+
+```shell
+import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveConnectorToolAction(params?: WeaveConnectorToolActionParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveConnectorToolActionStateKeys = keyof typeof CONNECTOR_TOOL_STATE;
+type WeaveConnectorToolActionState =
+  (typeof CONNECTOR_TOOL_STATE)[WeaveConnectorToolActionStateKeys];
+
+type WeaveConnectorToolActionProperties = {
+  style: {
+    anchor: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+      fill: string;
+      selectedFill: string;
+      hoveredFill: string;
+    };
+    line: {
+      stroke: string;
+      strokeWidth: number;
+      dash: number[];
+    };
+  };
+};
+
+type WeaveConnectorToolActionParams = {
+  config: DeepPartial<WeaveConnectorToolActionProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveConnectorToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveConnectorToolActionProperties>` | Required | Config parameters for the tool. |
+
+For `WeaveConnectorToolActionProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style.anchor.radius` | `number` |   | `7` | The anchor radius |
+| `style.anchor.stroke` | `string` |   | `#000000` | The anchor border color |
+| `style.anchor.strokeWidth` | `string` |   | `1` | The anchor border size (px) |
+| `style.anchor.fill` | `string` |   | `#FFFFFF` | The anchor fill color |
+| `style.anchor.selectedFill` | `string` |   | `#1a1aff` | The anchor fill color when selected |
+| `style.anchor.hoveredFill` | `string` |   | `#ff2c2c` | The anchor fill color when hovered |
+| `style.line.stroke` | `string` |   | `#000000` | The temporary connecting line when selecting the end anchor, this defines the border color |
+| `style.line.strokeWidth` | `string` |   | `1` | The temporary connecting line border size |
+| `style.line.dash` | `string` |   | `[]` | The temporary connecting line dash pattern |
+
+## Default values
+
+```ts
+const CONNECTOR_TOOL_ACTION_NAME = "connectorTool";
+
+const CONNECTOR_TOOL_STATE = {
+  ["IDLE"]: "idle",
+  ["SELECTING_INITIAL"]: "selecting_initial",
+  ["SELECTING_FINAL"]: "selecting_final",
+  ["ADDED"]: "added",
+} as const;
+
+const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
+  style: {
+    anchor: {
+      radius: 7,
+      stroke: "#000000",
+      strokeWidth: 1,
+      fill: "#FFFFFF",
+      selectedFill: "#1a1aff",
+      hoveredFill: "#ff2c2c",
+    },
+    line: {
+      stroke: "#000000",
+      strokeWidth: 1,
+      dash: [],
+    },
+  },
+};
+```
+
+---
+
 # WeaveCommentToolAction
 
 Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/comment-tool/
@@ -7563,117 +7674,6 @@ const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
 
 ---
 
-# WeaveConnectorToolAction
-
-Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/connector-tool/
-
-## Overview
-
-The [WeaveConnectorToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/connector-tool/connector-tool.ts) class allows users to add connector to the canvas by click-and-click onto pre-defined anchors on the canvas elements.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `connectorTool`.
-
-## Import
-
-```shell
-import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveConnectorToolAction(params?: WeaveConnectorToolActionParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveConnectorToolActionStateKeys = keyof typeof CONNECTOR_TOOL_STATE;
-type WeaveConnectorToolActionState =
-  (typeof CONNECTOR_TOOL_STATE)[WeaveConnectorToolActionStateKeys];
-
-type WeaveConnectorToolActionProperties = {
-  style: {
-    anchor: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-      fill: string;
-      selectedFill: string;
-      hoveredFill: string;
-    };
-    line: {
-      stroke: string;
-      strokeWidth: number;
-      dash: number[];
-    };
-  };
-};
-
-type WeaveConnectorToolActionParams = {
-  config: DeepPartial<WeaveConnectorToolActionProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveConnectorToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveConnectorToolActionProperties>` | Required | Config parameters for the tool. |
-
-For `WeaveConnectorToolActionProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style.anchor.radius` | `number` |   | `7` | The anchor radius |
-| `style.anchor.stroke` | `string` |   | `#000000` | The anchor border color |
-| `style.anchor.strokeWidth` | `string` |   | `1` | The anchor border size (px) |
-| `style.anchor.fill` | `string` |   | `#FFFFFF` | The anchor fill color |
-| `style.anchor.selectedFill` | `string` |   | `#1a1aff` | The anchor fill color when selected |
-| `style.anchor.hoveredFill` | `string` |   | `#ff2c2c` | The anchor fill color when hovered |
-| `style.line.stroke` | `string` |   | `#000000` | The temporary connecting line when selecting the end anchor, this defines the border color |
-| `style.line.strokeWidth` | `string` |   | `1` | The temporary connecting line border size |
-| `style.line.dash` | `string` |   | `[]` | The temporary connecting line dash pattern |
-
-## Default values
-
-```ts
-const CONNECTOR_TOOL_ACTION_NAME = "connectorTool";
-
-const CONNECTOR_TOOL_STATE = {
-  ["IDLE"]: "idle",
-  ["SELECTING_INITIAL"]: "selecting_initial",
-  ["SELECTING_FINAL"]: "selecting_final",
-  ["ADDED"]: "added",
-} as const;
-
-const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
-  style: {
-    anchor: {
-      radius: 7,
-      stroke: "#000000",
-      strokeWidth: 1,
-      fill: "#FFFFFF",
-      selectedFill: "#1a1aff",
-      hoveredFill: "#ff2c2c",
-    },
-    line: {
-      stroke: "#000000",
-      strokeWidth: 1,
-      dash: [],
-    },
-  },
-};
-```
-
----
-
 # WeaveExportNodesToolAction
 
 Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/export-nodes-tool/
@@ -7753,6 +7753,56 @@ For `WeaveExportNodeOptions`:
 
 ---
 
+# WeaveFitToScreenToolAction
+
+Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/fit-to-screen-tool/
+
+## Overview
+
+The [WeaveFitToScreenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts) class that automatically adjusts the canvas viewport so that all visible content (nodes) is centered and scaled to fit within the current view. It provides users with a convenient way to reorient the canvas, especially after zooming or panning extensively.
+
+This action is commonly used as a “reset view” or “zoom to fit” feature in collaborative or design tools.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `fitToScreenTool`.
+
+## Import
+
+```shell
+import { WeaveFitToScreenToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveFitToScreenToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveFitToScreenToolActionParams = {
+  previousAction: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveFitToScreenToolActionParams): void;
+```
+
+For `WeaveFitToScreenToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the fit-to-screen action is completed. |
+
+---
+
 # WeaveExportStageToolAction
 
 Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/export-stage-tool/
@@ -7825,108 +7875,6 @@ For `WeaveExportNodeOptions`:
 | `pixelRatio` | `number` |   | `1` | The pixel ratio to use on the image to export. For example 2 on a image of 400x400 generates a image of 800x800 pixels. |
 | `backgroundColor` | `string` |   | `#FFFFFF` | The background color to use on the image to export. Is a CCS color value. |
 | `quality` | `number` |   | `1` | The quality of the image to export. From 0 to 1. |
-
----
-
-# WeaveFitToScreenToolAction
-
-Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/fit-to-screen-tool/
-
-## Overview
-
-The [WeaveFitToScreenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts) class that automatically adjusts the canvas viewport so that all visible content (nodes) is centered and scaled to fit within the current view. It provides users with a convenient way to reorient the canvas, especially after zooming or panning extensively.
-
-This action is commonly used as a “reset view” or “zoom to fit” feature in collaborative or design tools.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `fitToScreenTool`.
-
-## Import
-
-```shell
-import { WeaveFitToScreenToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveFitToScreenToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveFitToScreenToolActionParams = {
-  previousAction: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveFitToScreenToolActionParams): void;
-```
-
-For `WeaveFitToScreenToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the fit-to-screen action is completed. |
-
----
-
-# WeaveFitToSelectionToolAction
-
-Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/fit-to-selection-tool/
-
-## Overview
-
-The [WeaveFitToSelectionToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-selection-tool/fit-to-selection-tool.ts) class that automatically zooms and pans the canvas to fit the currently selected nodes within the visible viewport. It helps users focus on specific elements of their work quickly, especially in large or complex canvases.
-
-This action is the “fit to selection” counterpart of the broader WeaveFitToScreenToolAction, offering precise control and workflow efficiency.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `fitToSelectionTool`.
-
-## Import
-
-```shell
-import { WeaveFitToSelectionToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveFitToSelectionToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveFitToScreenToolActionParams = {
-  previousAction: string;
-  smartZoom?: boolean;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveFitToSelectionToolActionParams): void;
-```
-
-For `WeaveFitToSelectionToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the fit-to-selection action is completed. |
-| `smartZoom` | `boolean` |   | If true, when fit-zooming we will only tri to zoom if nodes bounding box is overflowing stage bounding box, if not, we just center the stage on the nodes selected. |
 
 ---
 
@@ -8207,6 +8155,58 @@ setDragAndDropProperties(properties: WeaveImageToolDragAndDropProperties): void
 ```
 
 The `setDragAndDropProperties` method set the necessary properties when drag & drop images that are inside the application.
+
+---
+
+# WeaveFitToSelectionToolAction
+
+Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/fit-to-selection-tool/
+
+## Overview
+
+The [WeaveFitToSelectionToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-selection-tool/fit-to-selection-tool.ts) class that automatically zooms and pans the canvas to fit the currently selected nodes within the visible viewport. It helps users focus on specific elements of their work quickly, especially in large or complex canvases.
+
+This action is the “fit to selection” counterpart of the broader WeaveFitToScreenToolAction, offering precise control and workflow efficiency.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `fitToSelectionTool`.
+
+## Import
+
+```shell
+import { WeaveFitToSelectionToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveFitToSelectionToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveFitToScreenToolActionParams = {
+  previousAction: string;
+  smartZoom?: boolean;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveFitToSelectionToolActionParams): void;
+```
+
+For `WeaveFitToSelectionToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the fit-to-selection action is completed. |
+| `smartZoom` | `boolean` |   | If true, when fit-zooming we will only tri to zoom if nodes bounding box is overflowing stage bounding box, if not, we just center the stage on the nodes selected. |
 
 ---
 
@@ -8569,45 +8569,6 @@ new WeaveSelectionToolAction();
 
 ---
 
-# WeaveStickyNoteToolAction
-
-Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/sticky-note-tool/
-
-## Overview
-
-The [WeaveStickyNoteToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/sticky-note-tool/sticky-note-tool.ts) class allows users to place sticky note nodes on the canvas by clicking/touching or by dragging to size.
-
-A click or micro-drag below `20px` places a default `200x200` sticky note; larger drags display a live preview clamped to at least `120x120` px (`MIN_STICKY_NOTE_SIZE`). Each interaction creates a [WeaveStickyNoteNode](../../nodes/sticky-note/), synchronizes it to shared state, and transitions back to the selection tool with the new note selected.
-
-While dragging, hold `Shift` to constrain proportions to `1:1`, `Alt`/`Option` to draw from the initial point as the center, or both to combine the behaviors. Press `Escape` to cancel before pointer release.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `stickyNoteTool`.
-
-## Import
-
-```shell
-import { WeaveStickyNoteToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStickyNoteToolAction();
-```
-
-## Events
-
-| Event | Payload | Description |
-| --- | --- | --- |
-| `onAddingStickyNote` | `undefined` | Fired when the action enters the adding state (user is about to place a sticky note). |
-| `onAddedStickyNote` | `undefined` | Fired once after pointer release when the sticky note has been added to state. Not fired if cancelled with `Escape` before release. |
-
----
-
 # WeaveStrokeEraserToolAction
 
 Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/stroke-eraser-tool/
@@ -8742,6 +8703,45 @@ An erase that leaves more than one stretch of a stroke visible cuts it into piec
 - **Slivers.** The erase is exact, so an eraser that does not cover the whole width of a stroke, such as one of 24 pixels dragged along a line 22 pixels wide a pixel off its middle, leaves a sliver of the part it did not cover. Use a larger eraser.
 - **Concurrent erases.** If two users erase the same stroke within the time it takes the mutex lock to reach the other, one of the two erases can be lost: the last write wins. The lock is the mitigation.
 - **Uneven scale.** A stroke scaled differently on each axis keeps the eraser round in screen space only on average: the radius of a circle follows the mean scale. A square follows the scale exactly.
+
+---
+
+# WeaveStickyNoteToolAction
+
+Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/sticky-note-tool/
+
+## Overview
+
+The [WeaveStickyNoteToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/sticky-note-tool/sticky-note-tool.ts) class allows users to place sticky note nodes on the canvas by clicking/touching or by dragging to size.
+
+A click or micro-drag below `20px` places a default `200x200` sticky note; larger drags display a live preview clamped to at least `120x120` px (`MIN_STICKY_NOTE_SIZE`). Each interaction creates a [WeaveStickyNoteNode](../../nodes/sticky-note/), synchronizes it to shared state, and transitions back to the selection tool with the new note selected.
+
+While dragging, hold `Shift` to constrain proportions to `1:1`, `Alt`/`Option` to draw from the initial point as the center, or both to combine the behaviors. Press `Escape` to cancel before pointer release.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `stickyNoteTool`.
+
+## Import
+
+```shell
+import { WeaveStickyNoteToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStickyNoteToolAction();
+```
+
+## Events
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `onAddingStickyNote` | `undefined` | Fired when the action enters the adding state (user is about to place a sticky note). |
+| `onAddedStickyNote` | `undefined` | Fired once after pointer release when the sticky note has been added to state. Not fired if cancelled with `Escape` before release. |
 
 ---
 
@@ -11002,52 +11002,6 @@ new WeaveStarToolAction();
 
 ---
 
-# WeaveTextToolAction
-
-Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/text-tool/
-
-## Overview
-
-The [WeaveTextToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/text-tool/text-tool.ts) class that allows users to insert text nodes onto the canvas by clicking. It provides a fast and intuitive way to add labels, notes, annotations, or any textual content within a collaborative visual environment.
-
-Each interaction results in the creation of a [WeaveTextNode](../../nodes/text/), ready for direct editing and synchronized in real time with all connected users. The action looks the node up by its type (`text`), so it works the same with [WeaveTextV2Node](../../nodes/text-v2/), whichever of the two is registered.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `textTool`.
-
-## Import
-
-```shell
-import { WeaveTextToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveTextToolAction();
-```
-
-## Parameters
-
-| Name | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` |   | `textTool` | Action name, to register several text tools. |
-| `props` | `WeaveElementAttributes` |   |   | Props added to every node the tool creates. |
-
-Offer a plain and a rich text tool, with [WeaveTextV2Node](../../nodes/text-v2/):
-
-```ts
-actions: [
-  new WeaveTextToolAction(),
-  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
-]
-```
-
----
-
 # WeaveStrokeToolAction
 
 Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/stroke-tool/
@@ -11129,6 +11083,52 @@ const WEAVE_STROKE_TOOL_DEFAULT_CONFIG = {
     releaseThreshold: 10,
   },
 };
+```
+
+---
+
+# WeaveTextToolAction
+
+Source: https://inditextech.github.io/weavejs/5.12.0/sdk/api-reference/actions/text-tool/
+
+## Overview
+
+The [WeaveTextToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/text-tool/text-tool.ts) class that allows users to insert text nodes onto the canvas by clicking. It provides a fast and intuitive way to add labels, notes, annotations, or any textual content within a collaborative visual environment.
+
+Each interaction results in the creation of a [WeaveTextNode](../../nodes/text/), ready for direct editing and synchronized in real time with all connected users. The action looks the node up by its type (`text`), so it works the same with [WeaveTextV2Node](../../nodes/text-v2/), whichever of the two is registered.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `textTool`.
+
+## Import
+
+```shell
+import { WeaveTextToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveTextToolAction();
+```
+
+## Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` |   | `textTool` | Action name, to register several text tools. |
+| `props` | `WeaveElementAttributes` |   |   | Props added to every node the tool creates. |
+
+Offer a plain and a rich text tool, with [WeaveTextV2Node](../../nodes/text-v2/):
+
+```ts
+actions: [
+  new WeaveTextToolAction(),
+  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
+]
 ```
 
 ---

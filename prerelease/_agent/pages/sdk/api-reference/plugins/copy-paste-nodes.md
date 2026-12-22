@@ -54,6 +54,7 @@ const WEAVE_COPY_PASTE_CONFIG_DEFAULT = {
     paddingX: 0,
     paddingY: 0,
   },
+  fitOnPaste: true,
 } as const;
 
 type WeaveCopyPasteNodesPluginOnCopyEvent = { error?: Error } | undefined;
@@ -90,6 +91,10 @@ type PaddingOnPaste = {
   paddingY: number;
 };
 
+type WeaveCopyPasteNodesPluginPasteOptions = {
+  fit?: boolean;
+};
+
 export type WeaveCanPasteOntoFunction = (
   node: WeaveStateElement,
   atTarget: Konva.Container,
@@ -98,6 +103,7 @@ export type WeaveCanPasteOntoFunction = (
 type WeaveCopyPasteNodesPluginConfig = {
   canPasteOnto: WeaveCanPasteOntoFunction;
   paddingOnPaste: PaddingOnPaste;
+  fitOnPaste: boolean;
 };
 
 type WeaveCopyPasteNodesPluginParams = {
@@ -120,7 +126,8 @@ For `WeaveCopyPasteNodesPluginConfig`:
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `canPasteOnto` | `WeaveCanPasteOntoFunction` |   | `WEAVE_COPY_PASTE_CONFIG_DEFAULT.canPasteOnto` | Function that returns when a node to be pasted can be pasted onto the specified target |
-| `paddingOnPaste` | `PaddingOnPaste` |   | `{ enabled: false` | Allows to add a padding when pasting internally. |
+| `paddingOnPaste` | `PaddingOnPaste` |   | `{ enabled: false` | Allows to add a padding when pasting internally. The padding applies only to pastes without an explicit point, so `paste(position, relativePosition)` always lands on the point and does not change the accumulated padding. |
+| `fitOnPaste` | `boolean` |   | `true` | Fit the camera to the pasted nodes after a paste. A plain paste recentres on the pasted nodes, a paste at a point does not move the camera when they are already inside the viewport. The `fit` option of `paste` overrides this value for one call. |
 
 ## Methods
 
@@ -135,10 +142,24 @@ This method copy the selected nodes to the clipboard.
 ### paste
 
 ```ts
-paste(): void
+paste(
+  position?: Konva.Vector2d,
+  relativePosition?: Konva.Vector2d,
+  options?: WeaveCopyPasteNodesPluginPasteOptions
+): Promise<void>
 ```
 
 This method paste onto the stage the contents of the clipboard ir are supported by Weave.js.
+
+When `position` (in screen pixels) and `relativePosition` (in stage coordinates) are given, the top-left corner of the pasted nodes is placed on that point, on the canvas or inside a frame, on every repeated paste. `paddingOnPaste` is not applied in this case.
+
+After pasting internal nodes the camera is fitted to them unless `options.fit` (or, when it is not set, the `fitOnPaste` config) is `false`. A plain paste recentres on the pasted nodes, as always. A paste at a point does not move the camera when the pasted nodes are already visible.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `position` | `Konva.Vector2d` | Point of the paste in screen pixels. |
+| `relativePosition` | `Konva.Vector2d` | The same point in stage coordinates, used to find the container under it. |
+| `options.fit` | `boolean` | Fit the camera after the paste for this call. Overrides `fitOnPaste`. |
 
 ### getAvailablePasteMode
 

@@ -6,6 +6,14 @@
 
 - [Home](https://inditextech.github.io/weavejs/prerelease/_agent/pages/ROOT/index.md): Weave.js — the framework for building visual collaborative applications.
 
+## React Helper
+
+- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
+- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/setup.md): React Helper library API setup
+- [useWeaveEvents](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
+- [useWeave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
+- [WeaveProvider](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
+
 ## Framework
 
 - [Add Weave.js to an existing app](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/add-to-existing-app.md): Add a Weave.js canvas to an existing React application, and where to go for real-time collaboration
@@ -137,6 +145,10 @@
 - [Text (native editing)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/nodes/text-v2.md): Text node with editing drawn natively on the canvas
 - [Text](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/nodes/text.md): Draw and edit text on the canvas
 - [Video](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/nodes/video.md): Render a video on the canvas
+- [Azure Web PubSub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/azure-web-pubsub-store.md): Store that uses Azure Web PubSub infrastructure as the transport layer
+- [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
+- [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
+- [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
 - [Comments Renderer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/comments-renderer.md): Render the comments of a room in a special layer
 - [Connected Users](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/connected-users.md): Get an structure with information about the connected users
 - [Context Menu](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/context-menu.md): Trigger a contextual menu on the canvas
@@ -155,18 +167,6 @@
 - [Users Pointers](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [Users Presence](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-presence.md): Showcase what the users are doing on the canvas
 - [Users Selector](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-selector.md): Showcase the selection of the users on the canvas
-- [Azure Web PubSub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/azure-web-pubsub-store.md): Store that uses Azure Web PubSub infrastructure as the transport layer
-- [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
-- [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
-- [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
-
-## React Helper
-
-- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
-- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/setup.md): React Helper library API setup
-- [useWeaveEvents](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
-- [useWeave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
-- [WeaveProvider](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
 
 ## SDK
 
@@ -255,13 +255,6 @@
 - [Events](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/weave/events.md): Weave instance emitted events
 - [Weave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/weave/index.md): API reference for Weave class
 
-## Azure Web Pubsub Store
-
-- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/index.md): Getting started with Weave.js Azure Web PubSub store
-- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/setup.md): Azure Web PubSub Store API setup
-- [WeaveStoreAzureWebPubsub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub.md): API reference for WeaveStoreAzureWebPubsub class
-- [WeaveAzureWebPubsubServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server.md): API reference for the WeaveAzureWebPubsubServer class
-
 ## Standalone Store
 
 - [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/index.md): Getting started with Weave.js Standalone store
@@ -274,6 +267,13 @@
 - [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/setup.md): WebSockets Store API setup
 - [WeaveStoreWebsockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/client/weave-store-websockets.md): API reference for WeaveStoreWebsockets class
 - [WeaveWebsocketsServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/server/weave-websockets-server.md): API reference for the WeaveWebsocketsServer class
+
+## Azure Web Pubsub Store
+
+- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/index.md): Getting started with Weave.js Azure Web PubSub store
+- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/setup.md): Azure Web PubSub Store API setup
+- [WeaveStoreAzureWebPubsub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub.md): API reference for WeaveStoreAzureWebPubsub class
+- [WeaveAzureWebPubsubServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server.md): API reference for the WeaveAzureWebPubsubServer class
 
 ## TypeScript Types
 

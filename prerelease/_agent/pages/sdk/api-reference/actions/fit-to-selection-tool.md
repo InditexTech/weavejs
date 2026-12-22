@@ -32,6 +32,7 @@ new WeaveFitToSelectionToolAction();
 type WeaveFitToScreenToolActionParams = {
   previousAction: string;
   smartZoom?: boolean;
+  onlyIfNeeded?: boolean;
 };
 ```
 
@@ -47,3 +48,4 @@ For `WeaveFitToSelectionToolActionParams`:
 | --- | --- | --- | --- |
 | `previousAction` | `string` | Required | The action to trigger after the fit-to-selection action is completed. |
 | `smartZoom` | `boolean` |   | If true, when fit-zooming we will only tri to zoom if nodes bounding box is overflowing stage bounding box, if not, we just center the stage on the nodes selected. |
+| `onlyIfNeeded` | `boolean` |   | `false`. With `smartZoom`, if true the stage does not move when the nodes, plus the fit padding, are already inside the viewport. |

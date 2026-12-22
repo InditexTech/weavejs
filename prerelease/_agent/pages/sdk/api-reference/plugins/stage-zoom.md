@@ -146,18 +146,18 @@ This method fits the zoom so all elements on the canvas are visible on the user 
 ### fitToNodes
 
 ```ts
-fitToNodes(nodes: string[], options?: { smartZoom?: boolean; overrideZoom?: boolean }): void
+fitToNodes(nodes: string[], options?: { smartZoom?: boolean; overrideZoom?: boolean; onlyIfNeeded?: boolean }): void
 ```
 
-This method fits the zoom so all elements Id defined on the `nodes` parameter are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
+This method fits the zoom so all elements Id defined on the `nodes` parameter are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements, and the the `onlyIfNeeded` option (default `false`) makes the camera not move at all when the elements, plus the fit padding, are already inside the viewport. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
 
 ### fitToSelection
 
 ```ts
-fitToSelection(smartZoom?: boolean, overrideZoom?: boolean;): void
+fitToSelection(options?: { smartZoom?: boolean; overrideZoom?: boolean; onlyIfNeeded?: boolean }): void
 ```
 
-This method fits the zoom so all selected elements (uses the WeaveNodesSelectionPlugin) are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
+This method fits the zoom so all selected elements (uses the WeaveNodesSelectionPlugin) are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements, and the `onlyIfNeeded` option (default `false`) makes the camera not move at all when they, plus the fit padding, are already inside the viewport. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
 
 ## Events
 
