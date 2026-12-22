@@ -12,6 +12,10 @@ and kbd:[Ctrl] / kbd:[Cmd] + kbd:[V], or
 through options in a context-menu. It preserves node structure, styles, and
 metadata, allowing for quick reuse and layout iteration.
 
+The keyboard shortcuts work even when the browser blocks the clipboard permission: they use the
+browser's own copy and paste events, which need none. Only `copy()` and `paste()`, used from a
+context-menu or a button, need that permission.
+
 Supports multi-node copy & copy & paste between tabs. It integrates
 seamlessly with the selection and action systems, making it a natural part of the
 collaborative editing workflow.
@@ -81,6 +85,24 @@ The top-left corner of the pasted nodes lands on that point, on the canvas or in
 `paddingOnPaste` is not applied. Pass `fit: false` (or set `fitOnPaste: false` in the plugin config) to keep the
 camera where it is. By default the camera fits the pasted nodes: a plain paste recentres on them, and a paste at a point does not move the camera when they are already visible.
 
+* When the browser blocks clipboard access, `copy()` emits `onCopy` and `paste()` emits `onPaste`, once each,
+with an `Error` whose `cause` is `ClipboardAccessBlocked`. If the Clipboard API does not exist at all (for example
+on a page that is not served over HTTPS) the `cause` is `ClipboardApiUnavailable`. Use them to tell the user
+that the browser is blocking the clipboard, that they can allow it in the site settings, and that
+kbd:[Ctrl] / kbd:[Cmd] + kbd:[C] and kbd:[Ctrl] / kbd:[Cmd] + kbd:[V] still work:
++
+[source,ts]
+----
+instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteEvent>(
+  "onPaste",
+  ({ error }) => {
+    if (error?.cause === "ClipboardAccessBlocked") {
+      console.log("the browser blocks the clipboard, use the keyboard shortcuts");
+    }
+  }
+);
+----
+
 To learn more check the xref:sdk:api-reference/plugins/copy-paste-nodes.adoc[WeaveCopyPasteNodesPlugin]
 plugin.
 
@@ -129,7 +151,12 @@ instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteEvent>(
 +
 You receive an object as parameter with:
 ** `position`: a `Vector2d` element, that represents the position on the stage that user pasted.
-** `item`: a `ClipboardItem` structure with the elements on the clipboard.
+** `text`: the pasted text, if any. Set by the keyboard shortcut.
+** `files`: the pasted files, for example an image. Set by the keyboard shortcut.
+** `items`: a list of `ClipboardItem` with the elements on the clipboard. Set by `paste()` and by the keyboard shortcut.
++
+With the keyboard shortcut, `text` and `files` are available right away and need no permission, so prefer
+them over `items`.
 +
 [source,ts]
 ----
@@ -141,8 +168,8 @@ import type {
 
 instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteExternalEvent>(
   "onPasteExternal",
-  ({ position, item }) => {
-    console.log("external paste operation performed");
+  ({ position, text, files }) => {
+    console.log("external paste operation performed", text, files);
     console.log("you're responsible to add something external to the app.");
   }
 );
