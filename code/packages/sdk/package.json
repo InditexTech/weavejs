@@ -99,7 +99,7 @@
     "globals": "15.14.0",
     "hammerjs": "^2.0.8",
     "lodash": "4.18.1",
-    "playwright": "^1.66.1",
+    "playwright": "1.66.1",
     "rollup-plugin-visualizer": "^7.0.1",
     "skia-canvas": "3.0.8",
     "tsdown": "0.22.14",
