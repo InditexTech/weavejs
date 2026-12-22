@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
+=== xref:main:release-notes/5.14.0.adoc[v5.14.0]
+
+_December 22, 2026_ — Rename a frame by double-clicking its title, fast panning and zooming on boards with many images, author photos on comment pins and a round of frame, image and paste fixes.
+
 === xref:main:release-notes/5.13.1.adoc[v5.13.1]
 
 _December 11, 2026_ — The WebSockets and Azure Web PubSub stores move to ws 8.23.0, which fixes a denial of service.
