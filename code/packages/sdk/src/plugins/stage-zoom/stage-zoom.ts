@@ -428,12 +428,17 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
 
   private fitToElements(
     box: { x: number; y: number; width: number; height: number },
-    options?: { smartZoom?: boolean; overrideZoom?: boolean }
+    options?: {
+      smartZoom?: boolean;
+      overrideZoom?: boolean;
+      onlyIfNeeded?: boolean;
+    }
   ): void {
     const finalOptions = mergeExceptArrays(
       {
         smartZoom: false,
         overrideZoom: true,
+        onlyIfNeeded: false,
       },
       options
     );
@@ -458,6 +463,20 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
     };
 
     if (finalOptions.smartZoom && fitsInView) {
+      const stagePosition = stage.position();
+      const fitPadding = this.config.fitToSelection.padding;
+      const alreadyInView =
+        box.x - fitPadding >= -stagePosition.x / scale.x &&
+        box.y - fitPadding >= -stagePosition.y / scale.y &&
+        box.x + box.width + fitPadding <=
+          (containerWidth - stagePosition.x) / scale.x &&
+        box.y + box.height + fitPadding <=
+          (containerHeight - stagePosition.y) / scale.y;
+
+      if (finalOptions.onlyIfNeeded && alreadyInView) {
+        return;
+      }
+
       // ✅ Only pan to center selection, keeping current scale
       const newPosition = {
         x: containerWidth / 2 - selectionCenter.x * scale.x,
@@ -518,12 +537,17 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
 
   fitToNodes(
     nodes: string[],
-    options?: { smartZoom?: boolean; overrideZoom?: boolean }
+    options?: {
+      smartZoom?: boolean;
+      overrideZoom?: boolean;
+      onlyIfNeeded?: boolean;
+    }
   ): void {
     const finalOptions = mergeExceptArrays(
       {
         smartZoom: false,
         overrideZoom: true,
+        onlyIfNeeded: false,
       },
       options
     );
@@ -556,11 +580,13 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
   fitToSelection(options?: {
     smartZoom?: boolean;
     overrideZoom?: boolean;
+    onlyIfNeeded?: boolean;
   }): void {
     const finalOptions = mergeExceptArrays(
       {
         smartZoom: false,
         overrideZoom: true,
+        onlyIfNeeded: false,
       },
       options
     );
@@ -599,12 +625,14 @@ export class WeaveStageZoomPlugin extends WeavePlugin {
     options?: {
       smartZoom?: boolean;
       overrideZoom?: boolean;
+      onlyIfNeeded?: boolean;
     }
   ): void {
     const finalOptions = mergeExceptArrays(
       {
         smartZoom: false,
         overrideZoom: true,
+        onlyIfNeeded: false,
       },
       options
     );

@@ -27,6 +27,7 @@ import {
   type WeaveToPasteNode,
   type WeaveCopyPasteNodesPluginParams,
   type WeaveCopyPasteNodesPluginConfig,
+  type WeaveCopyPasteNodesPluginPasteOptions,
 } from './types';
 import type { WeaveNode } from '@/nodes/node';
 import {
@@ -358,8 +359,11 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
 
   private handlePaste(
     position?: Konva.Vector2d,
-    relativePosition?: Konva.Vector2d
+    relativePosition?: Konva.Vector2d,
+    options?: WeaveCopyPasteNodesPluginPasteOptions
   ) {
+    const fitOnPaste = options?.fit ?? this.config.fitOnPaste;
+
     this.instance.stateTransactional(() => {
       const stage = this.instance.getStage();
 
@@ -378,7 +382,9 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
         this.actualInternalPaddingY = 0;
       }
 
-      this.updateInternalPastePadding();
+      if (!position) {
+        this.updateInternalPastePadding();
+      }
 
       const nodesToAddCount = Object.keys(this.toPaste.weave).length;
       let nodesAddedCount = 0;
@@ -400,13 +406,16 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
           const nodesSelectionPlugin = this.getNodesSelectionPlugin();
           nodesSelectionPlugin?.setSelectedNodes(realNodes);
 
-          this.instance?.triggerAction<
-            WeaveFitToSelectionToolActionParams,
-            void
-          >(FIT_TO_SELECTION_TOOL_ACTION_NAME, {
-            previousAction: SELECTION_TOOL_ACTION_NAME,
-            smartZoom: true,
-          });
+          if (fitOnPaste) {
+            this.instance?.triggerAction<
+              WeaveFitToSelectionToolActionParams,
+              void
+            >(FIT_TO_SELECTION_TOOL_ACTION_NAME, {
+              previousAction: SELECTION_TOOL_ACTION_NAME,
+              smartZoom: true,
+              onlyIfNeeded: !!position,
+            });
+          }
 
           this.instance.emitEvent<WeaveCopyPasteNodesPluginOnPasteEvent>(
             'onPaste',
@@ -472,20 +481,8 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
             const stagePos = stage.position(); // stage position (pan)
 
             localPos = {
-              x:
-                (localPos.x -
-                  stagePos.x +
-                  (this.config.paddingOnPaste.enabled
-                    ? this.actualInternalPaddingX
-                    : 0)) /
-                scale,
-              y:
-                (localPos.y -
-                  stagePos.y +
-                  (this.config.paddingOnPaste.enabled
-                    ? this.actualInternalPaddingY
-                    : 0)) /
-                scale,
+              x: (localPos.x - stagePos.x) / scale,
+              y: (localPos.y - stagePos.y) / scale,
             };
           }
           if (container && container.getAttrs().nodeType === 'frame') {
@@ -678,7 +675,8 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
 
   async paste(
     position?: Konva.Vector2d,
-    relativePosition?: Konva.Vector2d
+    relativePosition?: Konva.Vector2d,
+    options?: WeaveCopyPasteNodesPluginPasteOptions
   ): Promise<void> {
     const stage = this.instance.getStage();
 
@@ -686,7 +684,7 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
       const readText = await navigator.clipboard.readText();
       const continueToPaste = this.isWeaveData(readText);
       if (continueToPaste) {
-        this.handlePaste(position, relativePosition);
+        this.handlePaste(position, relativePosition, options);
         return;
       }
     } catch (ex) {

@@ -62,6 +62,7 @@ export class WeaveFitToSelectionToolAction extends WeaveAction {
     stageZoomPlugin.fitToSelection({
       smartZoom: params?.smartZoom ?? false,
       overrideZoom: params?.overrideZoom ?? true,
+      onlyIfNeeded: params?.onlyIfNeeded ?? false,
     });
 
     this.previousAction = params?.previousAction;

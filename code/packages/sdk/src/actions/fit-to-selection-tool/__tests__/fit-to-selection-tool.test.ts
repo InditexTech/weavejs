@@ -172,8 +172,23 @@ describe('WeaveFitToSelectionToolAction', () => {
         smartZoom: true,
         overrideZoom: false,
       });
-      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: true, overrideZoom: false });
+      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: true, overrideZoom: false, onlyIfNeeded: false });
       expect(cancelFn).toHaveBeenCalled();
+    });
+
+    it('6.2b onlyIfNeeded passed through to fitToSelection', () => {
+      const plugin = makeMockZoomPlugin();
+      mockWeave.getPlugin.mockReturnValue(plugin);
+      action.trigger(vi.fn(), {
+        previousAction: 'selectionTool',
+        smartZoom: true,
+        onlyIfNeeded: true,
+      });
+      expect(plugin.fitToSelection).toHaveBeenCalledWith({
+        smartZoom: true,
+        overrideZoom: true,
+        onlyIfNeeded: true,
+      });
     });
 
     it('6.3 smartZoom=undefined → fitToSelection({ smartZoom:false, … }) (?? false branch)', () => {
@@ -184,7 +199,7 @@ describe('WeaveFitToSelectionToolAction', () => {
         smartZoom: undefined,
         overrideZoom: true,
       });
-      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: false, overrideZoom: true });
+      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: false, overrideZoom: true, onlyIfNeeded: false });
     });
 
     it('6.4 overrideZoom=undefined → fitToSelection({ …, overrideZoom:true }) (?? true branch)', () => {
@@ -195,7 +210,7 @@ describe('WeaveFitToSelectionToolAction', () => {
         smartZoom: false,
         overrideZoom: undefined,
       });
-      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: false, overrideZoom: true });
+      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: false, overrideZoom: true, onlyIfNeeded: false });
     });
 
     it('6.5 params=undefined → all ?. null branches; cancelAction still called', () => {
@@ -203,7 +218,7 @@ describe('WeaveFitToSelectionToolAction', () => {
       mockWeave.getPlugin.mockReturnValue(plugin);
       const cancelFn = vi.fn();
       action.trigger(cancelFn, undefined as never);
-      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: false, overrideZoom: true });
+      expect(plugin.fitToSelection).toHaveBeenCalledWith({ smartZoom: false, overrideZoom: true, onlyIfNeeded: false });
       expect((action as unknown as R)['previousAction']).toBeUndefined();
       expect(cancelFn).toHaveBeenCalled();
     });

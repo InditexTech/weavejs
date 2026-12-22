@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { resolveActionPoint } from '../shared/stage-point';
 import { v4 as uuidv4 } from 'uuid';
 import { WeaveAction } from '@/actions/action';
 import {
@@ -437,7 +438,18 @@ export class WeaveImageToolAction extends WeaveAction {
         return;
       }
 
-      const { mousePoint, container } = this.instance.getMousePointer(position);
+      const { mousePoint: pointerPoint, container } =
+        this.instance.getMousePointer(position);
+
+      const mousePoint = resolveActionPoint({
+        position,
+        mousePoint: pointerPoint,
+        explicitContainer: this.imageAction[nodeId].container,
+        container: forceMainContainer
+          ? this.instance.getMainLayer()
+          : container,
+        mainLayer: this.instance.getMainLayer(),
+      });
 
       this.imageAction[nodeId].clickPoint = mousePoint;
       this.imageAction[nodeId].container =

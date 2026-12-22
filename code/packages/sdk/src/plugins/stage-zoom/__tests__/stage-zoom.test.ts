@@ -621,6 +621,40 @@ describe('WeaveStageZoomPlugin', () => {
     });
   });
 
+  describe('fitToArea() with smartZoom', () => {
+    const positionSets = () =>
+      stage.position.mock.calls.filter((c: unknown[]) => c.length > 0);
+
+    beforeEach(() => {
+      stage.position.mockReturnValue({ x: 0, y: 0 });
+    });
+
+    it('smartZoom + onlyIfNeeded: box already inside the viewport → camera untouched', () => {
+      plugin.fitToArea(
+        { x: 100, y: 100, width: 200, height: 100 },
+        { smartZoom: true, onlyIfNeeded: true }
+      );
+      expect(positionSets()).toHaveLength(0);
+      expect(stage.setAttrs).not.toHaveBeenCalled();
+    });
+
+    it('smartZoom without onlyIfNeeded: box already inside the viewport → still recentred (previous behaviour)', () => {
+      plugin.fitToArea({ x: 100, y: 100, width: 200, height: 100 }, { smartZoom: true });
+      expect(positionSets()).toEqual([[{ x: 500 - 200, y: 400 - 150 }]]);
+    });
+
+    it('smartZoom: box fits in view but outside the viewport → recentred, scale kept', () => {
+      plugin.fitToArea({ x: 2000, y: 100, width: 200, height: 100 }, { smartZoom: true, onlyIfNeeded: true });
+      expect(positionSets()).toEqual([[{ x: 500 - 2100, y: 400 - 150 }]]);
+      expect(stage.setAttrs).not.toHaveBeenCalled();
+    });
+
+    it('smartZoom: box larger than the view → zooms to fit', () => {
+      plugin.fitToArea({ x: 0, y: 0, width: 5000, height: 100 }, { smartZoom: true, onlyIfNeeded: true });
+      expect(stage.setAttrs).toHaveBeenCalledWith({ x: 0, y: 0 });
+    });
+  });
+
   // ── Suite 13: fitToArea() ─────────────────────────────────────────────────
 
   describe('fitToArea()', () => {
@@ -659,6 +693,7 @@ describe('WeaveStageZoomPlugin', () => {
       stage._container.clientWidth = 1000;
       stage._container.clientHeight = 800;
       stage.position.mockClear();
+      stage.position.mockReturnValue({ x: 0, y: 0 });
       // box: 10x10 + 2*40 padding << 1000x800 visible → fits
       plugin.fitToArea({ x: 0, y: 0, width: 10, height: 10 }, { smartZoom: true });
       // Should only pan: stage.position called once (no setZoom(1,...) which would call batchDraw twice)

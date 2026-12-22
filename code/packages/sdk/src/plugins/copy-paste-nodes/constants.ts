@@ -36,4 +36,5 @@ export const WEAVE_COPY_PASTE_CONFIG_DEFAULT = {
     paddingX: 0,
     paddingY: 0,
   },
+  fitOnPaste: true,
 } as const;
