@@ -166,6 +166,9 @@ antora:
     # generation for AI ingestion. `duplicateLatestVersion` (GH #137)
     # additionally publishes whichever release tag Antora computes as
     # latest a second time under `/latest/…` — a real, independent copy,
-    # not a redirect stub — once a first release tag exists.
+    # not a redirect stub — once a first release tag exists. `sitemap` (GH
+    # #1365) also lists those `/latest/…` pages in sitemap.xml, for crawlers
+    # that read it; their canonical link still points at the real version.
     - require: '@inditextech/docouture-antora-extensions'
-      duplicate_latest_version: true
+      duplicate_latest_version:
+        sitemap: true
