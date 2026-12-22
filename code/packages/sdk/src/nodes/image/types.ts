@@ -35,6 +35,14 @@ export type WeaveImageFlipOptions = {
   axis: WeaveImageFlipAxis;
 };
 
+export type WeaveImageDisplayReadyEvent = {
+  id: string;
+  /** The image will be drawn from a downscaled bitmap. */
+  bitmap: boolean;
+  /** The image could not be loaded, and shows the error state. */
+  error: boolean;
+};
+
 export type WeaveImageState = {
   status: 'loaded' | 'loading' | 'error-fallback' | 'error' | 'idle';
   loaded: boolean;
@@ -50,6 +58,12 @@ export type WeaveImageCache =
       pixelRatio: number;
     };
 
+export type WeaveImageDownscaleConfig = {
+  enabled: boolean;
+  minSourceWidth: number;
+  settleMs: number;
+};
+
 export type WeaveImageCursors = {
   loading: string;
 };
@@ -60,6 +74,7 @@ export type WeaveImageProperties = {
   };
   performance: {
     cache: WeaveImageCache;
+    downscale: WeaveImageDownscaleConfig;
   };
   style: {
     placeholder: {

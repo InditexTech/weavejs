@@ -30,3 +30,10 @@ export const WEAVE_DEFAULT_CONFIG = {
     },
   },
 };
+
+/**
+ * Stage attribute that, while true, lets images render from the bitmaps that
+ * are already made instead of from the original images. For renders that do
+ * not need the full quality, like the minimap.
+ */
+export const WEAVE_LOW_QUALITY_RENDER_ATTR = 'weaveLowQualityRender';

@@ -383,12 +383,20 @@ describe('9 — connect()', () => {
     mockProvider.connect.mockClear();
   });
 
-  it('9.1 registers update and change on awareness', async () => {
+  it('9.1 registers one handler, on change, so an awareness change is not handled twice', async () => {
     const { store } = makeStore();
     await store.connect();
     const registeredEvents = mockAwareness.on.mock.calls.map((c) => c[0]);
-    expect(registeredEvents).toContain('update');
-    expect(registeredEvents).toContain('change');
+    expect(registeredEvents).toEqual(['change']);
+  });
+
+  it('9.1b the handler registered on connect is the one removed on disconnect', async () => {
+    const { store } = makeStore();
+    await store.connect();
+    await store.disconnect();
+    expect(mockAwareness.off.mock.calls[0][1]).toBe(
+      mockAwareness.on.mock.calls[0][1]
+    );
   });
 
   it('9.2 calls provider.connect()', async () => {
@@ -416,12 +424,11 @@ describe('10 — disconnect()', () => {
     expect(mockAwareness.destroy).toHaveBeenCalled();
   });
 
-  it('10.2 calls awareness.off for update and change', async () => {
+  it('10.2 calls awareness.off for change, with the handler it registered', async () => {
     const { store } = makeStore();
     await store.disconnect();
     const offEvents = mockAwareness.off.mock.calls.map((c) => c[0]);
-    expect(offEvents).toContain('update');
-    expect(offEvents).toContain('change');
+    expect(offEvents).toEqual(['change']);
   });
 
   it('10.3 calls provider.disconnect()', async () => {

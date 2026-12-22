@@ -15,6 +15,7 @@ import {
   type WeaveImageCropAnchorPosition,
   type WeaveImageCropEndType,
   type WeaveImageCursors,
+  type WeaveImageDisplayReadyEvent,
   type WeaveImageFlipOptions,
   type WeaveImageNodeParams,
   type WeaveImageOnCropEndEvent,
@@ -24,6 +25,7 @@ import {
   type WeaveImageTriggerCropOptions,
 } from './types';
 import { WeaveImageCrop } from './crop';
+import { WeaveImageLod } from './lod';
 import {
   WEAVE_IMAGE_CROP_ANCHOR_POSITION,
   WEAVE_IMAGE_CROP_END_TYPE,
@@ -38,6 +40,7 @@ import { doPreloadCursors } from '@/utils/cursors';
 export class WeaveImageNode extends WeaveNode {
   protected config: WeaveImageProperties;
   protected imageBitmapCache!: Record<string, ImageBitmap>;
+  protected imageLod!: WeaveImageLod;
   protected imageSource!: Record<string, HTMLImageElement>;
   protected imageFallback!: Record<string, HTMLImageElement>;
   protected imageState!: Record<string, WeaveImageState>;
@@ -68,6 +71,11 @@ export class WeaveImageNode extends WeaveNode {
     this.tapStart = { x: 0, y: 0, time: 0 };
     this.imageCrop = null;
     this.imageBitmapCache = {};
+    this.imageLod?.releaseAll();
+    this.imageLod = new WeaveImageLod(
+      () => this.config.performance.downscale,
+      (id, bitmap) => this.emitDisplayReady(id, bitmap, false)
+    );
     this.imageSource = {};
     this.imageState = {};
     this.imageTryoutIds = {};
@@ -118,6 +126,7 @@ export class WeaveImageNode extends WeaveNode {
           delete this.imageState[nodeId];
           delete this.imageTryoutAttempts[nodeId];
           delete this.imageFallback[nodeId];
+          this.imageLod.release(nodeId);
         }
       }
 
@@ -474,6 +483,16 @@ export class WeaveImageNode extends WeaveNode {
     });
 
     image.add(internalImage);
+
+    if (!this.instance.isServerSide()) {
+      this.imageLod.attach(
+        internalImage,
+        () =>
+          internalImage.image() as HTMLImageElement | ImageBitmap | undefined,
+        () => this.config.style.placeholder.fill,
+        () => this.instance.getStage()
+      );
+    }
 
     const cropGroup = new Konva.Group({
       id: `${id}-cropGroup`,
@@ -1271,7 +1290,7 @@ export class WeaveImageNode extends WeaveNode {
   private loadImage(
     params: WeaveElementAttributes,
     image: Konva.Group,
-    useFallback = false,
+    useFallbackRequested = false,
     loadTryout = false
   ): void {
     const imageProps = params as ImageProps;
@@ -1283,11 +1302,8 @@ export class WeaveImageNode extends WeaveNode {
 
     let preloadFunction = this.preloadImage.bind(this);
 
-    const loadFallback = useFallback;
-
     let fallbackImage = undefined;
-    if (loadFallback && this.config.imageFallback.enabled) {
-      preloadFunction = this.preloadFallbackImage.bind(this);
+    if (useFallbackRequested && this.config.imageFallback.enabled) {
       const imageFallbackId = this.config.imageFallback.getId(imageProps);
       if (!this.imageFallbackURL[imageFallbackId]) {
         const dataURL = this.config.imageFallback.getDataURL(imageFallbackId);
@@ -1298,7 +1314,13 @@ export class WeaveImageNode extends WeaveNode {
       }
     }
 
+    // Without a stored fallback there is nothing lighter to show first, and
+    // loading the real image as its own fallback would download it twice (and
+    // again after the retry delay): load the real image directly.
+    const useFallback = !!fallbackImage;
+
     if (fallbackImage) {
+      preloadFunction = this.preloadFallbackImage.bind(this);
       realImageURL = fallbackImage;
     }
 
@@ -1434,6 +1456,7 @@ export class WeaveImageNode extends WeaveNode {
       this.updateImageCrop(image);
 
       if (!useFallback) {
+        this.notifyDisplayReady(id, internalImage);
         this.resolveAsyncElement(id);
       }
 
@@ -1744,6 +1767,12 @@ export class WeaveImageNode extends WeaveNode {
 
     delete this.imageReloadKeepsPrevious[nodeId];
 
+    // clones (exports, thumbnails) share the node id: only the node that is on
+    // the stage owns the bitmaps
+    if (nodeInstance.getStage?.() === this.instance.getStage()) {
+      this.imageLod.release(nodeId);
+    }
+
     super.onDestroy(nodeInstance);
   }
 
@@ -1766,11 +1795,43 @@ export class WeaveImageNode extends WeaveNode {
       error: true,
     };
 
+    this.emitDisplayReady(imageId, false, true);
     this.resolveAsyncElement(imageId);
 
     if (image) {
       this.cacheNode(image);
     }
+  }
+
+  // The image is loaded and attached. A large image is shown as the placeholder
+  // for a moment more, until its first downscaled bitmap is ready.
+  private notifyDisplayReady(
+    id: string,
+    internalImage: Konva.Image | undefined
+  ) {
+    const source = this.imageSource[id];
+
+    if (!internalImage || !source) {
+      this.emitDisplayReady(id, false, false);
+      return;
+    }
+
+    const { waits, hasBitmap } = this.imageLod.prepare(
+      id,
+      internalImage,
+      source
+    );
+
+    if (!waits) {
+      this.emitDisplayReady(id, hasBitmap, false);
+    }
+  }
+
+  private emitDisplayReady(id: string, bitmap: boolean, error: boolean) {
+    this.instance.emitEvent<WeaveImageDisplayReadyEvent>(
+      'onImageDisplayReady',
+      { id, bitmap, error }
+    );
   }
 
   cropImageWithReference(image: Konva.Group, reference: Konva.Node): void {
