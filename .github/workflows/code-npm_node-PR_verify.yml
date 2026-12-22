@@ -112,6 +112,11 @@ jobs:
         run: |
           npm ci
 
+      - name: Types / Build the package the SDK imports
+        working-directory: code/packages/types
+        run: |
+          npm run build
+
       - name: Playwright / Install browsers
         working-directory: code/packages/sdk
         run: |
