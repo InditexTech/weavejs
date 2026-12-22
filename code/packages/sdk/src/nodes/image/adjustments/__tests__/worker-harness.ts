@@ -2,6 +2,8 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { compileFunction } from 'node:vm';
+
 export type WorkerReply = {
   id: number;
   ok: boolean;
@@ -157,13 +159,12 @@ export function runWorkerSource(source: string, env: FakeEnvironment) {
     }
   }
 
-  const run = new Function(
+  const run = compileFunction(source, [
     'self',
     'fetch',
     'createImageBitmap',
     'OffscreenCanvas',
-    source
-  );
+  ]);
   run(scope, fakeFetch, fakeCreateImageBitmap, FakeOffscreenCanvas);
 
   return {
