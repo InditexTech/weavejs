@@ -72,7 +72,7 @@
 
 <title>Frame Tool | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.13.1/main/build/actions/frame-tool/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.14.0/main/build/actions/frame-tool/">
     <link rel="prev" href="../fit-to-selection-tool/">
     <link rel="next" href="../image-tool/">
     <meta name="description" content="Allows to add a canvas in canvas area">
@@ -100,7 +100,7 @@
           <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-menu"></use></svg></span>
         </span>
       </button>
-      <a class="header-toolbar__brand" href="../../../../../5.13.1/">
+      <a class="header-toolbar__brand" href="../../../../../5.14.0/">
         <img class="header-toolbar__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="header-toolbar__product-name dt-text dt-text--label-l-high">Weave.js</span>
       </a>
@@ -124,10 +124,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.13.1/main/build/actions/frame-tool/">
-      <span class="version__label">5.13.1</span>
+    <a class="version" href="../../../../../5.14.0/main/build/actions/frame-tool/">
+      <span class="version__label">5.14.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.13.1/main/build/actions/frame-tool/">
+      <span class="version__label">5.13.1</span>
+    </a>
     <a class="version" href="../../../../../5.13.0/main/build/actions/frame-tool/">
       <span class="version__label">5.13.0</span>
     </a>
@@ -285,7 +288,7 @@
   </div>
 
 <div class="side-menu__brand">
-  <a class="side-menu__brand-link" href="../../../../../5.13.1/">
+  <a class="side-menu__brand-link" href="../../../../../5.14.0/">
     <img class="side-menu__brand-logo" src="../../../../../_/product-logo.png" width="40" height="40" alt="">
     <span class="side-menu__brand-title dt-text dt-text--title-m">Weave.js</span>
   </a>
@@ -1237,6 +1240,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../../../release-notes/5.14.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.14.0</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="../../../release-notes/5.13.1/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.13.1</span></span>
       </a>
@@ -1857,10 +1869,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.13.1/main/build/actions/frame-tool/">
-      <span class="version__label">5.13.1</span>
+    <a class="version" href="../../../../../5.14.0/main/build/actions/frame-tool/">
+      <span class="version__label">5.14.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.13.1/main/build/actions/frame-tool/">
+      <span class="version__label">5.13.1</span>
+    </a>
     <a class="version" href="../../../../../5.13.0/main/build/actions/frame-tool/">
       <span class="version__label">5.13.0</span>
     </a>
@@ -2041,6 +2056,9 @@ to group related content, define sections, or build modular layouts.</p>
 <li>
 <p>Frame orientation (portrait or landscape).</p>
 </li>
+<li>
+<p>Whether to open the title editor on the new frame (<code>editTitleOnCreate</code>).</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -2085,7 +2103,20 @@ plugin API.</p>
 <div class="paragraph">
 <p>Then the frame is added to the canvas, selected, as a fully functional node—ready.
 The <code>onAddedFrame</code> event carries the <code>nodeId</code> of the new frame, for example to focus its title field.
-This action integrates seamlessly with Weave.js&#8217;s real-time state system,
+To name a frame as soon as it is created, enable the title editor on the <a href="../../nodes/frame/" class="xref page">Frame</a> node
+(<code>titleEdit: { enabled: true }</code>) and trigger the tool with <code>editTitleOnCreate</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"frameTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">title:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "Moodboard"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">editTitleOnCreate:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Once the frame is created and selected, an input opens over its title so the user can type the name. Nothing opens
+when title editing is not enabled on the node.</p>
+</div>
+<div class="paragraph">
+<p>This action integrates seamlessly with Weave.js&#8217;s real-time state system,
 ensuring the new element appears instantly for all connected users.</p>
 </div>
 </div>
@@ -2158,7 +2189,7 @@ ensuring the new element appears instantly for all connected users.</p>
 <footer class="site-footer">
   <div class="dt-grid-layout dt-grid-layout--with-margin site-footer__grid">
     <div class="dt-grid-layout__item site-footer__col site-footer__brand">
-      <a class="site-footer__brand-link" href="../../../../../5.13.1/">
+      <a class="site-footer__brand-link" href="../../../../../5.14.0/">
         <img class="site-footer__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="dt-text dt-text--label-l-high">Weave.js</span>
       </a>

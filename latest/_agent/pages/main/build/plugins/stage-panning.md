@@ -1,8 +1,8 @@
 # Stage Panning
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/stage-panning/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/stage-panning/
 
-![The hand tool drags the canvas and the grid and nodes follow the pointer](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/stage-panning-poster-light.png)
+![The hand tool drags the canvas and the grid and nodes follow the pointer](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/stage-panning-poster-light.png)
 
 ## Introduction
 

@@ -1,6 +1,6 @@
 # Regular Polygon Tool (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/regular-polygon-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/regular-polygon-tool/
 
 > **Deprecated**: Use [Polygon Tool](polygon-tool.md) instead.
 
@@ -9,7 +9,7 @@ Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/regular-
 >
 > This action is deprecated. Use the [Polygon Tool](polygon-tool.md) action instead.
 
-![The Regular polygon tool is dragged out as a square box and creates a regular octagon that is selected](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/regular-polygon-tool-poster-light.png)
+![The Regular polygon tool is dragged out as a square box and creates a regular octagon that is selected](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/regular-polygon-tool-poster-light.png)
 
 ## Introduction
 

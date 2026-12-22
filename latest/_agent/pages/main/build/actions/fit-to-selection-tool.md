@@ -1,8 +1,8 @@
 # Fit to Selection Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/fit-to-selection-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/fit-to-selection-tool/
 
-![A sticky note is selected then Fit to selection is clicked and the view zooms in to fit it](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/fit-to-selection-tool-poster-light.png)
+![A sticky note is selected then Fit to selection is clicked and the view zooms in to fit it](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/fit-to-selection-tool-poster-light.png)
 
 ## Introduction
 

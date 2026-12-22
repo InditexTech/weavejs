@@ -1,6 +1,6 @@
 # Weave.js Docs MCP
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/weave-docs-mcp/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/weave-docs-mcp/
 
 The Weave.js Docs MCP is a small local server that your AI coding agent can call to look things up: documentation pages of the Weave.js version your project uses, the exact signature of an exported class, what is deprecated, and what changed between releases. With it, the agent reads the real documentation before it writes Weave.js code, instead of relying on memory that is usually older than the version you installed.
 
@@ -34,13 +34,13 @@ Set it up once, at project level, so the server can read your lockfile and insta
 - GitHub Copilot CLI
 
 ```bash
-opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@5.13.1
+opencode mcp add weave-docs -- npx -y @inditextech/weave-mcp@5.14.0
 ```
 
 The command writes `opencode.json` in the project, and OpenCode starts the server in the project folder. Start a new session so the tools are loaded.
 
 ```bash
-claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@5.13.1
+claude mcp add --scope project weave-docs -- npx -y @inditextech/weave-mcp@5.14.0
 ```
 
 The command writes `.mcp.json` in the project. Claude Code asks you to approve a project server the first time you start it there. Check it with `claude mcp list`.
@@ -50,17 +50,17 @@ Add it to the project’s `.codex/config.toml`, which Codex reads for trusted pr
 ```toml
 [mcp_servers.weave-docs]
 command = "npx"
-args = ["-y", "@inditextech/weave-mcp@5.13.1"]
+args = ["-y", "@inditextech/weave-mcp@5.14.0"]
 ```
 
-To add it for every project instead, run `codex mcp add weave-docs — npx -y @inditextech/weave-mcp@5.13.1`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
+To add it for every project instead, run `codex mcp add weave-docs — npx -y @inditextech/weave-mcp@5.14.0`, which writes `~/.codex/config.toml`. Check it with `/mcp` in a Codex session.
 
 Create `.mcp.json` in the project root, the file Claude Code also uses:
 
 ```json
 {
   "mcpServers": {
-    "weave-docs": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@5.13.1"] }
+    "weave-docs": { "type": "local", "command": "npx", "args": ["-y", "@inditextech/weave-mcp@5.14.0"] }
   }
 }
 ```

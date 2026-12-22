@@ -1,6 +1,6 @@
 # Server-side rendering
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/server-side-rendering/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/server-side-rendering/
 
 Weave.js can render a room on the server, with no browser, no UI, and no live connection. You pass the room data in, the room renders on a native canvas, and you export the result, typically as a PNG or JPEG. Use it to generate previews, thumbnails, and downloads of a room.
 

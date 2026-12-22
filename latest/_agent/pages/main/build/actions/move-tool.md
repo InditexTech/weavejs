@@ -1,8 +1,8 @@
 # Move Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/move-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/move-tool/
 
-![The Move tool is picked in the toolbar then the canvas is dragged and pans with its nodes and grid](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/move-tool-poster-light.png)
+![The Move tool is picked in the toolbar then the canvas is dragged and pans with its nodes and grid](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/move-tool-poster-light.png)
 
 ## Introduction
 

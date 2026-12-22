@@ -37,6 +37,7 @@ type WeaveFrameToolActionTriggerParams = {
   frameHeight?: number;
   frameOrientation?: string;
   frameType?: string;
+  editTitleOnCreate?: boolean;
 };
 ```
 
@@ -55,6 +56,7 @@ For `WeaveFrameToolActionTriggerParams`:
 | `frameHeight` | `number` |   | `1050` | The frame format height (px) for the Frame. |
 | `frameOrientation` | `string` |   | `landscape` | The frame format orientation (landscape or portrait) for the Frame. |
 | `frameType` | `string` |   | `A4` | The frame format type (A1, A2, A3, A4 or custom) for the Frame. |
+| `editTitleOnCreate` | `boolean` |   | `false` | Opens the title editor of the [Frame](../nodes/frame.md) on the created frame, once it is selected, so it is named in one go. It has no effect when `titleEdit.enabled` is not set on the node. It is not saved as a property of the frame. |
 
 ## Events
 

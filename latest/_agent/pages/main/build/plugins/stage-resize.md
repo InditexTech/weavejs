@@ -1,8 +1,8 @@
 # Stage Resize
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/stage-resize/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/stage-resize/
 
-![A window holding the canvas on a black desktop is resized by dragging its corner and the stage inside follows the window size](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/stage-resize-poster-light.png)
+![A window holding the canvas on a black desktop is resized by dragging its corner and the stage inside follows the window size](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/stage-resize-poster-light.png)
 
 ## Introduction
 

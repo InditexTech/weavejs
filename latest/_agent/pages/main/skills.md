@@ -1,6 +1,6 @@
 # Skills
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/skills/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/skills/
 
 The Weave.js skills are short procedures for the tasks that agents get wrong most often. A skill describes the steps and what to check; the facts, such as versions, class names and signatures, come from the documentation of your version, through the [Weave.js Docs MCP](weave-docs-mcp.md) or the [published Markdown](use-with-ai.md#published-markdown).
 
@@ -9,7 +9,7 @@ The Weave.js skills are short procedures for the tasks that agents get wrong mos
 The skills live in the Weave.js repository and are installed with the [skills CLI](https://github.com/vercel-labs/skills), which needs Node.js `22.20.0` or later. Install them in your project, pinned to the release you use. The command copies them into `.agents/skills`, which OpenCode, Codex and GitHub Copilot CLI read, adds a link in `.claude/skills` for Claude Code, and writes a `skills-lock.json`:
 
 ```bash
-npx skills add InditexTech/weavejs@5.13.1 --skill 'weave-*'
+npx skills add InditexTech/weavejs@5.14.0 --skill 'weave-*'
 ```
 
 | Skill | Use it to |

@@ -1,8 +1,8 @@
 # Star
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/star/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/star/
 
-![A five point star node on the canvas in a square box is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/star-poster-light.png)
+![A five point star node on the canvas in a square box is selected then moved and resized with its corner handle](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/star-poster-light.png)
 
 The Star node is a simple, versatile primitive shape used to render star elements on the canvas. Built on top of Konva’s [Star](https://konvajs.org/api/Konva.Star.html), it supports customizable properties such as amount of points, position, inner and outer radius, fill color, stroke, radius (on both axis), and more.
 

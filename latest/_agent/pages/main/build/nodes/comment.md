@@ -1,8 +1,8 @@
 # Comment
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/comment/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/comment/
 
-![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/comment-poster-light.png)
+![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/comment-poster-light.png)
 
 The Comment node is a simple, versatile shape used to point to where an user added a comment to share with other peers, this node renders a shape that resembles an arrow pointing to some content on the stage.
 
@@ -60,6 +60,10 @@ const instance = new Weave({
 | **6** | Added in this step. |
 | **7** | Added in this step. |
 | **8** | Added in this step. |
+
+### Author image
+
+By default the pin shows the initials of the author. To show the author’s photo instead, return its URL from the optional `getUserImage` function of the model. The initials are shown while the image loads and when it can’t be loaded or takes longer than `avatarLoadTimeoutMs` (10 seconds by default). The image server must allow cross-origin requests (see the `crossOrigin` option in the [Comment Node](../../../sdk/api-reference/nodes/comment.md) API).
 
 ### UI configuration
 

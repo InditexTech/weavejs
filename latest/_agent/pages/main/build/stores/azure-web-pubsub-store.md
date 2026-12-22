@@ -1,8 +1,8 @@
 # Azure Web PubSub
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/stores/azure-web-pubsub-store/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/stores/azure-web-pubsub-store/
 
-![A rectangle dragged in client A goes to Azure Web PubSub the queue then to the Express backend which persists it in the database and then the update is broadcast back through the queue to client B](https://inditextech.github.io/weavejs/5.13.1/main/_images/stores/azure-web-pubsub-store-poster-light.png)
+![A rectangle dragged in client A goes to Azure Web PubSub the queue then to the Express backend which persists it in the database and then the update is broadcast back through the queue to client B](https://inditextech.github.io/weavejs/5.14.0/main/_images/stores/azure-web-pubsub-store-poster-light.png)
 
 ## Introduction
 

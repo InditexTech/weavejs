@@ -1,8 +1,8 @@
 # Measure
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/measure/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/measure/
 
-![A measure node sits along the top of a rectangle and its end is dragged to the rectangle corner so it reads the rectangle width](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/measure-poster-light.png)
+![A measure node sits along the top of a rectangle and its end is dragged to the rectangle corner so it reads the rectangle width](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/measure-poster-light.png)
 
 The Measure node is a complex node used to render a representation of the the distance between two points on the canvas. It needs:
 

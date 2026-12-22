@@ -1,8 +1,8 @@
 # Eraser Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/eraser-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/eraser-tool/
 
-![The Eraser tool is picked in the toolbar then dragged across a rectangle and an ellipse which are removed while a squiggle is left](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/eraser-tool-poster-light.png)
+![The Eraser tool is picked in the toolbar then dragged across a rectangle and an ellipse which are removed while a squiggle is left](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/eraser-tool-poster-light.png)
 
 ## Introduction
 

@@ -1,8 +1,8 @@
 # Image
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/image/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/image/
 
-![An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/image-poster-light.png)
+![An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/image-poster-light.png)
 
 The Image Node allows you to render images directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, it supports properties like position, scale, opacity, and filters.
 
@@ -40,6 +40,19 @@ const instance = new Weave({
 Once the node is registered you can use it on [Actions](../actions/index.md) or [Plugins](../plugins/index.md) or even other [Nodes](index.md).
 
 We provide an action named [Image Tool](../actions/image-tool.md) that allows users to add Image (one-by-one) nodes to the application.
+
+## Replace the image
+
+Changing `imageURL` of a loaded image node to a different URL (with `updateNode`, undo / redo, a remote user or a backend update) reloads the image once on every client:
+
+```ts
+instance.updateNode({ ...state, props: { ...state.props, imageURL: otherURL } });
+```
+
+- The previous image stays drawn until the new one has loaded, with no placeholder in between. If the new URL fails to load, the previous image stays and the error state is set.
+- Position, size, crop and stacking order are kept. Moving, resizing, cropping or flipping an image never reloads it.
+- If a user has a crop open on the image, that crop is cancelled before the reload.
+- The new image is drawn into the existing size. If it has a different aspect ratio, update `width`, `height`, `imageInfo` and `uncroppedImage` in the same `updateNode` call, or reset the crop.
 
 ## Flip an image
 

@@ -1,8 +1,8 @@
 # Users Pointers
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/users-pointers/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/users-pointers/
 
-![Three teammates named Maya Jon and Ana each have a visible labeled cursor moving around the canvas](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/users-pointers-poster-light.png)
+![Three teammates named Maya Jon and Ana each have a visible labeled cursor moving around the canvas](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/users-pointers-poster-light.png)
 
 ## Introduction
 

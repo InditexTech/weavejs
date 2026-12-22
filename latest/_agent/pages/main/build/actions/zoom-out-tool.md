@@ -1,8 +1,8 @@
 # Zoom Out Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/zoom-out-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/zoom-out-tool/
 
-![The Zoom out button is clicked twice and the canvas and grid zoom out step by step](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/zoom-out-tool-poster-light.png)
+![The Zoom out button is clicked twice and the canvas and grid zoom out step by step](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/zoom-out-tool-poster-light.png)
 
 ## Introduction
 

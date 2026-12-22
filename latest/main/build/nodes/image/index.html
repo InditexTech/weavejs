@@ -72,7 +72,7 @@
 
 <title>Image | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/image/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/image/">
     <link rel="prev" href="../group/">
     <link rel="next" href="../layer/">
     <meta name="description" content="Render images on the canvas">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.13.1</span>
+    <span class="dt-tag__label">5.14.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.13.1</span>
+      <span class="version__label">5.14.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.13.1/main/build/nodes/image/">
+      <span class="version__label">5.13.1</span>
+    </a>
     <a class="version" href="../../../../../5.13.0/main/build/nodes/image/">
       <span class="version__label">5.13.0</span>
     </a>
@@ -192,7 +195,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.13.1.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.14.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -275,7 +278,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.13.1" data-module="main">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.14.0" data-module="main">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
@@ -1237,6 +1240,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../../../release-notes/5.14.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.14.0</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="../../../release-notes/5.13.1/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.13.1</span></span>
       </a>
@@ -1849,7 +1861,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.13.1</span>
+    <span class="dt-tag__label">5.14.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -1858,9 +1870,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.13.1</span>
+      <span class="version__label">5.14.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.13.1/main/build/nodes/image/">
+      <span class="version__label">5.13.1</span>
+    </a>
     <a class="version" href="../../../../../5.13.0/main/build/nodes/image/">
       <span class="version__label">5.13.0</span>
     </a>
@@ -2016,6 +2031,35 @@ users to add Image (one-by-one) nodes to the application.</p>
 </div>
 </div>
 <div class="sect1">
+<h2 id="replace-the-image"><a class="anchor" href="#replace-the-image"></a>Replace the image</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Changing <code>imageURL</code> of a loaded image node to a different URL (with <code>updateNode</code>, undo / redo, a remote user or a backend update) reloads the image once on every client:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">updateNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ ...</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">state</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">props:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { ...</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">state</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">props</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">imageURL:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> otherURL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } });</span></span></span></code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The previous image stays drawn until the new one has loaded, with no placeholder in between. If the new URL fails to load, the previous image stays and the error state is set.</p>
+</li>
+<li>
+<p>Position, size, crop and stacking order are kept. Moving, resizing, cropping or flipping an image never reloads it.</p>
+</li>
+<li>
+<p>If a user has a crop open on the image, that crop is cancelled before the reload.</p>
+</li>
+<li>
+<p>The new image is drawn into the existing size. If it has a different aspect ratio, update <code>width</code>, <code>height</code>, <code>imageInfo</code> and <code>uncroppedImage</code> in the same <code>updateNode</code> call, or reset the crop.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="flip-an-image"><a class="anchor" href="#flip-an-image"></a>Flip an image</h2>
 <div class="sectionbody">
 <div class="paragraph">
@@ -2095,7 +2139,7 @@ users to add Image (one-by-one) nodes to the application.</p>
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.13.1/docs/src/modules/main/pages/build/nodes/image.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.14.0/docs/src/modules/main/pages/build/nodes/image.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-external-link"></use></svg></span>

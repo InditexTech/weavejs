@@ -1,8 +1,8 @@
 # Nodes Selection
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-selection/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/nodes-selection/
 
-![Two rectangles are selected with a marquee moved together and deleted from the context menu](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/nodes-selection-poster-light.png)
+![Two rectangles are selected with a marquee moved together and deleted from the context menu](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/nodes-selection-poster-light.png)
 
 ## Introduction
 

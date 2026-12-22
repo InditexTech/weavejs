@@ -1,8 +1,8 @@
 # Stores
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/stores/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/stores/
 
-![The Store is installed on both clients and each holds its own JSON model and a change goes from client A through the Transport to the Store backend and back through the Transport to client B and the other way around](https://inditextech.github.io/weavejs/5.13.1/main/_images/stores/stores-index-poster-light.png)
+![The Store is installed on both clients and each holds its own JSON model and a change goes from client A through the Transport to the Store backend and back through the Transport to client B and the other way around](https://inditextech.github.io/weavejs/5.14.0/main/_images/stores/stores-index-poster-light.png)
 
 ## Introduction
 

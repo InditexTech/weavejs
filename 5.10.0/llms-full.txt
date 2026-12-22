@@ -1894,6 +1894,27 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
 
+## v5.14.0 — 2026-12-22
+
+### Added
+
+- [#1346](https://github.com/InditexTech/weavejs/issues/1346) Rename a frame by double-clicking its title
+- [#1349](https://github.com/InditexTech/weavejs/issues/1349) Improve panning performance on boards with many images
+- [#1357](https://github.com/InditexTech/weavejs/issues/1357) Zoom with the mouse wheel or a trackpad needs less wheel movement
+- [#1360](https://github.com/InditexTech/weavejs/issues/1360) Image node: onImageDisplayReady event tells when an image is ready to be displayed
+- [#1351](https://github.com/InditexTech/weavejs/issues/1351) Frame title is always fully visible and can keep a constant size on screen with titleSizing
+- [#1329](https://github.com/InditexTech/weavejs/issues/1329) Comment pin: allow an author image (getUserImage) instead of initials only
+
+### Fixed
+
+- [#1356](https://github.com/InditexTech/weavejs/issues/1356) Pasting at a point: padding drift, camera jump, and wrong position inside frames
+- [#1358](https://github.com/InditexTech/weavejs/issues/1358) The multi-selection halos are misplaced after undo and redo
+- [#1359](https://github.com/InditexTech/weavejs/issues/1359) An image with no stored fallback is downloaded twice while it loads
+- [#1348](https://github.com/InditexTech/weavejs/issues/1348) Double-click does not crop a pasted or uploaded image until its upload finishes
+- [#1347](https://github.com/InditexTech/weavejs/issues/1347) Changing the imageURL of a loaded image node does not reload the image
+- [#1345](https://github.com/InditexTech/weavejs/issues/1345) New frames are not selected after creation, and addNodeState drops the frame title and background
+- [#1350](https://github.com/InditexTech/weavejs/issues/1350) Removing a frame can throw when the custom snapping guides state is empty
+
 ## v5.13.1 — 2026-12-21
 
 ### Security
@@ -4551,27 +4572,6 @@ None.
 
 ---
 
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.0.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.0.0/
@@ -4639,6 +4639,27 @@ const store = new AzureWebPubSubStore(roomData,
 2. Pass the retrieved state using the `initialRoomData` constructor option.
 
 This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -4724,35 +4745,6 @@ None.
 
 ---
 
-# v2.14.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
-
-## 🪵 Per-logger log levels.
-
-**Release date:** January 15, 2026
-
-This release makes logging easier to tune and fixes collaboration issues.
-
-## Changes
-
-### Log Level per Child Logger
-
-The log level can be set per child logger.
-
-[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
-
-## Fixes
-
-- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
-- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.13.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.13.0/
@@ -4776,6 +4768,35 @@ A mechanism avoids clashes when several users handle or edit the same element.
 A new plugin tracks users present in the room.
 
 [https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.14.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
+
+## 🪵 Per-logger log levels.
+
+**Release date:** January 15, 2026
+
+This release makes logging easier to tune and fixes collaboration issues.
+
+## Changes
+
+### Log Level per Child Logger
+
+The log level can be set per child logger.
+
+[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
+
+## Fixes
+
+- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
+- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
 
 ## Migration Steps
 
@@ -4979,26 +5000,6 @@ None.
 
 ---
 
-# v2.21.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.21.1/
-
-## 🔧 Stage window event setup.
-
-**Release date:** February 24, 2026
-
-One fix.
-
-## Fixes
-
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.22.0/
@@ -5028,6 +5029,26 @@ On Image nodes, the `urlTransform` property now also receives the node.
 The crop is adjusted when an image is downscaled, keeping its aspect ratio.
 
 [https://github.com/InditexTech/weavejs/issues/935](https://github.com/InditexTech/weavejs/issues/935)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -5677,40 +5698,6 @@ None.
 
 ---
 
-# v3.8.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.8.0/
-
-## ⌨️ Smoother keyboard interaction.
-
-**Release date:** April 24, 2026
-
-This release improves keyboard movement and exposes the room ID.
-
-## Changes
-
-### Stage Keyboard Move Without Shift
-
-The Stage Keyboard Move plugin supports moving nodes without holding Shift.
-
-[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
-
-### `roomId` Getter on the Store
-
-The room ID is exposed from the internal store instance.
-
-[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
-
-## Fixes
-
-- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.7.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.7.0/
@@ -5739,6 +5726,40 @@ Rendering on the client can output an Image, Blob, Canvas or DataURL.
 
 - Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
 - `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.8.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.8.0/
+
+## ⌨️ Smoother keyboard interaction.
+
+**Release date:** April 24, 2026
+
+This release improves keyboard movement and exposes the room ID.
+
+## Changes
+
+### Stage Keyboard Move Without Shift
+
+The Stage Keyboard Move plugin supports moving nodes without holding Shift.
+
+[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
+
+### `roomId` Getter on the Store
+
+The room ID is exposed from the internal store instance.
+
+[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
+
+## Fixes
+
+- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
 
 ## Migration Steps
 
@@ -5945,27 +5966,6 @@ If your application worked around the old behaviour (for example by remapping ID
 
 ---
 
-# v5.1.2
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.1.2/
-
-## 🔧 Dragging and consecutive text creation fixes.
-
-**Release date:** July 2, 2026
-
-Two interaction fixes.
-
-## Fixes
-
-- Avoid double interaction to drag ([#1122](https://github.com/InditexTech/weavejs/issues/1122))
-- Fix text editing trigger inconsistencies when creating consecutive text nodes ([#1123](https://github.com/InditexTech/weavejs/issues/1123))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.1
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.1.1/
@@ -5984,6 +5984,27 @@ Security and stability fixes for the stores.
 ## Security
 
 - Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.1.2
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.1.2/
+
+## 🔧 Dragging and consecutive text creation fixes.
+
+**Release date:** July 2, 2026
+
+Two interaction fixes.
+
+## Fixes
+
+- Avoid double interaction to drag ([#1122](https://github.com/InditexTech/weavejs/issues/1122))
+- Fix text editing trigger inconsistencies when creating consecutive text nodes ([#1123](https://github.com/InditexTech/weavejs/issues/1123))
 
 ## Migration Steps
 
@@ -9217,6 +9238,157 @@ Then the frame is added to the canvas as a fully functional node—ready. This a
 
 ---
 
+# Image Tool
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/image-tool/
+
+![The Image tool is picked then the OS file picker opens and a file is chosen and a click on the canvas places the image there](../../../_images/actions/image-tool-poster-light.png)
+
+## Introduction
+
+This action allows users to add images to the canvas by:
+
+- Selecting a file and add it to the canvas on a position of its choice.
+- Drag & Drop an Image from the same application to the canvas and add it to the canvas on a position of its choice.
+- Drag & Drop an external Image to the canvas and add it to the canvas on a position of its choice.
+- Copy / pasting an external Image to the canvas.
+
+Once added, the image is rendered as an Image Node, ready for positioning, resizing, and collaboration.
+
+This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
+
+## Dependencies
+
+This action needs also registered on the Weave instance the following:
+
+- [Image](../../nodes/image/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveImageToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveImageToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+const { nodeId } = instance.triggerAction("imageTool");
+```
+
+Then select the image to upload (by showcasing a file select to the end user), and when the user selects an image, the user can select where to put the image on the canvas, and when added, the image is uploaded asynchronously using the defined `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+import {
+  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
+  WeaveImageToolActionTriggerParams,
+  WeaveImageToolActionTriggerReturn,
+} from "@inditextech/weave-sdk";
+
+const MyImageToolTriggerComponent = () => {
+  const inputFileRef = React.useRef<any>(null);
+  const instance = useWeave((state) => state.instance);
+  const [showSelectFile, setShowSelectFile] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (showSelectFile && inputFileRef.current) {
+      inputFileRef.current.click();
+      setShowSelectFile(false);
+    }
+  }, [instance, showSelectFile]);
+
+  const handleUploadFile = React.useCallback(
+    async (file: File) => {
+      const uploadImageFunction = async (file: File) => {
+        const imageURL = await uploadImage(file);
+        return imageURL;
+      };
+
+      instance.triggerAction<
+        WeaveImageToolActionTriggerParams,
+        WeaveImageToolActionTriggerReturn
+      >("imageTool", {
+        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
+        image: {
+          file,
+          downscaleRatio,
+        },
+        uploadImageFunction,
+      });
+    },
+    [instance],
+  );
+
+  return (
+    <>
+      <input
+        type="file"
+        accept="image/png,image/gif,image/jpeg"
+        name="image"
+        style={{ display: "none" }}
+        ref={inputFileRef}
+        onClick={() => {
+          inputFileRef.current.value = null;
+        }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            handleUploadFile(file);
+          }
+        }}
+      />
+      <button
+        onClick={() => {
+          setShowSelectFile(true);
+        }}
+      >
+        Image Tool
+      </button>
+    </>
+  );
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user:
+
+- Select the image to upload.
+- Image is uploaded with the API the developer choses or has available.
+- Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
+
+Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Images Tool
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/images-tool/
@@ -9392,157 +9564,6 @@ When active the user:
 - Select the image to upload.
 - Image is uploaded with the API the developer choses or has available.
 - Once the image is uploaded, the user can click or touch on the canvas to place it.
-
-Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Image Tool
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/image-tool/
-
-![The Image tool is picked then the OS file picker opens and a file is chosen and a click on the canvas places the image there](../../../_images/actions/image-tool-poster-light.png)
-
-## Introduction
-
-This action allows users to add images to the canvas by:
-
-- Selecting a file and add it to the canvas on a position of its choice.
-- Drag & Drop an Image from the same application to the canvas and add it to the canvas on a position of its choice.
-- Drag & Drop an external Image to the canvas and add it to the canvas on a position of its choice.
-- Copy / pasting an external Image to the canvas.
-
-Once added, the image is rendered as an Image Node, ready for positioning, resizing, and collaboration.
-
-This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
-
-## Dependencies
-
-This action needs also registered on the Weave instance the following:
-
-- [Image](../../nodes/image/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveImageToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveImageToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-const { nodeId } = instance.triggerAction("imageTool");
-```
-
-Then select the image to upload (by showcasing a file select to the end user), and when the user selects an image, the user can select where to put the image on the canvas, and when added, the image is uploaded asynchronously using the defined `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-import {
-  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
-  WeaveImageToolActionTriggerParams,
-  WeaveImageToolActionTriggerReturn,
-} from "@inditextech/weave-sdk";
-
-const MyImageToolTriggerComponent = () => {
-  const inputFileRef = React.useRef<any>(null);
-  const instance = useWeave((state) => state.instance);
-  const [showSelectFile, setShowSelectFile] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    if (showSelectFile && inputFileRef.current) {
-      inputFileRef.current.click();
-      setShowSelectFile(false);
-    }
-  }, [instance, showSelectFile]);
-
-  const handleUploadFile = React.useCallback(
-    async (file: File) => {
-      const uploadImageFunction = async (file: File) => {
-        const imageURL = await uploadImage(file);
-        return imageURL;
-      };
-
-      instance.triggerAction<
-        WeaveImageToolActionTriggerParams,
-        WeaveImageToolActionTriggerReturn
-      >("imageTool", {
-        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
-        image: {
-          file,
-          downscaleRatio,
-        },
-        uploadImageFunction,
-      });
-    },
-    [instance],
-  );
-
-  return (
-    <>
-      <input
-        type="file"
-        accept="image/png,image/gif,image/jpeg"
-        name="image"
-        style={{ display: "none" }}
-        ref={inputFileRef}
-        onClick={() => {
-          inputFileRef.current.value = null;
-        }}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            handleUploadFile(file);
-          }
-        }}
-      />
-      <button
-        onClick={() => {
-          setShowSelectFile(true);
-        }}
-      >
-        Image Tool
-      </button>
-    </>
-  );
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user:
-
-- Select the image to upload.
-- Image is uploaded with the API the developer choses or has available.
-- Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
 
 Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
@@ -15112,21 +15133,21 @@ When the tool is triggered automatically the selected nodes will be aligned acco
 
 ---
 
-# Connector Tool
+# Ellipse Tool
 
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/connector-tool/
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/ellipse-tool/
 
-![The Connector tool is picked in the toolbar then an anchor on one rectangle and an anchor on another are clicked and a connector joins them](../../../_images/actions/connector-tool-poster-light.png)
+![A ellipse is drawn on the canvas: the Ellipse tool is picked in the toolbar and dragged out with the crosshair and the new shape is selected with its handles](../../../_images/actions/ellipse-tool-poster-light.png)
 
 ## Introduction
 
-This action enables users to create new connector nodes on the canvas.
+This action enables users to create new ellipses nodes on the canvas.
 
 ## Dependencies
 
-This action needs registered on the Weave instance the following element:
+This action needs registered on the Weave instance the following elements:
 
-- [Connector](../../nodes/connector/) node
+- [Ellipse](../../nodes/ellipse/) node
 
 ## Usage
 
@@ -15135,7 +15156,7 @@ This action needs registered on the Weave instance the following element:
 Start by importing the action:
 
 ```ts
-import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
+import { WeaveEllipseToolAction } from "@inditextech/weave-sdk";
 ```
 
 ### Register the Action
@@ -15147,7 +15168,7 @@ const instance = new Weave({
   ...
   actions: [
     ...,
-    new WeaveConnectorToolAction(), (1)
+    new WeaveEllipseToolAction(), (1)
   ]
 })
 ```
@@ -15160,7 +15181,7 @@ const instance = new Weave({
 Setup on a button or any element on the UI the user can interact with on the action event:
 
 ```ts
-instance.triggerAction("connectorTool");
+instance.triggerAction("ellipseTool");
 ```
 
 For example on a button on React:
@@ -15169,14 +15190,14 @@ For example on a button on React:
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 
-const MyConnectorToolTriggerComponent = () => {
+const MyEllipseToolTriggerComponent = () => {
   const instance = useWeave((state) => state.instance);
 
   const triggerTool = React.useCallback(() => {
-    instance.triggerAction("connectorTool");
+    instance.triggerAction("ellipseTool");
   }, [instance]);
 
-  return <button onClick={triggerTool}>Connector Tool</button>;
+  return <button onClick={triggerTool}>Ellipse Tool</button>;
 };
 ```
 
@@ -15184,13 +15205,16 @@ const MyConnectorToolTriggerComponent = () => {
 
 Finally a final user trigger the UI element that launches the action.
 
-When active the user can follow this steps:
+When active the user can:
 
-- **Hover** on a node to see their anchor points.
-- **Click** on an anchor point, it will define the start point for the connector.
-- **Click** on another anchor point, it will define the end point for the connector.
+- **Click** on the canvas, it will create a ellipse with a default size.
+- **Touch** on the canvas, it will create a ellipse with a default size.
+- **Click & drag** to create a ellipse and define its radius on both axis (X axis control the x-radius and y axis controls the y-radius, if both radius are the same you have a circle).
+- Hold **Shift** while dragging to constrain it to a circle.
+- Hold **Alt/Option** while dragging to draw outward from the initial click, which stays at the ellipse’s center.
+- Hold **Shift + Alt/Option** to draw a centered circle.
 
-Then the connector node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+Once clicked or click-drag finishes, the ellipse is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -15276,21 +15300,21 @@ Then the freeform line is added to the canvas as a fully functional node—ready
 
 ---
 
-# Ellipse Tool
+# Connector Tool
 
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/ellipse-tool/
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/connector-tool/
 
-![A ellipse is drawn on the canvas: the Ellipse tool is picked in the toolbar and dragged out with the crosshair and the new shape is selected with its handles](../../../_images/actions/ellipse-tool-poster-light.png)
+![The Connector tool is picked in the toolbar then an anchor on one rectangle and an anchor on another are clicked and a connector joins them](../../../_images/actions/connector-tool-poster-light.png)
 
 ## Introduction
 
-This action enables users to create new ellipses nodes on the canvas.
+This action enables users to create new connector nodes on the canvas.
 
 ## Dependencies
 
-This action needs registered on the Weave instance the following elements:
+This action needs registered on the Weave instance the following element:
 
-- [Ellipse](../../nodes/ellipse/) node
+- [Connector](../../nodes/connector/) node
 
 ## Usage
 
@@ -15299,7 +15323,7 @@ This action needs registered on the Weave instance the following elements:
 Start by importing the action:
 
 ```ts
-import { WeaveEllipseToolAction } from "@inditextech/weave-sdk";
+import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
 ```
 
 ### Register the Action
@@ -15311,7 +15335,7 @@ const instance = new Weave({
   ...
   actions: [
     ...,
-    new WeaveEllipseToolAction(), (1)
+    new WeaveConnectorToolAction(), (1)
   ]
 })
 ```
@@ -15324,7 +15348,7 @@ const instance = new Weave({
 Setup on a button or any element on the UI the user can interact with on the action event:
 
 ```ts
-instance.triggerAction("ellipseTool");
+instance.triggerAction("connectorTool");
 ```
 
 For example on a button on React:
@@ -15333,14 +15357,14 @@ For example on a button on React:
 import React from "react";
 import { useWeave } from "@inditextech/weave-react";
 
-const MyEllipseToolTriggerComponent = () => {
+const MyConnectorToolTriggerComponent = () => {
   const instance = useWeave((state) => state.instance);
 
   const triggerTool = React.useCallback(() => {
-    instance.triggerAction("ellipseTool");
+    instance.triggerAction("connectorTool");
   }, [instance]);
 
-  return <button onClick={triggerTool}>Ellipse Tool</button>;
+  return <button onClick={triggerTool}>Connector Tool</button>;
 };
 ```
 
@@ -15348,16 +15372,13 @@ const MyEllipseToolTriggerComponent = () => {
 
 Finally a final user trigger the UI element that launches the action.
 
-When active the user can:
+When active the user can follow this steps:
 
-- **Click** on the canvas, it will create a ellipse with a default size.
-- **Touch** on the canvas, it will create a ellipse with a default size.
-- **Click & drag** to create a ellipse and define its radius on both axis (X axis control the x-radius and y axis controls the y-radius, if both radius are the same you have a circle).
-- Hold **Shift** while dragging to constrain it to a circle.
-- Hold **Alt/Option** while dragging to draw outward from the initial click, which stays at the ellipse’s center.
-- Hold **Shift + Alt/Option** to draw a centered circle.
+- **Hover** on a node to see their anchor points.
+- **Click** on an anchor point, it will define the start point for the connector.
+- **Click** on another anchor point, it will define the end point for the connector.
 
-Once clicked or click-drag finishes, the ellipse is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+Then the connector node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -15997,82 +16018,6 @@ Once clicked or click-drag finishes, the regular polygon is added to the canvas 
 
 ---
 
-# Zoom In Tool
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/zoom-in-tool/
-
-![The Zoom in button is clicked twice and the canvas and grid zoom in step by step](../../../_images/actions/zoom-in-tool-poster-light.png)
-
-## Introduction
-
-This action allows users to incrementally zoom into the canvas, providing a more detailed view of the content. It adjusts the Stage’s scale smoothly and centers the zoom on the current viewport or a specific focal point.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following element:
-
-- [Stage zoom](../../plugins/stage-zoom/) plugin
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveZoomInToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("zoomInTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyZoomInToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("zoomInTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Zoom In Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When triggered increases the zoom level of the canvas by one step.
-
----
-
 # Sticky Note Tool
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/sticky-note-tool/
@@ -16158,6 +16103,127 @@ Once placed, the sticky note is added to the canvas and automatically selected s
 
 ---
 
+# Zoom In Tool
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/zoom-in-tool/
+
+![The Zoom in button is clicked twice and the canvas and grid zoom in step by step](../../../_images/actions/zoom-in-tool-poster-light.png)
+
+## Introduction
+
+This action allows users to incrementally zoom into the canvas, providing a more detailed view of the content. It adjusts the Stage’s scale smoothly and centers the zoom on the current viewport or a specific focal point.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following element:
+
+- [Stage zoom](../../plugins/stage-zoom/) plugin
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveZoomInToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("zoomInTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyZoomInToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("zoomInTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Zoom In Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When triggered increases the zoom level of the canvas by one step.
+
+---
+
+# Ellipse
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/nodes/ellipse/
+
+![A ellipse node on the canvas is selected then moved and resized with its corner handle](../../../_images/nodes/ellipse-poster-light.png)
+
+The Ellipse node is a simple, versatile primitive shape used to render ellipse elements on the canvas. Built on top of Konva’s [Ellipse](https://konvajs.org/api/Konva.Ellipse.html), it supports customizable properties such as position, axis radius, fill color, stroke, radius (on both axis), and more.
+
+They can also respond to interactions like dragging, resizing, or selection.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveEllipseNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveEllipseNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Ellipse Tool](../../actions/ellipse-tool/) that allows users to add Ellipse nodes to the application.
+
+---
+
 # Frame
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/nodes/frame/
@@ -16208,51 +16274,6 @@ const instance = new Weave({
 Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
 
 We provide an action named [Frame Tool](../../actions/ellipse-tool/) that allows users to add Frame nodes to the application.
-
----
-
-# Ellipse
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/nodes/ellipse/
-
-![A ellipse node on the canvas is selected then moved and resized with its corner handle](../../../_images/nodes/ellipse-poster-light.png)
-
-The Ellipse node is a simple, versatile primitive shape used to render ellipse elements on the canvas. Built on top of Konva’s [Ellipse](https://konvajs.org/api/Konva.Ellipse.html), it supports customizable properties such as position, axis radius, fill color, stroke, radius (on both axis), and more.
-
-They can also respond to interactions like dragging, resizing, or selection.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveEllipseNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveEllipseNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Ellipse Tool](../../actions/ellipse-tool/) that allows users to add Ellipse nodes to the application.
 
 ---
 
@@ -17121,6 +17142,230 @@ new WeaveArrowToolAction();
 
 ---
 
+# WeaveConnectorToolAction
+
+Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/connector-tool/
+
+## Overview
+
+The [WeaveConnectorToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/connector-tool/connector-tool.ts) class allows users to add connector to the canvas by click-and-click onto pre-defined anchors on the canvas elements.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `connectorTool`.
+
+## Import
+
+```shell
+import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveConnectorToolAction(params?: WeaveConnectorToolActionParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveConnectorToolActionStateKeys = keyof typeof CONNECTOR_TOOL_STATE;
+type WeaveConnectorToolActionState =
+  (typeof CONNECTOR_TOOL_STATE)[WeaveConnectorToolActionStateKeys];
+
+type WeaveConnectorToolActionProperties = {
+  style: {
+    anchor: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+      fill: string;
+      selectedFill: string;
+      hoveredFill: string;
+    };
+    line: {
+      stroke: string;
+      strokeWidth: number;
+      dash: number[];
+    };
+  };
+};
+
+type WeaveConnectorToolActionParams = {
+  config: DeepPartial<WeaveConnectorToolActionProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveConnectorToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveConnectorToolActionProperties>` | Required | Config parameters for the tool. |
+
+For `WeaveConnectorToolActionProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style.anchor.radius` | `number` |   | `7` | The anchor radius |
+| `style.anchor.stroke` | `string` |   | `#000000` | The anchor border color |
+| `style.anchor.strokeWidth` | `string` |   | `1` | The anchor border size (px) |
+| `style.anchor.fill` | `string` |   | `#FFFFFF` | The anchor fill color |
+| `style.anchor.selectedFill` | `string` |   | `#1a1aff` | The anchor fill color when selected |
+| `style.anchor.hoveredFill` | `string` |   | `#ff2c2c` | The anchor fill color when hovered |
+| `style.line.stroke` | `string` |   | `#000000` | The temporary connecting line when selecting the end anchor, this defines the border color |
+| `style.line.strokeWidth` | `string` |   | `1` | The temporary connecting line border size |
+| `style.line.dash` | `string` |   | `[]` | The temporary connecting line dash pattern |
+
+## Default values
+
+```ts
+const CONNECTOR_TOOL_ACTION_NAME = "connectorTool";
+
+const CONNECTOR_TOOL_STATE = {
+  ["IDLE"]: "idle",
+  ["SELECTING_INITIAL"]: "selecting_initial",
+  ["SELECTING_FINAL"]: "selecting_final",
+  ["ADDED"]: "added",
+} as const;
+
+const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
+  style: {
+    anchor: {
+      radius: 7,
+      stroke: "#000000",
+      strokeWidth: 1,
+      fill: "#FFFFFF",
+      selectedFill: "#1a1aff",
+      hoveredFill: "#ff2c2c",
+    },
+    line: {
+      stroke: "#000000",
+      strokeWidth: 1,
+      dash: [],
+    },
+  },
+};
+```
+
+---
+
+# WeaveCommentToolAction
+
+Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/comment-tool/
+
+## Overview
+
+The [WeaveCommentToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/comment-tool/comment-tool.ts) class that allows users to create comments on a particular position (x,y) of the stage.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `commentTool`.
+
+## Import
+
+```shell
+import { WeaveCommentToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveCommentToolAction<T>(params: WeaveCommentToolActionParams<T>);
+```
+
+## TypeScript types
+
+```ts
+type WeaveCommentToolActionStateKeys = keyof typeof WEAVE_COMMENT_TOOL_STATE;
+type WeaveCommentToolActionState =
+  (typeof WEAVE_COMMENT_TOOL_STATE)[WeaveCommentToolActionStateKeys];
+
+type WeaveCommentToolStyle = {
+  cursor: {
+    add: string;
+    block: string;
+  };
+};
+
+type WeaveCommentToolModel<T> = {
+  getCreateModel: () => DeepPartial<T>;
+};
+
+type WeaveCommentToolActionConfig<T> = {
+  style: WeaveCommentToolStyle;
+  getUser: () => WeaveUser;
+  getUserBackgroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  getUserForegroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  model: WeaveCommentToolModel<T>;
+};
+
+type WeaveCommentToolActionParams<T> = {
+  config: Pick<
+    WeaveCommentToolActionConfig<T>,
+    "model" | "getUser" | "getUserBackgroundColor" | "getUserForegroundColor"
+  > &
+    DeepPartial<Pick<WeaveCommentToolActionConfig<T>, "style">>;
+};
+```
+
+## Constants
+
+```ts
+const WEAVE_COMMENT_TOOL_ACTION_NAME = "commentTool";
+const WEAVE_COMMENT_TOOL_LAYER_NAME = "commentsLayer";
+
+const WEAVE_COMMENT_TOOL_STATE = {
+  ["IDLE"]: "idle",
+  ["ADDING"]: "adding",
+  ["SELECTED_POSITION"]: "selectedPosition",
+  ["CREATING_COMMENT"]: "creatingComment",
+  ["ADDED"]: "added",
+} as const;
+```
+
+## Parameters
+
+For `WeaveBrushToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Pick<WeaveCommentToolActionConfig<T>` | Required | Config parameters for the tool. |
+
+For `Pick<WeaveCommentToolActionConfig<T>, 'model' | 'getUser' | 'getUserBackgroundColor' | 'getUserForegroundColor'> & DeepPartial<Pick<WeaveCommentToolActionConfig<T>, 'style'>>`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style` | `WeaveCommentToolStyle` |   | `check default values` | Defines the tool style properties. |
+| `model` | `WeaveCommentToolModel<T>` | Required |   | Setup the Entity model |
+| `getUser` | `() ⇒ WeaveUser` | Required |   | A function that return the actual user model |
+| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user background color base on its model. |
+| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user foreground color base on its model. |
+
+## Default values
+
+```ts
+const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
+  style: {
+    cursor: {
+      add: "crosshair",
+      block: "not-allowed",
+    },
+  },
+};
+```
+
+---
+
 # Brush tuning
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/brush-tuning/
@@ -17331,230 +17576,6 @@ brush.applyScenario(
 | `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
 | `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
 | `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
-
----
-
-# WeaveCommentToolAction
-
-Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/comment-tool/
-
-## Overview
-
-The [WeaveCommentToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/comment-tool/comment-tool.ts) class that allows users to create comments on a particular position (x,y) of the stage.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `commentTool`.
-
-## Import
-
-```shell
-import { WeaveCommentToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveCommentToolAction<T>(params: WeaveCommentToolActionParams<T>);
-```
-
-## TypeScript types
-
-```ts
-type WeaveCommentToolActionStateKeys = keyof typeof WEAVE_COMMENT_TOOL_STATE;
-type WeaveCommentToolActionState =
-  (typeof WEAVE_COMMENT_TOOL_STATE)[WeaveCommentToolActionStateKeys];
-
-type WeaveCommentToolStyle = {
-  cursor: {
-    add: string;
-    block: string;
-  };
-};
-
-type WeaveCommentToolModel<T> = {
-  getCreateModel: () => DeepPartial<T>;
-};
-
-type WeaveCommentToolActionConfig<T> = {
-  style: WeaveCommentToolStyle;
-  getUser: () => WeaveUser;
-  getUserBackgroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  getUserForegroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  model: WeaveCommentToolModel<T>;
-};
-
-type WeaveCommentToolActionParams<T> = {
-  config: Pick<
-    WeaveCommentToolActionConfig<T>,
-    "model" | "getUser" | "getUserBackgroundColor" | "getUserForegroundColor"
-  > &
-    DeepPartial<Pick<WeaveCommentToolActionConfig<T>, "style">>;
-};
-```
-
-## Constants
-
-```ts
-const WEAVE_COMMENT_TOOL_ACTION_NAME = "commentTool";
-const WEAVE_COMMENT_TOOL_LAYER_NAME = "commentsLayer";
-
-const WEAVE_COMMENT_TOOL_STATE = {
-  ["IDLE"]: "idle",
-  ["ADDING"]: "adding",
-  ["SELECTED_POSITION"]: "selectedPosition",
-  ["CREATING_COMMENT"]: "creatingComment",
-  ["ADDED"]: "added",
-} as const;
-```
-
-## Parameters
-
-For `WeaveBrushToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Pick<WeaveCommentToolActionConfig<T>` | Required | Config parameters for the tool. |
-
-For `Pick<WeaveCommentToolActionConfig<T>, 'model' | 'getUser' | 'getUserBackgroundColor' | 'getUserForegroundColor'> & DeepPartial<Pick<WeaveCommentToolActionConfig<T>, 'style'>>`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style` | `WeaveCommentToolStyle` |   | `check default values` | Defines the tool style properties. |
-| `model` | `WeaveCommentToolModel<T>` | Required |   | Setup the Entity model |
-| `getUser` | `() ⇒ WeaveUser` | Required |   | A function that return the actual user model |
-| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user background color base on its model. |
-| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user foreground color base on its model. |
-
-## Default values
-
-```ts
-const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
-  style: {
-    cursor: {
-      add: "crosshair",
-      block: "not-allowed",
-    },
-  },
-};
-```
-
----
-
-# WeaveConnectorToolAction
-
-Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/connector-tool/
-
-## Overview
-
-The [WeaveConnectorToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/connector-tool/connector-tool.ts) class allows users to add connector to the canvas by click-and-click onto pre-defined anchors on the canvas elements.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `connectorTool`.
-
-## Import
-
-```shell
-import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveConnectorToolAction(params?: WeaveConnectorToolActionParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveConnectorToolActionStateKeys = keyof typeof CONNECTOR_TOOL_STATE;
-type WeaveConnectorToolActionState =
-  (typeof CONNECTOR_TOOL_STATE)[WeaveConnectorToolActionStateKeys];
-
-type WeaveConnectorToolActionProperties = {
-  style: {
-    anchor: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-      fill: string;
-      selectedFill: string;
-      hoveredFill: string;
-    };
-    line: {
-      stroke: string;
-      strokeWidth: number;
-      dash: number[];
-    };
-  };
-};
-
-type WeaveConnectorToolActionParams = {
-  config: DeepPartial<WeaveConnectorToolActionProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveConnectorToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveConnectorToolActionProperties>` | Required | Config parameters for the tool. |
-
-For `WeaveConnectorToolActionProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style.anchor.radius` | `number` |   | `7` | The anchor radius |
-| `style.anchor.stroke` | `string` |   | `#000000` | The anchor border color |
-| `style.anchor.strokeWidth` | `string` |   | `1` | The anchor border size (px) |
-| `style.anchor.fill` | `string` |   | `#FFFFFF` | The anchor fill color |
-| `style.anchor.selectedFill` | `string` |   | `#1a1aff` | The anchor fill color when selected |
-| `style.anchor.hoveredFill` | `string` |   | `#ff2c2c` | The anchor fill color when hovered |
-| `style.line.stroke` | `string` |   | `#000000` | The temporary connecting line when selecting the end anchor, this defines the border color |
-| `style.line.strokeWidth` | `string` |   | `1` | The temporary connecting line border size |
-| `style.line.dash` | `string` |   | `[]` | The temporary connecting line dash pattern |
-
-## Default values
-
-```ts
-const CONNECTOR_TOOL_ACTION_NAME = "connectorTool";
-
-const CONNECTOR_TOOL_STATE = {
-  ["IDLE"]: "idle",
-  ["SELECTING_INITIAL"]: "selecting_initial",
-  ["SELECTING_FINAL"]: "selecting_final",
-  ["ADDED"]: "added",
-} as const;
-
-const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
-  style: {
-    anchor: {
-      radius: 7,
-      stroke: "#000000",
-      strokeWidth: 1,
-      fill: "#FFFFFF",
-      selectedFill: "#1a1aff",
-      hoveredFill: "#ff2c2c",
-    },
-    line: {
-      stroke: "#000000",
-      strokeWidth: 1,
-      dash: [],
-    },
-  },
-};
-```
 
 ---
 
@@ -20564,79 +20585,6 @@ Provides a scaled-down preview of the stage content, useful for quick navigation
 
 ---
 
-# WeaveNodesMultiSelectionFeedbackPlugin
-
-Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/plugins/nodes-multi-selection-feedback/
-
-## Overview
-
-The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
-
-Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesMultiSelectionFeedback`.
-
-## Import
-
-```shell
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodesMultiSelectionFeedbackStyle = {
-  stroke: string;
-  strokeWidth: number;
-  fill: string;
-};
-
-type WeaveNodesMultiSelectionFeedbackConfig = {
-  style: WeaveNodesMultiSelectionFeedbackStyle;
-};
-
-type WeaveNodesMultiSelectionFeedbackPluginConfig =
-  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
-
-type WeaveNodesMultiSelectionFeedbackPluginParams = {
-  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesMultiSelectionFeedbackPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
-
-For `WeaveNodesMultiSelectionFeedbackStyle`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
-| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
-| `fill` | `string` |   | `transparent` | The fill of the selector |
-
----
-
 # WeaveNodesEdgeSnappingPlugin
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/plugins/nodes-edge-snapping/
@@ -20742,6 +20690,79 @@ For `WeaveNodesEdgeSnappingPluginConfig`:
 | `guideLine` | `Konva.LineConfig` |   | `{ stroke: "rgb(0` | Guide lines configuration, extend from Konva.Line |
 | `dragSnappingThreshold` | `number` |   | `10` | Drag snapping threshold (in px) to the guides. |
 | `transformSnappingThreshold` | `number` |   | `10` | Transform (resize) snapping threshold (in px) to the guides. |
+
+---
+
+# WeaveNodesMultiSelectionFeedbackPlugin
+
+Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/plugins/nodes-multi-selection-feedback/
+
+## Overview
+
+The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
+
+Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesMultiSelectionFeedback`.
+
+## Import
+
+```shell
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodesMultiSelectionFeedbackStyle = {
+  stroke: string;
+  strokeWidth: number;
+  fill: string;
+};
+
+type WeaveNodesMultiSelectionFeedbackConfig = {
+  style: WeaveNodesMultiSelectionFeedbackStyle;
+};
+
+type WeaveNodesMultiSelectionFeedbackPluginConfig =
+  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
+
+type WeaveNodesMultiSelectionFeedbackPluginParams = {
+  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesMultiSelectionFeedbackPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
+
+For `WeaveNodesMultiSelectionFeedbackStyle`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
+| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
+| `fill` | `string` |   | `transparent` | The fill of the selector |
 
 ---
 

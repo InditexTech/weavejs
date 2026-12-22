@@ -1,6 +1,6 @@
 # Stroke Eraser Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/stroke-eraser-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/stroke-eraser-tool/
 
 ## Introduction
 

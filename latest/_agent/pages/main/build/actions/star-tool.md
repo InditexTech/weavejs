@@ -1,8 +1,8 @@
 # Star Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/star-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/star-tool/
 
-![A star is drawn on the canvas: the Star tool is picked in the toolbar and dragged out with the crosshair and the new shape is selected with its handles](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/star-tool-poster-light.png)
+![A star is drawn on the canvas: the Star tool is picked in the toolbar and dragged out with the crosshair and the new shape is selected with its handles](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/star-tool-poster-light.png)
 
 ## Introduction
 

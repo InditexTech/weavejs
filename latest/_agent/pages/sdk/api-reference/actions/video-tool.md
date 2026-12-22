@@ -1,6 +1,6 @@
 # WeaveVideoToolAction
 
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/video-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/actions/video-tool/
 
 ## Overview
 
@@ -75,7 +75,7 @@ For `WeaveVideoToolActionTriggerParams`:
 | --- | --- | --- | --- |
 | `videoId` | `string` |   | An id to relate the video outside Weave.js |
 | `videoParams` | `WeaveVideoToolDragParams` |   | Parameters for the video, for a video to be inserted, you need to define the video URL, video placeholder URL and its default width and height. |
-| `position` | `Vector2d` |   | Position the image in this coordinates provided by the vector. |
+| `position` | `Vector2d` |   | Position the content at this point. Without a `container`, the point is in stage coordinates and is converted to the coordinates of the frame under it, so the content lands at that point inside the frame. With a `container` (for example on a stage drop), the point is local to that container. |
 | `forceMainContainer` | `boolean` |   | Force the image to be added in the main container and not on the container identified by the pointer. |
 
 ### Drag & Drop from the same application

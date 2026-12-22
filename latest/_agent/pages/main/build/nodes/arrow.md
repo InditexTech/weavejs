@@ -1,10 +1,10 @@
 # Arrow (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/arrow/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/arrow/
 
 > **Deprecated**
 
-![A arrow node on the canvas is selected then moved and stretched from its end handle](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/arrow-poster-light.png)
+![A arrow node on the canvas is selected then moved and stretched from its end handle](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/arrow-poster-light.png)
 
 The Arrow node is a simple, versatile primitive shape used to render arrow elements on the canvas. Built on top of Konva’s [Arrow](https://konvajs.org/api/Konva.Arrow.html), it supports customizable properties such as position, several segments, fill color, stroke and more.
 

@@ -1,8 +1,8 @@
 # Connector
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/connector/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/connector/
 
-![A connector node joins two rectangles and follows when the second one is moved](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/connector-poster-light.png)
+![A connector node joins two rectangles and follows when the second one is moved](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/connector-poster-light.png)
 
 The Connector node is a complex node used to render a line between two elements anchors, if the elements move the line also does automatically.
 

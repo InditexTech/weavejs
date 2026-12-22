@@ -1,8 +1,8 @@
 # Connected Users
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/connected-users/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/connected-users/
 
-![Three teammates join a room one after another and their cursors move on the canvas while the avatars and a roster with their names and emails appear](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/connected-users-poster-light.png)
+![Three teammates join a room one after another and their cursors move on the canvas while the avatars and a roster with their names and emails appear](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/connected-users-poster-light.png)
 
 ## Introduction
 

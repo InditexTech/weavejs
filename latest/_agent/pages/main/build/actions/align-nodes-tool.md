@@ -1,8 +1,8 @@
 # Align Nodes Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/align-nodes-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/align-nodes-tool/
 
-![Three rectangles at different positions are selected with a marquee and aligned to the left with the align bar](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/align-nodes-tool-poster-light.png)
+![Three rectangles at different positions are selected with a marquee and aligned to the left with the align bar](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/align-nodes-tool-poster-light.png)
 
 ## Introduction
 

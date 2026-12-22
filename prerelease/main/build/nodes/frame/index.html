@@ -72,7 +72,7 @@
 
 <title>Frame | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/frame/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/frame/">
     <link rel="prev" href="../ellipse/">
     <link rel="next" href="../group/">
     <meta name="description" content="Canvas-in-canvas element">
@@ -100,7 +100,7 @@
           <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-menu"></use></svg></span>
         </span>
       </button>
-      <a class="header-toolbar__brand" href="../../../../../5.13.1/">
+      <a class="header-toolbar__brand" href="../../../../../5.14.0/">
         <img class="header-toolbar__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="header-toolbar__product-name dt-text dt-text--label-l-high">Weave.js</span>
       </a>
@@ -124,10 +124,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.13.1/main/build/nodes/frame/">
-      <span class="version__label">5.13.1</span>
+    <a class="version" href="../../../../../5.14.0/main/build/nodes/frame/">
+      <span class="version__label">5.14.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.13.1/main/build/nodes/frame/">
+      <span class="version__label">5.13.1</span>
+    </a>
     <a class="version" href="../../../../../5.13.0/main/build/nodes/frame/">
       <span class="version__label">5.13.0</span>
     </a>
@@ -285,7 +288,7 @@
   </div>
 
 <div class="side-menu__brand">
-  <a class="side-menu__brand-link" href="../../../../../5.13.1/">
+  <a class="side-menu__brand-link" href="../../../../../5.14.0/">
     <img class="side-menu__brand-logo" src="../../../../../_/product-logo.png" width="40" height="40" alt="">
     <span class="side-menu__brand-title dt-text dt-text--title-m">Weave.js</span>
   </a>
@@ -1237,6 +1240,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../../../release-notes/5.14.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.14.0</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="../../../release-notes/5.13.1/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.13.1</span></span>
       </a>
@@ -1857,10 +1869,13 @@
       <span class="version__label">prerelease</span>
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </span>
-    <a class="version" href="../../../../../5.13.1/main/build/nodes/frame/">
-      <span class="version__label">5.13.1</span>
+    <a class="version" href="../../../../../5.14.0/main/build/nodes/frame/">
+      <span class="version__label">5.14.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </a>
+    <a class="version" href="../../../../../5.13.1/main/build/nodes/frame/">
+      <span class="version__label">5.13.1</span>
+    </a>
     <a class="version" href="../../../../../5.13.0/main/build/nodes/frame/">
       <span class="version__label">5.13.0</span>
     </a>
@@ -1981,6 +1996,76 @@ has at 100% zoom, at every zoom:</p>
 <div class="content">
 <pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">titleSizing:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "screen"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } });</span></span></span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>See the <a href="../../../../sdk/api-reference/nodes/frame/" class="xref page">Frame API reference</a> for details.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="renaming-a-frame"><a class="anchor" href="#renaming-a-frame"></a>Renaming a frame</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Users can rename a frame by double-clicking (or double-tapping) its title when the frame is selected. An input
+appears over the title with the current text selected:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Enter, or a click outside the input, saves the new title. Escape cancels.</p>
+</li>
+<li>
+<p>The text is trimmed. An empty title, or a title that did not change, writes nothing and keeps the previous title.</p>
+</li>
+<li>
+<p>The input follows zoom and pan, and the title drawn on the canvas is hidden while it is open.</p>
+</li>
+<li>
+<p>The rename is a single change in the shared state, so it is one undo step and the other users see the new title once it is saved.</p>
+</li>
+<li>
+<p>The title is locked while it is being edited, so a second user cannot open the editor on the same frame.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Title editing is off by default. Turn it on with <code>titleEdit</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">titleEdit:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">enabled:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } } });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To open the editor from your own UI, for example from a "Rename" entry of a context menu, call <code>triggerTitleEdit</code>
+with the frame instance, and listen to the editor events to know when it opens and closes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> frameHandler</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getNodeHandler</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"frame"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">frameHandler</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerTitleEdit</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">frameInstance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"onFrameTitleEditStart"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {});</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"onFrameTitleEditEnd"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">title</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">cancelled</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {});</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <a href="../../actions/frame-tool/" class="xref page">Frame Tool</a> can also open the editor right after creating a frame, so a new
+frame is named in one go.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+The lock only stops a second editor. A change to the same frame made through the API while the editor is open
+is not blocked, and the title saved by the editor replaces it.
+</td>
+</tr>
+</table>
 </div>
 <div class="paragraph">
 <p>See the <a href="../../../../sdk/api-reference/nodes/frame/" class="xref page">Frame API reference</a> for details.</p>
@@ -2126,7 +2211,7 @@ allows users to add Frame nodes to the application.</p>
 <footer class="site-footer">
   <div class="dt-grid-layout dt-grid-layout--with-margin site-footer__grid">
     <div class="dt-grid-layout__item site-footer__col site-footer__brand">
-      <a class="site-footer__brand-link" href="../../../../../5.13.1/">
+      <a class="site-footer__brand-link" href="../../../../../5.14.0/">
         <img class="site-footer__logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
         <span class="dt-text dt-text--label-l-high">Weave.js</span>
       </a>

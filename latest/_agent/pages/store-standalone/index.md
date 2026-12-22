@@ -1,6 +1,6 @@
 # Overview
 
-Source: https://inditextech.github.io/weavejs/5.13.1/store-standalone/
+Source: https://inditextech.github.io/weavejs/5.14.0/store-standalone/
 
 The Standalone Store is a store for Weave.js with no network: it keeps a Room in memory and renders it. Use it as a local, single-user canvas in the browser, or on the server to render a saved room and export an image of it.
 

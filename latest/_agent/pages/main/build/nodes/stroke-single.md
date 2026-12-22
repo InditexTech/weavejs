@@ -1,8 +1,8 @@
 # Stroke Single
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/stroke-single/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/stroke-single/
 
-![A single stroke is a plain line and its start becomes a dot and its end becomes an arrow from the tip picker and then the line is moved](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/stroke-single-poster-light.png)
+![A single stroke is a plain line and its start becomes a dot and its end becomes an arrow from the tip picker and then the line is moved](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/stroke-single-poster-light.png)
 
 The Single Stroke node represents a customizable straight single-segment line on the canvas. It supports features like stroke color, width, dash patterns, and the possibility to define the line tips as: arrow, circle or square.
 

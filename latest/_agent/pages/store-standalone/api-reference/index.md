@@ -1,6 +1,6 @@
 # WeaveStoreStandalone
 
-Source: https://inditextech.github.io/weavejs/5.13.1/store-standalone/api-reference/
+Source: https://inditextech.github.io/weavejs/5.14.0/store-standalone/api-reference/
 
 ## Overview
 

@@ -1,8 +1,8 @@
 # Text Tool
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/actions/text-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/text-tool/
 
-![The Text tool is picked in the toolbar then the canvas is clicked and a text node is typed and selected](https://inditextech.github.io/weavejs/5.13.1/main/_images/actions/text-tool-poster-light.png)
+![The Text tool is picked in the toolbar then the canvas is clicked and a text node is typed and selected](https://inditextech.github.io/weavejs/5.14.0/main/_images/actions/text-tool-poster-light.png)
 
 ## Introduction
 

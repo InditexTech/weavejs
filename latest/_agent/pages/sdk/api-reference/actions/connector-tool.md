@@ -1,6 +1,6 @@
 # WeaveConnectorToolAction
 
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/connector-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/actions/connector-tool/
 
 ## Overview
 

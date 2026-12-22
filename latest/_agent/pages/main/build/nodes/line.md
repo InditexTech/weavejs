@@ -1,10 +1,10 @@
 # Line (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/line/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/line/
 
 > **Deprecated**
 
-![A line node on the canvas is selected then moved and stretched from its end handle](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/line-poster-light.png)
+![A line node on the canvas is selected then moved and stretched from its end handle](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/line-poster-light.png)
 
 The Line node represents a customizable straight or curved line on the canvas. Built on top of Konva’s [Line](https://konvajs.org/api/Konva.Line.html), it supports features like multiple points, stroke color, width, dash patterns, and smoothing options.
 

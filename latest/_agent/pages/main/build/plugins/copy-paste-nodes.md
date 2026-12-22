@@ -1,8 +1,8 @@
 # Copy &amp; Paste Nodes
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/copy-paste-nodes/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/copy-paste-nodes/
 
-![A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/copy-paste-nodes-poster-light.png)
+![A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/copy-paste-nodes-poster-light.png)
 
 ## Introduction
 
@@ -47,6 +47,7 @@ Once the plugin is registered final users can now copy & paste nodes freely, but
 
 - To copy just select a node (or nodes), and trigger the `copy()` function: ```ts const copyPastePlugin = this.instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); if (copyPastePlugin) { await copyPastePlugin.copy(); } ```
 - To paste, after copy something to the clipboard just trigger the `paste()` function: ```ts const copyPastePlugin = this.instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); if (copyPastePlugin) { copyPastePlugin.paste(); } ```
+- To paste at a point, for example a "Paste here" entry of a context menu, pass the pointer position and the same point in stage coordinates: ```ts await copyPastePlugin.paste(pointerPosition, stagePoint, { fit: false }); ``` The top-left corner of the pasted nodes lands on that point, on the canvas or inside a frame, and `paddingOnPaste` is not applied. Pass `fit: false` (or set `fitOnPaste: false` in the plugin config) to keep the camera where it is. By default the camera fits the pasted nodes: a plain paste recentres on them, and a paste at a point does not move the camera when they are already visible.
 
 To learn more check the [WeaveCopyPasteNodesPlugin](../../../sdk/api-reference/plugins/copy-paste-nodes.md) plugin.
 

@@ -1,6 +1,6 @@
 # WeaveImagesToolAction
 
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/images-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/actions/images-tool/
 
 ## Overview
 
@@ -151,7 +151,7 @@ For `WeaveImagesToolActionTriggerParams`:
 | `uploadImageFunction` | `WeaveImagesToolActionUploadFunction` |   | An image that will upload the provided files. The function is called once per file. |
 | `onStartUploading` | `WeaveImagesToolActionOnStartUploadingFunction` |   | A callback that is called when the images started uploading. |
 | `onFinishedUploading` | `WeaveImagesToolActionOnFinishedUploadingFunction` |   | A callback that is called when the images finished uploading. |
-| `position` | `Vector2d` |   | Position the image in this coordinates provided by the vector. |
+| `position` | `Vector2d` |   | Position the content at this point. Without a `container`, the point is in stage coordinates and is converted to the coordinates of the frame under it, so the content lands at that point inside the frame. With a `container` (for example on a stage drop), the point is local to that container. |
 | `forceMainContainer` | `boolean` |   | Force the image to be added in the main container and not on the container identified by the pointer. |
 
 When triggering the tool nothing is returned.

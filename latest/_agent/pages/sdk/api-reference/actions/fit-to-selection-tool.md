@@ -1,6 +1,6 @@
 # WeaveFitToSelectionToolAction
 
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/fit-to-selection-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/actions/fit-to-selection-tool/
 
 ## Overview
 
@@ -32,6 +32,7 @@ new WeaveFitToSelectionToolAction();
 type WeaveFitToScreenToolActionParams = {
   previousAction: string;
   smartZoom?: boolean;
+  onlyIfNeeded?: boolean;
 };
 ```
 
@@ -47,3 +48,4 @@ For `WeaveFitToSelectionToolActionParams`:
 | --- | --- | --- | --- |
 | `previousAction` | `string` | Required | The action to trigger after the fit-to-selection action is completed. |
 | `smartZoom` | `boolean` |   | If true, when fit-zooming we will only tri to zoom if nodes bounding box is overflowing stage bounding box, if not, we just center the stage on the nodes selected. |
+| `onlyIfNeeded` | `boolean` |   | `false`. With `smartZoom`, if true the stage does not move when the nodes, plus the fit padding, are already inside the viewport. |

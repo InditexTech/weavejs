@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
+### [v5.14.0](5.14.0.md)
+
+*December 22, 2026* — Rename a frame by double-clicking its title, fast panning and zooming on boards with many images, author photos on comment pins and a round of frame, image and paste fixes.
+
 ### [v5.13.1](5.13.1.md)
 
 *December 11, 2026* — The WebSockets and Azure Web PubSub stores move to ws 8.23.0, which fixes a denial of service.

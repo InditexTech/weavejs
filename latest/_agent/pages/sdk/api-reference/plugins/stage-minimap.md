@@ -1,6 +1,6 @@
 # WeaveStageMinimapPlugin
 
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-minimap/
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/stage-minimap/
 
 ## Overview
 

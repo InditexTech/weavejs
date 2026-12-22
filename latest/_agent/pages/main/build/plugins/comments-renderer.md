@@ -1,8 +1,8 @@
 # Comments Renderer
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/comments-renderer/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/comments-renderer/
 
-![A user opens a comment thread and replies and the pin count only changes when the app calls render](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/comments-renderer-poster-light.png)
+![A user opens a comment thread and replies and the pin count only changes when the app calls render](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/comments-renderer-poster-light.png)
 
 ## Introduction
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/contributing/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/contributing/
 
 **Weave.js** is an open-sourced and growing project, and we welcome contributions from developers, designers, technical writers, and the broader community!
 

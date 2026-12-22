@@ -1,6 +1,6 @@
 # WeaveAzureWebPubsubServer
 
-Source: https://inditextech.github.io/weavejs/5.13.1/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/
+Source: https://inditextech.github.io/weavejs/5.14.0/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/
 
 ## Overview
 

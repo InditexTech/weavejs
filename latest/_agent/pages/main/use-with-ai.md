@@ -1,6 +1,6 @@
 # Use Weave.js with AI
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/use-with-ai/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/use-with-ai/
 
 AI coding agents write Weave.js code from their training data, which is almost always older than the version you installed. Weave.js ships regularly, so an agent working from memory can suggest APIs that were removed, or miss tools and nodes that exist today.
 

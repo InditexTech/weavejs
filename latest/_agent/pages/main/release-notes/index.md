@@ -1,10 +1,14 @@
 # Release notes
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/
 
 What changed for users in each release, and how to upgrade. Every release gets a page, whatever its type: major, minor, patch or hotfix. The current major lists all of its versions. Earlier majors list their `.0.0` release, their minors with user-facing changes and their last patch; every other release is in the [Changelog](../changelog/index.md).
 
 ## 5.x
+
+### [v5.14.0](5.14.0.md)
+
+*December 22, 2026* — Rename a frame by double-clicking its title, fast panning and zooming on boards with many images, author photos on comment pins and a round of frame, image and paste fixes.
 
 ### [v5.13.1](5.13.1.md)
 

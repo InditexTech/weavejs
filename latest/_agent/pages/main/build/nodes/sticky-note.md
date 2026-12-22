@@ -1,8 +1,8 @@
 # Sticky Note
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/sticky-note/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/sticky-note/
 
-![A sticky note is moved made bigger and its text is changed from Idea to Ship the docs](https://inditextech.github.io/weavejs/5.13.1/main/_images/nodes/sticky-note-poster-light.png)
+![A sticky note is moved made bigger and its text is changed from Idea to Ship the docs](https://inditextech.github.io/weavejs/5.14.0/main/_images/nodes/sticky-note-poster-light.png)
 
 The Sticky Note node renders a paper-like note on the canvas with a drop shadow, top adhesive strip, bottom-right dog-ear fold flap, an optional author attribution row, and an inline editable label.
 

@@ -1,6 +1,6 @@
 # Home
 
-Source: https://inditextech.github.io/weavejs/5.13.1/
+Source: https://inditextech.github.io/weavejs/5.14.0/
 
 Created for developers, Weave.js is an open-source library that provides all the building blocks, plugins, and APIs to develop visual collaborative tools at the speed of light.
 
@@ -12,7 +12,7 @@ Weave.js abstracts the complexity of building real-time, collaborative apps from
 
 ## Get started
 
-![A room is created, a canvas node is added and a second collaborator connects](https://inditextech.github.io/weavejs/5.13.1/_images/card-quickstart-flat.png)
+![A room is created, a canvas node is added and a second collaborator connects](https://inditextech.github.io/weavejs/5.14.0/_images/card-quickstart-flat.png)
 
 Start here
 
@@ -20,7 +20,7 @@ Start here
 
 Set up a room, render a canvas and invite a second participant.
 
-![The shared state model connects nodes, actions, plugins and canvas rendering primitives](https://inditextech.github.io/weavejs/5.13.1/_images/card-sdk-flat.png)
+![The shared state model connects nodes, actions, plugins and canvas rendering primitives](https://inditextech.github.io/weavejs/5.14.0/_images/card-sdk-flat.png)
 
 Reference
 
@@ -28,7 +28,7 @@ Reference
 
 The headless library the canvas is built on.
 
-![React components connect into a Weave.js collaborative canvas](https://inditextech.github.io/weavejs/5.13.1/_images/card-react-flat.png)
+![React components connect into a Weave.js collaborative canvas](https://inditextech.github.io/weavejs/5.14.0/_images/card-react-flat.png)
 
 Integration
 
@@ -36,7 +36,7 @@ Integration
 
 Components for integrating Weave.js into a React application.
 
-![Two clients synchronize the same room state through a central store transport](https://inditextech.github.io/weavejs/5.13.1/_images/card-stores-flat.png)
+![Two clients synchronize the same room state through a central store transport](https://inditextech.github.io/weavejs/5.14.0/_images/card-stores-flat.png)
 
 Transport
 
@@ -55,25 +55,25 @@ See Weave.js in a complete application. The [weavejs-frontend](https://github.co
 - [React Helper library](#feature-tabs-panel-3)
 - [Light & well-built](#feature-tabs-panel-4)
 
-![A Weave.js canvas rendered through several UI frameworks](https://inditextech.github.io/weavejs/5.13.1/_images/feature-1.png)![feature 1 dark](https://inditextech.github.io/weavejs/5.13.1/_images/feature-1-dark.png)
+![A Weave.js canvas rendered through several UI frameworks](https://inditextech.github.io/weavejs/5.14.0/_images/feature-1.png)![feature 1 dark](https://inditextech.github.io/weavejs/5.14.0/_images/feature-1-dark.png)
 
 Change the UI using our included primitives or build a new one. With Weave.js, you get a unified system that includes a high-performance, fully customizable whiteboard so you can focus on building the product.
 
 [Learn more](../main/architecture.md)
 
-![The store](https://inditextech.github.io/weavejs/5.13.1/_images/feature-2.png)![feature 2 dark](https://inditextech.github.io/weavejs/5.13.1/_images/feature-2-dark.png)
+![The store](https://inditextech.github.io/weavejs/5.14.0/_images/feature-2.png)![feature 2 dark](https://inditextech.github.io/weavejs/5.14.0/_images/feature-2-dark.png)
 
 Keep what you need, discard the rest, and build your own. Stores handle the real-time sync complexity while nodes, plugins, and actions allow for selection, drawing, erasing, creating geometric shapes, and perfect freehand drawing to smooth development.
 
 [Learn more](../main/build/index.md)
 
-![Weave.js components rendered inside a React application](https://inditextech.github.io/weavejs/5.13.1/_images/feature-3.png)![feature 3 dark](https://inditextech.github.io/weavejs/5.13.1/_images/feature-3-dark.png)
+![Weave.js components rendered inside a React application](https://inditextech.github.io/weavejs/5.14.0/_images/feature-3.png)![feature 3 dark](https://inditextech.github.io/weavejs/5.14.0/_images/feature-3-dark.png)
 
 Our React Helper library provides all the necessary components to easily integrate Weave.js on top of React projects.
 
 [Learn more](../react/index.md)
 
-![Atomic diffs travelling between two clients of a room](https://inditextech.github.io/weavejs/5.13.1/_images/feature-4.png)![feature 4 dark](https://inditextech.github.io/weavejs/5.13.1/_images/feature-4-dark.png)
+![Atomic diffs travelling between two clients of a room](https://inditextech.github.io/weavejs/5.14.0/_images/feature-4.png)![feature 4 dark](https://inditextech.github.io/weavejs/5.14.0/_images/feature-4-dark.png)
 
 Weave.js only syncs minimal state changes — not the full tree. It uses a custom React Reconciler under the hood to detect and transmit mutations with maximum efficiency. Lower overhead, higher performance for live collaboration.
 

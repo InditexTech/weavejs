@@ -1,8 +1,8 @@
 # Stage Zoom
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/stage-zoom/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/stage-zoom/
 
-![The zoom controls at the bottom center zoom the canvas in from 100 percent to 150 percent and then out to 75 percent](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/stage-zoom-poster-light.png)
+![The zoom controls at the bottom center zoom the canvas in from 100 percent to 150 percent and then out to 75 percent](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/stage-zoom-poster-light.png)
 
 ## Introduction
 

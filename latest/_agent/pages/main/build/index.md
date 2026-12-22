@@ -1,30 +1,30 @@
 # Overview
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/
 
 ## Building blocks
 
 A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
 
-![Canvas primitives and their node hierarchy, with a circle selected](https://inditextech.github.io/weavejs/5.13.1/main/_images/build/abstract-nodes.png)
+![Canvas primitives and their node hierarchy, with a circle selected](https://inditextech.github.io/weavejs/5.14.0/main/_images/build/abstract-nodes.png)
 
 [Nodes](nodes/index.md)
 
 Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
 
-![Selection, pan, zoom and grid plugins connected to a collaborative canvas](https://inditextech.github.io/weavejs/5.13.1/main/_images/build/abstract-plugins.png)
+![Selection, pan, zoom and grid plugins connected to a collaborative canvas](https://inditextech.github.io/weavejs/5.14.0/main/_images/build/abstract-plugins.png)
 
 [Plugins](plugins/index.md)
 
 Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
 
-![Tool selections create and move a canvas node through a sequence of actions](https://inditextech.github.io/weavejs/5.13.1/main/_images/build/abstract-actions.png)
+![Tool selections create and move a canvas node through a sequence of actions](https://inditextech.github.io/weavejs/5.14.0/main/_images/build/abstract-actions.png)
 
 [Actions](actions/index.md)
 
 Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
 
-![Two collaborative canvases synchronize shared node state through a central store](https://inditextech.github.io/weavejs/5.13.1/main/_images/build/abstract-stores.png)
+![Two collaborative canvases synchronize shared node state through a central store](https://inditextech.github.io/weavejs/5.14.0/main/_images/build/abstract-stores.png)
 
 [Stores](stores/index.md)
 

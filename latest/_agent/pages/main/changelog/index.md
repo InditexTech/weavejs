@@ -1,6 +1,6 @@
 # Changelog
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/changelog/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/changelog/
 
 Weave.js’s own changelog is `code/CHANGELOG.md` in the [source repository](https://github.com/InditexTech/weavejs) — the unabridged, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-format record, grouped into Added/Changed/Fixed/Removed sections under an `## [Unreleased]` heading until a version is actually cut.
 
@@ -14,6 +14,27 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > `[Unreleased]` — what’s landed but not yet cut into a release — is never mirrored
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
+
+## v5.14.0 — 2026-12-22
+
+### Added
+
+- [#1346](https://github.com/InditexTech/weavejs/issues/1346) Rename a frame by double-clicking its title
+- [#1349](https://github.com/InditexTech/weavejs/issues/1349) Improve panning performance on boards with many images
+- [#1357](https://github.com/InditexTech/weavejs/issues/1357) Zoom with the mouse wheel or a trackpad needs less wheel movement
+- [#1360](https://github.com/InditexTech/weavejs/issues/1360) Image node: onImageDisplayReady event tells when an image is ready to be displayed
+- [#1351](https://github.com/InditexTech/weavejs/issues/1351) Frame title is always fully visible and can keep a constant size on screen with titleSizing
+- [#1329](https://github.com/InditexTech/weavejs/issues/1329) Comment pin: allow an author image (getUserImage) instead of initials only
+
+### Fixed
+
+- [#1356](https://github.com/InditexTech/weavejs/issues/1356) Pasting at a point: padding drift, camera jump, and wrong position inside frames
+- [#1358](https://github.com/InditexTech/weavejs/issues/1358) The multi-selection halos are misplaced after undo and redo
+- [#1359](https://github.com/InditexTech/weavejs/issues/1359) An image with no stored fallback is downloaded twice while it loads
+- [#1348](https://github.com/InditexTech/weavejs/issues/1348) Double-click does not crop a pasted or uploaded image until its upload finishes
+- [#1347](https://github.com/InditexTech/weavejs/issues/1347) Changing the imageURL of a loaded image node does not reload the image
+- [#1345](https://github.com/InditexTech/weavejs/issues/1345) New frames are not selected after creation, and addNodeState drops the frame title and background
+- [#1350](https://github.com/InditexTech/weavejs/issues/1350) Removing a frame can throw when the custom snapping guides state is empty
 
 ## v5.13.1 — 2026-12-21
 

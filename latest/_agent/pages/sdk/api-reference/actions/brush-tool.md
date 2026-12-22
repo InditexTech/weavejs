@@ -1,6 +1,6 @@
 # WeaveBrushToolAction
 
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/brush-tool/
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/actions/brush-tool/
 
 ## Overview
 
@@ -316,13 +316,13 @@ The previews show different mouse gestures at the same configured stroke width (
 
 | Instrument | Preview | Character |
 | --- | --- | --- |
-| Pencil `pencil` | ![Two pencil strokes of the same curve with a wider slow stroke above a thinner fast stroke](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/pencil.png) | A fine line that thins with mouse or touch speed. Pens keep their own pressure. Finished with `dpPressure`. |
-| Pen `pen` | ![A smooth variable-width pen loop with a short rounded end](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/pen.png) | A smooth line with a rounded end taper of half the stroke width (at least 2 px). One Euro smoothing with `dCutoff` `12` follows fast motion; `bezierFit` finishes the stroke. |
-| Brush `brush` | ![A full curved brush stroke that swells in the middle and tapers at both ends](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/brush.png) | A soft line that swells and tapers at both ends, with subtle width variation. The base minimum is 40% of the stroke width before taper and variance. The tapers are 0.75 and 1.5 stroke widths long and use the default blunt shape. Uses the Pen’s speed filter cutoff and `bezierFit`. |
-| Fountain pen `fountainPen` | ![A fountain pen zigzag with alternating thin and thick diagonals](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/fountain-pen.png) | Thick across the nib and thin along it (`nibAngle` `-45`, `nibContrast` `0.7`). Uses the Pen’s mouse profile and curve fitting. |
-| Fineliner `fineliner` | ![A wavy fineliner stroke that stays the same thin width through every bend](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/fineliner.png) | A thin, uniform line with round ends. |
-| Marker `marker` | ![A broad opaque marker stroke stepping upward with round ends](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/marker.png) | A broad line with round ends that thins by up to 12% with mouse or touch speed. A 6-screen-pixel pulled string smooths it; `dpPressure` finishes it. |
-| Highlighter `highlighter` | ![Two translucent yellow highlighter strokes with a darker overlap](https://inditextech.github.io/weavejs/5.13.1/sdk/_images/brush-instruments/highlighter.png) | A broad, uniform line with round ends, opacity `0.75`, and the `multiply` blend mode. An 8-screen-pixel pulled string smooths it. |
+| Pencil `pencil` | ![Two pencil strokes of the same curve with a wider slow stroke above a thinner fast stroke](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/pencil.png) | A fine line that thins with mouse or touch speed. Pens keep their own pressure. Finished with `dpPressure`. |
+| Pen `pen` | ![A smooth variable-width pen loop with a short rounded end](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/pen.png) | A smooth line with a rounded end taper of half the stroke width (at least 2 px). One Euro smoothing with `dCutoff` `12` follows fast motion; `bezierFit` finishes the stroke. |
+| Brush `brush` | ![A full curved brush stroke that swells in the middle and tapers at both ends](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/brush.png) | A soft line that swells and tapers at both ends, with subtle width variation. The base minimum is 40% of the stroke width before taper and variance. The tapers are 0.75 and 1.5 stroke widths long and use the default blunt shape. Uses the Pen’s speed filter cutoff and `bezierFit`. |
+| Fountain pen `fountainPen` | ![A fountain pen zigzag with alternating thin and thick diagonals](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/fountain-pen.png) | Thick across the nib and thin along it (`nibAngle` `-45`, `nibContrast` `0.7`). Uses the Pen’s mouse profile and curve fitting. |
+| Fineliner `fineliner` | ![A wavy fineliner stroke that stays the same thin width through every bend](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/fineliner.png) | A thin, uniform line with round ends. |
+| Marker `marker` | ![A broad opaque marker stroke stepping upward with round ends](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/marker.png) | A broad line with round ends that thins by up to 12% with mouse or touch speed. A 6-screen-pixel pulled string smooths it; `dpPressure` finishes it. |
+| Highlighter `highlighter` | ![Two translucent yellow highlighter strokes with a darker overlap](https://inditextech.github.io/weavejs/5.14.0/sdk/_images/brush-instruments/highlighter.png) | A broad, uniform line with round ends, opacity `0.75`, and the `multiply` blend mode. An 8-screen-pixel pulled string smooths it. |
 
 | Method | Description |
 | --- | --- |

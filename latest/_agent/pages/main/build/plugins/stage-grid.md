@@ -1,8 +1,8 @@
 # Stage Grid
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/stage-grid/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/stage-grid/
 
-![The grid switches from none to lines and to dots behind two nodes from a selector padded from the top and right](https://inditextech.github.io/weavejs/5.13.1/main/_images/plugins/stage-grid-poster-light.png)
+![The grid switches from none to lines and to dots behind two nodes from a selector padded from the top and right](https://inditextech.github.io/weavejs/5.14.0/main/_images/plugins/stage-grid-poster-light.png)
 
 ## Introduction
 
