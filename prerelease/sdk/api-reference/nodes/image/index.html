@@ -1341,6 +1341,12 @@ collaborative experience even when working with dynamic media content.</p>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  axis</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveImageFlipAxis</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
 <span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageDisplayReadyEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  id</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  bitmap</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  error</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
+<span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageState</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  status</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"loaded"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"loading"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"error-fallback"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"error"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"idle"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  loaded</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
@@ -1356,6 +1362,12 @@ collaborative experience even when working with dynamic media content.</p>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      pixelRatio</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    };</span></span>
 <span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageDownscaleConfig</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  enabled</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  minSourceWidth</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  settleMs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
+<span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageCursors</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  loading</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
@@ -1366,6 +1378,7 @@ collaborative experience even when working with dynamic media content.</p>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  };</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  performance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    cache</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveImageCache</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    downscale</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveImageDownscaleConfig</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  };</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  style</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    placeholder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: {</span></span>
@@ -1559,6 +1572,27 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 <td class="tableblock halign-left valign-top"><p class="tableblock">Pixel ratio of the generated cache image, recommended value is 2.</p></td>
 </tr>
 <tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">performance.downscale.enabled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Draws images on the screen from a bitmap matched to the size they have on screen, instead of from the full-resolution file. Panning and zooming boards with many large images get much lighter. Exports always use the original image. It needs the browser to support <code>createImageBitmap</code>, and the image server to allow CORS requests for the image files.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">performance.downscale.minSourceWidth</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">1024</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Images narrower than this (in pixels) are always drawn from the original.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">performance.downscale.settleMs</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">150</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How long the size an image needs must stay the same before a new bitmap is created, so zooming does not create one for every step.</p></td>
+</tr>
+<tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">style.placeholder.fill</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
@@ -1591,7 +1625,7 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if we use the image fallback mechanism to provide an image fallback to the node while the real image is loading.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if we use the image fallback mechanism to provide an image fallback to the node while the real image is loading. When there is no stored fallback for an image (<code>getDataURL</code> returns an empty value), the real image is loaded directly, instead of loading it once as its own fallback and again after the retry delay.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">imageFallback.getId</code></p></td>
@@ -1726,6 +1760,26 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  },</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span></span></code></pre>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="downscaled-drawing"><a class="anchor" href="#downscaled-drawing"></a>Downscaled drawing</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <code>performance.downscale</code> enabled, an image node keeps the original image and draws the screen from a bitmap created with <code>createImageBitmap</code> (decoded off the main thread, from the image file in the browser cache), in power-of-two widths from 256 pixels. Images near the visible area get the width they need, and images far from it keep a small bitmap, so they can be drawn right away when they come back into view. While a larger bitmap is being created, the smaller one is drawn, a little soft for a moment. A large image that has no bitmap yet (for example right after it loads) shows the placeholder (<code>style.placeholder.fill</code>) until its first bitmap is ready, a fraction of a second, instead of decoding the original on the main thread. The bitmaps of the images in or near the view are made first, up to six at a time. When about the whole image is needed, a full-size bitmap is created (up to 64 million pixels), and above that the original is drawn.</p>
+</div>
+<div class="paragraph">
+<p>The bitmaps are made in Web Workers: a worker fetches the image file again (normally from the browser cache, as the <code>&lt;img&gt;</code> just loaded it), keeps it, up to 256 MB, so zooming does not download it once per size, decodes it and sends back the finished bitmap. The main thread only sends the URL and receives the bitmap. The same file always goes to the same worker. If workers are not available (the browser does not support them, or a Content Security Policy blocks them), the bitmap is made on the main thread, with the file fetched there.</p>
+</div>
+<div class="paragraph">
+<p>The bitmap of an image is started as soon as the image loads, without waiting for it to be drawn, so images out of the view have their small bitmap too.</p>
+</div>
+<div class="paragraph">
+<p>Renders that do not need the full quality, like the minimap, can set the stage attribute <code>weaveLowQualityRender</code> to <code>true</code> while they render, and the images are then drawn from the bitmaps that already exist instead of from the original images.</p>
+</div>
+<div class="paragraph">
+<p>Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If <code>createImageBitmap</code> fails or is not available, the node draws from the original, as before.</p>
 </div>
 </div>
 </div>
@@ -1953,6 +2007,36 @@ When calling the method it can raise errors with the following causes:</p>
 </div>
 <div class="paragraph">
 <p>The <code>onImageCropEnd</code> event is called when an image closes the cropping edition mode.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="onimagedisplayready"><a class="anchor" href="#onimagedisplayready"></a>onImageDisplayReady</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">onImageDisplayReady</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageDisplayReadyEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>onImageDisplayReady</code> event is called when an image is ready to be displayed, and not only loaded. It is called:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>when the real image has loaded and is drawn from the original image (<code>bitmap</code> is <code>false</code>): images narrower than <code>performance.downscale.minSourceWidth</code>, the downscaling disabled or not available, or an image too large for a full-size bitmap,</p>
+</li>
+<li>
+<p>when the first downscaled bitmap of a large image is ready (<code>bitmap</code> is <code>true</code>), which is when the placeholder is replaced by the image,</p>
+</li>
+<li>
+<p>when the image ends in the error state (<code>error</code> is <code>true</code>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Loading the image fallback does not call it. It can be called again if the node loads the image again.</p>
+</div>
+<div class="paragraph">
+<p>The loading events of the async elements (<code>onAsyncElementsLoading</code> and <code>onAsyncElementsLoaded</code>) count an image as loaded when it is attached to the node, which is before this event for the large images. Use this event to know when the images are visible, for example for a loading progress.</p>
 </div>
 </div>
 </div>

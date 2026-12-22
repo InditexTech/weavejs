@@ -229,7 +229,6 @@
 - [WeaveTextV2Node](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/nodes/text-v2.md): Text node with native on-canvas editing API Reference
 - [WeaveTextNode](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/nodes/text.md): Text node API Reference
 - [WeaveVideoNode](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/nodes/video.md): Video node API Reference
-- [Low-level State Manipulation](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/state-api/index.md): API reference for the WeaveStateManipulation class
 - [WeaveBrushLabPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/brush-lab.md): Opt-in plugin to measure and compare brush settings on real pen devices
 - [WeaveCommentsRendererPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/comments-renderer.md): Render comment nodes on a special layer to manage and interact with them
 - [WeaveConnectedUsersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/connected-users.md): Get an structure with information about the connected users
@@ -252,6 +251,7 @@
 - [WeaveUsersPointersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [WeaveUsersPresencePlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-presence.md): Showcase what users are doing in real-time on the canvas
 - [WeaveUsersSelectionPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-selector.md): Showcase what the users are selecting on the canvas
+- [Low-level State Manipulation](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/state-api/index.md): API reference for the WeaveStateManipulation class
 - [Events](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/weave/events.md): Weave instance emitted events
 - [Weave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/weave/index.md): API reference for Weave class
 

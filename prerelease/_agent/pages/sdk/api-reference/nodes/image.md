@@ -54,6 +54,12 @@ type WeaveImageFlipOptions = {
   axis: WeaveImageFlipAxis;
 };
 
+type WeaveImageDisplayReadyEvent = {
+  id: string;
+  bitmap: boolean;
+  error: boolean;
+};
+
 type WeaveImageState = {
   status: "loaded" | "loading" | "error-fallback" | "error" | "idle";
   loaded: boolean;
@@ -69,6 +75,12 @@ type WeaveImageCache =
       pixelRatio: number;
     };
 
+type WeaveImageDownscaleConfig = {
+  enabled: boolean;
+  minSourceWidth: number;
+  settleMs: number;
+};
+
 type WeaveImageCursors = {
   loading: string;
 };
@@ -79,6 +91,7 @@ type WeaveImageProperties = {
   };
   performance: {
     cache: WeaveImageCache;
+    downscale: WeaveImageDownscaleConfig;
   };
   style: {
     placeholder: {
@@ -186,11 +199,14 @@ For `WeaveImageProperties`:
 | --- | --- | --- | --- | --- |
 | `performance.cache.enabled` | `boolean` |   | `false` | Boolean that enables image nodes caching, increasing the performance of the canvas. |
 | `performance.cache.pixelRatio` | `number` |   |   | Pixel ratio of the generated cache image, recommended value is 2. |
+| `performance.downscale.enabled` | `boolean` |   | `true` | Draws images on the screen from a bitmap matched to the size they have on screen, instead of from the full-resolution file. Panning and zooming boards with many large images get much lighter. Exports always use the original image. It needs the browser to support `createImageBitmap`, and the image server to allow CORS requests for the image files. |
+| `performance.downscale.minSourceWidth` | `number` |   | `1024` | Images narrower than this (in pixels) are always drawn from the original. |
+| `performance.downscale.settleMs` | `number` |   | `150` | How long the size an image needs must stay the same before a new bitmap is created, so zooming does not create one for every step. |
 | `style.placeholder.fill` | `string` |   | `#aaaaaa` | Fill color of the placeholder rectangle to paint while the image is loaded. |
 | `crossOrigin` | `ImageCrossOrigin` |   | `anonymous` | Value of the property crossOrigin for the HTMLImageElement DOM element. Useful for CORS support. |
 | `transform` | `object` |   |   | Setup the transform properties for the image (if can be resized, rotated, anchors, etc.). |
 | `urlTransformer` | `(url: string) ⇒ string` |   |   | Function that receives the actual image node URL, and returns an URL. Useful for transformations of the URL. |
-| `imageFallback.enabled` | `boolean` |   |   | Defines if we use the image fallback mechanism to provide an image fallback to the node while the real image is loading. |
+| `imageFallback.enabled` | `boolean` |   |   | Defines if we use the image fallback mechanism to provide an image fallback to the node while the real image is loading. When there is no stored fallback for an image (`getDataURL` returns an empty value), the real image is loaded directly, instead of loading it once as its own fallback and again after the retry delay. |
 | `imageFallback.getId` | `(params: WeaveElementAttributes) ⇒ string` |   |   | Function that provided a specific node parameters, returns the resource id used by that node. |
 | `imageFallback.getDataURL` | `boolean` |   |   | Function that provided a resource id, returns de image fallback in data URL format for that resource. |
 | `imageFallback.onPersist` | `(params: WeaveElementAttributes` |   |   | Function that provided a specific node parameters and a data URL as the image fallback for that node, allows developers to persist the mapping (id, data URL) to an external service, in order to later on use it on imageFallback.getDataURL |
@@ -265,6 +281,18 @@ const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
   },
 };
 ```
+
+## Downscaled drawing
+
+With `performance.downscale` enabled, an image node keeps the original image and draws the screen from a bitmap created with `createImageBitmap` (decoded off the main thread, from the image file in the browser cache), in power-of-two widths from 256 pixels. Images near the visible area get the width they need, and images far from it keep a small bitmap, so they can be drawn right away when they come back into view. While a larger bitmap is being created, the smaller one is drawn, a little soft for a moment. A large image that has no bitmap yet (for example right after it loads) shows the placeholder (`style.placeholder.fill`) until its first bitmap is ready, a fraction of a second, instead of decoding the original on the main thread. The bitmaps of the images in or near the view are made first, up to six at a time. When about the whole image is needed, a full-size bitmap is created (up to 64 million pixels), and above that the original is drawn.
+
+The bitmaps are made in Web Workers: a worker fetches the image file again (normally from the browser cache, as the `<img>` just loaded it), keeps it, up to 256 MB, so zooming does not download it once per size, decodes it and sends back the finished bitmap. The main thread only sends the URL and receives the bitmap. The same file always goes to the same worker. If workers are not available (the browser does not support them, or a Content Security Policy blocks them), the bitmap is made on the main thread, with the file fetched there.
+
+The bitmap of an image is started as soon as the image loads, without waiting for it to be drawn, so images out of the view have their small bitmap too.
+
+Renders that do not need the full quality, like the minimap, can set the stage attribute `weaveLowQualityRender` to `true` while they render, and the images are then drawn from the bitmaps that already exist instead of from the original images.
+
+Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
 
 ## Methods
 
@@ -404,3 +432,19 @@ onImageCropEnd: WeaveImageOnCropEndEvent;
 ```
 
 The `onImageCropEnd` event is called when an image closes the cropping edition mode.
+
+### onImageDisplayReady
+
+```ts
+onImageDisplayReady: WeaveImageDisplayReadyEvent;
+```
+
+The `onImageDisplayReady` event is called when an image is ready to be displayed, and not only loaded. It is called:
+
+- when the real image has loaded and is drawn from the original image (`bitmap` is `false`): images narrower than `performance.downscale.minSourceWidth`, the downscaling disabled or not available, or an image too large for a full-size bitmap,
+- when the first downscaled bitmap of a large image is ready (`bitmap` is `true`), which is when the placeholder is replaced by the image,
+- when the image ends in the error state (`error` is `true`).
+
+Loading the image fallback does not call it. It can be called again if the node loads the image again.
+
+The loading events of the async elements (`onAsyncElementsLoading` and `onAsyncElementsLoaded`) count an image as loaded when it is attached to the node, which is before this event for the large images. Use this event to know when the images are visible, for example for a loading progress.

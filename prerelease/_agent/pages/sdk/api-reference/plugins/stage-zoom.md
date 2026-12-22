@@ -50,9 +50,17 @@ type WeaveStageZoomPluginConfig = {
     padding: number;
   };
   zoomInertia: {
+    enabled: boolean;
     friction: number;
     mouseWheelStep: number;
     trackpadStep: number;
+  };
+  performance: {
+    lowResolutionWhileMoving: {
+      enabled: boolean;
+      pixelRatioFactor: number;
+    };
+    stepSettleMs: number;
   };
 };
 
@@ -85,9 +93,13 @@ For `WeaveStageZoomPluginConfig`:
 | `defaultZoom` | `number` |   | `1` | The default zoom when loading the stage (canvas). |
 | `fitToScreen.padding` | `number` |   | `40` | The default padding zoom when fitting elements to screen (in px). |
 | `fitToSelection.padding` | `number` |   | `40` | The default padding zoom when fitting elements to selection (in px). |
-| `zoomInertia.friction` | `number` |   | `0.9` | The friction applied to the zoom inertia feature. This smooths the stop of the zoom. |
-| `zoomInertia.mouseWheelStep` | `number` |   | `0.01` | The step (zooming) applied to the zoom inertia feature when using the mouse wheel (via the wheel event). |
-| `zoomInertia.trackpadStep` | `number` |   | `0.005` | The step (zooming) applied to the zoom inertia feature when using a trackpad (via the wheel event). |
+| `zoomInertia.enabled` | `boolean` |   | `true` | When `false` the zoom stops as soon as the wheel stops, with no glide. Each wheel event still zooms by the amount the glide would have added up to. |
+| `zoomInertia.friction` | `number` |   | `0.9` | The friction applied to the zoom inertia feature. This smooths the stop of the zoom. A value closer to `1` makes the glide longer. |
+| `zoomInertia.mouseWheelStep` | `number` |   | `0.025` | How much each unit of wheel movement zooms, when using a mouse wheel. A wheel notch (`deltaY` of 100) counts as one unit and zooms about 25%. Raise it to zoom more per movement. |
+| `zoomInertia.trackpadStep` | `number` |   | `0.1` | The same as `mouseWheelStep`, for trackpads and pinch gestures (wheel events with a small `deltaY`). |
+| `performance.lowResolutionWhileMoving.enabled` | `boolean` |   | `true` | Draws the layers at a lower resolution while the stage zooms, and stops drawing their hit canvases. They return to full quality, and are redrawn once, when the zoom ends. |
+| `performance.lowResolutionWhileMoving.pixelRatioFactor` | `number` |   | `0.5` | The fraction of the pixel ratio used while the stage moves. The pixel ratio never goes below `1`, so screens with a pixel ratio of `1` are not affected. |
+| `performance.stepSettleMs` | `number` |   | `150` | For single zoom steps (zoom buttons, fit to screen) the stage stays in the lower resolution until this many milliseconds pass without another step. |
 
 ## Methods
 
