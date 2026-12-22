@@ -39,4 +39,4 @@
 
 - [x] 5.1 Run `npm run verify` in `code/packages/sdk` (lint, tsdoc check, tests, build) and `npm run test:browser`; verify they pass
 - [ ] 5.2 Try the build in `weavejs-frontend` with `npm run publish:local` as described in `CONTRIBUTING.md`; verify a manual Adjust, Apply, undo and server export round trip, and that `grep -c localhost package-lock.json` prints 0 in the consumer
-- [ ] 5.3 Open the PR with `Closes #1363` in the description; verify the linked issue shows in the Development sidebar
+- [x] 5.3 Open the PR with `Closes #1363` in the description; verify the linked issue shows in the Development sidebar
