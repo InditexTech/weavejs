@@ -1981,6 +1981,11 @@ through options in a context-menu. It preserves node structure, styles, and
 metadata, allowing for quick reuse and layout iteration.</p>
 </div>
 <div class="paragraph">
+<p>The keyboard shortcuts work even when the browser blocks the clipboard permission: they use the
+browser&#8217;s own copy and paste events, which need none. Only <code>copy()</code> and <code>paste()</code>, used from a
+context-menu or a button, need that permission.</p>
+</div>
+<div class="paragraph">
 <p>Supports multi-node copy &amp; copy &amp; paste between tabs. It integrates
 seamlessly with the selection and action systems, making it a natural part of the
 collaborative editing workflow.</p>
@@ -2074,6 +2079,25 @@ same point in stage coordinates:</p>
 camera where it is. By default the camera fits the pasted nodes: a plain paste recentres on them, and a paste at a point does not move the camera when they are already visible.</p>
 </div>
 </li>
+<li>
+<p>When the browser blocks clipboard access, <code>copy()</code> emits <code>onCopy</code> and <code>paste()</code> emits <code>onPaste</code>, once each,
+with an <code>Error</code> whose <code>cause</code> is <code>ClipboardAccessBlocked</code>. If the Clipboard API does not exist at all (for example
+on a page that is not served over HTTPS) the <code>cause</code> is <code>ClipboardApiUnavailable</code>. Use them to tell the user
+that the browser is blocking the clipboard, that they can allow it in the site settings, and that
+<kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>C</kbd> and <kbd>Ctrl</kbd> / <kbd>Cmd</kbd> + <kbd>V</kbd> still work:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveCopyPasteNodesPluginOnPasteEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span></span>
+<span class="line"><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">  "onPaste"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">error</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">    if</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">error</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">cause</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> === </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"ClipboardAccessBlocked"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      console</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">log</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"the browser blocks the clipboard, use the keyboard shortcuts"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span></span></code></pre>
+</div>
+</div>
+</li>
 </ul>
 </div>
 <div class="paragraph">
@@ -2133,7 +2157,14 @@ provided events:</p>
 <div class="paragraph">
 <p>You receive an object as parameter with:
 <strong> <code>position</code>: a <code>Vector2d</code> element, that represents the position on the stage that user pasted.
-</strong> <code>item</code>: a <code>ClipboardItem</code> structure with the elements on the clipboard.</p>
+</strong> <code>text</code>: the pasted text, if any. Set by the keyboard shortcut.
+<strong> <code>files</code>: the pasted files, for example an image. Set by the keyboard shortcut.
+</strong> <code>items</code>: a list of <code>ClipboardItem</code> with the elements on the clipboard. Set by <code>paste()</code> and by the keyboard shortcut.</p>
+</div>
+<div class="paragraph">
+<p>+
+With the keyboard shortcut, <code>text</code> and <code>files</code> are available right away and need no permission, so prefer
+them over <code>items</code>.</p>
 </div>
 <div class="paragraph">
 <p>+</p>
@@ -2148,8 +2179,8 @@ provided events:</p>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveCopyPasteNodesPluginOnPasteExternalEvent</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span></span>
 <span class="line"><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">  "onPasteExternal"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">position</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">item</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    console</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">log</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"external paste operation performed"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">position</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">text</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">files</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    console</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">log</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"external paste operation performed"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">text</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">files</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    console</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">log</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"you're responsible to add something external to the app."</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  }</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span></span></code></pre>

@@ -39,6 +39,12 @@ const WEAVE_COPY_PASTE_PASTE_MODES = {
   ["CLIPBOARD_API_NOT_SUPPORTED"]: "clipboard-api-not-supported",
 } as const;
 
+const WEAVE_COPY_PASTE_ERROR_CAUSES = {
+  ["CLIPBOARD_ACCESS_BLOCKED"]: "ClipboardAccessBlocked",
+  ["CLIPBOARD_API_UNAVAILABLE"]: "ClipboardApiUnavailable",
+  ["INVALID_PASTE_TARGET"]: "InvalidPasteTarget",
+} as const;
+
 const WEAVE_COPY_PASTE_CONFIG_DEFAULT = {
   canPasteOnto: (node: WeaveStateElement, atTarget: Konva.Container) => {
     const targetType = atTarget.getAttrs().nodeType;
@@ -65,6 +71,8 @@ type WeaveCopyPasteNodesPluginOnPasteEvent = {
 type WeaveCopyPasteNodesPluginOnPasteExternalEvent = {
   items?: ClipboardItems;
   dataList?: DataTransferItemList;
+  text?: string;
+  files?: File[];
   positionCalculated: boolean;
   position: Vector2d;
 };
@@ -137,7 +145,9 @@ For `WeaveCopyPasteNodesPluginConfig`:
 async copy(): void
 ```
 
-This method copy the selected nodes to the clipboard.
+This method copy the selected nodes to the clipboard, using the asynchronous Clipboard API, which needs the browser’s clipboard permission. Nothing is emitted when no node is selected.
+
+If the browser blocks the access, `onCopy` is emitted once with an `Error` whose `cause` is `ClipboardAccessBlocked`. If the Clipboard API does not exist, the `cause` is `ClipboardApiUnavailable`.
 
 ### paste
 
@@ -152,6 +162,8 @@ paste(
 This method paste onto the stage the contents of the clipboard ir are supported by Weave.js.
 
 When `position` (in screen pixels) and `relativePosition` (in stage coordinates) are given, the top-left corner of the pasted nodes is placed on that point, on the canvas or inside a frame, on every repeated paste. `paddingOnPaste` is not applied in this case.
+
+This method reads the clipboard with the asynchronous Clipboard API, which needs the browser’s clipboard permission. If the browser blocks the access, `onPaste` is emitted once (not twice) with an `Error` whose `cause` is `ClipboardAccessBlocked`, or `ClipboardApiUnavailable` if the API does not exist. Only text that holds a Weave payload is pasted as nodes, any other text is an external paste.
 
 After pasting internal nodes the camera is fitted to them unless `options.fit` (or, when it is not set, the `fitOnPaste` config) is `false`. A plain paste recentres on the pasted nodes, as always. A paste at a point does not move the camera when the pasted nodes are already visible.
 
@@ -189,7 +201,9 @@ If the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboar
 onCopy: WeaveCopyPasteNodesPluginOnCopyEvent;
 ```
 
-The `onCopy` event is called when an user triggered a copy action and the copy finished.
+The `onCopy` event is called when an user triggered a copy action and the copy finished. If it failed, the `error` property holds the reason, see [Error causes](#error-causes).
+
+The keyboard shortcut Ctrl / Cmd + C uses the browser’s copy event and needs no clipboard permission. `onPrepareCopy` is emitted right before a copy of selected nodes, and not when nothing is selected.
 
 ### onPaste
 
@@ -206,3 +220,26 @@ onPasteExternal: WeaveCopyPasteNodesPluginOnPasteExternalEvent;
 ```
 
 The `onPasteExternal` event is called when an user triggers a paste action from elements external to the actual tab of the browser.
+
+With the keyboard shortcut Ctrl / Cmd + V, which needs no clipboard permission, the event carries the pasted `text` and `files` and also `items` built from the same data. The text, the files and the items are available at once, so a handler can read them without any permission. `positionCalculated` is `true` and `position` is the centre of the visible stage.
+
+| Clipboard | `text` and `files` | `items` |
+| --- | --- | --- |
+| Text | the text, no files | one item with `text/plain` (and `text/html` if present) |
+| One image | no text, the image | one item with the type of the image |
+| Several files | no text, all files | one item per file |
+| Text and image | the text, the image | one item with the types of both |
+
+`paste()` fills only `items`.
+
+## Error causes
+
+```ts
+error.cause
+```
+
+| Cause | When |
+| --- | --- |
+| `ClipboardAccessBlocked` | The browser blocks the clipboard permission. Sent by `copy()` in `onCopy` and by `paste()` in `onPaste`, once. Keyboard shortcuts are not affected. |
+| `ClipboardApiUnavailable` | The Clipboard API does not exist, for example outside a secure context. |
+| `InvalidPasteTarget` | The copied nodes cannot be pasted onto the target, see `canPasteOnto`. Also sent by a keyboard paste. |
