@@ -44,6 +44,7 @@ import { WeaveGroupsManager } from './managers/groups';
 import { WeaveLogger } from './logger/logger';
 import { WeaveTargetingManager } from './managers/targeting';
 import { WeaveCloningManager } from './managers/cloning';
+import type { WeaveDuplicateNodeOptions } from './managers/cloning.types';
 import { WeaveFontsManager } from './managers/fonts';
 import { WeaveZIndexManager } from './managers/zindex';
 import { WeaveStateManager } from './managers/state';
@@ -1831,6 +1832,23 @@ export class Weave {
    */
   nodesToGroupSerialized(instancesToClone: Konva.Node[]): WeaveSerializedGroup {
     return this.cloningManager.nodesToGroupSerialized(instancesToClone);
+  }
+
+  /**
+   * Adds a copy of a node, in the same container and on top of it, as one undo
+   * step. The copy gets new ids (also for its children), is not locked and is
+   * selected once it is on the canvas.
+   *
+   * @param nodeId - Id of the node to copy.
+   * @param options - The distance from the original, properties to change on
+   *   the copy and whether to select it.
+   * @returns The id of the copy, or `undefined` when there is no such node.
+   */
+  duplicateNode(
+    nodeId: string,
+    options?: WeaveDuplicateNodeOptions
+  ): string | undefined {
+    return this.cloningManager.duplicateNode(nodeId, options);
   }
 
   // FONTS MANAGEMENT METHODS PROXIES
