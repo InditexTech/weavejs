@@ -114,7 +114,7 @@ This method returns `true` if the provided node is visible.
 ### lock
 
 ```ts
-unlock(instance: Konva.Node): void
+lock(instance: Konva.Node): void
 ```
 
 This method locks a node. In this context locking a node means that the node is no longer interactable.
@@ -217,6 +217,8 @@ serialize(instance: WeaveElementInstance): WeaveStateElement
 ```
 
 This method returns the JSON model representation of the provided Konva instance that is handled by this Node definition. It’s a serialization from Konva instance to JSON model.
+
+The `listening` attribute of a node is never saved to the shared state, whatever `serialize` returns. Whether a node listens to events comes from `locked`: an app can set `listening(false)` for a moment without that reaching the shared state, and a `listening` value saved by an older version is ignored. To keep a node from being interacted with, lock it.
 
 ## Protected Methods
 
