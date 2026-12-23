@@ -27,6 +27,8 @@ Commands run in `code/packages/sdk`.
 
 - [x] 3.7 Add `renderLoading`, `renderPending`, `renderError` and `fadeMs`, export the built-in drawings and document them; verify with tests for fallback, flip, a throwing function and a fade of 0
 
+- [x] 3.8 Scale the icons with the image and keep the animation within a time budget, silent during input; verify with unit tests and a 100-image run
+
 ## 4. Documentation and checks
 
 - [x] 4.1 Document `style.loading` in `docs/src/modules/main/pages/build/nodes/image.adoc` and `docs/src/modules/sdk/pages/api-reference/nodes/image.adoc` and update the ledger in `AGENTS.md`; verify with `docouture build`

@@ -98,7 +98,19 @@ Effects MUST NOT be saved to the shared state and MUST NOT appear in client or s
 - **THEN** the effects still animate, and the image is cached once it has settled
 
 ### Requirement: Animation respects motion and performance
-Animation SHALL run only while at least one image in view is loading or fading. It SHALL be still while the stage is panning or zooming, and a sweep or spinner SHALL stop moving after 60 seconds. When the user prefers reduced motion there SHALL be no sweep, spin or fade.
+Animation SHALL run only while at least one image in view is loading or fading. It MUST leave most of the time free: the more a redraw costs, the fewer frames it draws, and a board too costly to redraw shows still effects and no fade. It SHALL be still while the stage is panning or zooming or the user is scrolling or dragging, and a sweep or spinner SHALL stop moving after 60 seconds. When the user prefers reduced motion there SHALL be no sweep, spin or fade.
+
+#### Scenario: Costly board
+- **WHEN** redrawing the board takes longer than a frame
+- **THEN** the effects are still and ready images swap at once
+
+#### Scenario: Scrolling while images load
+- **WHEN** the user scrolls or drags on the board
+- **THEN** the effects draw no frames until the input ends
+
+#### Scenario: Small images
+- **WHEN** an image is shown small on screen
+- **THEN** its icon is smaller, and omitted only when the image is very small
 
 #### Scenario: Nothing loading in view
 - **WHEN** no image in view is loading or fading

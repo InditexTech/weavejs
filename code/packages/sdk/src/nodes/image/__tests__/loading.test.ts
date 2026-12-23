@@ -11,7 +11,10 @@ import {
   WEAVE_IMAGE_LOADING_MAX_ANIMATION_MS,
 } from '../loading';
 import { WEAVE_IMAGE_DEFAULT_CONFIG } from '../constants';
-import { defaultImageLoadingRender } from '../loading-renderers';
+import {
+  defaultImageErrorRender,
+  defaultImageLoadingRender,
+} from '../loading-renderers';
 import type { WeaveImageLoadingConfig, WeaveImageState } from '../types';
 import { beginStageMotion, endStageMotion } from '@/utils/stage-motion';
 
@@ -36,8 +39,14 @@ function setup({
     width: () => 1000,
     height: () => 800,
     getLayers: () => [],
+    container: () => container,
   };
-  const layer = { getCanvas: () => canvas, batchDraw: vi.fn() };
+  const layer = {
+    getCanvas: () => canvas,
+    batchDraw: vi.fn(),
+    drawScene: vi.fn(),
+  };
+  const container = document.createElement('div');
   const record =
     (name: string) =>
     (...args: unknown[]) => {
@@ -145,6 +154,7 @@ function setup({
     calls,
     ctx,
     layer,
+    container,
     stage,
     state,
     onSettled,
@@ -166,6 +176,7 @@ describe('WeaveImageLoadingEffects', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -288,7 +299,8 @@ describe('WeaveImageLoadingEffects', () => {
       const { placeholder, draw, layer } = setup();
       draw(placeholder);
       vi.advanceTimersByTime(34);
-      expect(layer.batchDraw).toHaveBeenCalledTimes(1);
+      expect(layer.drawScene).toHaveBeenCalledTimes(1);
+      expect(layer.batchDraw).not.toHaveBeenCalled();
     });
 
     it('is still while the stage moves', () => {
@@ -299,9 +311,82 @@ describe('WeaveImageLoadingEffects', () => {
         lowResolutionWhileMoving: { enabled: false, pixelRatioFactor: 1 },
       });
       vi.advanceTimersByTime(100);
-      expect(layer.batchDraw).not.toHaveBeenCalled();
+      expect(layer.drawScene).not.toHaveBeenCalled();
       expect(names(draw(placeholder))).not.toContain('createLinearGradient');
       endStageMotion(moving, 'pan');
+    });
+
+    // makes every draw of the layer take the given time
+    const costing = (
+      layer: { drawScene: ReturnType<typeof vi.fn> },
+      ms: number
+    ) => {
+      let now = 1000;
+      vi.spyOn(performance, 'now').mockImplementation(() => now);
+      layer.drawScene.mockImplementation(() => {
+        now += ms;
+      });
+    };
+
+    it('spaces the frames of a costly layer', () => {
+      const { placeholder, draw, layer } = setup();
+      costing(layer, 10);
+      draw(placeholder);
+      vi.advanceTimersByTime(34);
+      vi.advanceTimersByTime(90);
+      expect(layer.drawScene).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(20);
+      expect(layer.drawScene).toHaveBeenCalledTimes(2);
+    });
+
+    it('stops animating and fading a layer that is too costly', () => {
+      const { placeholder, image, draw, layer, load } = setup();
+      costing(layer, 40);
+      draw(placeholder);
+      vi.advanceTimersByTime(34);
+      expect(names(draw(placeholder))).not.toContain('createLinearGradient');
+      vi.advanceTimersByTime(1000);
+      expect(vi.getTimerCount()).toBe(0);
+      load();
+      expect(draw(image)).toEqual([['base', 1]]);
+    });
+
+    it('does not redraw while there is input', () => {
+      const { placeholder, draw, layer, container } = setup();
+      draw(placeholder);
+      container.dispatchEvent(new Event('wheel'));
+      vi.advanceTimersByTime(100);
+      expect(layer.drawScene).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(400);
+      expect(layer.drawScene).toHaveBeenCalled();
+    });
+
+    it.each([
+      [400, 40],
+      [80, 17.6],
+      [20, 0],
+    ])('sizes the icon for a short side of %i on screen', (side, width) => {
+      const calls: unknown[][] = [];
+      const ctx = new Proxy({} as Record<string, unknown>, {
+        get: (_, key: string) =>
+          key === 'createLinearGradient'
+            ? () => ({ addColorStop: () => {} })
+            : (...args: unknown[]) => calls.push([key, ...args]),
+      });
+      defaultImageErrorRender(ctx as unknown as Konva.Context, {
+        id: ID,
+        width: side,
+        height: side,
+        state: 'failed',
+        colors,
+        time: 0,
+        scale: { x: 1, y: 1 },
+        animate: false,
+      });
+      const size = calls.filter((c) => c[0] === 'scale')[1]?.[1] as
+        | number
+        | undefined;
+      expect((size ?? 0) * 68).toBeCloseTo(width);
     });
 
     it('stops after the limit and on destroy', () => {

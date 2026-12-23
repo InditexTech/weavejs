@@ -30,7 +30,7 @@ See proposal.md. Facts from the current code that shape the approach:
 
 6. **No caching while effects are active.** A cached group draws to its cache canvas and would freeze the effect. The cache is cleared on entering a loading state and made when the image settles.
 
-7. **Spinner and glyph keep a constant screen size**, are omitted on images too small on screen, and undo the flip so they are never mirrored.
+7. **Spinner and glyph have a size on screen that follows the image**, up to 40 px, are omitted under 32 px, and undo the flip so they are never mirrored.
 
 8. **The hover cursor stays `style.cursor.loading`** and follows the visual state, so it also covers an upload with no URL. `progress` or the normal cursor were considered; keeping it respects what apps already configure.
 
@@ -40,6 +40,6 @@ See proposal.md. Facts from the current code that shape the approach:
 
 ## Risks / Trade-offs
 
-- [Animating redraws the whole layer] → 30 fps, in view only, still while moving, 60 s limit. Measured with 50 loading images; if the effects add more than 8 ms per animated frame, replace the sweep with a slower opacity pulse and re-measure.
+- [Animating redraws the whole layer, so a full board with many loading images could not be panned or zoomed] → Animation frames draw the scene canvas only, are spaced to ten times what a draw costs, stop above 16 ms per draw (retried after 5 s), and are skipped during input.
 - [An upload that never finishes looks like loading] → Same as today's grey box; the sweep stops after 60 s.
 - [PR #1368 changes the same draw function] → The wrapper composes around whatever `lod.ts` installs; an adjustment preview takes precedence over effects.

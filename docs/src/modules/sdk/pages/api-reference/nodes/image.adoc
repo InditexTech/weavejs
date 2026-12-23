@@ -390,7 +390,7 @@ Hovering an image shown as loading displays the `style.cursor.loading` cursor, a
 
 Changing the `imageURL` of a loaded image keeps the previous image, with no effects.
 
-The effects are only drawn on the screen of each client: they are not saved, and exports, clones, the minimap and server-side rendering draw as without them. The sweep and the spinner stay still while the stage is panned or zoomed, stop after 60 seconds, and only run for images in view. With the `prefers-reduced-motion` setting of the user there is no sweep, spin or fade. With `performance.cache` enabled, an image is cached once it has settled.
+The effects are only drawn on the screen of each client: they are not saved, and exports, clones, the minimap and server-side rendering draw as without them. The sweep and the spinner stay still while the stage is panned or zoomed and while the user scrolls or drags, stop after 60 seconds, and only run for images in view. Each animation frame redraws the layer, so the more that costs the fewer frames are drawn; on a layer that takes longer than 16 ms to draw, the effects are still and images swap without fade. The icons follow the size of the image on screen, up to 40 pixels, and are omitted under 32. With the `prefers-reduced-motion` setting of the user there is no sweep, spin or fade. With `performance.cache` enabled, an image is cached once it has settled.
 
 [source,ts]
 ----
