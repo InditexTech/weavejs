@@ -11,16 +11,24 @@ import {
 import { Weave } from '@/weave';
 import { type Logger } from 'pino';
 import { WEAVE_CONNECTED_USER_INFO_KEY } from '@/plugins/connected-users/constants';
-import type { WeaveMutexLockChangeEvent } from './types';
+import { v4 as uuidv4 } from 'uuid';
+import type { WeaveMutexLockChangeEvent, WeaveNodesLock } from './types';
+
+// the lock of `setMutexLock`, also the only one of clients that publish no list
+const DEFAULT_LOCK_ID = 'default';
+
+type Lock = WeaveUserMutexLock<unknown>;
+type PublishedLock = Lock & { id: string };
 
 export class WeaveMutexManager {
   private readonly instance: Weave;
   private readonly logger: Logger;
-  private readonly userMutexLocked: Map<string, WeaveUserMutexLock<unknown>> =
-    new Map();
+  // user id -> lock id -> lock, oldest first
+  private readonly userMutexLocked: Map<string, Map<string, Lock>> = new Map();
   private readonly nodeMutexLocked: Map<string, WeaveNodeMutexLock<unknown>> =
     new Map();
   private readonly WEAVE_USER_MUTEX_LOCK_KEY = 'userMutexLock';
+  private readonly WEAVE_USER_MUTEX_LOCKS_KEY = 'userMutexLocks';
 
   constructor(instance: Weave) {
     this.instance = instance;
@@ -42,7 +50,7 @@ export class WeaveMutexManager {
         const userMutexKeys = Array.from(this.userMutexLocked.keys());
         for (const userMutexKey of userMutexKeys) {
           if (actUser.id !== userMutexKey && !users[userMutexKey]) {
-            const info = this.userMutexLocked.get(userMutexKey);
+            const info = this.getUserMutexLock(userMutexKey);
             if (info) {
               const user = info.user;
               this.releaseMutexLockRemote(user);
@@ -65,42 +73,55 @@ export class WeaveMutexManager {
             continue;
           }
 
-          const actualMutexLock = this.getUserMutexLock(
-            this.getUserMutexKey(change[WEAVE_CONNECTED_USER_INFO_KEY])
-          );
-
-          if (
-            change[this.WEAVE_USER_MUTEX_LOCK_KEY] === undefined &&
-            actualMutexLock !== undefined &&
-            actUser.id !== remoteUser.id
-          ) {
-            const user = change[WEAVE_CONNECTED_USER_INFO_KEY];
-            this.logger.debug(
-              `Asked for release for remote user: ${user.name}`
-            );
-            this.releaseMutexLockRemote(user);
+          if (actUser.id === remoteUser.id) {
             continue;
           }
-          if (
-            change[this.WEAVE_USER_MUTEX_LOCK_KEY] !== undefined &&
-            actualMutexLock === undefined &&
-            actUser.id !== remoteUser.id
-          ) {
-            const user = change[WEAVE_CONNECTED_USER_INFO_KEY];
-            const mutexInfo = change[this.WEAVE_USER_MUTEX_LOCK_KEY];
-            this.logger.debug(`Asked for lock for remote user: ${user.name}`);
-            this.setMutexLockRemote(
-              {
-                nodeIds: mutexInfo.nodeIds,
-                operation: mutexInfo.operation,
-                metadata: mutexInfo.metadata,
-              },
-              user
-            );
-          }
+
+          this.syncRemoteLocks(remoteUser, change);
         }
       }
     );
+  }
+
+  private syncRemoteLocks(
+    user: WeaveUser,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    change: WeaveAwarenessChange<string, any>
+  ): void {
+    const list = change[this.WEAVE_USER_MUTEX_LOCKS_KEY] as
+      | PublishedLock[]
+      | undefined;
+    const single = change[this.WEAVE_USER_MUTEX_LOCK_KEY] as Lock | undefined;
+
+    let incoming: PublishedLock[] = [];
+    if (Array.isArray(list)) {
+      incoming = list;
+    } else if (single !== undefined) {
+      incoming = [{ ...single, id: DEFAULT_LOCK_ID }];
+    }
+
+    const userMutexKey = this.getUserMutexKey(user);
+    const known = [...(this.userMutexLocked.get(userMutexKey) ?? [])];
+
+    for (const [lockId, lock] of known) {
+      const stillHeld = incoming.some(
+        (next) =>
+          next.id === lockId &&
+          next.operation === lock.operation &&
+          next.nodeIds.join() === lock.nodeIds.join()
+      );
+      if (!stillHeld) {
+        this.logger.debug(`Asked for release for remote user: ${user.name}`);
+        this.releaseLock(user, lockId, false);
+      }
+    }
+
+    for (const { id, nodeIds, operation, metadata } of incoming) {
+      if (!this.userMutexLocked.get(userMutexKey)?.has(id)) {
+        this.logger.debug(`Asked for lock for remote user: ${user.name}`);
+        this.addLock(user, id, { nodeIds, operation, metadata }, false);
+      }
+    }
   }
 
   async acquireMutexLock(
@@ -115,12 +136,13 @@ export class WeaveMutexManager {
     }
   }
 
+  /** The `setMutexLock` lock of a user, or else their oldest one. */
   getUserMutexLock<T>(userMutexKey: string): WeaveUserMutexLock<T> | undefined {
-    if (this.userMutexLocked.get(userMutexKey)) {
-      return this.userMutexLocked.get(userMutexKey) as WeaveUserMutexLock<T>;
-    }
+    const locks = this.userMutexLocked.get(userMutexKey);
 
-    return undefined;
+    return (locks?.get(DEFAULT_LOCK_ID) ?? locks?.values().next().value) as
+      | WeaveUserMutexLock<T>
+      | undefined;
   }
 
   getNodeMutexLock<T>(nodeMutexKey: string): WeaveUserMutexLock<T> | undefined {
@@ -176,123 +198,127 @@ export class WeaveMutexManager {
     userInfo: WeaveUser | undefined = undefined,
     sendAwareness: boolean = true
   ): boolean {
-    const store = this.instance.getStore();
-    let user = store.getUser();
-    if (userInfo !== undefined) {
-      user = userInfo;
+    const user = userInfo ?? this.instance.getStore().getUser();
+
+    return this.addLock(
+      user,
+      DEFAULT_LOCK_ID,
+      { nodeIds, operation, metadata },
+      sendAwareness
+    );
+  }
+
+  acquireNodesLock<T>(
+    nodeIds: string[],
+    { operation, metadata }: { operation: string; metadata?: T }
+  ): WeaveNodesLock | null {
+    const user = this.instance.getStore().getUser();
+    const lockId = uuidv4();
+
+    if (!this.addLock(user, lockId, { nodeIds, operation, metadata }, true)) {
+      return null;
     }
 
-    const userMutexKey = this.getUserMutexKey(user);
-
-    if (this.userMutexLocked.has(userMutexKey)) {
-      return false;
-    }
-
-    const preLockedNodes: string[] = [];
-    for (const nodeId of nodeIds) {
-      const nodeMutexKey = this.getNodeMutexKey(nodeId);
-
-      if (this.nodeMutexLocked.has(nodeMutexKey)) {
-        break;
-      } else {
-        this.nodeMutexLocked.set(nodeMutexKey, {
-          user,
-          operation,
-          metadata,
-        });
-
-        const nodeInstance = this.instance.getStage().findOne(`#${nodeId}`);
-        if (nodeInstance) {
-          nodeInstance.lockMutex(user);
-        }
-
-        preLockedNodes.push(nodeMutexKey);
-      }
-    }
-
-    if (
-      preLockedNodes.length === nodeIds.length &&
-      !this.userMutexLocked.has(userMutexKey)
-    ) {
-      this.userMutexLocked.set(userMutexKey, {
-        user,
-        nodeIds,
-        operation,
-        metadata,
-      });
-
-      if (sendAwareness) {
-        this.logger.debug(`Propagating lock for user: ${user.name}`);
-        store.setAwarenessInfo(this.WEAVE_USER_MUTEX_LOCK_KEY, {
-          user,
-          nodeIds,
-          operation,
-          metadata,
-        });
-      }
-
-      this.instance.emitEvent<WeaveMutexLockChangeEvent>('onMutexLockChange', {
-        locks: [...this.userMutexLocked.keys()],
-      });
-
-      this.logger.debug(`Setting lock for user: ${user.name}`);
-
-      return true;
-    }
-
-    if (preLockedNodes.length !== nodeIds.length) {
-      this.userMutexLocked.delete(userMutexKey);
-      for (const nodeMutexKey of preLockedNodes) {
-        this.nodeMutexLocked.delete(nodeMutexKey);
-        this.instance.getStage().findOne(`#${nodeMutexKey}`)?.releaseMutex();
-      }
-    }
-
-    return false;
+    return { release: () => this.releaseLock(user, lockId, true) };
   }
 
   releaseMutexLockRemote(user: WeaveUser): void {
-    this.releaseMutexLock(user, false);
+    const locks = this.userMutexLocked.get(this.getUserMutexKey(user));
+
+    for (const lockId of [...(locks?.keys() ?? [])]) {
+      this.releaseLock(user, lockId, false);
+    }
   }
 
   releaseMutexLock(
     userInfo: WeaveUser | undefined = undefined,
     sendAwareness: boolean = true
   ): void {
-    const store = this.instance.getStore();
-    let user = store.getUser();
-    if (userInfo !== undefined) {
-      user = userInfo;
-    }
+    const user = userInfo ?? this.instance.getStore().getUser();
 
+    this.releaseLock(user, DEFAULT_LOCK_ID, sendAwareness);
+  }
+
+  // Locks all the nodes, or none when one of them is already held.
+  private addLock(
+    user: WeaveUser,
+    lockId: string,
+    {
+      nodeIds,
+      operation,
+      metadata,
+    }: { nodeIds: string[]; operation: string; metadata?: unknown },
+    sendAwareness: boolean
+  ): boolean {
     const userMutexKey = this.getUserMutexKey(user);
+    const locks = this.userMutexLocked.get(userMutexKey) ?? new Map();
 
-    if (this.userMutexLocked.has(userMutexKey)) {
-      const nodeIds = this.userMutexLocked.get(userMutexKey)!.nodeIds;
-
-      for (const nodeId of nodeIds) {
-        const nodeMutexKey = this.getNodeMutexKey(nodeId);
-
-        this.nodeMutexLocked.delete(nodeMutexKey);
-
-        const nodeInstance = this.instance.getStage().findOne(`#${nodeId}`);
-        if (nodeInstance) {
-          nodeInstance.releaseMutex();
-        }
-      }
-
-      this.userMutexLocked.delete(userMutexKey);
-
-      if (sendAwareness) {
-        this.logger.debug(`Propagating release for user: ${user.name}`);
-        store.setAwarenessInfo(this.WEAVE_USER_MUTEX_LOCK_KEY, undefined);
-      }
-
-      this.instance.emitEvent('onMutexLockChange', {
-        locks: [...this.userMutexLocked.keys()],
-      });
-
-      this.logger.debug(`Releasing lock for user: ${user.name}`);
+    const isTaken = nodeIds.some((nodeId) =>
+      this.nodeMutexLocked.has(this.getNodeMutexKey(nodeId))
+    );
+    if (locks.has(lockId) || isTaken) {
+      return false;
     }
+
+    for (const nodeId of nodeIds) {
+      this.nodeMutexLocked.set(this.getNodeMutexKey(nodeId), {
+        user,
+        operation,
+        metadata,
+      });
+      this.instance.getStage().findOne(`#${nodeId}`)?.lockMutex(user);
+    }
+
+    locks.set(lockId, { user, nodeIds, operation, metadata });
+    this.userMutexLocked.set(userMutexKey, locks);
+
+    this.logger.debug(`Setting lock for user: ${user.name}`);
+    this.notify(userMutexKey, sendAwareness);
+
+    return true;
+  }
+
+  private releaseLock(
+    user: WeaveUser,
+    lockId: string,
+    sendAwareness: boolean
+  ): void {
+    const userMutexKey = this.getUserMutexKey(user);
+    const locks = this.userMutexLocked.get(userMutexKey);
+    const lock = locks?.get(lockId);
+
+    if (!locks || !lock) {
+      return;
+    }
+
+    for (const nodeId of lock.nodeIds) {
+      this.nodeMutexLocked.delete(this.getNodeMutexKey(nodeId));
+      this.instance.getStage().findOne(`#${nodeId}`)?.releaseMutex();
+    }
+
+    locks.delete(lockId);
+    if (locks.size === 0) {
+      this.userMutexLocked.delete(userMutexKey);
+    }
+
+    this.logger.debug(`Releasing lock for user: ${user.name}`);
+    this.notify(userMutexKey, sendAwareness);
+  }
+
+  private notify(userMutexKey: string, sendAwareness: boolean): void {
+    if (sendAwareness) {
+      const store = this.instance.getStore();
+      const locks = [...(this.userMutexLocked.get(userMutexKey) ?? [])].map(
+        ([id, lock]) => ({ id, ...lock })
+      );
+      // the list first: an empty one tells new clients that nothing is held,
+      // while older clients only read the single field
+      store.setAwarenessInfo(this.WEAVE_USER_MUTEX_LOCKS_KEY, locks);
+      store.setAwarenessInfo(this.WEAVE_USER_MUTEX_LOCK_KEY, locks[0]);
+    }
+
+    this.instance.emitEvent<WeaveMutexLockChangeEvent>('onMutexLockChange', {
+      locks: [...this.userMutexLocked.keys()],
+    });
   }
 }

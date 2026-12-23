@@ -38,8 +38,10 @@ function setup() {
     getPlugin: vi
       .fn()
       .mockReturnValue({ getTransformer: () => tr, setSelectedNodes: vi.fn() }),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     disablePlugin: vi.fn(),
     enablePlugin: vi.fn(),
     getEventsController: () => new AbortController(),
@@ -109,22 +111,21 @@ describe.each(engines)('shape label engine contract: %s', (_name, make) => {
     engine.renderLabel(s.group, props, bounds);
     engine.triggerEditMode(s.group, bounds, vi.fn());
     expect(engine.isEditing()).toBe(true);
-    expect(s.instance.setMutexLock).toHaveBeenCalledWith({
-      nodeIds: ['shape'],
+    expect(s.instance.acquireNodesLock).toHaveBeenCalledWith(['shape'], {
       operation: 'label-edit',
     });
     expect(s.modes).toContain(WEAVE_STAGE_SHAPE_LABEL_EDITION_MODE);
     expect(s.instance.disablePlugin).toHaveBeenCalledWith('nodesSelection');
     engine.exitEditMode();
     expect(engine.isEditing()).toBe(false);
-    expect(s.instance.releaseMutexLock).toHaveBeenCalled();
+    expect(s.instance.releaseNodesLock).toHaveBeenCalled();
     expect(s.instance.enablePlugin).toHaveBeenCalledWith('nodesSelection');
   });
 
   it('does not enter edit when the lock is refused', () => {
     const s = setup();
     containers.push(s.container);
-    s.instance.setMutexLock.mockReturnValue(false);
+    s.instance.acquireNodesLock.mockReturnValue(null);
     const engine = make(s.instance);
     engine.renderLabel(s.group, props, bounds);
     engine.triggerEditMode(s.group, bounds, vi.fn());
@@ -253,7 +254,7 @@ describe('native engine', () => {
     );
     expect(onCommit).toHaveBeenCalledWith('Hello world', undefined);
     expect(engine.isEditing()).toBe(false);
-    expect(s.instance.releaseMutexLock).toHaveBeenCalled();
+    expect(s.instance.releaseNodesLock).toHaveBeenCalled();
   });
 
   it('grows while typing and restores down to the original size', () => {

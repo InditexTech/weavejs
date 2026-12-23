@@ -47,8 +47,10 @@ import { WEAVE_STAGE_DEFAULT_MODE } from '../stage/constants';
 import { weaveImageAdjustmentsSchema } from './adjustments/schema';
 import { mergeExceptArrays } from '@/utils/utils';
 import { doPreloadCursors } from '@/utils/cursors';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 export class WeaveImageNode extends WeaveNode {
+  private editLock: WeaveNodesLock | null = null;
   protected config: WeaveImageProperties;
   protected imageBitmapCache!: Record<string, ImageBitmap>;
   protected imageLod!: WeaveImageLod;
@@ -242,12 +244,11 @@ export class WeaveImageNode extends WeaveNode {
       return;
     }
 
-    const lockAcquired = this.instance.setMutexLock({
-      nodeIds: [imageNode.id()],
+    this.editLock = this.instance.acquireNodesLock([imageNode.id()], {
       operation: 'image-crop',
     });
 
-    if (!lockAcquired) {
+    if (!this.editLock) {
       return;
     }
 
@@ -262,6 +263,7 @@ export class WeaveImageNode extends WeaveNode {
     );
 
     this.imageCrop.show(() => {
+      this.editLock?.release();
       stage.mode(WEAVE_STAGE_DEFAULT_MODE);
       this.instance.emitEvent<WeaveImageOnCropEndEvent>('onImageCropEnd', {
         instance: image,

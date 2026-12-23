@@ -54,6 +54,7 @@ import type {
   WeaveTextV2OnTextSizeWarning,
   WeaveTextV2Properties,
 } from './types';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 /** How far `p` is outside [min, max] (0 inside), signed towards the range. */
 function overshoot(p: number, min: number, max: number): number {
@@ -74,6 +75,7 @@ const SIDE_ANCHOR_SET = new Set(SIDE_ANCHORS);
  * (blocks/runs model + layout engine) instead of `Konva.Text`.
  */
 export class WeaveTextV2Node extends WeaveNode {
+  private editLock: WeaveNodesLock | null = null;
   private readonly config: WeaveTextV2Properties;
   protected nodeType: string = WEAVE_TEXT_NODE_TYPE;
   private createNode = false;
@@ -364,11 +366,10 @@ export class WeaveTextV2Node extends WeaveNode {
   private triggerEditMode(shape: WeaveTextV2Shape, create = false) {
     if (create) this.createNode = true;
 
-    const lockAcquired = this.instance.setMutexLock({
-      nodeIds: [shape.id()],
+    this.editLock = this.instance.acquireNodesLock([shape.id()], {
       operation: 'text-edit',
     });
-    if (!lockAcquired) return;
+    if (!this.editLock) return;
 
     this.editing = true;
     this.editingNodeId = shape.id();
@@ -463,7 +464,7 @@ export class WeaveTextV2Node extends WeaveNode {
     session.destroy();
     this.session = null;
 
-    this.instance.releaseMutexLock();
+    this.editLock?.release();
     const stage = this.instance.getStage();
     stage.mode(WEAVE_STAGE_DEFAULT_MODE);
 

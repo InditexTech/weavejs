@@ -37,8 +37,10 @@ function createMockInstance() {
       on: vi.fn(),
       off: vi.fn(),
     }),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     disablePlugin: vi.fn(),
     enablePlugin: vi.fn(),
     getEventsController: vi.fn().mockReturnValue(new AbortController()),
@@ -388,24 +390,22 @@ describe('WeaveShapeLabelEditor', () => {
       expect(label.visible()).toBe(false);
     });
 
-    it('6.4 calls setMutexLock with the group id', () => {
+    it('6.4 calls acquireNodesLock with the group id', () => {
       editor.triggerEditMode(group, textBounds, vi.fn());
-      expect(mockInstance.setMutexLock).toHaveBeenCalledWith(
-        expect.objectContaining({ nodeIds: ['node-3'] })
-      );
+      expect(mockInstance.acquireNodesLock).toHaveBeenCalledWith(['node-3'], expect.anything());
     });
 
     it('6.5 does not enter edit mode if mutex lock is not acquired', () => {
-      mockInstance.setMutexLock.mockReturnValue(false);
+      mockInstance.acquireNodesLock.mockReturnValue(null);
       editor.triggerEditMode(group, textBounds, vi.fn());
       expect(editor.isEditing()).toBe(false);
     });
 
     it('6.6 does not re-enter edit mode if already editing', () => {
       editor.triggerEditMode(group, textBounds, vi.fn());
-      const firstCallCount = mockInstance.setMutexLock.mock.calls.length;
+      const firstCallCount = mockInstance.acquireNodesLock.mock.calls.length;
       editor.triggerEditMode(group, textBounds, vi.fn());
-      expect(mockInstance.setMutexLock.mock.calls.length).toBe(firstCallCount);
+      expect(mockInstance.acquireNodesLock.mock.calls.length).toBe(firstCallCount);
     });
 
     it('6.7 disables nodesSelection plugin and hides transformer when present', () => {
@@ -520,12 +520,12 @@ describe('WeaveShapeLabelEditor', () => {
       expect(() => editor.exitEditMode()).not.toThrow();
     });
 
-    it('7.3 calls releaseMutexLock', () => {
+    it('7.3 calls releaseNodesLock', () => {
       const group = makeGroup('node-5');
       editor.renderLabel(group, { id: 'node-5', labelText: 'hi' }, defaultTextBounds());
       editor.triggerEditMode(group, defaultTextBounds(), vi.fn());
       editor.exitEditMode();
-      expect(mockInstance.releaseMutexLock).toHaveBeenCalled();
+      expect(mockInstance.releaseNodesLock).toHaveBeenCalled();
     });
     it('7.4 restores label visibility via live group lookup on exitEditMode', () => {
       const group = makeGroup('node-6');

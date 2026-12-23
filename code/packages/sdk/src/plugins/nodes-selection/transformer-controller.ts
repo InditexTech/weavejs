@@ -28,6 +28,7 @@ import type { WeaveContextMenuPlugin } from '../context-menu/context-menu';
 import type { WeaveStagePanningPlugin } from '../stage-panning/stage-panning';
 import type { WeaveUsersPresencePlugin } from '../users-presence/users-presence';
 import type { WeaveNodesMultiSelectionFeedbackPlugin } from '../nodes-multi-selection-feedback/nodes-multi-selection-feedback';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 export interface TransformerCallbacks {
   isSelecting(): boolean;
@@ -59,6 +60,7 @@ const NODES_DRAG_LOCK_OPERATION = 'nodes-drag';
 const NODES_TRANSFORM_LOCK_OPERATION = 'nodes-transform';
 
 export class TransformerController {
+  private gestureLock: WeaveNodesLock | null = null;
   private readonly instance: Weave;
   private readonly config: WeaveNodesSelectionConfig;
   private readonly gesture: GestureDetector;
@@ -254,10 +256,11 @@ export class TransformerController {
       }
 
       if (selectedNodes.length > 1) {
-        this.instance.setMutexLock({
-          nodeIds: selectedNodes.map((node) => node.id()),
-          operation: NODES_TRANSFORM_LOCK_OPERATION,
-        });
+        this.gestureLock?.release();
+        this.gestureLock = this.instance.acquireNodesLock(
+          selectedNodes.map((node) => node.id()),
+          { operation: NODES_TRANSFORM_LOCK_OPERATION }
+        );
       }
 
       void this.instance.getHooks().callHook('weave:onTransformerTransformStart', {
@@ -317,7 +320,7 @@ export class TransformerController {
 
       const selectedNodes = this.tr.nodes();
       if (selectedNodes.length > 1) {
-        this.releaseOwnMutexLock(NODES_TRANSFORM_LOCK_OPERATION);
+        this.gestureLock?.release();
       }
 
       for (const node of selectedNodes) {
@@ -431,10 +434,11 @@ export class TransformerController {
       this.tr.forceUpdate();
 
       if (this.currentDragSelectedNodes.length > 1) {
-        this.instance.setMutexLock({
-          nodeIds: this.currentDragSelectedNodes.map((node) => node.id()),
-          operation: NODES_DRAG_LOCK_OPERATION,
-        });
+        this.gestureLock?.release();
+        this.gestureLock = this.instance.acquireNodesLock(
+          this.currentDragSelectedNodes.map((node) => node.id()),
+          { operation: NODES_DRAG_LOCK_OPERATION }
+        );
       }
     });
 
@@ -530,7 +534,7 @@ export class TransformerController {
       if (!this.didMove) return;
 
       if (this.currentDragSelectedNodes.length > 1) {
-        this.releaseOwnMutexLock(NODES_DRAG_LOCK_OPERATION);
+        this.gestureLock?.release();
       }
 
       e.cancelBubble = true;
@@ -785,17 +789,5 @@ export class TransformerController {
     }
 
     this.prevSelectedNodes = currentSelectedNodes;
-  }
-
-  // A lock that this gesture did not take (for example `image-adjust`) stays.
-  private releaseOwnMutexLock(operation: string): void {
-    const user = this.instance.getStore().getUser();
-    const lock = this.instance.getLockDetails(user.id);
-
-    if (lock && lock.operation !== operation) {
-      return;
-    }
-
-    this.instance.releaseMutexLock();
   }
 }
