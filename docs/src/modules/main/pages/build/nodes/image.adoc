@@ -85,6 +85,52 @@ Image nodes can be adjusted with the pictures controls known from office suites:
 
 The SDK provides the pixel maths and the full-resolution render. Your application owns the controls, the upload and the storage.
 
+=== How it works
+
+The first move of a control downloads the original once and keeps a small copy. Every later move adjusts that copy, on this screen only. On Apply, the SDK renders the full-size picture, your application uploads it, and one `updateNode` shares it with everyone.
+
+[mermaid,format=png,role=zoom-in]
+....
+sequenceDiagram
+autonumber
+actor U as User
+participant A as Your app
+participant S as Weave SDK<br/>in this browser
+participant ST as Your storage
+participant O as Others<br/>in the room
+opt First move only: prepares the preview, then goes on with the loop
+U->>A: first move of a slider
+A->>S: previewAdjustments(node, values)
+S->>ST: get the original
+ST-->>S: original file, a small copy is kept
+end
+loop Every move of a control: no download, nothing saved
+U->>A: moves a control
+A->>S: previewAdjustments(node, values)
+S->>S: adjusts the kept copy
+S-->>U: live preview, on this screen only
+end
+opt Apply: once, when the user is happy
+U->>A: clicks Apply
+A->>S: renderAdjustedImage(node, values)
+S->>S: full size, from the original it already has
+S-->>A: Blob
+A->>ST: upload the Blob
+ST-->>A: imageId, imageURL
+A->>S: updateNode with the new file,<br/>adjustments and original
+S->>O: syncs the change to the room
+end
+par This browser
+S->>ST: load the new file
+ST-->>S: adjusted file
+S-->>U: shows it and drops the preview, no flicker
+and Others in the room
+O->>ST: load the new file
+ST-->>O: adjusted file
+end
+Note over U,O: Cancel instead of Apply: previewAdjustments(node, null). Nothing was saved.
+....
+
 === Preview while the user adjusts
 
 Call `previewAdjustments` for every change of the controls. The image on the canvas follows the values, on this client only: nothing is saved, and other users, copy and paste and the exports do not see the preview.
