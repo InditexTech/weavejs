@@ -8,6 +8,7 @@ import type { Stage } from 'konva/lib/Stage';
 import { getTargetedNode, buildAncestorGroupIds } from '@/utils/utils';
 import { SELECTION_TOOL_ACTION_NAME } from '@/actions/selection-tool/constants';
 import type { SelectionContext } from '../selection-context';
+import { isBusy } from '@/utils/busy';
 
 /**
  * Handles a single click or tap on the canvas: resolves the targeted node,
@@ -98,9 +99,15 @@ export function handleClickOrTap(
 
   const user = weave.getStore().getUser();
   const isLocked = nodeTargeted.getAttrs().locked ?? false;
+  const busy = isBusy(weave, nodeTargeted);
+  // a busy node kept selected stays as it is
+  if (busy && isSelected) {
+    return;
+  }
   const isMutexLocked =
-    nodeTargeted.getAttrs().mutexLocked &&
-    nodeTargeted.getAttrs().mutexUserId !== user.id;
+    busy ||
+    (nodeTargeted.getAttrs().mutexLocked &&
+      nodeTargeted.getAttrs().mutexUserId !== user.id);
 
   if (isLocked || isMutexLocked) {
     const parent = weave.getInstanceRecursive(

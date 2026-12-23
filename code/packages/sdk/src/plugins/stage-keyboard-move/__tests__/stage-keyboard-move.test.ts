@@ -283,3 +283,17 @@ describe('WeaveStageKeyboardMovePlugin - onInit() keydown + enable/disable', () 
     expect(plugin.enabled).toBe(true);
   });
 });
+
+describe('busy nodes', () => {
+  it('are not moved with the keyboard', () => {
+    const node = makeNode();
+    node.getAttrs.mockReturnValue({ id: 'n1', nodeType: 'textNode' });
+    const { weave, keydownHandler } = setup(undefined, { nodes: [node] });
+    Object.assign(weave, { getBusyNodeIds: () => ['n1'] });
+
+    keydownHandler?.({ code: 'ArrowUp' });
+
+    expect(node.y).not.toHaveBeenCalled();
+    expect(weave.updateNode).not.toHaveBeenCalled();
+  });
+});

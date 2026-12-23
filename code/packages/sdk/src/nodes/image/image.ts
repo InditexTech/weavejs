@@ -48,6 +48,7 @@ import { weaveImageAdjustmentsSchema } from './adjustments/schema';
 import { mergeExceptArrays } from '@/utils/utils';
 import { doPreloadCursors } from '@/utils/cursors';
 import type { WeaveNodesLock } from '@/managers/mutex/types';
+import { isBusy } from '@/utils/busy';
 
 export class WeaveImageNode extends WeaveNode {
   private editLock: WeaveNodesLock | null = null;
@@ -240,7 +241,7 @@ export class WeaveImageNode extends WeaveNode {
       | Konva.Group
       | undefined;
 
-    if (!image || !internalImage || !cropGroup) {
+    if (!image || !internalImage || !cropGroup || isBusy(this.instance, image)) {
       return;
     }
 
@@ -305,7 +306,7 @@ export class WeaveImageNode extends WeaveNode {
   };
 
   resetCrop = (imageNode: Konva.Group): void => {
-    if (!this.config.cropMode.enabled) {
+    if (!this.config.cropMode.enabled || isBusy(this.instance, imageNode)) {
       return;
     }
 
@@ -336,7 +337,7 @@ export class WeaveImageNode extends WeaveNode {
     imageNode: Konva.Group,
     options: WeaveImageFlipOptions
   ): void => {
-    if (imageNode.getAttrs().cropping) {
+    if (imageNode.getAttrs().cropping || isBusy(this.instance, imageNode)) {
       return;
     }
 
@@ -626,7 +627,7 @@ export class WeaveImageNode extends WeaveNode {
         const stage = this.instance.getStage();
         const image = stage.findOne(`#${id}`) as Konva.Group | undefined;
 
-        if (!image) {
+        if (!image || isBusy(this.instance, image)) {
           return;
         }
 

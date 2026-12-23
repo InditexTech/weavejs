@@ -29,6 +29,7 @@ import type { WeaveStagePanningPlugin } from '../stage-panning/stage-panning';
 import type { WeaveUsersPresencePlugin } from '../users-presence/users-presence';
 import type { WeaveNodesMultiSelectionFeedbackPlugin } from '../nodes-multi-selection-feedback/nodes-multi-selection-feedback';
 import type { WeaveNodesLock } from '@/managers/mutex/types';
+import { holdsBusy } from '@/utils/busy';
 
 export interface TransformerCallbacks {
   isSelecting(): boolean;
@@ -406,7 +407,11 @@ export class TransformerController {
 
       this.currentDragSelectedNodes = this.tr.nodes();
 
-      if (isWheelMousePressed) {
+      const isHeld = this.currentDragSelectedNodes.some((node) =>
+        holdsBusy(this.instance, node)
+      );
+
+      if (isWheelMousePressed || isHeld) {
         e.cancelBubble = true;
         e.target.stopDrag();
         return;

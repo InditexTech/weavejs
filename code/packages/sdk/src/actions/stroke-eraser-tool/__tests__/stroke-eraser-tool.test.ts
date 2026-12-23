@@ -1490,3 +1490,16 @@ describe('failing and repeating', () => {
     }
   });
 });
+
+describe('WeaveStrokeEraserToolAction busy nodes', () => {
+  it('leaves a busy stroke alone', async () => {
+    const { action, world, cancel, down } = setup({ config: { size: 40 } });
+    const stroke = world.addStroke({ id: 'busy' });
+    Object.assign(world.instance, { getBusyNodeIds: () => ['busy'] });
+    action.trigger(cancel);
+
+    down(50, 10);
+
+    expect(maskOf(world, stroke)).toBeNull();
+  });
+});

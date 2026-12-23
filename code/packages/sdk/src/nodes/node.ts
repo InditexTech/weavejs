@@ -40,6 +40,7 @@ import type { WeaveUsersPresencePlugin } from '@/plugins/users-presence/users-pr
 import { WEAVE_USERS_PRESENCE_PLUGIN_KEY } from '@/plugins/users-presence/constants';
 import { DEFAULT_THROTTLE_MS } from '@/constants';
 import type { WeaveNodesLock } from '@/managers/mutex/types';
+import { holdsBusy, isBusy } from '@/utils/busy';
 
 // Weave instance listeners registered on behalf of each Konva node, so they can
 // be replaced when the node events are set up again and removed on destroy.
@@ -741,7 +742,11 @@ export abstract class WeaveNode implements WeaveNodeBase {
             ? nodeTarget.canDrag()
             : false;
 
-        if (!canMove || !this.isSelecting()) {
+        if (
+          !canMove ||
+          !this.isSelecting() ||
+          holdsBusy(this.instance, nodeTarget)
+        ) {
           nodeTarget.stopDrag();
           return;
         }
@@ -1228,8 +1233,9 @@ export abstract class WeaveNode implements WeaveNodeBase {
     const canBeTargeted = realNode.getAttrs().canBeTargeted !== false;
     const isLocked = realNode.getAttrs().locked ?? false;
     const isMutexLocked =
-      realNode.getAttrs().mutexLocked &&
-      realNode.getAttrs().mutexUserId !== user.id;
+      isBusy(this.instance, realNode) ||
+      (realNode.getAttrs().mutexLocked &&
+        realNode.getAttrs().mutexUserId !== user.id);
 
     if ([MOVE_TOOL_ACTION_NAME].includes(activeAction ?? '')) {
       return false;
