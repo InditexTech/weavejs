@@ -435,15 +435,15 @@ While a user adjusts an image, the app should hold a node lock with the `image-a
 
 [source,ts]
 ----
-const locked = instance.setMutexLock({
-  nodeIds: [imageNode.id()],
+const lock = instance.acquireNodesLock([imageNode.id()], {
   operation: "image-adjust",
 });
+// null when the image is already locked
 // ...
-instance.releaseMutexLock();
+lock?.release();
 ----
 
-Moving or resizing the image while it is locked does not release the lock: a drag or a transform only releases the lock it took itself (`node-drag` or `node-transform`).
+Moving or resizing the image while it is locked does not release the lock: each lock is released on its own.
 
 == Methods
 
