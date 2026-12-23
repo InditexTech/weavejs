@@ -192,6 +192,10 @@ While a user holds the node lock for adjusting (`image-adjust`), moving or resiz
 - **WHEN** a user holding an `image-adjust` lock drags the image
 - **THEN** the lock is still held after the drag
 
+#### Scenario: Move of several nodes during adjust
+- **WHEN** a user holding an `image-adjust` lock drags or transforms several selected nodes
+- **THEN** the lock is still held afterwards
+
 #### Scenario: Plain drag
 - **WHEN** a user with no lock drags an image
 - **THEN** the lock the drag took is released when the drag ends

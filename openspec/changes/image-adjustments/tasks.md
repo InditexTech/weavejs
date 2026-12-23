@@ -50,3 +50,4 @@
 
 - [x] 7.1 Add `areImageAdjustmentsEqual`; verify unit tests pass
 - [x] 7.2 Add `canAdjust` on the image node, in the worker with a main-thread fallback, and its docs; verify unit tests pass
+- [x] 7.3 Keep other locks when several nodes are dragged or transformed, and unlock the nodes of a half-failed lock; verify unit tests pass

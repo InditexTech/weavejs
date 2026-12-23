@@ -142,6 +142,8 @@ function makeWeave() {
     getHooks: vi.fn().mockReturnValue({ callHook: vi.fn() }),
     setMutexLock: vi.fn(),
     releaseMutexLock: vi.fn(),
+    getLockDetails: vi.fn().mockReturnValue(undefined),
+    getStore: vi.fn().mockReturnValue({ getUser: () => ({ id: 'user-1' }) }),
     stateTransactional: vi.fn((fn: () => void) => fn()),
     updateNodesNT: vi.fn(),
     runPhaseHooks: vi.fn(),
@@ -1062,6 +1064,34 @@ describe('TransformerController', () => {
       endHandler({ evt: { button: 0 }, target: n1, cancelBubble: false });
       expect(weave.releaseMutexLock).toHaveBeenCalled();
     });
+
+    it.each([
+      ['transformend', 'nodes-transform'],
+      ['dragend', 'nodes-drag'],
+    ])(
+      '%s of several nodes releases only the lock it took',
+      (event, operation) => {
+        const run = (lock: string) => {
+          const { ctrl, weave } = makeController();
+          weave.getLockDetails.mockReturnValue({ operation: lock });
+          const tr = ctrl.getTransformer();
+          const n1 = makeKonvaNode({ id: 'n1' });
+          const n2 = makeKonvaNode({ id: 'n2' });
+          (tr.nodes as ReturnType<typeof vi.fn>).mockReturnValue([n1, n2]);
+          const on = tr.on as ReturnType<typeof vi.fn>;
+          const gesture = { evt: { button: 0 }, target: n1 };
+          if (event === 'dragend') {
+            getHandler(on, 'dragstart')({ ...gesture, cancelBubble: false });
+            getHandler(on, 'dragmove')({ ...gesture, cancelBubble: false });
+          }
+          getHandler(on, event)({ ...gesture, cancelBubble: false });
+          return weave;
+        };
+
+        expect(run(operation).releaseMutexLock).toHaveBeenCalled();
+        expect(run('image-adjust').releaseMutexLock).not.toHaveBeenCalled();
+      }
+    );
 
     it('dragend: single node path calls hooks and cleans up', () => {
       const { ctrl, weave, callbacks } = makeController();

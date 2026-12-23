@@ -55,6 +55,9 @@ export interface TransformerCallbacks {
 // If no render follows an undo or redo, the halos are made again after this.
 const HALO_REFRESH_FALLBACK_MS = 300;
 
+const NODES_DRAG_LOCK_OPERATION = 'nodes-drag';
+const NODES_TRANSFORM_LOCK_OPERATION = 'nodes-transform';
+
 export class TransformerController {
   private readonly instance: Weave;
   private readonly config: WeaveNodesSelectionConfig;
@@ -253,7 +256,7 @@ export class TransformerController {
       if (selectedNodes.length > 1) {
         this.instance.setMutexLock({
           nodeIds: selectedNodes.map((node) => node.id()),
-          operation: 'nodes-transform',
+          operation: NODES_TRANSFORM_LOCK_OPERATION,
         });
       }
 
@@ -314,7 +317,7 @@ export class TransformerController {
 
       const selectedNodes = this.tr.nodes();
       if (selectedNodes.length > 1) {
-        this.instance.releaseMutexLock();
+        this.releaseOwnMutexLock(NODES_TRANSFORM_LOCK_OPERATION);
       }
 
       for (const node of selectedNodes) {
@@ -430,7 +433,7 @@ export class TransformerController {
       if (this.currentDragSelectedNodes.length > 1) {
         this.instance.setMutexLock({
           nodeIds: this.currentDragSelectedNodes.map((node) => node.id()),
-          operation: 'nodes-drag',
+          operation: NODES_DRAG_LOCK_OPERATION,
         });
       }
     });
@@ -527,7 +530,7 @@ export class TransformerController {
       if (!this.didMove) return;
 
       if (this.currentDragSelectedNodes.length > 1) {
-        this.instance.releaseMutexLock();
+        this.releaseOwnMutexLock(NODES_DRAG_LOCK_OPERATION);
       }
 
       e.cancelBubble = true;
@@ -782,5 +785,17 @@ export class TransformerController {
     }
 
     this.prevSelectedNodes = currentSelectedNodes;
+  }
+
+  // A lock that this gesture did not take (for example `image-adjust`) stays.
+  private releaseOwnMutexLock(operation: string): void {
+    const user = this.instance.getStore().getUser();
+    const lock = this.instance.getLockDetails(user.id);
+
+    if (lock && lock.operation !== operation) {
+      return;
+    }
+
+    this.instance.releaseMutexLock();
   }
 }

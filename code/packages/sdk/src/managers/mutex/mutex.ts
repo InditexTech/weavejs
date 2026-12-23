@@ -244,6 +244,7 @@ export class WeaveMutexManager {
       this.userMutexLocked.delete(userMutexKey);
       for (const nodeMutexKey of preLockedNodes) {
         this.nodeMutexLocked.delete(nodeMutexKey);
+        this.instance.getStage().findOne(`#${nodeMutexKey}`)?.releaseMutex();
       }
     }
 

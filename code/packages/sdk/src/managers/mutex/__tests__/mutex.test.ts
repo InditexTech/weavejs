@@ -286,6 +286,24 @@ describe('WeaveMutexManager', () => {
       expect(() => manager.setMutexLock({ nodeIds: ['n1'], operation: 'op' })).not.toThrow();
     });
 
+    it('unlocks the nodes it had already locked when one is taken', () => {
+      const free = makeMockNode();
+      mockWeave._stage.findOne.mockImplementation((selector: string) =>
+        selector === '#free' ? free : null
+      );
+      manager.setMutexLock({ nodeIds: ['taken'], operation: 'op' }, USER2);
+
+      const locked = manager.setMutexLock({
+        nodeIds: ['free', 'taken'],
+        operation: 'op',
+      });
+
+      expect(locked).toBe(false);
+      expect(manager.getNodeMutexLock('free')).toBeUndefined();
+      expect(free.releaseMutex).toHaveBeenCalled();
+      expect(manager.getNodeMutexLock('taken')).toBeDefined();
+    });
+
     it('calls store.setAwarenessInfo when sendAwareness is true (default)', () => {
       manager.setMutexLock({ nodeIds: [], operation: 'op' });
       expect(mockWeave.getStore().setAwarenessInfo).toHaveBeenCalledWith(
