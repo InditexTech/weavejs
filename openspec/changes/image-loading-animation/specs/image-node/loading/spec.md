@@ -1,0 +1,94 @@
+# Spec Delta
+
+## Purpose
+
+Defines what an image node shows on screen while its image loads, when it becomes ready and when it cannot be loaded.
+
+## ADDED Requirements
+
+### Requirement: Loading effects are opt-in
+The system SHALL show loading effects only when the image node is configured with `style.loading.enabled` set to `true`. Otherwise drawing, events and saved state MUST be unchanged.
+
+#### Scenario: Default configuration
+- **WHEN** an image node is registered without `style.loading` and an image loads or fails
+- **THEN** the flat placeholder and the immediate swap are shown as before
+
+### Requirement: Skeleton while loading
+When enabled, an image with nothing to show yet SHALL be drawn as a skeleton with a picture glyph and a moving light sweep, within the bounds of the node.
+
+#### Scenario: Loading from a URL
+- **WHEN** an image with no thumbnail is downloading
+- **THEN** the skeleton with its sweep is shown
+
+#### Scenario: Retrying
+- **WHEN** a load attempt fails and another attempt will follow
+- **THEN** the image is still shown as loading
+
+#### Scenario: Waiting for an upload
+- **WHEN** an image node has no URL yet and no thumbnail
+- **THEN** it is shown as loading and not as failed
+
+### Requirement: Spinner over the thumbnail
+When enabled, while a thumbnail is shown and the final image is pending, the system SHALL draw a small spinner indicator over the thumbnail, with no text.
+
+#### Scenario: Upload with thumbnail
+- **WHEN** an uploaded image shows its thumbnail and the final image is not ready
+- **THEN** the thumbnail and the spinner are shown
+
+### Requirement: Fade-in when ready
+When enabled, an image that was shown as loading SHALL fade in over 350 ms from the skeleton or thumbnail. Readiness events and load completion MUST NOT be delayed by the fade.
+
+#### Scenario: Image becomes ready
+- **WHEN** a loading image becomes ready
+- **THEN** it fades in, and the readiness event is emitted at the same moment as without effects
+
+#### Scenario: Already loaded image
+- **WHEN** an already loaded image is drawn again, for example after grouping
+- **THEN** it does not fade
+
+### Requirement: Failed images are recognisable
+When enabled, an image that has a URL, has exhausted its load attempts and has nothing else to show SHALL be drawn as a broken-picture card with no text.
+
+#### Scenario: All attempts fail
+- **WHEN** every load attempt of an image with no thumbnail fails
+- **THEN** the broken-picture card is shown
+
+#### Scenario: Later success
+- **WHEN** a failed image gets a new URL that loads
+- **THEN** the image replaces the card
+
+### Requirement: Replacing the URL keeps the previous image
+Changing the URL of a loaded image SHALL keep the previous image visible, with no skeleton, spinner, fade or error card.
+
+#### Scenario: Replacement pending or failed
+- **WHEN** the URL of a loaded image changes and the new one is pending or fails
+- **THEN** the previous image stays as it is
+
+### Requirement: Effects are local and visual only
+Effects MUST NOT be saved to the shared state and MUST NOT appear in client or server exports, clones, or the minimap.
+
+#### Scenario: Export while loading
+- **WHEN** content with a loading image is exported
+- **THEN** the export shows what it would show with effects disabled
+
+#### Scenario: Node caching enabled
+- **WHEN** image caching is enabled and an image is loading
+- **THEN** the effects still animate, and the image is cached once it has settled
+
+### Requirement: Animation respects motion and performance
+Animation SHALL run only while at least one image in view is loading or fading. It SHALL be still while the stage is panning or zooming, and a sweep or spinner SHALL stop moving after 60 seconds. When the user prefers reduced motion there SHALL be no sweep, spin or fade.
+
+#### Scenario: Nothing loading in view
+- **WHEN** no image in view is loading or fading
+- **THEN** no animation frames are produced by the effects
+
+#### Scenario: Reduced motion
+- **WHEN** the user prefers reduced motion
+- **THEN** a static skeleton, spinner or card is shown and the image swaps at once
+
+### Requirement: Effect colours are configurable
+The system SHALL let the colours of the skeleton, sweep, glyph and error card be configured, with defaults for each.
+
+#### Scenario: Custom colours
+- **WHEN** a consumer sets one of the colours
+- **THEN** it is used and the other colours keep their defaults
