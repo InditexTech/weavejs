@@ -469,7 +469,7 @@ describe('WeaveImagePreview', () => {
       });
       expect(puts).toHaveLength(2);
       // 4000 x 2000 reduced to 1600 on its long side is 1600 x 800
-      expect(puts[0].length).toBe(1600 * 800 * 4);
+      expect(puts[0]).toHaveLength(1600 * 800 * 4);
       expect(Array.from(puts[0].slice(0, 4))).toEqual([255, 255, 255, 100]);
       expect(Array.from(puts[1].slice(0, 4))).toEqual([0, 0, 0, 100]);
       expect(t.preview.get('n')).toBeDefined();

@@ -252,7 +252,7 @@ describe('WeaveTextNode', () => {
       const addSpy = vi.spyOn(window, 'addEventListener');
       node.onAdd();
       const keypressCalls = addSpy.mock.calls.filter(([evt]) => evt === 'keypress');
-      expect(keypressCalls.length).toBe(0);
+      expect(keypressCalls).toHaveLength(0);
       addSpy.mockRestore();
     });
 
@@ -264,7 +264,7 @@ describe('WeaveTextNode', () => {
       const addSpy = vi.spyOn(window, 'addEventListener');
       node.onAdd();
       const keypressCalls = addSpy.mock.calls.filter(([evt]) => evt === 'keypress');
-      expect(keypressCalls.length).toBe(0);
+      expect(keypressCalls).toHaveLength(0);
       addSpy.mockRestore();
     });
   });
@@ -431,7 +431,7 @@ describe('WeaveTextNode', () => {
       expect(anchors).toContain('top-left');
       expect(anchors).toContain('top-center');
       expect(anchors).toContain('bottom-center');
-      expect(anchors.length).toBe(8);
+      expect(anchors).toHaveLength(8);
     });
   });
 

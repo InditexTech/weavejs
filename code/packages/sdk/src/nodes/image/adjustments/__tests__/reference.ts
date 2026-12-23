@@ -48,8 +48,8 @@ export function createReferencePixels(): Uint8ClampedArray {
 
 export function checksum(bytes: ArrayLike<number>): number {
   let hash = 0x811c9dc5;
-  for (let i = 0; i < bytes.length; i++) {
-    hash ^= bytes[i];
+  for (const byte of Array.from(bytes)) {
+    hash ^= byte;
     hash = Math.imul(hash, 0x01000193);
   }
   return hash >>> 0;

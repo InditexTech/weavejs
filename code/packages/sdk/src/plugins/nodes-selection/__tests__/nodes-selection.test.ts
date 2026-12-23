@@ -992,7 +992,7 @@ describe('WeaveNodesSelectionPlugin', () => {
 
       plugin.exitGroupContext();
 
-      expect((weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCountBefore);
+      expect((weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(callCountBefore);
       expect(plugin.getActiveGroupContext()).toBeNull();
     });
 

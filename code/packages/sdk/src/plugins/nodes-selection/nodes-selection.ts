@@ -64,7 +64,7 @@ export class WeaveNodesSelectionPlugin
   private areaSelector!: AreaSelector;
   private transformerCtrl!: TransformerController;
 
-  private config!: WeaveNodesSelectionConfig;
+  private readonly config!: WeaveNodesSelectionConfig;
   private active!: boolean;
   private _defaultEnabledAnchors!: string[];
   private selecting!: boolean;
@@ -429,7 +429,7 @@ export class WeaveNodesSelectionPlugin
     }
 
     this.instance.removeNode(element);
-    this.instance.getHooks().callHook('weave:onNodesRemoved', [element]);
+    void this.instance.getHooks().callHook('weave:onNodesRemoved', [element]);
     this.selectNone();
     this.triggerSelectedNodesEvent();
   }
@@ -452,7 +452,7 @@ export class WeaveNodesSelectionPlugin
       })
       .filter((node) => typeof node !== 'undefined');
     this.instance.removeNodes(mappedSelectedNodes);
-    this.instance
+    void this.instance
       .getHooks()
       .callHook('weave:onNodesRemoved', mappedSelectedNodes);
     this.selectNone();

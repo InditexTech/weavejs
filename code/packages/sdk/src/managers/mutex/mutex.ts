@@ -273,7 +273,8 @@ export class WeaveMutexManager {
   releaseMutexLockRemote(user: WeaveUser): void {
     const locks = this.userMutexLocked.get(this.getUserMutexKey(user));
 
-    for (const lockId of [...(locks?.keys() ?? [])]) {
+    // releasing deletes the entry being visited, which a Map iteration allows
+    for (const lockId of locks?.keys() ?? []) {
       this.releaseLock(user, lockId, false);
     }
   }

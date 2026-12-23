@@ -42,7 +42,7 @@ export const bytesOf = (...parts: Array<number | string>): Uint8Array => {
   const bytes: number[] = [];
   for (const part of parts) {
     if (typeof part === 'string') {
-      for (const character of part) bytes.push(character.charCodeAt(0));
+      for (const character of part) bytes.push(character.codePointAt(0) ?? 0);
     } else {
       bytes.push(part);
     }
@@ -100,36 +100,36 @@ export function runWorkerSource(source: string, env: FakeEnvironment) {
     onmessage: null,
   };
 
-  const fakeFetch = async (url: string) => {
+  const fakeFetch = (url: string) => {
     const file = env.files.get(url);
-    return {
+    return Promise.resolve({
       ok: file !== undefined,
-      blob: async () => file as Blob,
-    };
+      blob: () => Promise.resolve(file as Blob),
+    });
   };
 
-  const fakeCreateImageBitmap = async (source?: {
+  const fakeCreateImageBitmap = (source?: {
     data?: Uint8ClampedArray;
     width: number;
     height: number;
   }) => {
     // the bitmap of an ImageData (a preview) keeps its pixels, to be checked
     if (source?.data) {
-      return {
+      return Promise.resolve({
         width: source.width,
         height: source.height,
         data: source.data,
         close: () => undefined,
-      };
+      });
     }
     if (env.failDecode) {
-      throw new Error('cannot decode');
+      return Promise.reject(new Error('cannot decode'));
     }
-    return {
+    return Promise.resolve({
       width: env.size.width,
       height: env.size.height,
       close: () => undefined,
-    };
+    });
   };
 
   class FakeOffscreenCanvas {
@@ -153,9 +153,9 @@ export function runWorkerSource(source: string, env: FakeEnvironment) {
       };
     }
 
-    async convertToBlob(options: { type?: string; quality?: number }) {
+    convertToBlob(options: { type?: string; quality?: number }) {
       env.encoded.push(options);
-      return new Blob(['encoded'], { type: options.type });
+      return Promise.resolve(new Blob(['encoded'], { type: options.type }));
     }
   }
 

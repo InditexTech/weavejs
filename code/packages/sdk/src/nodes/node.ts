@@ -1531,11 +1531,11 @@ export abstract class WeaveNode implements WeaveNodeBase {
 
     const selectionPlugin = this.getSelectionPlugin();
     if (selectionPlugin) {
-      const ids = [instance.getAttrs().id];
+      const lockedId = instance.getAttrs().id;
 
       const selectedNodes = selectionPlugin.getSelectedNodes();
       const newSelectedNodes = selectedNodes.filter(
-        (node) => !ids.includes(node.getAttrs().id)
+        (node) => node.getAttrs().id !== lockedId
       );
       selectionPlugin.setSelectedNodes(newSelectedNodes);
       selectionPlugin.getTransformer().forceUpdate();

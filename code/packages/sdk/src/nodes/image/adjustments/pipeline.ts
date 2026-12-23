@@ -32,7 +32,7 @@ export async function sniffImageFileSource(
 ): Promise<{ kind: string; animated: boolean }> {
   const head = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
   const ascii = (from: number, length: number): string =>
-    String.fromCharCode(...head.subarray(from, from + length));
+    String.fromCodePoint(...head.subarray(from, from + length));
 
   let kind = 'unknown';
   if (head[0] === 0xff && head[1] === 0xd8) {
@@ -104,15 +104,11 @@ export async function renderAdjustedBlobSource(
 
   const { kind } = await sniff(file);
 
-  let type = options.type;
-  if (!type) {
-    type =
-      kind === 'jpeg'
-        ? 'image/jpeg'
-        : kind === 'webp'
-        ? 'image/webp'
-        : 'image/png';
-  }
+  const typeOfKind: Record<string, string> = {
+    jpeg: 'image/jpeg',
+    webp: 'image/webp',
+  };
+  const type = options.type || (typeOfKind[kind] ?? 'image/png');
 
   let bitmap: ImageBitmap;
   try {
@@ -164,11 +160,7 @@ export async function renderAdjustedBlobSource(
   context.putImageData(imageData, 0, 0);
 
   const quality =
-    type === 'image/png'
-      ? undefined
-      : options.quality === undefined
-      ? 0.92
-      : options.quality;
+    type === 'image/png' ? undefined : (options.quality ?? 0.92);
 
   let result: Blob | null;
   if ('convertToBlob' in canvas) {

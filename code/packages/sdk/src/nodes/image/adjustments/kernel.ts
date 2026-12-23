@@ -76,9 +76,9 @@ export function normalizeAdjustmentsSource(
       }
       result.recolor = 4;
       result.tint = [
-        parseInt(hex.slice(0, 2), 16),
-        parseInt(hex.slice(2, 4), 16),
-        parseInt(hex.slice(4, 6), 16),
+        Number.parseInt(hex.slice(0, 2), 16),
+        Number.parseInt(hex.slice(2, 4), 16),
+        Number.parseInt(hex.slice(4, 6), 16),
       ];
     }
   }
@@ -118,7 +118,7 @@ export function adjustmentsKernelSource(
   const WB = 4732;
 
   const clamp = (value: number): number =>
-    value < 0 ? 0 : value > 255 ? 255 : value;
+    Math.min(255, Math.max(0, value));
 
   const temperatureIndex = (n.temperature - 1500) / 100;
   const temperatureOn = n.temperature !== 6500;
@@ -198,15 +198,15 @@ export function adjustmentsKernelSource(
         const low = Math.min(r, g, b);
         const high = Math.max(r, g, b);
         if (low < 0) {
-          r = lum + ((((r - lum) * lum) / (lum - low)) | 0);
-          g = lum + ((((g - lum) * lum) / (lum - low)) | 0);
-          b = lum + ((((b - lum) * lum) / (lum - low)) | 0);
+          r = lum + Math.trunc(((r - lum) * lum) / (lum - low));
+          g = lum + Math.trunc(((g - lum) * lum) / (lum - low));
+          b = lum + Math.trunc(((b - lum) * lum) / (lum - low));
         }
         if (high > 255) {
           const room = 255 - lum;
-          r = lum + ((((r - lum) * room) / (high - lum)) | 0);
-          g = lum + ((((g - lum) * room) / (high - lum)) | 0);
-          b = lum + ((((b - lum) * room) / (high - lum)) | 0);
+          r = lum + Math.trunc(((r - lum) * room) / (high - lum));
+          g = lum + Math.trunc(((g - lum) * room) / (high - lum));
+          b = lum + Math.trunc(((b - lum) * room) / (high - lum));
         }
         r = clamp(r);
         g = clamp(g);
@@ -257,17 +257,17 @@ export function adjustmentsKernelSource(
         const first = start + channel;
         let sum = 0;
         for (let k = -radius; k <= radius; k++) {
-          const at = k < 0 ? 0 : k > lineLength - 1 ? lineLength - 1 : k;
+          const at = Math.min(lineLength - 1, Math.max(0, k));
           sum += from[first + at * stepInLine];
         }
         for (let position = 0; position < lineLength; position++) {
-          to[first + position * stepInLine] = ((sum + half) / size) | 0;
+          to[first + position * stepInLine] = Math.trunc((sum + half) / size);
           const add = position + radius + 1;
           const remove = position - radius;
           sum +=
             from[
-              first + (add > lineLength - 1 ? lineLength - 1 : add) * stepInLine
-            ] - from[first + (remove < 0 ? 0 : remove) * stepInLine];
+              first + Math.min(add, lineLength - 1) * stepInLine
+            ] - from[first + Math.max(remove, 0) * stepInLine];
         }
       }
     }
@@ -286,12 +286,12 @@ export function adjustmentsKernelSource(
       if (amount > 0) {
         const x = (original - blurred) * amount * 2;
         pixels[i + channel] = clamp(
-          original + (((x + (x >= 0 ? 50 : -50)) / 100) | 0)
+          original + Math.trunc((x + (x >= 0 ? 50 : -50)) / 100)
         );
       } else {
         const x = (blurred - original) * -amount;
         pixels[i + channel] = clamp(
-          original + (((x + (x >= 0 ? 50 : -50)) / 100) | 0)
+          original + Math.trunc((x + (x >= 0 ? 50 : -50)) / 100)
         );
       }
     }

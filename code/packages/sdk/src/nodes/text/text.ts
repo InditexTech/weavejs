@@ -55,7 +55,7 @@ export function isValidTextLink(value: string): boolean {
 
 export class WeaveTextNode extends WeaveNode {
   private editLock: WeaveNodesLock | null = null;
-  private config: WeaveTextProperties;
+  private readonly config: WeaveTextProperties;
   protected nodeType: string = WEAVE_TEXT_NODE_TYPE;
   private createNode!: boolean;
   private editing!: boolean;
@@ -606,7 +606,7 @@ export class WeaveTextNode extends WeaveNode {
     };
   }
 
-  private onZoomChangeHandler = (textNode: Konva.Text) => () => {
+  private readonly onZoomChangeHandler = (textNode: Konva.Text) => () => {
     if (!this.editing) {
       return;
     }
@@ -614,7 +614,7 @@ export class WeaveTextNode extends WeaveNode {
     this.updateTextAreaDOM(textNode);
   };
 
-  private onStageMoveHandler = (textNode: Konva.Text) => () => {
+  private readonly onStageMoveHandler = (textNode: Konva.Text) => () => {
     if (!this.editing) {
       return;
     }

@@ -405,7 +405,7 @@ describe('WeaveShapeLabelEditor', () => {
       editor.triggerEditMode(group, textBounds, vi.fn());
       const firstCallCount = mockInstance.acquireNodesLock.mock.calls.length;
       editor.triggerEditMode(group, textBounds, vi.fn());
-      expect(mockInstance.acquireNodesLock.mock.calls.length).toBe(firstCallCount);
+      expect(mockInstance.acquireNodesLock.mock.calls).toHaveLength(firstCallCount);
     });
 
     it('6.7 disables nodesSelection plugin and hides transformer when present', () => {

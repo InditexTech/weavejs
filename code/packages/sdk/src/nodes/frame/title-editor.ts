@@ -223,7 +223,7 @@ export class WeaveFrameTitleEditor {
   ): void {
     const fontStyle = config.fontStyle ?? '';
     let fontWeight = 'normal';
-    const matchNumber = fontStyle.match(/\d+/);
+    const matchNumber = /\d+/.exec(fontStyle);
     if (fontStyle.includes('bold')) {
       fontWeight = 'bold';
     }
@@ -336,7 +336,7 @@ export class WeaveFrameTitleEditor {
     input.style.width = `${baseWidth}px`;
     const needed = input.scrollWidth;
     if (needed > baseWidth) {
-      const fontSize = parseFloat(input.style.fontSize) || 0;
+      const fontSize = Number.parseFloat(input.style.fontSize) || 0;
       input.style.width = `${needed + fontSize}px`;
     }
   }

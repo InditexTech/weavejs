@@ -136,7 +136,7 @@ describe('WeaveAlignNodesToolAction', () => {
       action.trigger(vi.fn(), { alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL });
       const callsAfterFirst = setupSpy.mock.calls.length;
       action.trigger(vi.fn(), { alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL });
-      expect(setupSpy.mock.calls.length).toBe(callsAfterFirst); // no extra call
+      expect(setupSpy.mock.calls).toHaveLength(callsAfterFirst); // no extra call
     });
 
     it('sets container tabIndex = 1 and calls focus()', () => {

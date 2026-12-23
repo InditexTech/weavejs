@@ -19,7 +19,7 @@ import { mergeExceptArrays } from '@/utils/utils';
 import { holdsBusy } from '@/utils/busy';
 
 export class WeaveStageKeyboardMovePlugin extends WeavePlugin {
-  private config!: WeaveStageKeyboardMovePluginConfig;
+  private readonly config!: WeaveStageKeyboardMovePluginConfig;
   getLayerName = undefined;
   initLayer = undefined;
   onRender: undefined;
