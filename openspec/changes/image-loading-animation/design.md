@@ -32,7 +32,9 @@ See proposal.md. Facts from the current code that shape the approach:
 
 7. **Spinner and glyph keep a constant screen size**, are omitted on images too small on screen, and undo the flip so they are never mirrored.
 
-8. **Config:** `style.loading = { enabled, colors: { background, highlight, icon, errorBackground, errorIcon } }`, merged with defaults like the rest of the node config. Timings are constants.
+8. **The hover cursor stays `style.cursor.loading`** and follows the visual state, so it also covers an upload with no URL. `progress` or the normal cursor were considered; keeping it respects what apps already configure.
+
+9. **Config:** `style.loading = { enabled, colors: { background, highlight, icon, errorBackground, errorIcon } }`, merged with defaults like the rest of the node config. Timings are constants.
 
 ## Risks / Trade-offs
 

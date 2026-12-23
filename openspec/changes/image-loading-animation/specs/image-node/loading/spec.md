@@ -28,6 +28,17 @@ When enabled, an image with nothing to show yet SHALL be drawn as a skeleton wit
 - **WHEN** an image node has no URL yet and no thumbnail
 - **THEN** it is shown as loading and not as failed
 
+### Requirement: Loading cursor matches what is shown
+When enabled, hovering an image drawn as loading SHALL show the configured loading cursor, including while it waits for an upload URL. A failed image SHALL show the normal cursor.
+
+#### Scenario: Waiting for an upload
+- **WHEN** the pointer enters an image node with no URL yet and no thumbnail
+- **THEN** the loading cursor is shown
+
+#### Scenario: Failed image
+- **WHEN** the pointer enters a failed image
+- **THEN** the normal cursor is shown
+
 ### Requirement: Spinner over the thumbnail
 When enabled, while a thumbnail is shown and the final image is pending, the system SHALL draw a small spinner indicator over the thumbnail, with no text.
 

@@ -2971,6 +2971,37 @@ describe('WeaveImageNode — loading effects', () => {
     expect(cache).toHaveBeenCalledWith({ pixelRatio: 2 });
   });
 
+  it('shows the loading cursor for every state drawn as loading', () => {
+    for (const enabled of [true, false]) {
+      const { node } = makeNode({
+        style: { loading: { enabled } },
+      } as unknown as Partial<WeaveImageProperties>);
+      getPrivateNode(node).cursors = { loading: 'wait' };
+      // an upload with no URL and no thumbnail is in the error state
+      const group = node.onRender(
+        defaultProps({ imageURL: undefined })
+      ) as unknown as Konva.Group;
+
+      expect(group.defineMousePointer()).toBe(enabled ? 'wait' : 'pointer');
+    }
+  });
+
+  it('shows the normal cursor on a failed image', () => {
+    const { node } = makeNode({
+      style: { loading: { enabled: true } },
+    } as unknown as Partial<WeaveImageProperties>);
+    getPrivateNode(node).cursors = { loading: 'wait' };
+    const group = node.onRender(defaultProps()) as unknown as Konva.Group;
+    const loading = (
+      node as unknown as { imageLoading: WeaveImageLoadingEffects }
+    ).imageLoading;
+
+    loading.failed('test-image');
+    getPrivateNode(node).setErrorState('test-image');
+
+    expect(group.defineMousePointer()).toBe('pointer');
+  });
+
   it('installs no effects on the server', () => {
     const { node, mock } = makeNode({
       style: { loading: { enabled: true } },

@@ -362,6 +362,19 @@ export class WeaveImageNode extends WeaveNode {
     this.instance.resolveAsyncElement(nodeId, WEAVE_IMAGE_NODE_TYPE);
   }
 
+  // the loading effects also cover an upload with no URL yet and the wait for
+  // the first bitmap, so the cursor has to say the same
+  private isShownAsLoading(image: Konva.Group): boolean {
+    if (!this.imageLoading.isEnabled()) {
+      return false;
+    }
+
+    const { id, imageURL } = image.getAttrs();
+    const state = this.imageLoading.getVisualState(id ?? '', !!imageURL);
+
+    return state === 'waiting' || state === 'loading';
+  }
+
   onRender(props: WeaveElementAttributes): WeaveElementInstance {
     this.setupNotUsedImagesCleanup();
 
@@ -396,7 +409,10 @@ export class WeaveImageNode extends WeaveNode {
     this.setupDefaultNodeAugmentation(image);
 
     image.defineMousePointer = () => {
-      if (this.imageState[id]?.status === 'loading') {
+      if (
+        this.imageState[id]?.status === 'loading' ||
+        this.isShownAsLoading(image)
+      ) {
         return this.cursors['loading'];
       }
 
