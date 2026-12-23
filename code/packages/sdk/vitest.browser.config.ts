@@ -14,6 +14,21 @@ export default defineConfig({
       ['@']: path.resolve(__dirname, './src'),
     },
   },
+  // found during a run, they make Vite reload the page and lose a test file
+  optimizeDeps: {
+    include: [
+      'emittery',
+      'hookable',
+      'konva',
+      'lodash/isEmpty',
+      'lodash/isEqual',
+      'lodash/orderBy',
+      'pino',
+      'uuid',
+      'yjs',
+      'zod',
+    ],
+  },
   test: {
     globals: false,
     include: [
