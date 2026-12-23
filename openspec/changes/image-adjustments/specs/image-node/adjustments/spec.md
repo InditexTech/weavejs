@@ -164,6 +164,20 @@ The render SHALL reject with a descriptive error, and SHALL NOT return a blank o
 - **WHEN** the original is an animated GIF
 - **THEN** the render rejects with an error that says the format is not supported
 
+### Requirement: Compare adjustments
+The system SHALL export a function that tells whether two adjustments give the same picture, taking missing values as unchanged and clamping and rounding values as when they are applied.
+
+#### Scenario: Same picture written differently
+- **WHEN** one adjustment omits a value and the other has its unchanged value
+- **THEN** they are equal
+
+### Requirement: Know beforehand whether an image can be adjusted
+The image node SHALL tell, without rejecting, whether an image can be adjusted and, when it cannot, give the same reason a render would give. It SHALL read the format from the file itself.
+
+#### Scenario: Animated image
+- **WHEN** the original is a GIF
+- **THEN** the answer is that it cannot be adjusted, with the reason of an unsupported format
+
 ### Requirement: Adjusted files render everywhere
 An image node whose `imageURL` points to an adjusted file SHALL be drawn by every renderer, including server-side exports, as it draws any other image, with no adjustment-specific code on the renderer and whatever version of the SDK the renderer runs.
 

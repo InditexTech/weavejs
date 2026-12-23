@@ -46,3 +46,7 @@
 - [x] 6.1 Add `negate` to the adjustments (type, schema, pixel function, neutral check) and its docs; verify unit tests and reference checksums pass in Node, Chromium and WebKit
 - [x] 6.2 Add a rendered-pixel browser test of the preview on a cropped and flipped image; verify it passes in Chromium and WebKit
 
+## 7. Helpers asked by the showcase
+
+- [x] 7.1 Add `areImageAdjustmentsEqual`; verify unit tests pass
+- [x] 7.2 Add `canAdjust` on the image node, in the worker with a main-thread fallback, and its docs; verify unit tests pass
