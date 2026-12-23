@@ -38,6 +38,7 @@ export const weaveImageAdjustmentsSchema = z
         z.object({ type: z.literal('tint'), color: z.string() }),
       ])
       .describe('One-click recolour, or null for none'),
+    negate: z.boolean().optional().describe('Whether the colours are inverted'),
     version: z.literal(1),
   })
   .describe(

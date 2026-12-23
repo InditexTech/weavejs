@@ -11,13 +11,16 @@ import { WEAVE_IMAGE_ADJUSTMENTS_NEUTRAL } from '../adjustments/constants';
 const WIDTH = 64;
 const HEIGHT = 48;
 
-async function createPNG(): Promise<Blob> {
+async function createPNG(
+  paint?: (context: CanvasRenderingContext2D) => void
+): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH;
   canvas.height = HEIGHT;
   const context = canvas.getContext('2d')!;
   context.fillStyle = 'rgb(40, 60, 90)';
   context.fillRect(0, 0, WIDTH, HEIGHT);
+  paint?.(context);
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject()), 'image/png')
   );
@@ -53,8 +56,8 @@ afterAll(() => {
   for (const url of urls) URL.revokeObjectURL(url);
 });
 
-async function setup() {
-  const url = URL.createObjectURL(await createPNG());
+async function setup(paint?: (context: CanvasRenderingContext2D) => void) {
+  const url = URL.createObjectURL(await createPNG(paint));
   urls.push(url);
 
   const stage = new Konva.Stage({ container, width: WIDTH, height: HEIGHT });
@@ -175,5 +178,48 @@ describe('the preview of an adjustment, in a browser', () => {
     expect(r).toBe(g);
     expect(g).toBe(b);
     expect(group.getAttr('flipX')).toBe(true);
+  });
+
+  // a left half and a right half, so that a mirrored preview can be told apart
+  it('shows the visible part of a cropped and flipped image, mirrored', async () => {
+    const { node, group, layer } = await setup((context) => {
+      context.fillStyle = 'rgb(200, 0, 0)';
+      context.fillRect(0, 0, WIDTH / 2, HEIGHT);
+      context.fillStyle = 'rgb(0, 0, 200)';
+      context.fillRect(WIDTH / 2, 0, WIDTH / 2, HEIGHT);
+    });
+    // the middle half of the picture: red on its left, blue on its right
+    group.setAttrs({
+      cropInfo: {
+        x: WIDTH / 4,
+        y: 0,
+        width: WIDTH / 2,
+        height: HEIGHT,
+        scaleX: 1,
+        scaleY: 1,
+      },
+      cropSize: { width: WIDTH / 2, height: HEIGHT },
+      width: WIDTH / 2,
+    });
+    node.updateImageCrop(group);
+    const at = (x: number) => pixelOf(layer.getCanvas()._canvas, x, 24);
+    layer.draw();
+    expect(at(4)).toEqual([200, 0, 0]);
+    expect(at(28)).toEqual([0, 0, 200]);
+
+    node.flipImage(group, { axis: 'horizontal' });
+    node.previewAdjustments(group, {
+      ...WEAVE_IMAGE_ADJUSTMENTS_NEUTRAL,
+      negate: true,
+    });
+    await wait(
+      () => !!(node as unknown as NodePrivate).imagePreview.get('img')
+    );
+    layer.draw();
+
+    // mirrored and inverted, in the same box
+    expect(at(4)).toEqual([255, 255, 55]);
+    expect(at(28)).toEqual([55, 255, 255]);
+    expect(at(40)).toEqual([0, 0, 0]);
   });
 });

@@ -52,6 +52,7 @@ export function normalizeAdjustmentsSource(
     temperature: read(source.temperature, 1500, 11500, 6500, 100),
     recolor: 0,
     tint: [0, 0, 0],
+    negate: source.negate === true,
   };
 
   const recolor = source.recolor;
@@ -87,7 +88,8 @@ export function normalizeAdjustmentsSource(
 
 /**
  * Applies normalised adjustments to RGBA pixels in place: temperature,
- * saturation, recolour, brightness and contrast in one pass, then sharpness.
+ * saturation, recolour, negate, brightness and contrast in one pass, then
+ * sharpness.
  * The alpha channel is not touched. `kelvin` is the table of gains.
  */
 export function adjustmentsKernelSource(
@@ -125,7 +127,7 @@ export function adjustmentsKernelSource(
 
   if (
     length > 0 &&
-    (temperatureOn || saturationOn || n.recolor !== 0 || levelsOn)
+    (temperatureOn || saturationOn || n.recolor !== 0 || n.negate || levelsOn)
   ) {
     const gainR = kelvin[temperatureIndex * 3];
     const gainG = kelvin[temperatureIndex * 3 + 1];
@@ -209,6 +211,12 @@ export function adjustmentsKernelSource(
         r = clamp(r);
         g = clamp(g);
         b = clamp(b);
+      }
+
+      if (n.negate) {
+        r = 255 - r;
+        g = 255 - g;
+        b = 255 - b;
       }
 
       if (levelsOn) {
@@ -337,6 +345,7 @@ export function isNeutralImageAdjustments(
     n.contrast === neutral.contrast &&
     n.saturation === neutral.saturation &&
     n.temperature === neutral.temperature &&
-    n.recolor === 0
+    n.recolor === 0 &&
+    !n.negate
   );
 }

@@ -25,6 +25,8 @@ export type WeaveImageAdjustments = {
   temperature: number;
   /** One-click recolour, or `null` for none. */
   recolor: WeaveImageRecolor | null;
+  /** Inverts the colours, after the recolour. */
+  negate?: boolean;
   version: 1;
 };
 
@@ -39,6 +41,7 @@ export type WeaveImageAdjustmentsNormalized = {
   /** 0 none, 1 grayscale, 2 sepia, 3 washout, 4 tint */
   recolor: number;
   tint: [number, number, number];
+  negate: boolean;
 };
 
 export type WeaveImageAdjustmentsConfig = {

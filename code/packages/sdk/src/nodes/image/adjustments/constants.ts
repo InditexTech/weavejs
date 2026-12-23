@@ -24,6 +24,7 @@ export const WEAVE_IMAGE_ADJUSTMENTS_NEUTRAL: WeaveImageAdjustments = {
   saturation: 100,
   temperature: 6500,
   recolor: null,
+  negate: false,
   version: WEAVE_IMAGE_ADJUSTMENTS_VERSION,
 };
 

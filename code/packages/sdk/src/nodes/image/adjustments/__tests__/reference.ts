@@ -123,6 +123,16 @@ export const REFERENCE_CASES: Array<{
     checksum: 1145308066,
   },
   {
+    name: 'negative black and white',
+    adjustments: {
+      ...base,
+      recolor: { type: 'grayscale' },
+      negate: true,
+      contrast: 20,
+    },
+    checksum: 1113857204,
+  },
+  {
     name: 'tint',
     adjustments: { ...base, recolor: { type: 'tint', color: '#27466e' } },
     checksum: 123252241,

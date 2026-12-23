@@ -289,6 +289,49 @@ describe('applyImageAdjustments', () => {
     });
   });
 
+  describe('negate', () => {
+    it('inverts the colours and keeps the alpha', () => {
+      expect(Array.from(run(one(10, 128, 250, 90), { negate: true }))).toEqual([
+        245, 127, 5, 90,
+      ]);
+    });
+
+    it('applied twice gives the original', () => {
+      const pixels = createReferencePixels();
+      const before = Array.from(pixels);
+
+      run(pixels, { negate: true }, REFERENCE_WIDTH, REFERENCE_HEIGHT);
+      run(pixels, { negate: true }, REFERENCE_WIDTH, REFERENCE_HEIGHT);
+
+      expect(Array.from(pixels)).toEqual(before);
+    });
+
+    it('combines with black and white', () => {
+      const [gray] = run(one(200, 100, 50), {
+        recolor: { type: 'grayscale' },
+      });
+      const [r, g, b] = run(one(200, 100, 50), {
+        recolor: { type: 'grayscale' },
+        negate: true,
+      });
+      expect([r, g, b]).toEqual([255 - gray, 255 - gray, 255 - gray]);
+    });
+
+    it('comes before brightness, so brightness still brightens', () => {
+      const [plain] = run(one(200, 200, 200), { negate: true });
+      const [bright] = run(one(200, 200, 200), {
+        negate: true,
+        brightness: 20,
+      });
+      expect(bright).toBeGreaterThan(plain);
+    });
+
+    it('is not neutral', () => {
+      expect(isNeutralImageAdjustments(adj({ negate: true }))).toBe(false);
+      expect(isNeutralImageAdjustments(adj({ negate: false }))).toBe(true);
+    });
+  });
+
   describe('sharpness', () => {
     const edge = (width = 20, height = 4) => {
       const pixels = new Uint8ClampedArray(width * height * 4);
