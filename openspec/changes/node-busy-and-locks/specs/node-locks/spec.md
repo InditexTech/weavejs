@@ -45,7 +45,7 @@ The system SHALL let an app mark nodes as busy and give it a handle that release
 
 #### Scenario: Crop or drag already open
 - **WHEN** a node becomes busy while it is being cropped or dragged
-- **THEN** the crop or drag is cancelled
+- **THEN** the crop is cancelled, or the drag ends where it is
 
 ### Requirement: Apps can ask whether a node is busy
 The system SHALL tell whether a node is busy, for any user, and SHALL emit an event when that changes.

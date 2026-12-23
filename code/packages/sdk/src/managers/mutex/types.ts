@@ -8,3 +8,10 @@ export type WeaveMutexLockChangeEvent = { locks: string[] };
 export type WeaveNodesLock = {
   release: () => void;
 };
+
+export type WeaveNodesBusyChangeEvent = {
+  nodeIds: string[];
+  busy: boolean;
+  /** Only when the current user marks them: whether to keep the selection. */
+  keepSelected?: boolean;
+};

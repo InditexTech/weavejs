@@ -16,6 +16,7 @@ import type {
 } from './types';
 import type { WeaveNode } from '@/nodes/node';
 import { mergeExceptArrays } from '@/utils/utils';
+import { holdsBusy } from '@/utils/busy';
 
 export class WeaveStageKeyboardMovePlugin extends WeavePlugin {
   private config!: WeaveStageKeyboardMovePluginConfig;
@@ -52,6 +53,10 @@ export class WeaveStageKeyboardMovePlugin extends WeavePlugin {
         : this.config.movementDelta;
 
       for (const node of selectedNodes) {
+        if (holdsBusy(this.instance, node)) {
+          continue;
+        }
+
         switch (movementOrientation) {
           case WEAVE_STAGE_KEYBOARD_MOVE_ORIENTATION.UP:
             node.y(node.y() - movementDelta);

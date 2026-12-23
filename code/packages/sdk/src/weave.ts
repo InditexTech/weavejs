@@ -81,6 +81,8 @@ import {
   WEAVE_DEFAULT_CONFIG,
 } from './constants';
 import { WeaveDragAndDropManager } from './managers/drag-and-drop';
+import { endInteractions } from './utils/end-interactions';
+import { isBusy } from './utils/busy';
 
 /**
  * Entry point of the Weave.js SDK. A `Weave` instance owns the canvas stage,
@@ -2444,6 +2446,45 @@ export class Weave {
     options: { operation: string; metadata?: T }
   ): WeaveNodesLock | null {
     return this.mutexManager.acquireNodesLock<T>(nodeIds, options);
+  }
+
+  /**
+   * Marks nodes as busy until the returned handle is released: nobody, their
+   * owner included, can select, move, resize, edit or delete them from the
+   * canvas. Changes through the API still apply. A crop or drag of the current
+   * user on those nodes ends.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - The `operation` name, optional `metadata` and
+   *   `keepSelected` to keep them selected, without transformer handles.
+   * @returns The handle, or `null` when any of the nodes is already locked, in
+   *   which case none is marked.
+   */
+  setNodesBusy<T>(
+    nodeIds: string[],
+    options: { operation: string; metadata?: T; keepSelected?: boolean }
+  ): WeaveNodesLock | null {
+    endInteractions(this, nodeIds);
+
+    return this.mutexManager.setNodesBusy<T>(nodeIds, options);
+  }
+
+  /**
+   * Tells whether a node, or a container of it, is busy for any user.
+   *
+   * @param nodeId - Id of the node.
+   */
+  isNodeBusy(nodeId: string): boolean {
+    const node = this.getStage().findOne(`#${nodeId}`);
+
+    return node
+      ? isBusy(this, node)
+      : this.getBusyNodeIds().includes(nodeId);
+  }
+
+  /** Returns the ids of the nodes marked as busy by any user. */
+  getBusyNodeIds(): string[] {
+    return this.mutexManager.getBusyNodeIds();
   }
 
   /**

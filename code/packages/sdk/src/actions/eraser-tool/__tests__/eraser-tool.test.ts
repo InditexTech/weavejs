@@ -353,3 +353,26 @@ describe('WeaveEraserToolAction', () => {
     });
   });
 });
+
+describe('WeaveEraserToolAction busy nodes', () => {
+  it('does not erase a busy node', () => {
+    vi.stubGlobal('addEventListener', vi.fn());
+    const action = new WeaveEraserToolAction();
+    const weave = makeMockWeave();
+    Object.assign(weave, { getBusyNodeIds: () => ['node-1'] });
+    (action as unknown as R)['instance'] = weave;
+    (action as unknown as R)['cancelAction'] = vi.fn();
+    action.trigger(vi.fn());
+    const realNode = makeMockRealNode('rect');
+    realNode.getAttrs.mockReturnValue({ id: 'node-1', nodeType: 'rect' });
+    weave.pointIntersectsElement.mockReturnValue({ id: 'node-1' });
+    weave.resolveNode.mockReturnValue(realNode);
+    weave.getNodeHandler.mockReturnValue({ serialize: vi.fn() });
+    (action as unknown as R)['erasing'] = true;
+
+    weave._stageHandlers['pointerclick']?.();
+
+    expect(weave.removeNode).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+});

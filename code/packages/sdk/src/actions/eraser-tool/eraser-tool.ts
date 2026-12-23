@@ -9,6 +9,7 @@ import type { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-
 import { SELECTION_TOOL_ACTION_NAME } from '../selection-tool/constants';
 import type { WeaveNode } from '@/nodes/node';
 import type { WeaveElementInstance } from '@inditextech/weave-types';
+import { holdsBusy } from '@/utils/busy';
 
 export class WeaveEraserToolAction extends WeaveAction {
   protected initialized: boolean = false;
@@ -61,7 +62,11 @@ export class WeaveEraserToolAction extends WeaveAction {
         const nodeHandler = this.instance.getNodeHandler<WeaveNode>(nodeType);
         const isLocked = this.instance.allNodesLocked([realNode]);
 
-        if (nodeHandler && !isLocked) {
+        if (
+          nodeHandler &&
+          !isLocked &&
+          !holdsBusy(this.instance, realNode)
+        ) {
           const nodeSerialized = nodeHandler.serialize(
             realNode as WeaveElementInstance
           );

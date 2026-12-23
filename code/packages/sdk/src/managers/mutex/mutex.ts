@@ -12,12 +12,16 @@ import { Weave } from '@/weave';
 import { type Logger } from 'pino';
 import { WEAVE_CONNECTED_USER_INFO_KEY } from '@/plugins/connected-users/constants';
 import { v4 as uuidv4 } from 'uuid';
-import type { WeaveMutexLockChangeEvent, WeaveNodesLock } from './types';
+import type {
+  WeaveMutexLockChangeEvent,
+  WeaveNodesBusyChangeEvent,
+  WeaveNodesLock,
+} from './types';
 
 // the lock of `setMutexLock`, also the only one of clients that publish no list
 const DEFAULT_LOCK_ID = 'default';
 
-type Lock = WeaveUserMutexLock<unknown>;
+type Lock = WeaveUserMutexLock<unknown> & { busy?: boolean };
 type PublishedLock = Lock & { id: string };
 
 export class WeaveMutexManager {
@@ -108,6 +112,7 @@ export class WeaveMutexManager {
         (next) =>
           next.id === lockId &&
           next.operation === lock.operation &&
+          next.busy === lock.busy &&
           next.nodeIds.join() === lock.nodeIds.join()
       );
       if (!stillHeld) {
@@ -116,10 +121,15 @@ export class WeaveMutexManager {
       }
     }
 
-    for (const { id, nodeIds, operation, metadata } of incoming) {
+    for (const { id, nodeIds, operation, metadata, busy } of incoming) {
       if (!this.userMutexLocked.get(userMutexKey)?.has(id)) {
         this.logger.debug(`Asked for lock for remote user: ${user.name}`);
-        this.addLock(user, id, { nodeIds, operation, metadata }, false);
+        this.addLock(
+          user,
+          id,
+          { nodeIds, operation, metadata, busy },
+          false
+        );
       }
     }
   }
@@ -222,6 +232,44 @@ export class WeaveMutexManager {
     return { release: () => this.releaseLock(user, lockId, true) };
   }
 
+  setNodesBusy<T>(
+    nodeIds: string[],
+    {
+      operation,
+      metadata,
+      keepSelected = false,
+    }: { operation: string; metadata?: T; keepSelected?: boolean }
+  ): WeaveNodesLock | null {
+    const user = this.instance.getStore().getUser();
+    const lockId = uuidv4();
+
+    const added = this.addLock(
+      user,
+      lockId,
+      { nodeIds, operation, metadata, busy: true },
+      true,
+      keepSelected
+    );
+    if (!added) {
+      return null;
+    }
+
+    return { release: () => this.releaseLock(user, lockId, true) };
+  }
+
+  getBusyNodeIds(): string[] {
+    const ids: string[] = [];
+    for (const locks of this.userMutexLocked.values()) {
+      for (const lock of locks.values()) {
+        if (lock.busy) {
+          ids.push(...lock.nodeIds);
+        }
+      }
+    }
+
+    return ids;
+  }
+
   releaseMutexLockRemote(user: WeaveUser): void {
     const locks = this.userMutexLocked.get(this.getUserMutexKey(user));
 
@@ -247,8 +295,15 @@ export class WeaveMutexManager {
       nodeIds,
       operation,
       metadata,
-    }: { nodeIds: string[]; operation: string; metadata?: unknown },
-    sendAwareness: boolean
+      busy,
+    }: {
+      nodeIds: string[];
+      operation: string;
+      metadata?: unknown;
+      busy?: boolean;
+    },
+    sendAwareness: boolean,
+    keepSelected?: boolean
   ): boolean {
     const userMutexKey = this.getUserMutexKey(user);
     const locks = this.userMutexLocked.get(userMutexKey) ?? new Map();
@@ -269,11 +324,20 @@ export class WeaveMutexManager {
       this.instance.getStage().findOne(`#${nodeId}`)?.lockMutex(user);
     }
 
-    locks.set(lockId, { user, nodeIds, operation, metadata });
+    locks.set(lockId, {
+      user,
+      nodeIds,
+      operation,
+      metadata,
+      ...(busy && { busy }),
+    });
     this.userMutexLocked.set(userMutexKey, locks);
 
     this.logger.debug(`Setting lock for user: ${user.name}`);
     this.notify(userMutexKey, sendAwareness);
+    if (busy) {
+      this.notifyBusy({ nodeIds, busy: true, keepSelected });
+    }
 
     return true;
   }
@@ -303,6 +367,16 @@ export class WeaveMutexManager {
 
     this.logger.debug(`Releasing lock for user: ${user.name}`);
     this.notify(userMutexKey, sendAwareness);
+    if (lock.busy) {
+      this.notifyBusy({ nodeIds: lock.nodeIds, busy: false });
+    }
+  }
+
+  private notifyBusy(change: WeaveNodesBusyChangeEvent): void {
+    this.instance.emitEvent<WeaveNodesBusyChangeEvent>(
+      'onNodesBusyChange',
+      change
+    );
   }
 
   private notify(userMutexKey: string, sendAwareness: boolean): void {

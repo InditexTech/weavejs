@@ -595,3 +595,26 @@ describe('WeaveAlignNodesToolAction', () => {
     });
   });
 });
+
+describe('WeaveAlignNodesToolAction busy nodes', () => {
+  it('aligns nothing when a selected node is busy', () => {
+    const action = new WeaveAlignNodesToolAction();
+    const weave = makeMockWeave();
+    const free = makeMockNode({ x: 10 });
+    const busy = makeMockNode({ x: 50 });
+    busy.getAttrs.mockReturnValue({ id: 'b', nodeType: 'rect' });
+    weave.getPlugin.mockReturnValue({
+      getSelectedNodes: () => [free, busy],
+    } as never);
+    Object.assign(weave, { getBusyNodeIds: () => ['b'] });
+    const self = action as unknown as Record<string, unknown>;
+    self['instance'] = weave;
+    const cancel = vi.fn();
+    self['cancelAction'] = cancel;
+
+    (self['alignNodes'] as (to: string) => void).call(action, 'left-horizontal');
+
+    expect(weave.updateNode).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalled();
+  });
+});

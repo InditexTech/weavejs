@@ -1569,3 +1569,22 @@ describe('WeaveNode instance listeners lifecycle', () => {
     });
   });
 });
+
+describe('WeaveNode busy nodes', () => {
+  it('cannot be dragged', () => {
+    const { node, mock } = makeNode();
+    const group = createGroup();
+    group.canDrag = () => true;
+    group.stopDrag = vi.fn();
+    Object.assign(mock, { getBusyNodeIds: () => ['g'] });
+
+    node.setupDefaultNodeEvents(group);
+    fireKonvaEvent(group, 'dragstart', {
+      target: group,
+      evt: { button: 0, buttons: 1, shiftKey: false, altKey: false },
+    });
+
+    expect(group.stopDrag).toHaveBeenCalled();
+    expect(mock.acquireNodesLock).not.toHaveBeenCalled();
+  });
+});

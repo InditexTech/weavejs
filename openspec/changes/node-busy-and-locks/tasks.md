@@ -9,9 +9,9 @@
 
 ## 2. Busy state
 
-- [ ] 2.1 Add `setNodesBusy` with `keepSelected`, `isNodeBusy`, its change event and the transient `busy` attribute, not serialized; verify unit tests
-- [ ] 2.2 Add one shared guard and use it in hover, selection, area selection, drag, transform, keyboard move, delete, crop, flip, eraser, align, context menu and parent frames and groups; cancel an open crop or drag; verify a test for each
-- [ ] 2.3 Document the busy state with the upload example; verify the docs build passes
+- [x] 2.1 Add `setNodesBusy` with `keepSelected`, `isNodeBusy`, its change event and the transient `busy` attribute, not serialized; verify unit tests
+- [x] 2.2 Add one shared guard and use it in hover, selection, area selection, drag, transform, keyboard move, delete, crop, flip, eraser, align, context menu and parent frames and groups; cancel an open crop or drag; verify a test for each
+- [x] 2.3 Document the busy state with the upload example; verify the docs build passes
 
 ## 3. Integration
 

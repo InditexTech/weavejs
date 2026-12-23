@@ -10,6 +10,7 @@ import { WEAVE_STAGE_DEFAULT_MODE } from '@/nodes/stage/constants';
 import type { WeaveNodesSelectionPluginOnSelectionStateEvent } from '../types';
 import type { SelectionContext } from '../selection-context';
 import { handleClickOrTap } from './click-tap';
+import { isBusy } from '@/utils/busy';
 
 /**
  * Returns true when `inner` is fully enclosed within `outer` (an AABB
@@ -177,7 +178,7 @@ export function handlePointerUp(
 
     if (isContainer) {
       containerNodesIds.push(realNode.getAttrs().id ?? '');
-      if (!realNode.getAttrs().locked) {
+      if (!realNode.getAttrs().locked && !isBusy(weave, realNode)) {
         selectedNodes.add(realNode);
       }
     } else {
@@ -195,7 +196,8 @@ export function handlePointerUp(
     if (
       parent &&
       !containerNodesIds.includes(parent?.getAttrs().id ?? '') &&
-      !node.getAttrs().locked
+      !node.getAttrs().locked &&
+      !isBusy(weave, node)
     ) {
       selectedNodes.add(node);
     }

@@ -542,3 +542,67 @@ describe('WeaveMutexManager between two clients', () => {
   });
 });
 
+describe('WeaveMutexManager busy nodes', () => {
+  const setup = () => {
+    const weave = makeMockWeave(USER1);
+    return {
+      weave,
+      manager: new WeaveMutexManager(weave as unknown as Weave),
+    };
+  };
+
+  it('marks nodes until released, and tells about it', () => {
+    const { weave, manager } = setup();
+
+    const busy = manager.setNodesBusy(['a'], {
+      operation: 'op',
+      keepSelected: true,
+    });
+    expect(manager.getBusyNodeIds()).toEqual(['a']);
+    expect(weave.emitEvent).toHaveBeenCalledWith('onNodesBusyChange', {
+      nodeIds: ['a'],
+      busy: true,
+      keepSelected: true,
+    });
+
+    busy?.release();
+
+    expect(manager.getBusyNodeIds()).toEqual([]);
+    expect(weave.emitEvent).toHaveBeenCalledWith('onNodesBusyChange', {
+      nodeIds: ['a'],
+      busy: false,
+    });
+  });
+
+  it('returns null and marks nothing when a node is already locked', () => {
+    const { manager } = setup();
+    manager.acquireNodesLock(['a'], { operation: 'op' });
+
+    expect(manager.setNodesBusy(['b', 'a'], { operation: 'op' })).toBeNull();
+    expect(manager.getBusyNodeIds()).toEqual([]);
+  });
+
+  it('is not released by releaseMutexLock, and a plain lock is not busy', () => {
+    const { manager } = setup();
+    manager.setNodesBusy(['a'], { operation: 'op' });
+    manager.setMutexLock({ nodeIds: ['b'], operation: 'op' });
+
+    expect(manager.getBusyNodeIds()).toEqual(['a']);
+    manager.releaseMutexLock();
+    expect(manager.getBusyNodeIds()).toEqual(['a']);
+  });
+
+  it('follows the busy nodes of another user', () => {
+    const { weave, manager } = setup();
+    const send = (userMutexLocks: unknown[]) =>
+      weave._listeners['onAwarenessChange']([
+        { [USER_INFO_KEY]: USER2, userMutexLocks },
+      ]);
+
+    send([{ id: '1', nodeIds: ['a'], operation: 'op', busy: true }]);
+    expect(manager.getBusyNodeIds()).toEqual(['a']);
+
+    send([]);
+    expect(manager.getBusyNodeIds()).toEqual([]);
+  });
+});
