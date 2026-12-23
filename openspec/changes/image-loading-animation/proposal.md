@@ -11,6 +11,7 @@ While an image loads, the image node shows a flat grey box, or the stretched thu
 - The loading cursor is shown for every state drawn as loading.
 - An image with no URL yet (upload in progress) is shown as loading, never as failed.
 - Effects are visual only and local: not saved, not exported, static under reduced motion.
+- Fix: a finished image load no longer forces the `pointer` cursor over the cursor of the active tool. This applies with effects on or off.
 - No breaking changes: with the setting unset, drawing, events and state are unchanged.
 
 ## Capabilities

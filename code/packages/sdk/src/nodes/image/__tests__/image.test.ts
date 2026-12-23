@@ -3002,6 +3002,28 @@ describe('WeaveImageNode — loading effects', () => {
     expect(group.defineMousePointer()).toBe('pointer');
   });
 
+  it.each([
+    ['replaces the loading cursor under the pointer', 'wait', 10, 'pointer'],
+    ['keeps the cursor of a tool', 'crosshair', 10, 'crosshair'],
+    ['keeps the cursor when the pointer is elsewhere', 'wait', 900, 'wait'],
+  ])('when an image loads, %s', (_, before, position, after) => {
+    const { load, last, mock, group, privateNode } = setup();
+    privateNode.cursors = { loading: 'wait' };
+    const container = { style: document.createElement('div').style };
+    container.style.cursor = before;
+    mock.getStage().container.mockReturnValue(container);
+    mock.getStage().getPointerPosition.mockReturnValue({
+      x: position,
+      y: position,
+    });
+    group.defineMousePointer = () => 'pointer';
+
+    load();
+    last().onload!();
+
+    expect(container.style.cursor).toBe(after);
+  });
+
   it('installs no effects on the server', () => {
     const { node, mock } = makeNode({
       style: { loading: { enabled: true } },

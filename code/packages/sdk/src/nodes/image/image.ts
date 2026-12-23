@@ -1308,12 +1308,6 @@ export class WeaveImageNode extends WeaveNode {
         return;
       }
 
-      const stage = this.instance.getStage();
-
-      if (!this.instance.isServerSide()) {
-        stage.container().style.cursor = 'pointer';
-      }
-
       this.imageState[imageId] = {
         status: 'loaded',
         loaded: true,
@@ -1886,8 +1880,42 @@ export class WeaveImageNode extends WeaveNode {
     }
   }
 
+  // The cursor is only set when the pointer enters a node, so a loading cursor
+  // under a resting pointer has to be replaced once its image settles. Any
+  // other cursor, like the one of the active tool, is left as it is.
+  private refreshLoadingCursor(id: string) {
+    if (this.instance.isServerSide()) {
+      return;
+    }
+
+    const stage = this.instance.getStage();
+    const pointer = stage.getPointerPosition();
+    const image = stage.findOne(`#${id}`) as Konva.Group | undefined;
+
+    if (!pointer || !image || !this.cursors['loading']) {
+      return;
+    }
+
+    // the browser rewrites some values, such as url(), when they are set
+    const loading = document.createElement('div').style;
+    loading.cursor = this.cursors['loading'];
+    const style = stage.container().style;
+
+    if (
+      style.cursor === loading.cursor &&
+      Konva.Util.haveIntersection(image.getClientRect(), {
+        ...pointer,
+        width: 1,
+        height: 1,
+      })
+    ) {
+      style.cursor = image.defineMousePointer();
+    }
+  }
+
   private emitDisplayReady(id: string, bitmap: boolean, error: boolean) {
     this.imageLoading.ready(id, error);
+    this.refreshLoadingCursor(id);
     this.instance.emitEvent<WeaveImageDisplayReadyEvent>(
       'onImageDisplayReady',
       { id, bitmap, error }
