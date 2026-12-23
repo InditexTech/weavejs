@@ -105,8 +105,10 @@ function createMockInstance(pluginOverride?: unknown, containerOverride?: HTMLEl
     removeEventListener: vi.fn(),
     emitEvent: vi.fn(),
     getActiveAction: vi.fn().mockReturnValue('selectionTool'),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     getRealSelectedNode: vi.fn().mockReturnValue(undefined),
     updateNode: vi.fn(),
     addNode: vi.fn(),
@@ -250,7 +252,7 @@ describe('WeaveTextNode', () => {
       const addSpy = vi.spyOn(window, 'addEventListener');
       node.onAdd();
       const keypressCalls = addSpy.mock.calls.filter(([evt]) => evt === 'keypress');
-      expect(keypressCalls.length).toBe(0);
+      expect(keypressCalls).toHaveLength(0);
       addSpy.mockRestore();
     });
 
@@ -262,7 +264,7 @@ describe('WeaveTextNode', () => {
       const addSpy = vi.spyOn(window, 'addEventListener');
       node.onAdd();
       const keypressCalls = addSpy.mock.calls.filter(([evt]) => evt === 'keypress');
-      expect(keypressCalls.length).toBe(0);
+      expect(keypressCalls).toHaveLength(0);
       addSpy.mockRestore();
     });
   });
@@ -429,7 +431,7 @@ describe('WeaveTextNode', () => {
       expect(anchors).toContain('top-left');
       expect(anchors).toContain('top-center');
       expect(anchors).toContain('bottom-center');
-      expect(anchors.length).toBe(8);
+      expect(anchors).toHaveLength(8);
     });
   });
 
@@ -636,7 +638,7 @@ describe('WeaveTextNode', () => {
       (node as any).editing = true;
       const text = node.onRender(defaultProps()) as Konva.Text;
       text.dblClick?.();
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
     it('9.2 not selecting — returns early', () => {
@@ -644,7 +646,7 @@ describe('WeaveTextNode', () => {
       mock.getActiveAction.mockReturnValue('someOtherTool');
       const text = node.onRender(defaultProps()) as Konva.Text;
       text.dblClick?.();
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
     it('9.3 selecting + node not selected (no plugin) — returns early', () => {
@@ -653,10 +655,10 @@ describe('WeaveTextNode', () => {
       mock.getPlugin.mockReturnValue(undefined);
       const text = node.onRender(defaultProps()) as Konva.Text;
       text.dblClick?.();
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
-    it('9.4 selecting + node selected — calls triggerEditMode (setMutexLock)', () => {
+    it('9.4 selecting + node selected — calls triggerEditMode (acquireNodesLock)', () => {
       const textNode = new Konva.Text({ id: 'text-1', nodeType: WEAVE_TEXT_NODE_TYPE });
       const plugin = makePluginMock([textNode]);
       const { node, mock } = makeNode();
@@ -674,7 +676,7 @@ describe('WeaveTextNode', () => {
       text.setAttr('id', 'text-1');
       mock._selectionPlugin.getSelectedNodes.mockReturnValue([text]);
       text.dblClick?.();
-      expect(mock.setMutexLock).toHaveBeenCalled();
+      expect(mock.acquireNodesLock).toHaveBeenCalled();
     });
   });
 
@@ -773,7 +775,7 @@ describe('WeaveTextNode', () => {
       node.onRender(defaultProps());
       const e = new KeyboardEvent('keypress', { code: 'Enter', bubbles: true });
       window.dispatchEvent(e);
-      expect(mock.setMutexLock).toHaveBeenCalled();
+      expect(mock.acquireNodesLock).toHaveBeenCalled();
     });
 
     it('11.2 non-Enter key — does nothing', () => {
@@ -781,7 +783,7 @@ describe('WeaveTextNode', () => {
       node.onRender(defaultProps());
       const e = new KeyboardEvent('keypress', { code: 'KeyA', bubbles: true });
       window.dispatchEvent(e);
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
     it('11.3 activeAction ≠ selectionTool — does nothing', () => {
@@ -798,7 +800,7 @@ describe('WeaveTextNode', () => {
       node.onRender(defaultProps());
       const e = new KeyboardEvent('keypress', { code: 'Enter', bubbles: true });
       window.dispatchEvent(e);
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
     it('11.4 already editing — does nothing', () => {
@@ -816,7 +818,7 @@ describe('WeaveTextNode', () => {
       node.onRender(defaultProps());
       const e = new KeyboardEvent('keypress', { code: 'Enter', bubbles: true });
       window.dispatchEvent(e);
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
     it('11.5 selected node is not a text node — does nothing', () => {
@@ -832,7 +834,7 @@ describe('WeaveTextNode', () => {
       node.onRender(defaultProps());
       const e = new KeyboardEvent('keypress', { code: 'Enter', bubbles: true });
       window.dispatchEvent(e);
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
 
     it('11.6 no nodes selected — does nothing', () => {
@@ -847,7 +849,7 @@ describe('WeaveTextNode', () => {
       node.onRender(defaultProps());
       const e = new KeyboardEvent('keypress', { code: 'Enter', bubbles: true });
       window.dispatchEvent(e);
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
   });
 
@@ -1288,7 +1290,7 @@ describe('WeaveTextNode', () => {
   // ---------------------------------------------------------------------------
 
   describe('triggerEditMode (via dblClick)', () => {
-    it('16.1 setMutexLock returns false — returns early (no DOM, no event)', () => {
+    it('16.1 acquireNodesLock returns null — returns early (no DOM, no event)', () => {
       const textNode = new Konva.Text({ id: 'text-1', nodeType: WEAVE_TEXT_NODE_TYPE });
       const plugin = makePluginMock([textNode]);
       const { node, mock } = makeNode();
@@ -1298,7 +1300,7 @@ describe('WeaveTextNode', () => {
         if (name === 'usersPresence') return mock._presencePlugin;
         return plugin;
       });
-      mock.setMutexLock.mockReturnValue(false);
+      mock.acquireNodesLock.mockReturnValue(null);
       mock.getActiveAction.mockReturnValue('selectionTool');
 
       const stageContainer = document.createElement('div');
@@ -1322,7 +1324,7 @@ describe('WeaveTextNode', () => {
         if (name === 'usersPresence') return mock._presencePlugin;
         return plugin;
       });
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       mock.getActiveAction.mockReturnValue('selectionTool');
 
       const stageContainer = document.createElement('div');
@@ -1347,7 +1349,7 @@ describe('WeaveTextNode', () => {
         if (name === 'usersPresence') return mock._presencePlugin;
         return plugin;
       });
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       mock.getActiveAction.mockReturnValue('selectionTool');
 
       const stageContainer = document.createElement('div');
@@ -1374,7 +1376,7 @@ describe('WeaveTextNode', () => {
         if (name === 'usersPresence') return mock._presencePlugin;
         return plugin;
       });
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       mock.getActiveAction.mockReturnValue('selectionTool');
 
       const stageContainer = document.createElement('div');
@@ -1402,7 +1404,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(plugin, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       mock.getActiveAction.mockReturnValue('selectionTool');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
@@ -1435,7 +1437,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(plugin, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       mock.getActiveAction.mockReturnValue('selectionTool');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
@@ -1455,7 +1457,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1472,7 +1474,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1489,7 +1491,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1507,7 +1509,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1524,7 +1526,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1560,7 +1562,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1625,7 +1627,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1658,7 +1660,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1687,7 +1689,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1718,7 +1720,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1774,7 +1776,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(plugin, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -1787,11 +1789,11 @@ describe('WeaveTextNode', () => {
       stageContainer.remove();
     });
 
-    it('21.6 releaseMutexLock called', () => {
+    it('21.6 releaseNodesLock called', () => {
       const { node, mock, stageContainer, textNode } = setupEditing('rm-mutex');
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).removeTextAreaDOM(textNode);
-      expect(mock.releaseMutexLock).toHaveBeenCalled();
+      expect(mock.releaseNodesLock).toHaveBeenCalled();
       stageContainer.remove();
     });
   });
@@ -2112,7 +2114,7 @@ describe('WeaveTextNode', () => {
       const stageContainer = document.createElement('div');
       document.body.appendChild(stageContainer);
       const mock = createMockInstance(undefined, stageContainer);
-      mock.setMutexLock.mockReturnValue(true);
+      mock.acquireNodesLock.mockReturnValue({ release: mock.releaseNodesLock });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       (node as any).instance = mock;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -2532,7 +2534,7 @@ describe('WeaveTextNode', () => {
       text.setAttr('id', 'text-1');
       mock._selectionPlugin.getSelectedNodes.mockReturnValue([text]);
       text.dblClick();
-      expect(mock.setMutexLock).toHaveBeenCalled();
+      expect(mock.acquireNodesLock).toHaveBeenCalled();
     });
 
     it('34.7 server-side — never calls window.open', () => {

@@ -68,8 +68,10 @@ function setup(config?: object) {
     ),
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     updateNode: vi.fn(),
     addNode: vi.fn(),
     disablePlugin: vi.fn(),
@@ -189,8 +191,7 @@ describe('WeaveTextV2Node edit lifecycle', () => {
   it('enter: mutex, edition mode, plugin off, proxy input, event', () => {
     const t = setup();
     t.edit();
-    expect(t.instance.setMutexLock).toHaveBeenCalledWith({
-      nodeIds: ['t1'],
+    expect(t.instance.acquireNodesLock).toHaveBeenCalledWith(['t1'], {
       operation: 'text-edit',
     });
     expect(t.modeSpy).toHaveBeenCalledWith(WEAVE_STAGE_TEXT_EDITION_MODE);
@@ -230,7 +231,7 @@ describe('WeaveTextV2Node edit lifecycle', () => {
 
   it('does not start when the mutex is not acquired', () => {
     const t = setup();
-    t.instance.setMutexLock.mockReturnValue(false);
+    t.instance.acquireNodesLock.mockReturnValue(null);
     t.edit();
     expect(t.ta()).toBeNull();
   });
@@ -245,7 +246,7 @@ describe('WeaveTextV2Node edit lifecycle', () => {
     const props = t.instance.updateNode.mock.calls[0][0].props;
     expect(props.text).toBe('Hello!!');
     expect(props.blocks[0].runs[0].t).toBe('Hello!!');
-    expect(t.instance.releaseMutexLock).toHaveBeenCalled();
+    expect(t.instance.releaseNodesLock).toHaveBeenCalled();
     expect(t.modeSpy).toHaveBeenLastCalledWith(WEAVE_STAGE_DEFAULT_MODE);
     expect(t.instance.enablePlugin).toHaveBeenCalledWith('nodesSelection');
     expect(t.selection.setSelectedNodes).toHaveBeenCalledWith([t.shape]);

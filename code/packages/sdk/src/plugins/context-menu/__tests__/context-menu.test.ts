@@ -718,3 +718,21 @@ describe('WeaveContextMenuPlugin - state accessors + enable/disable', () => {
     expect(plugin.enabled).toBe(true);
   });
 });
+
+describe('WeaveContextMenuPlugin busy nodes', () => {
+  it('does not open on a busy node', () => {
+    const { plugin, weave } = setup({ nodeHandler: makeNodeHandler() });
+    Object.assign(weave, { getBusyNodeIds: () => ['node-1'] });
+    const target = makeEventTarget();
+    const eventTarget = makeEventTarget({ parent: null });
+
+    // @ts-expect-error — passing mock Konva nodes for test
+    plugin.triggerContextMenu(eventTarget, target);
+
+    const calls = (weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls as [
+      string,
+      { visible: boolean },
+    ][];
+    expect(calls.filter((c) => c[1]?.visible === true)).toHaveLength(0);
+  });
+});

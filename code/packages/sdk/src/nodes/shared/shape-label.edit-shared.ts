@@ -11,16 +11,14 @@ import type {
   WeaveShapeLabelNode,
   WeaveShapeLabelTextBounds,
 } from './shape-label.types';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
-/** Takes the `label-edit` mutex lock for the shape; false when refused. */
+/** Takes the `label-edit` lock for the shape; `null` when refused. */
 export function acquireLabelEditLock(
   instance: Weave,
   group: Konva.Group
-): boolean {
-  return instance.setMutexLock({
-    nodeIds: [group.id()],
-    operation: 'label-edit',
-  });
+): WeaveNodesLock | null {
+  return instance.acquireNodesLock([group.id()], { operation: 'label-edit' });
 }
 
 /** Disables the nodes selection plugin and hides its transformer. */

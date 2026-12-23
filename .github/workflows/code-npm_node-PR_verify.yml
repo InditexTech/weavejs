@@ -88,3 +88,41 @@ jobs:
           echo "app-version=$(jq ".version" code/package.json)" >> "$GITHUB_OUTPUT"
           echo "app-name=$(yq -oy '.name' code/package.json)" >> "$GITHUB_OUTPUT"
           echo "github-repository=$(echo $GITHUB_REPOSITORY | cut -d'/' -f2)" >> "$GITHUB_OUTPUT"
+
+  browser-tests:
+    name: Code / Browser tests
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04
+    # The image has the browsers and their system libraries, so the job does not
+    # depend on the speed of the package mirrors. Its tag has to match the
+    # `playwright` version of the SDK.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    steps:
+      - name: Checkout / Branch Head
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: NPM / Setup Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: code/.tool-versions
+          cache: npm
+          cache-dependency-path: code/package-lock.json
+
+      - name: NPM / Install dependencies
+        working-directory: code
+        run: |
+          npm ci
+
+      - name: Types / Build the package the SDK imports
+        working-directory: code/packages/types
+        run: |
+          npm run build
+
+      - name: SDK / Run tests in Chromium and WebKit
+        working-directory: code/packages/sdk
+        run: |
+          npm run test:browser

@@ -21,8 +21,10 @@ import type {
   WeaveShapeLabelEngine,
   WeaveShapeLabelTextBounds,
 } from './shape-label.types';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 export class WeaveShapeLabelEditor implements WeaveShapeLabelEngine {
+  private editLock: WeaveNodesLock | null = null;
   private readonly instance: Weave;
   private editing: boolean = false;
   private editingGroup: Konva.Group | null = null;
@@ -202,7 +204,8 @@ export class WeaveShapeLabelEditor implements WeaveShapeLabelEngine {
       return;
     }
 
-    if (!acquireLabelEditLock(this.instance, group)) {
+    this.editLock = acquireLabelEditLock(this.instance, group);
+    if (!this.editLock) {
       return;
     }
 
@@ -251,7 +254,7 @@ export class WeaveShapeLabelEditor implements WeaveShapeLabelEngine {
       return;
     }
 
-    this.instance.releaseMutexLock();
+    this.editLock?.release();
     this.instance.getStage().mode(WEAVE_STAGE_DEFAULT_MODE);
     this.editing = false;
 

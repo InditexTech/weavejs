@@ -50,6 +50,7 @@ import type {
   WeaveStrokeEraserToolParams,
   WeaveStrokeEraserToolProps,
 } from './types';
+import { holdsBusy } from '@/utils/busy';
 
 type XY = { x: number; y: number };
 
@@ -263,6 +264,7 @@ export class WeaveStrokeEraserToolAction extends WeaveAction {
   private canErase(node: Konva.Node): boolean {
     const attrs = node.getAttrs();
     if (attrs.locked) return false;
+    if (holdsBusy(this.instance, node)) return false;
     if (this.instance.allNodesLocked([node])) return false;
     if (
       attrs.mutexLocked &&

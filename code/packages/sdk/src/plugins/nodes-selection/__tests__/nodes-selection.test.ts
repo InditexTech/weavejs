@@ -992,7 +992,7 @@ describe('WeaveNodesSelectionPlugin', () => {
 
       plugin.exitGroupContext();
 
-      expect((weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCountBefore);
+      expect((weave.emitEvent as ReturnType<typeof vi.fn>).mock.calls).toHaveLength(callCountBefore);
       expect(plugin.getActiveGroupContext()).toBeNull();
     });
 
@@ -1263,5 +1263,65 @@ describe('WeaveNodesSelectionPlugin', () => {
       expect(plugin.getArmedDragNode()).toBeNull();
       expect(plugin.getArmedDragPointerId()).toBeNull();
     });
+  });
+});
+
+describe('WeaveNodesSelectionPlugin busy nodes', () => {
+  const setupBusy = (busyIds: string[]) => {
+    const { plugin, weave } = makePlugin();
+    plugin.onInit!();
+    Object.assign(weave, { getBusyNodeIds: () => busyIds });
+    const tr = plugin.getTransformer();
+    const free = makeKonvaNode({ id: 'free' }) as unknown as Konva.Node;
+    const busy = makeKonvaNode({ id: 'busy' }) as unknown as Konva.Node;
+    const onBusy = (change: { busy: boolean; keepSelected?: boolean }) =>
+      (
+        plugin as unknown as {
+          handleBusyChange: (value: unknown) => void;
+        }
+      ).handleBusyChange({ nodeIds: busyIds, ...change });
+    return { plugin, weave, tr, free, busy, onBusy };
+  };
+
+  it('does not select a busy node anew', () => {
+    const { plugin, tr, free, busy } = setupBusy(['busy']);
+
+    plugin.setSelectedNodes([free, busy]);
+
+    expect(tr.setNodes).toHaveBeenCalledWith([free]);
+  });
+
+  it('deselects a node that becomes busy', () => {
+    const { tr, free, busy, onBusy } = setupBusy(['busy']);
+    vi.mocked(tr.nodes).mockReturnValue([free, busy] as never);
+
+    onBusy({ busy: true });
+
+    expect(tr.setNodes).toHaveBeenCalledWith([free]);
+  });
+
+  it('keeps it selected, without handles, when asked', () => {
+    const { tr, busy, onBusy } = setupBusy(['busy']);
+    vi.mocked(tr.nodes).mockReturnValue([busy] as never);
+
+    onBusy({ busy: true, keepSelected: true });
+
+    expect(tr.setNodes).not.toHaveBeenCalled();
+    expect(tr.setAttrs).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        resizeEnabled: false,
+        rotateEnabled: false,
+        enabledAnchors: [],
+      })
+    );
+  });
+
+  it('does not delete a busy node', () => {
+    const { plugin, weave, tr, busy } = setupBusy(['busy']);
+    vi.mocked(tr.nodes).mockReturnValue([busy] as never);
+
+    plugin.removeSelectedNodes();
+
+    expect(weave.removeNodes).not.toHaveBeenCalled();
   });
 });

@@ -11,6 +11,38 @@ Built using a combination of primitive shapes, the Frame node can include a titl
 background, border, and optional interactive handles. It supports nesting of child
 Nodes, making it ideal for modular UIs, flow sections, or structured diagrams.
 
+== Usage
+
+=== Import the Node
+Start by importing the node:
+
+[source,ts]
+----
+import { WeaveFrameNode } from "@inditextech/weave-sdk";
+----
+
+=== Register the Node
+Then register the node on the xref:sdk:api-reference/weave/index.adoc[Weave] class instance.
+
+[source,ts]
+----
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveFrameNode(), // <.>
+  ]
+})
+----
+<.> Added in this step.
+
+=== Use the node
+Once the node is registered you can use it on xref:main:build/actions/index.adoc[Actions] or
+xref:main:build/plugins/index.adoc[Plugins] or even other xref:main:build/nodes/index.adoc[Nodes].
+
+We provide an action named xref:main:build/actions/frame-tool.adoc[Frame Tool] that
+allows users to add Frame nodes to the application.
+
 == The frame title
 
 The title is always drawn fully on one line, also when it is wider than the frame, where it extends
@@ -81,35 +113,3 @@ uses the same width as the selection outline (`transform.borderStrokeWidth`) at 
 
 Hover and selection feedback uses the colors of the xref:main:build/plugins/nodes-selection.adoc[Nodes Selection]
 plugin, as for any other node.
-
-== Usage
-
-=== Import the Node
-Start by importing the node:
-
-[source,ts]
-----
-import { WeaveFrameNode } from "@inditextech/weave-sdk";
-----
-
-=== Register the Node
-Then register the node on the xref:sdk:api-reference/weave/index.adoc[Weave] class instance.
-
-[source,ts]
-----
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveFrameNode(), // <.>
-  ]
-})
-----
-<.> Added in this step.
-
-=== Use the node
-Once the node is registered you can use it on xref:main:build/actions/index.adoc[Actions] or
-xref:main:build/plugins/index.adoc[Plugins] or even other xref:main:build/nodes/index.adoc[Nodes].
-
-We provide an action named xref:main:build/actions/ellipse-tool.adoc[Frame Tool] that
-allows users to add Frame nodes to the application.

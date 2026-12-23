@@ -98,7 +98,10 @@ describe('WeaveFrameNode title edit', () => {
     mock.getPlugin = vi.fn().mockImplementation((name: string) => {
       return name === 'nodesSelection' ? selectionPlugin : undefined;
     });
-    mock.setMutexLock = vi.fn().mockImplementation(() => lockResult);
+    mock.releaseNodesLock = vi.fn();
+    mock.acquireNodesLock = vi.fn().mockImplementation(() =>
+      lockResult ? { release: mock.releaseNodesLock } : null
+    );
     mock.disablePlugin = vi.fn();
     mock.enablePlugin = vi.fn();
     mock.getEventsController = vi.fn().mockReturnValue(new AbortController());
@@ -177,7 +180,7 @@ describe('WeaveFrameNode title edit', () => {
       expect(inputEl()).toBeNull();
       expect(node.triggerTitleEdit(frame)).toBe(false);
       expect(inputEl()).toBeNull();
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
   });
 
@@ -218,7 +221,7 @@ describe('WeaveFrameNode title edit', () => {
       frame.dblClick();
       await flush();
       expect(container.querySelectorAll('input')).toHaveLength(1);
-      expect(mock.setMutexLock).toHaveBeenCalledTimes(1);
+      expect(mock.acquireNodesLock).toHaveBeenCalledTimes(1);
     });
 
     it('A.5 triggerTitleEdit opens without a double-click', async () => {
@@ -240,8 +243,7 @@ describe('WeaveFrameNode title edit', () => {
     it('A.7 the lock uses the frame-title-edit operation on the frame', async () => {
       const frame = render();
       node.triggerTitleEdit(frame);
-      expect(mock.setMutexLock).toHaveBeenCalledWith({
-        nodeIds: ['frame-id'],
+      expect(mock.acquireNodesLock).toHaveBeenCalledWith(['frame-id'], {
         operation: WEAVE_FRAME_TITLE_EDIT_LOCK_OPERATION,
       });
     });
@@ -401,12 +403,12 @@ describe('WeaveFrameNode title edit', () => {
       const frame = render();
       let input = await openByDoubleClick(frame);
       pressKey(input, 'Escape');
-      expect(mock.releaseMutexLock).toHaveBeenCalledTimes(1);
+      expect(mock.releaseNodesLock).toHaveBeenCalledTimes(1);
 
       input = await openByDoubleClick(frame);
       input.value = 'Next';
       pressKey(input, 'Enter');
-      expect(mock.releaseMutexLock).toHaveBeenCalledTimes(2);
+      expect(mock.releaseNodesLock).toHaveBeenCalledTimes(2);
     });
 
     it('L.3 suspends the node selection while editing and restores it', async () => {
@@ -438,7 +440,7 @@ describe('WeaveFrameNode title edit', () => {
 
       expect(inputEl()).toBeNull();
       expect(mock.updateNode).not.toHaveBeenCalled();
-      expect(mock.releaseMutexLock).toHaveBeenCalledTimes(1);
+      expect(mock.releaseNodesLock).toHaveBeenCalledTimes(1);
     });
 
     it('L.6 a remote update does not overwrite the text being typed', async () => {

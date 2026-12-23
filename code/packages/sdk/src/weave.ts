@@ -56,6 +56,7 @@ import { WeaveStoreManager } from './managers/store';
 import { WeaveExportManager } from './managers/export/export';
 import { WeavePluginsManager } from './managers/plugins';
 import { WeaveMutexManager } from './managers/mutex/mutex';
+import type { WeaveNodesLock } from './managers/mutex/types';
 import { WeaveNodesSelectionPlugin } from './plugins/nodes-selection/nodes-selection';
 import type { StageConfig } from 'konva/lib/Stage';
 import type {
@@ -80,6 +81,8 @@ import {
   WEAVE_DEFAULT_CONFIG,
 } from './constants';
 import { WeaveDragAndDropManager } from './managers/drag-and-drop';
+import { endInteractions } from './utils/end-interactions';
+import { isBusy } from './utils/busy';
 
 /**
  * Entry point of the Weave.js SDK. A `Weave` instance owns the canvas stage,
@@ -2398,7 +2401,8 @@ export class Weave {
 
   /**
    * Locks nodes for a named operation on behalf of the current user until
-   * released. A user can hold one lock at a time.
+   * released. This lock is one per user; use {@link Weave.lockNodes} to hold
+   * several.
    *
    * @param lock - `nodeIds` to lock, the `operation` name and optional
    *   `metadata`.
@@ -2421,10 +2425,66 @@ export class Weave {
   }
 
   /**
-   * Releases the lock held by the current user, if any.
+   * Releases the lock taken with {@link Weave.setMutexLock}, if any. Locks
+   * from {@link Weave.lockNodes} stay.
    */
   releaseMutexLock(): void {
     this.mutexManager.releaseMutexLock();
+  }
+
+  /**
+   * Locks nodes until the returned handle is released. A user can hold any
+   * number of these locks.
+   *
+   * @param nodeIds - Ids of the nodes to lock.
+   * @param options - The `operation` name and optional `metadata`.
+   * @returns The handle, or `null` when any of the nodes is already locked, in
+   *   which case none is locked.
+   */
+  acquireNodesLock<T>(
+    nodeIds: string[],
+    options: { operation: string; metadata?: T }
+  ): WeaveNodesLock | null {
+    return this.mutexManager.acquireNodesLock<T>(nodeIds, options);
+  }
+
+  /**
+   * Marks nodes as busy until the returned handle is released: nobody, their
+   * owner included, can select, move, resize, edit or delete them from the
+   * canvas. Changes through the API still apply. A crop or drag of the current
+   * user on those nodes ends.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - The `operation` name, optional `metadata` and
+   *   `keepSelected` to keep them selected, without transformer handles.
+   * @returns The handle, or `null` when any of the nodes is already locked, in
+   *   which case none is marked.
+   */
+  setNodesBusy<T>(
+    nodeIds: string[],
+    options: { operation: string; metadata?: T; keepSelected?: boolean }
+  ): WeaveNodesLock | null {
+    endInteractions(this, nodeIds);
+
+    return this.mutexManager.setNodesBusy<T>(nodeIds, options);
+  }
+
+  /**
+   * Tells whether a node, or a container of it, is busy for any user.
+   *
+   * @param nodeId - Id of the node.
+   */
+  isNodeBusy(nodeId: string): boolean {
+    const node = this.getStage().findOne(`#${nodeId}`);
+
+    return node
+      ? isBusy(this, node)
+      : this.getBusyNodeIds().includes(nodeId);
+  }
+
+  /** Returns the ids of the nodes marked as busy by any user. */
+  getBusyNodeIds(): string[] {
+    return this.mutexManager.getBusyNodeIds();
   }
 
   /**

@@ -729,3 +729,24 @@ describe('handleClickOrTap', () => {
     expect(lastNodesCall).toBeDefined();
   });
 });
+
+describe('handleClickOrTap on busy nodes', () => {
+  it.each([
+    ['does not select a busy node', []],
+    ['leaves a kept busy node selected', ['node-1']],
+  ])('%s', (_, selected) => {
+    const node = makeNode();
+    tr = makeTransformer(selected.length ? [node] : []);
+    const weave = { ...makeWeave(), getBusyNodeIds: () => ['node-1'] };
+    const ctx = makeCtx({
+      getWeaveInstance: vi.fn().mockReturnValue(weave),
+    } as never);
+    (getTargetedNode as ReturnType<typeof vi.fn>).mockReturnValue(node);
+
+    handleClickOrTap(ctx, makeEvent({}, node));
+
+    expect(node.handleSelectNode).not.toHaveBeenCalled();
+    expect(tr.nodes()).toEqual(selected.length ? [node] : []);
+  });
+});
+

@@ -168,8 +168,11 @@ function createMockInstance() {
     updateNode: vi.fn(),
     updateNodeNT: vi.fn(),
     getNodeHandler: vi.fn().mockReturnValue(mockNodeHandler),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
+    getLockDetails: vi.fn().mockReturnValue(undefined),
     getStore: vi.fn().mockReturnValue({
       getUser: vi.fn().mockReturnValue({ id: 'user-1' }),
     }),
@@ -403,8 +406,7 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       node.setupDefaultNodeEvents(group);
       fireKonvaEvent(group, 'transformstart', { target: group, evt: {} });
 
-      expect(mock.setMutexLock).toHaveBeenCalledWith({
-        nodeIds: [group.id()],
+      expect(mock.acquireNodesLock).toHaveBeenCalledWith([group.id()], {
         operation: 'node-transform',
       });
     });
@@ -417,7 +419,7 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       node.setupDefaultNodeEvents(group);
       fireKonvaEvent(group, 'transformstart', { target: group, evt: {} });
 
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     });
   });
 
@@ -506,9 +508,13 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
 
       node.setupDefaultNodeEvents(group);
+      fireKonvaEvent(group, 'transformstart', {
+        target: group,
+        evt: { button: 0, buttons: 1, shiftKey: false, altKey: false },
+      });
       fireKonvaEvent(group, 'transformend', { target: group, evt: {} });
 
-      expect(mock.releaseMutexLock).toHaveBeenCalled();
+      expect(mock.releaseNodesLock).toHaveBeenCalled();
     });
 
     it('4.2 does not release mutex when no node is selected', () => {
@@ -519,7 +525,7 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       node.setupDefaultNodeEvents(group);
       fireKonvaEvent(group, 'transformend', { target: group, evt: {} });
 
-      expect(mock.releaseMutexLock).not.toHaveBeenCalled();
+      expect(mock.releaseNodesLock).not.toHaveBeenCalled();
     });
 
     it('4.3 restores stroke scaling when revert flag is set', () => {
@@ -748,8 +754,7 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
         evt: { button: 0, buttons: 1, shiftKey: false, altKey: false },
       });
 
-      expect(mock.setMutexLock).toHaveBeenCalledWith({
-        nodeIds: [group.id()],
+      expect(mock.acquireNodesLock).toHaveBeenCalledWith([group.id()], {
         operation: 'node-drag',
       });
     });
@@ -1154,14 +1159,20 @@ describe('WeaveNode setupDefaultNodeEvents', () => {
       const group = createGroup();
       mock._selectionPlugin.getSelectedNodes.mockReturnValue([group]);
 
+      group.canDrag = () => true;
+      group.stopDrag = vi.fn();
       node.setupDefaultNodeEvents(group);
+      fireKonvaEvent(group, 'dragstart', {
+        target: group,
+        evt: { button: 0, buttons: 1, shiftKey: false, altKey: false },
+      });
       fireKonvaEvent(group, 'dragend', {
         target: group,
         evt: {},
         cancelBubble: false,
       });
 
-      expect(mock.releaseMutexLock).toHaveBeenCalled();
+      expect(mock.releaseNodesLock).toHaveBeenCalled();
     });
 
     it('8.8 shows and updates selection halo for a single selected node', () => {
@@ -1556,5 +1567,24 @@ describe('WeaveNode instance listeners lifecycle', () => {
       expect(emitter.listenerCount('onNodesChange')).toBe(0);
       expect(emitter.listenerCount('onZoomChange')).toBe(0);
     });
+  });
+});
+
+describe('WeaveNode busy nodes', () => {
+  it('cannot be dragged', () => {
+    const { node, mock } = makeNode();
+    const group = createGroup();
+    group.canDrag = () => true;
+    group.stopDrag = vi.fn();
+    Object.assign(mock, { getBusyNodeIds: () => ['g'] });
+
+    node.setupDefaultNodeEvents(group);
+    fireKonvaEvent(group, 'dragstart', {
+      target: group,
+      evt: { button: 0, buttons: 1, shiftKey: false, altKey: false },
+    });
+
+    expect(group.stopDrag).toHaveBeenCalled();
+    expect(mock.acquireNodesLock).not.toHaveBeenCalled();
   });
 });

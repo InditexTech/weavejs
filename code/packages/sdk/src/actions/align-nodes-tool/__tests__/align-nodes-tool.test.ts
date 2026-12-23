@@ -136,7 +136,7 @@ describe('WeaveAlignNodesToolAction', () => {
       action.trigger(vi.fn(), { alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL });
       const callsAfterFirst = setupSpy.mock.calls.length;
       action.trigger(vi.fn(), { alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL });
-      expect(setupSpy.mock.calls.length).toBe(callsAfterFirst); // no extra call
+      expect(setupSpy.mock.calls).toHaveLength(callsAfterFirst); // no extra call
     });
 
     it('sets container tabIndex = 1 and calls focus()', () => {
@@ -593,5 +593,28 @@ describe('WeaveAlignNodesToolAction', () => {
     it('hits default branch without error for unknown alignTo value', () => {
       expect(() => callAlignNodes('unknown-align-to')).not.toThrow();
     });
+  });
+});
+
+describe('WeaveAlignNodesToolAction busy nodes', () => {
+  it('aligns nothing when a selected node is busy', () => {
+    const action = new WeaveAlignNodesToolAction();
+    const weave = makeMockWeave();
+    const free = makeMockNode({ x: 10 });
+    const busy = makeMockNode({ x: 50 });
+    busy.getAttrs.mockReturnValue({ id: 'b', nodeType: 'rect' });
+    weave.getPlugin.mockReturnValue({
+      getSelectedNodes: () => [free, busy],
+    } as never);
+    Object.assign(weave, { getBusyNodeIds: () => ['b'] });
+    const self = action as unknown as Record<string, unknown>;
+    self['instance'] = weave;
+    const cancel = vi.fn();
+    self['cancelAction'] = cancel;
+
+    (self['alignNodes'] as (to: string) => void).call(action, 'left-horizontal');
+
+    expect(weave.updateNode).not.toHaveBeenCalled();
+    expect(cancel).toHaveBeenCalled();
   });
 });

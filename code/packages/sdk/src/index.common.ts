@@ -69,6 +69,13 @@ export type { TextV2ShapeConfig } from './nodes/text-v2';
 export { WeaveImageNode } from './nodes/image/image';
 export * from './nodes/image/constants';
 export * from './nodes/image/types';
+export {
+  applyImageAdjustments,
+  areImageAdjustmentsEqual,
+  isNeutralImageAdjustments,
+} from './nodes/image/adjustments/kernel';
+export * from './nodes/image/adjustments/constants';
+export * from './nodes/image/adjustments/types';
 export { WeaveStarNode } from './nodes/star/star';
 export * from './nodes/star/constants';
 export * from './nodes/star/types';

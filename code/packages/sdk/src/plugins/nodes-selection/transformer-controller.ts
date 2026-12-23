@@ -28,6 +28,8 @@ import type { WeaveContextMenuPlugin } from '../context-menu/context-menu';
 import type { WeaveStagePanningPlugin } from '../stage-panning/stage-panning';
 import type { WeaveUsersPresencePlugin } from '../users-presence/users-presence';
 import type { WeaveNodesMultiSelectionFeedbackPlugin } from '../nodes-multi-selection-feedback/nodes-multi-selection-feedback';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
+import { holdsBusy } from '@/utils/busy';
 
 export interface TransformerCallbacks {
   isSelecting(): boolean;
@@ -55,7 +57,11 @@ export interface TransformerCallbacks {
 // If no render follows an undo or redo, the halos are made again after this.
 const HALO_REFRESH_FALLBACK_MS = 300;
 
+const NODES_DRAG_LOCK_OPERATION = 'nodes-drag';
+const NODES_TRANSFORM_LOCK_OPERATION = 'nodes-transform';
+
 export class TransformerController {
+  private gestureLock: WeaveNodesLock | null = null;
   private readonly instance: Weave;
   private readonly config: WeaveNodesSelectionConfig;
   private readonly gesture: GestureDetector;
@@ -251,10 +257,11 @@ export class TransformerController {
       }
 
       if (selectedNodes.length > 1) {
-        this.instance.setMutexLock({
-          nodeIds: selectedNodes.map((node) => node.id()),
-          operation: 'nodes-transform',
-        });
+        this.gestureLock?.release();
+        this.gestureLock = this.instance.acquireNodesLock(
+          selectedNodes.map((node) => node.id()),
+          { operation: NODES_TRANSFORM_LOCK_OPERATION }
+        );
       }
 
       void this.instance.getHooks().callHook('weave:onTransformerTransformStart', {
@@ -314,7 +321,7 @@ export class TransformerController {
 
       const selectedNodes = this.tr.nodes();
       if (selectedNodes.length > 1) {
-        this.instance.releaseMutexLock();
+        this.gestureLock?.release();
       }
 
       for (const node of selectedNodes) {
@@ -400,7 +407,11 @@ export class TransformerController {
 
       this.currentDragSelectedNodes = this.tr.nodes();
 
-      if (isWheelMousePressed) {
+      const isHeld = this.currentDragSelectedNodes.some((node) =>
+        holdsBusy(this.instance, node)
+      );
+
+      if (isWheelMousePressed || isHeld) {
         e.cancelBubble = true;
         e.target.stopDrag();
         return;
@@ -428,10 +439,11 @@ export class TransformerController {
       this.tr.forceUpdate();
 
       if (this.currentDragSelectedNodes.length > 1) {
-        this.instance.setMutexLock({
-          nodeIds: this.currentDragSelectedNodes.map((node) => node.id()),
-          operation: 'nodes-drag',
-        });
+        this.gestureLock?.release();
+        this.gestureLock = this.instance.acquireNodesLock(
+          this.currentDragSelectedNodes.map((node) => node.id()),
+          { operation: NODES_DRAG_LOCK_OPERATION }
+        );
       }
     });
 
@@ -527,7 +539,7 @@ export class TransformerController {
       if (!this.didMove) return;
 
       if (this.currentDragSelectedNodes.length > 1) {
-        this.instance.releaseMutexLock();
+        this.gestureLock?.release();
       }
 
       e.cancelBubble = true;
