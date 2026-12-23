@@ -12,11 +12,19 @@ import {
 import {
   COPY_PASTE_NODES_PLUGIN_STATE,
   WEAVE_COPY_PASTE_CONFIG_DEFAULT,
+  WEAVE_COPY_PASTE_ERROR_CAUSES,
   WEAVE_COPY_PASTE_NODES_KEY,
   WEAVE_COPY_PASTE_PASTE_CATCHER_ID,
   WEAVE_COPY_PASTE_PASTE_MODES,
 } from './constants';
 import { WeaveNodesSelectionPlugin } from '../nodes-selection/nodes-selection';
+import {
+  buildClipboardItems,
+  parseWeavePayload,
+  readNativeClipboard,
+  toClipboardError,
+  type NativeClipboardContent,
+} from './clipboard';
 import {
   type WeaveCopyPastePasteMode,
   type WeaveCopyPasteNodesPluginOnCopyEvent,
@@ -27,6 +35,7 @@ import {
   type WeaveToPasteNode,
   type WeaveCopyPasteNodesPluginParams,
   type WeaveCopyPasteNodesPluginConfig,
+  type WeaveCopyPasteNodesPluginPasteOptions,
 } from './types';
 import type { WeaveNode } from '@/nodes/node';
 import {
@@ -205,6 +214,96 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
     }
   }
 
+  private focusStage() {
+    this.instance.getStage().container().focus();
+  }
+
+  private prepareCatcherForCopy() {
+    const catcher = this.getCatcherElement();
+    if (!catcher) {
+      return;
+    }
+
+    catcher.textContent = '\u00a0';
+    catcher.focus();
+
+    const selection = window.getSelection();
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(catcher);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+  }
+
+  private handleKeyboardCopy(e: ClipboardEvent) {
+    e.preventDefault();
+
+    try {
+      if (!this.enabled) {
+        return;
+      }
+
+      const selectedNodes = this.getNodesSelectionPlugin()?.getSelectedNodes();
+      if (!selectedNodes || selectedNodes.length === 0) {
+        return;
+      }
+
+      this.instance.emitEvent<undefined>('onPrepareCopy');
+
+      const stage = this.instance.getStage();
+      stage.container().style.cursor = 'default';
+      this.setState(COPY_PASTE_NODES_PLUGIN_STATE.IDLE);
+
+      if (!e.clipboardData) {
+        throw new Error('Clipboard data not available');
+      }
+
+      e.clipboardData.setData(
+        'text/plain',
+        JSON.stringify(this.buildCopyPayload(selectedNodes))
+      );
+
+      void this.finishHandleCopy();
+    } catch (ex) {
+      this.instance.emitEvent<WeaveCopyPasteNodesPluginOnCopyEvent>('onCopy', {
+        error: ex as Error,
+      });
+    } finally {
+      this.focusStage();
+    }
+  }
+
+  private handleKeyboardPaste(e: ClipboardEvent) {
+    e.preventDefault();
+
+    try {
+      if (!this.enabled) {
+        return;
+      }
+
+      const content = readNativeClipboard(e.clipboardData);
+
+      if (this.isWeaveData(content.text)) {
+        this.handlePaste();
+        return;
+      }
+
+      if (!content.text && !content.html && content.files.length === 0) {
+        return;
+      }
+
+      this.sendExternalPasteEvent(content);
+    } catch (ex) {
+      this.instance.emitEvent<WeaveCopyPasteNodesPluginOnPasteEvent>(
+        'onPaste',
+        { error: ex as Error }
+      );
+    } finally {
+      this.focusStage();
+    }
+  }
+
   initEvents(): void {
     const stage = this.instance.getStage();
 
@@ -214,77 +313,37 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
 
     window.addEventListener(
       'keydown',
-      async (e) => {
-        if (
-          stage.isFocused() &&
-          e.code === 'KeyC' &&
-          (e.ctrlKey || e.metaKey)
-        ) {
-          e.preventDefault();
-
-          await this.handleCopy();
-
+      (e) => {
+        if (!stage.isFocused() || !(e.ctrlKey || e.metaKey)) {
           return;
         }
-        if (
-          stage.isFocused() &&
-          e.code === 'KeyV' &&
-          (e.ctrlKey || e.metaKey)
-        ) {
-          this.focusPasteCatcher();
 
-          if (!this.enabled) {
-            return;
-          }
+        if (!this.enabled) {
+          return;
+        }
+
+        if (e.code === 'KeyC') {
+          this.prepareCatcherForCopy();
+          return;
+        }
+        if (e.code === 'KeyV') {
+          this.focusPasteCatcher();
         }
       },
       { signal: this.instance.getEventsController().signal }
     );
 
     if (catcher) {
-      catcher.addEventListener(
-        'paste',
-        async (e) => {
-          e.preventDefault();
-
-          let items: ClipboardItems | undefined = undefined;
-
-          let hasWeaveData = false;
-
-          if (!items) {
-            if (this.isClipboardAPIAvailable()) {
-              items = await navigator.clipboard.read();
-            }
-          }
-
-          if (!items || items.length === 0) {
-            return;
-          }
-
-          if (this.isClipboardAPIAvailable()) {
-            const readText = await navigator.clipboard.readText();
-            const continueToPaste = this.isWeaveData(readText);
-            if (continueToPaste) {
-              hasWeaveData = true;
-            }
-          }
-
-          if (hasWeaveData) {
-            this.handlePaste();
-            return;
-          }
-
-          this.sendExternalPasteEvent(undefined, items);
-        },
-        { signal: this.instance.getEventsController().signal }
-      );
+      catcher.addEventListener('copy', (e) => this.handleKeyboardCopy(e), {
+        signal: this.instance.getEventsController().signal,
+      });
+      catcher.addEventListener('paste', (e) => this.handleKeyboardPaste(e), {
+        signal: this.instance.getEventsController().signal,
+      });
     }
   }
 
-  private sendExternalPasteEvent(
-    dataList?: DataTransferItemList,
-    items?: ClipboardItems
-  ) {
+  private sendExternalPasteEvent(content: NativeClipboardContent) {
     const stage = this.instance.getStage();
 
     // is external data, handle it on app...
@@ -308,27 +367,20 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
       {
         positionCalculated: true,
         position: pastePosition,
-        dataList,
-        items,
+        text: content.text || undefined,
+        files: content.files,
+        items: buildClipboardItems(content),
       }
     );
   }
 
   private isWeaveData(text: string): boolean {
-    try {
-      const object = JSON.parse(text);
-      if (object.weave && object.weaveMinPoint) {
-        this.toPaste = {
-          weaveInstanceId: object.weaveInstanceId,
-          weave: object.weave,
-          weaveMinPoint: object.weaveMinPoint,
-        };
-      }
+    const payload = parseWeavePayload(text);
+    if (payload) {
+      this.toPaste = payload;
       return true;
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (_) {
-      return false;
     }
+    return false;
   }
 
   private mapToPasteNodes() {
@@ -358,8 +410,11 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
 
   private handlePaste(
     position?: Konva.Vector2d,
-    relativePosition?: Konva.Vector2d
+    relativePosition?: Konva.Vector2d,
+    options?: WeaveCopyPasteNodesPluginPasteOptions
   ) {
+    const fitOnPaste = options?.fit ?? this.config.fitOnPaste;
+
     this.instance.stateTransactional(() => {
       const stage = this.instance.getStage();
 
@@ -378,7 +433,9 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
         this.actualInternalPaddingY = 0;
       }
 
-      this.updateInternalPastePadding();
+      if (!position) {
+        this.updateInternalPastePadding();
+      }
 
       const nodesToAddCount = Object.keys(this.toPaste.weave).length;
       let nodesAddedCount = 0;
@@ -400,13 +457,16 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
           const nodesSelectionPlugin = this.getNodesSelectionPlugin();
           nodesSelectionPlugin?.setSelectedNodes(realNodes);
 
-          this.instance?.triggerAction<
-            WeaveFitToSelectionToolActionParams,
-            void
-          >(FIT_TO_SELECTION_TOOL_ACTION_NAME, {
-            previousAction: SELECTION_TOOL_ACTION_NAME,
-            smartZoom: true,
-          });
+          if (fitOnPaste) {
+            this.instance?.triggerAction<
+              WeaveFitToSelectionToolActionParams,
+              void
+            >(FIT_TO_SELECTION_TOOL_ACTION_NAME, {
+              previousAction: SELECTION_TOOL_ACTION_NAME,
+              smartZoom: true,
+              onlyIfNeeded: !!position,
+            });
+          }
 
           this.instance.emitEvent<WeaveCopyPasteNodesPluginOnPasteEvent>(
             'onPaste',
@@ -472,20 +532,8 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
             const stagePos = stage.position(); // stage position (pan)
 
             localPos = {
-              x:
-                (localPos.x -
-                  stagePos.x +
-                  (this.config.paddingOnPaste.enabled
-                    ? this.actualInternalPaddingX
-                    : 0)) /
-                scale,
-              y:
-                (localPos.y -
-                  stagePos.y +
-                  (this.config.paddingOnPaste.enabled
-                    ? this.actualInternalPaddingY
-                    : 0)) /
-                scale,
+              x: (localPos.x - stagePos.x) / scale,
+              y: (localPos.y - stagePos.y) / scale,
             };
           }
           if (container && container.getAttrs().nodeType === 'frame') {
@@ -531,7 +579,7 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
           throw new Error(
             `Cannot paste node ${node.key} onto target container: ${containerId}`,
             {
-              cause: 'InvalidPasteTarget',
+              cause: WEAVE_COPY_PASTE_ERROR_CAUSES.INVALID_PASTE_TARGET,
             }
           );
         }
@@ -567,15 +615,15 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
         selectedNodes
       );
       await this.writeClipboardImage(imageBase64Data);
-      this.finishHandleCopy();
+      void this.finishHandleCopy();
     } catch (ex) {
       this.instance.emitEvent<WeaveCopyPasteNodesPluginOnCopyEvent>('onCopy', {
-        error: ex as Error,
+        error: toClipboardError(ex),
       });
     }
   }
 
-  private async handleCopyAsWeaveData(selectedNodes: Konva.Node[]) {
+  private buildCopyPayload(selectedNodes: Konva.Node[]): WeavePasteModel {
     const stage = this.instance.getStage();
 
     const box = getBoundingBox(selectedNodes, {
@@ -634,12 +682,18 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
       };
     }
 
+    return copyClipboard;
+  }
+
+  private async handleCopyAsWeaveData(selectedNodes: Konva.Node[]) {
     try {
-      await this.writeClipboardData(JSON.stringify(copyClipboard));
-      this.finishHandleCopy();
+      await this.writeClipboardData(
+        JSON.stringify(this.buildCopyPayload(selectedNodes))
+      );
+      void this.finishHandleCopy();
     } catch (ex) {
       this.instance.emitEvent<WeaveCopyPasteNodesPluginOnCopyEvent>('onCopy', {
-        error: ex as Error,
+        error: toClipboardError(ex),
       });
     }
   }
@@ -648,8 +702,6 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
     if (!this.enabled) {
       return;
     }
-
-    this.instance.emitEvent<undefined>('onPrepareCopy');
 
     const stage = this.instance.getStage();
 
@@ -663,6 +715,8 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
     if (!selectedNodes || selectedNodes.length === 0) {
       return;
     }
+
+    this.instance.emitEvent<undefined>('onPrepareCopy');
 
     if (toImage) {
       await this.handleCopyAsImage(selectedNodes);
@@ -678,26 +732,32 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
 
   async paste(
     position?: Konva.Vector2d,
-    relativePosition?: Konva.Vector2d
+    relativePosition?: Konva.Vector2d,
+    options?: WeaveCopyPasteNodesPluginPasteOptions
   ): Promise<void> {
     const stage = this.instance.getStage();
 
+    let readText: string;
     try {
-      const readText = await navigator.clipboard.readText();
-      const continueToPaste = this.isWeaveData(readText);
-      if (continueToPaste) {
-        this.handlePaste(position, relativePosition);
-        return;
-      }
+      readText = await navigator.clipboard.readText();
     } catch (ex) {
       this.instance.emitEvent<WeaveCopyPasteNodesPluginOnPasteEvent>(
         'onPaste',
-        { error: ex as Error }
+        { error: toClipboardError(ex) }
       );
+      return;
+    }
 
-      if (ex instanceof Error && ex.cause === 'InvalidPasteTarget') {
-        return;
+    if (this.isWeaveData(readText)) {
+      try {
+        this.handlePaste(position, relativePosition, options);
+      } catch (ex) {
+        this.instance.emitEvent<WeaveCopyPasteNodesPluginOnPasteEvent>(
+          'onPaste',
+          { error: ex as Error }
+        );
       }
+      return;
     }
 
     try {
@@ -729,11 +789,10 @@ export class WeaveCopyPasteNodesPlugin extends WeavePlugin {
         'onPasteExternal',
         { positionCalculated, position: pastePosition, items }
       );
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-empty
     } catch (ex) {
       this.instance.emitEvent<WeaveCopyPasteNodesPluginOnPasteEvent>(
         'onPaste',
-        { error: ex as Error }
+        { error: toClipboardError(ex) }
       );
     }
   }

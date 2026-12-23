@@ -16,6 +16,12 @@ export const WEAVE_COPY_PASTE_PASTE_MODES = {
   ['CLIPBOARD_API_NOT_SUPPORTED']: 'clipboard-api-not-supported',
 } as const;
 
+export const WEAVE_COPY_PASTE_ERROR_CAUSES = {
+  ['CLIPBOARD_ACCESS_BLOCKED']: 'ClipboardAccessBlocked',
+  ['CLIPBOARD_API_UNAVAILABLE']: 'ClipboardApiUnavailable',
+  ['INVALID_PASTE_TARGET']: 'InvalidPasteTarget',
+} as const;
+
 export const COPY_PASTE_NODES_PLUGIN_STATE = {
   ['IDLE']: 'idle',
   ['PASTING']: 'pasting',
@@ -36,4 +42,5 @@ export const WEAVE_COPY_PASTE_CONFIG_DEFAULT = {
     paddingX: 0,
     paddingY: 0,
   },
+  fitOnPaste: true,
 } as const;

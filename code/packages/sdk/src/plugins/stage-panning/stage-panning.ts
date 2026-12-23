@@ -6,7 +6,7 @@ import { WeavePlugin } from '@/plugins/plugin';
 import {
   WEAVE_STAGE_PANNING_DEFAULT_CONFIG,
   WEAVE_STAGE_PANNING_KEY,
-  WEAVE_STAGE_PANNING_THROTTLE_MS,
+  WEAVE_STAGE_PANNING_WHEEL_IDLE_MS,
 } from './constants';
 import type { WeaveStageZoomPlugin } from '../stage-zoom/stage-zoom';
 import type { WeaveContextMenuPlugin } from '../context-menu/context-menu';
@@ -21,13 +21,12 @@ import { WEAVE_NODES_SELECTION_KEY } from '../nodes-selection/constants';
 import { WEAVE_CONTEXT_MENU_PLUGIN_KEY } from '../context-menu/constants';
 import type { WeaveStageGridPlugin } from '../stage-grid/stage-grid';
 import Konva from 'konva';
-import throttle from 'lodash/throttle';
 import type {
   WeaveStagePanningPluginConfig,
   WeaveStagePanningPluginParams,
 } from './types';
 import type { KonvaEventObject } from 'konva/lib/Node';
-import { DEFAULT_THROTTLE_MS } from '@/constants';
+import { beginStageMotion, endStageMotion } from '@/utils/stage-motion';
 
 export class WeaveStagePanningPlugin extends WeavePlugin {
   private readonly config!: WeaveStagePanningPluginConfig;
@@ -39,6 +38,11 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
   private isSpaceKeyPressed!: boolean;
   private pointers!: Map<number, Konva.Vector2d>;
   private panning!: boolean;
+  private pendingDx!: number;
+  private pendingDy!: number;
+  private pendingFrame: number | undefined;
+  private wheelIdleTimer: ReturnType<typeof setTimeout> | undefined;
+  private edgePanMoving = false;
   protected previousPointer!: string | null;
   protected currentPointer!: Konva.Vector2d | null;
   protected stageScrollInterval: NodeJS.Timeout | undefined;
@@ -62,6 +66,10 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
   initialize(): void {
     this.pointers = new Map<number, { x: number; y: number }>();
     this.panning = false;
+    this.pendingDx = 0;
+    this.pendingDy = 0;
+    this.pendingFrame = undefined;
+    this.wheelIdleTimer = undefined;
     this.isDragging = false;
     this.enableMove = false;
     this.enabled = true;
@@ -97,6 +105,67 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
       stage.container().style.cursor = this.previousPointer ?? 'default';
       this.previousPointer = null;
     }
+  }
+
+  private queuePan(dx: number, dy: number) {
+    this.pendingDx += dx;
+    this.pendingDy += dy;
+
+    // every call keeps the cheap mode going, a pan that stops reporting ends
+    // by itself
+    beginStageMotion(
+      this.instance.getStage(),
+      'panning',
+      this.config.performance
+    );
+
+    if (!this.panning) {
+      this.panning = true;
+      this.instance.emitEvent('onPanStart');
+    }
+
+    this.pendingFrame ??= window.requestAnimationFrame(() => {
+      this.pendingFrame = undefined;
+      this.flushPan();
+    });
+  }
+
+  private flushPan() {
+    if (this.pendingFrame !== undefined) {
+      window.cancelAnimationFrame(this.pendingFrame);
+      this.pendingFrame = undefined;
+    }
+
+    if (this.pendingDx === 0 && this.pendingDy === 0) {
+      return;
+    }
+
+    const stage = this.instance.getStage();
+
+    stage.position({
+      x: stage.x() + this.pendingDx,
+      y: stage.y() + this.pendingDy,
+    });
+    this.pendingDx = 0;
+    this.pendingDy = 0;
+
+    this.instance.emitEvent('onStageMove');
+  }
+
+  private endPan() {
+    clearTimeout(this.wheelIdleTimer);
+    this.wheelIdleTimer = undefined;
+
+    this.flushPan();
+
+    if (!this.panning) {
+      return;
+    }
+
+    this.panning = false;
+    endStageMotion(this.instance.getStage(), 'panning');
+    this.instance.emitEvent('onPanEnd');
+    this.getZoomPlugin()?.updateMinimumZoomStep();
   }
 
   private initEvents() {
@@ -174,6 +243,13 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
         this.isDragging = true;
         lastPos = stage.getPointerPosition();
         this.setCursor();
+
+        // keeps the pan going, and lets it end, when the pointer leaves the canvas
+        try {
+          stage.getContent().setPointerCapture(e.evt.pointerId);
+        } catch {
+          // the pointer is no longer active
+        }
       }
     });
 
@@ -183,6 +259,7 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
       }
 
       lastPos = null;
+      this.endPan();
     });
 
     const handleMouseMove = (
@@ -213,22 +290,18 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
       this.getContextMenuPlugin()?.cancelLongPressTimer();
 
       if (pos && lastPos) {
-        const dx = pos.x - lastPos.x;
-        const dy = pos.y - lastPos.y;
-
-        stage.x(stage.x() + dx);
-        stage.y(stage.y() + dy);
+        this.queuePan(pos.x - lastPos.x, pos.y - lastPos.y);
       }
 
       lastPos = pos;
-
-      this.instance.emitEvent('onStageMove');
     };
 
-    stage.on('pointermove', throttle(handleMouseMove, DEFAULT_THROTTLE_MS));
+    stage.on('pointermove', handleMouseMove);
 
-    stage.on('pointerup', (e) => {
-      this.pointers.delete(e.evt.pointerId);
+    const finishDrag = (pointerId?: number) => {
+      if (pointerId !== undefined) {
+        this.pointers.delete(pointerId);
+      }
 
       this.isMouseLeftButtonPressed = false;
       this.isMouseMiddleButtonPressed = false;
@@ -236,10 +309,24 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
       this.isDragging = false;
       this.enableMove = false;
 
-      this.panning = false;
+      this.endPan();
 
       this.cleanupEdgeMoveIntervals();
+    };
+
+    stage.on('pointerup', (e) => {
+      finishDrag(e.evt.pointerId);
     });
+
+    stage.getContent().addEventListener(
+      'lostpointercapture',
+      (e) => {
+        if (this.isDragging) {
+          finishDrag((e as PointerEvent).pointerId);
+        }
+      },
+      { signal: this.instance.getEventsController().signal }
+    );
 
     // Pan with wheel mouse pressed
     const handleWheel = (e: WheelEvent) => {
@@ -270,18 +357,16 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
 
       this.getContextMenuPlugin()?.cancelLongPressTimer();
 
-      stage.x(stage.x() - e.deltaX);
-      stage.y(stage.y() - e.deltaY);
+      this.queuePan(-e.deltaX, -e.deltaY);
 
-      this.instance.emitEvent('onStageMove');
+      clearTimeout(this.wheelIdleTimer);
+      this.wheelIdleTimer = setTimeout(
+        () => this.endPan(),
+        WEAVE_STAGE_PANNING_WHEEL_IDLE_MS
+      );
     };
 
-    const handleWheelThrottled = throttle(
-      handleWheel,
-      WEAVE_STAGE_PANNING_THROTTLE_MS
-    );
-
-    window.addEventListener('wheel', handleWheelThrottled, {
+    window.addEventListener('wheel', handleWheel, {
       passive: true,
       signal: this.instance.getEventsController().signal,
     });
@@ -351,6 +436,12 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
         else if (isNearBottom) dy = -speed;
 
         if (dx || dy) {
+          // a node is being dragged: lower the resolution, but keep hit testing
+          this.edgePanMoving = true;
+          beginStageMotion(stage, 'edge-pan', this.config.performance, {
+            pauseHitTesting: false,
+          });
+
           stage.x(stage.x() + dx);
           stage.y(stage.y() + dy);
         }
@@ -431,6 +522,11 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
     this.panEdgeTargets = {};
     clearInterval(this.stageScrollInterval);
     this.stageScrollInterval = undefined;
+
+    if (this.edgePanMoving) {
+      this.edgePanMoving = false;
+      endStageMotion(this.instance.getStage(), 'edge-pan');
+    }
   }
 
   enable(): void {

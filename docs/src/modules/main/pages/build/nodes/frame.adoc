@@ -11,6 +11,63 @@ Built using a combination of primitive shapes, the Frame node can include a titl
 background, border, and optional interactive handles. It supports nesting of child
 Nodes, making it ideal for modular UIs, flow sections, or structured diagrams.
 
+== The frame title
+
+The title is always drawn fully on one line, also when it is wider than the frame, where it extends
+past the right edge. Line breaks in the title are shown as spaces. The whole visible title can be
+clicked to select the frame, while the selection outline, snapping and drop targets keep using the frame body.
+
+The distance between the title and the frame is the same whatever the zoom is when the frame is
+created or loaded. By default (`titleSizing: "legacy"`) the title has a constant size in canvas units, so
+it gets smaller on screen when zooming out. With `titleSizing: "screen"` the title keeps on screen the size it
+has at 100% zoom, at every zoom:
+
+[source,ts]
+----
+new WeaveFrameNode({ config: { titleSizing: "screen" } });
+----
+
+See the xref:sdk:api-reference/nodes/frame.adoc[Frame API reference] for details.
+
+== Renaming a frame
+
+Users can rename a frame by double-clicking (or double-tapping) its title when the frame is selected. An input
+appears over the title with the current text selected:
+
+* Enter, or a click outside the input, saves the new title. Escape cancels.
+* The text is trimmed. An empty title, or a title that did not change, writes nothing and keeps the previous title.
+* The input follows zoom and pan, and the title drawn on the canvas is hidden while it is open.
+* The rename is a single change in the shared state, so it is one undo step and the other users see the new title once it is saved.
+* The title is locked while it is being edited, so a second user cannot open the editor on the same frame.
+
+Title editing is off by default. Turn it on with `titleEdit`:
+
+[source,ts]
+----
+new WeaveFrameNode({ config: { titleEdit: { enabled: true } } });
+----
+
+To open the editor from your own UI, for example from a "Rename" entry of a context menu, call `triggerTitleEdit`
+with the frame instance, and listen to the editor events to know when it opens and closes:
+
+[source,ts]
+----
+const frameHandler = instance.getNodeHandler<WeaveFrameNode>("frame");
+
+frameHandler.triggerTitleEdit(frameInstance);
+
+instance.addEventListener("onFrameTitleEditStart", ({ nodeId }) => {});
+instance.addEventListener("onFrameTitleEditEnd", ({ nodeId, title, cancelled }) => {});
+----
+
+The xref:main:build/actions/frame-tool.adoc[Frame Tool] can also open the editor right after creating a frame, so a new
+frame is named in one go.
+
+NOTE: The lock only stops a second editor. A change to the same frame made through the API while the editor is open
+is not blocked, and the title saved by the editor replaces it.
+
+See the xref:sdk:api-reference/nodes/frame.adoc[Frame API reference] for details.
+
 == Selecting and moving a frame
 
 A frame can be selected by clicking its title or any of its four edges. The clickable band

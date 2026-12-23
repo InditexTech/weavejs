@@ -13,6 +13,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.14.0] - 2026-12-22
+
+### Added
+
+- [#1346](https://github.com/InditexTech/weavejs/issues/1346) Rename a frame by double-clicking its title
+- [#1349](https://github.com/InditexTech/weavejs/issues/1349) Improve panning performance on boards with many images
+- [#1357](https://github.com/InditexTech/weavejs/issues/1357) Zoom with the mouse wheel or a trackpad needs less wheel movement
+- [#1360](https://github.com/InditexTech/weavejs/issues/1360) Image node: onImageDisplayReady event tells when an image is ready to be displayed
+- [#1351](https://github.com/InditexTech/weavejs/issues/1351) Frame title is always fully visible and can keep a constant size on screen with titleSizing
+- [#1329](https://github.com/InditexTech/weavejs/issues/1329) Comment pin: allow an author image (getUserImage) instead of initials only
+
+### Fixed
+
+- [#1356](https://github.com/InditexTech/weavejs/issues/1356) Pasting at a point: padding drift, camera jump, and wrong position inside frames
+- [#1358](https://github.com/InditexTech/weavejs/issues/1358) The multi-selection halos are misplaced after undo and redo
+- [#1359](https://github.com/InditexTech/weavejs/issues/1359) An image with no stored fallback is downloaded twice while it loads
+- [#1348](https://github.com/InditexTech/weavejs/issues/1348) Double-click does not crop a pasted or uploaded image until its upload finishes
+- [#1347](https://github.com/InditexTech/weavejs/issues/1347) Changing the imageURL of a loaded image node does not reload the image
+- [#1345](https://github.com/InditexTech/weavejs/issues/1345) New frames are not selected after creation, and addNodeState drops the frame title and background
+- [#1350](https://github.com/InditexTech/weavejs/issues/1350) Removing a frame can throw when the custom snapping guides state is empty
+
+## [5.13.1] - 2026-12-21
+
+### Security
+
+- [#1337](https://github.com/InditexTech/weavejs/issues/1337) Update ws, cross-spawn, body-parser and minimatch to fix open Dependabot alerts
+
 ## [5.13.0] - 2026-12-02
 
 ### Added
@@ -2032,7 +2059,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.13.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.14.0...HEAD
+
+[5.14.0]: https://github.com/InditexTech/weavejs/compare/5.13.1...5.14.0
+
+[5.13.1]: https://github.com/InditexTech/weavejs/compare/5.13.0...5.13.1
 
 [5.13.0]: https://github.com/InditexTech/weavejs/compare/5.12.0...5.13.0
 

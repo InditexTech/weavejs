@@ -25,15 +25,14 @@ import type {
 import type { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selection';
 import { mergeExceptArrays } from '@/utils/utils';
 import { GroupFrame } from './group-frame';
-import {
-  buildFrameHitFunc,
-  getFrameEdgeBand,
-  getFrameTitleHeight,
-} from './hit-region';
+import { buildFrameHitFunc, getFrameEdgeBand } from './hit-region';
+import { getFrameTitleDisplayText, getFrameTitleLayout } from './title-layout';
+import { WeaveFrameTitleEditor } from './title-editor';
 
 export class WeaveFrameNode extends WeaveNode {
   private readonly config: WeaveFrameProperties;
   protected nodeType: string = WEAVE_FRAME_NODE_TYPE;
+  private titleEditor: WeaveFrameTitleEditor | undefined;
   initialize = undefined;
 
   constructor(params?: WeaveFrameNodeParams) {
@@ -79,6 +78,7 @@ export class WeaveFrameNode extends WeaveNode {
       fontSize,
       fontColor,
       titleMargin,
+      titleSizing,
       borderColor,
       borderWidth,
       edgeHitWidth,
@@ -171,28 +171,20 @@ export class WeaveFrameNode extends WeaveNode {
     const text = new Konva.Text({
       id: `${id}-title`,
       x: 0,
-      width: props.frameWidth,
       fontSize: fontSize,
       fontFamily,
       fontStyle,
       verticalAlign: 'middle',
       align: 'left',
-      text: props.title,
+      wrap: 'none',
+      ellipsis: false,
+      text: getFrameTitleDisplayText(props.title),
       fill: fontColor,
       strokeWidth: 0,
       strokeScaleEnabled: true,
       listening: false,
       draggable: false,
     });
-
-    const textMeasures = text.measureSize(text.getAttrs().text ?? '');
-    const textHeight = getFrameTitleHeight(
-      textMeasures.height,
-      titleMargin,
-      stage.scaleX()
-    );
-    text.y(-textHeight);
-    text.height(textHeight);
 
     frameInternalGroup.add(text);
 
@@ -243,7 +235,7 @@ export class WeaveFrameNode extends WeaveNode {
         borderWidth,
         edgeHitWidth,
         zoom: stage.scaleX(),
-        titleHeight: textHeight,
+        titleHeight: 0,
       }),
       strokeWidth: 0,
       fill: 'transparent',
@@ -265,9 +257,9 @@ export class WeaveFrameNode extends WeaveNode {
         ctx.beginPath();
         ctx.rect(
           -borderWidth / 2,
-          -textHeight,
+          -text.height(),
           props.frameWidth + borderWidth,
-          textHeight
+          text.height()
         );
         ctx.fillStrokeShape(shape);
       },
@@ -295,7 +287,7 @@ export class WeaveFrameNode extends WeaveNode {
       return {
         x: textBox.x,
         y: textBox.y,
-        width: containerAreaBox.width,
+        width: Math.max(containerAreaBox.width, textBox.width),
         height: containerAreaBox.height + textBox.height,
       };
     };
@@ -316,6 +308,25 @@ export class WeaveFrameNode extends WeaveNode {
 
     this.setupDefaultNodeEvents(frame);
 
+    let titleWidth = 0;
+    let titleStripHeight = 0;
+    let baseTitleMetrics:
+      | { text: string; width: number; height: number }
+      | undefined;
+
+    const measureBaseTitle = (displayText: string) => {
+      if (baseTitleMetrics?.text !== displayText) {
+        text.fontSize(fontSize);
+        const measures = text.measureSize(displayText);
+        baseTitleMetrics = {
+          text: displayText,
+          width: measures.width,
+          height: measures.height,
+        };
+      }
+      return baseTitleMetrics;
+    };
+
     const applyClip = () => {
       const { outer } = getFrameEdgeBand(
         borderWidth,
@@ -327,12 +338,30 @@ export class WeaveFrameNode extends WeaveNode {
       frame.clip({
         x: -pad,
         y: top,
-        width: frame.width() + 2 * pad,
+        width: Math.max(frame.width(), titleWidth) + 2 * pad,
         height: frame.height() + 2 * pad - top,
       });
     };
 
-    this.setNodeInstanceListener(frame, 'onZoomChange', () => {
+    const layoutTitle = (forceClip = false) => {
+      const displayText = getFrameTitleDisplayText(frame.getAttrs().title);
+      const base = measureBaseTitle(displayText);
+      const layout = getFrameTitleLayout({
+        sizing: titleSizing,
+        zoom: stage.scaleX(),
+        baseFontSize: fontSize,
+        titleMargin,
+        baseTextWidth: base.width,
+        baseTextHeight: base.height,
+      });
+
+      titleWidth = layout.textWidth;
+      titleStripHeight = layout.stripHeight;
+      text.text(displayText);
+      text.fontSize(layout.fontSize);
+      text.y(-layout.stripHeight);
+      text.height(layout.stripHeight);
+
       selectionArea.hitFunc(
         buildFrameHitFunc({
           frameWidth: frame.getAttrs().frameWidth,
@@ -340,12 +369,54 @@ export class WeaveFrameNode extends WeaveNode {
           borderWidth,
           edgeHitWidth,
           zoom: stage.scaleX(),
-          titleHeight: text.height(),
+          titleHeight: layout.stripHeight,
+          titleWidth: layout.textWidth,
         })
       );
-      if (frame.getAttr('clip')) {
+
+      if (forceClip || frame.getAttr('clip')) {
         applyClip();
       }
+    };
+
+    frame.layoutTitle = () => layoutTitle();
+
+    const isPointerOnTitle = () => {
+      const pointer = stage.getPointerPosition();
+      if (!pointer) {
+        return false;
+      }
+      const local = frame.getAbsoluteTransform().copy().invert().point(pointer);
+      const width = Math.max(
+        (frame.getAttrs().frameWidth as number | undefined) ?? 0,
+        titleWidth
+      );
+      return (
+        local.x >= 0 &&
+        local.x <= width &&
+        local.y >= -titleStripHeight &&
+        local.y <= 0
+      );
+    };
+
+    frame.dblClick = () => {
+      if (!this.config.titleEdit.enabled) {
+        return;
+      }
+      if (this.getTitleEditor().isEditing()) {
+        return;
+      }
+      if (!(this.isSelecting() && this.isNodeSelected(frame))) {
+        return;
+      }
+      if (!isPointerOnTitle()) {
+        return;
+      }
+      this.openTitleEditor(frame);
+    };
+
+    this.setNodeInstanceListener(frame, 'onZoomChange', () => {
+      layoutTitle();
     });
 
     const container = () => this.instance.getStage().container();
@@ -407,9 +478,56 @@ export class WeaveFrameNode extends WeaveNode {
       return [];
     };
 
-    applyClip();
+    layoutTitle(true);
 
     return frame;
+  }
+
+  private getTitleEditor(): WeaveFrameTitleEditor {
+    if (!this.titleEditor) {
+      this.titleEditor = new WeaveFrameTitleEditor(this.instance);
+    }
+    return this.titleEditor;
+  }
+
+  private openTitleEditor(frame: GroupFrame): boolean {
+    return this.getTitleEditor().open({
+      frame,
+      config: this.config,
+      commit: (title) => {
+        const live = this.instance
+          .getStage()
+          .findOne<GroupFrame>(`#${frame.id()}`);
+        if (!live) {
+          return;
+        }
+        live.setAttr('title', title);
+        this.instance.updateNode(this.serialize(live));
+      },
+    });
+  }
+
+  /**
+   * Opens the in-place title editor on a frame, for example from a "Rename"
+   * entry of the app UI. It does nothing when `titleEdit.enabled` is not set,
+   * when another title is being edited or when the frame is locked.
+   *
+   * @param frame - The frame instance.
+   * @returns `true` when the editor opened.
+   */
+  triggerTitleEdit(frame: Konva.Node): boolean {
+    if (!this.config.titleEdit.enabled) {
+      return false;
+    }
+    return this.openTitleEditor(frame as GroupFrame);
+  }
+
+  onDestroy(nodeInstance: WeaveElementInstance): void {
+    const id = nodeInstance.getAttrs().id as string | undefined;
+    if (id && this.titleEditor?.isEditingFrame(id)) {
+      this.titleEditor.cancel();
+    }
+    super.onDestroy(nodeInstance);
   }
 
   onUpdate(
@@ -419,8 +537,6 @@ export class WeaveFrameNode extends WeaveNode {
     const stage = this.instance.getStage();
 
     const newProps = { ...nextProps };
-
-    const { titleMargin, borderWidth, edgeHitWidth } = this.config;
 
     nodeInstance.setAttrs({
       ...newProps,
@@ -449,23 +565,7 @@ export class WeaveFrameNode extends WeaveNode {
     }
 
     if (title && selectionArea) {
-      title.text(newProps.title);
-
-      const textMeasures = title.measureSize(title.getAttrs().text ?? '');
-      const textHeight = textMeasures.height + 2 * titleMargin;
-      title.y(-textHeight);
-      title.height(textHeight);
-
-      selectionArea.hitFunc(
-        buildFrameHitFunc({
-          frameWidth: nextProps.frameWidth,
-          frameHeight: nextProps.frameHeight,
-          borderWidth,
-          edgeHitWidth,
-          zoom: stage.scaleX(),
-          titleHeight: textHeight,
-        })
-      );
+      (nodeInstance as GroupFrame).layoutTitle?.();
     }
 
     const nodesSelectionPlugin =
@@ -567,11 +667,11 @@ export class WeaveFrameNode extends WeaveNode {
         y: props.y,
         width: props.width,
         height: props.height,
-        ...(props.title && { stroke: props.title }),
+        ...(props.title && { title: props.title }),
         frameWidth: props.frameWidth,
         frameHeight: props.frameHeight,
         ...(props.frameBackground && {
-          stroke: props.frameBackground,
+          frameBackground: props.frameBackground,
         }),
         rotation: props.rotation,
         ...(props.borderColor && {
@@ -598,10 +698,6 @@ export class WeaveFrameNode extends WeaveNode {
         title: nextProps.title,
         ...(nextProps.frameBackground && {
           frameBackground: nextProps.frameBackground,
-        }),
-        ...(nextProps.borderColor && { stroke: nextProps.borderColor }),
-        ...(nextProps.borderWidth && {
-          strokeWidth: nextProps.borderWidth,
         }),
       },
     });

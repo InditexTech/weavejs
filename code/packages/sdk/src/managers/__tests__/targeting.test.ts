@@ -376,6 +376,21 @@ describe('WeaveTargetingManager', () => {
       expect(result.mousePoint).toEqual(pt);
     });
 
+    it('point over a frame → point returned unchanged with the frame as container', () => {
+      const pt = { x: -2300, y: -1800 };
+      const frame = {
+        getAbsoluteTransform: vi.fn(),
+        getAttrs: vi.fn().mockReturnValue({ nodeType: 'frame' }),
+      } as unknown as Konva.Group;
+      vi.mocked(containerOverCursor).mockReturnValue(frame);
+
+      const result = manager.getMousePointer(pt);
+
+      expect(result.mousePoint).toBe(pt);
+      expect(result.container).toBe(frame);
+      expect(frame.getAbsoluteTransform).not.toHaveBeenCalled();
+    });
+
     it('uses containerAlt.getRelativePointerPosition when point is undefined and containerAlt found', () => {
       const containerPos = { x: 9, y: 9 };
       const containerAlt = {

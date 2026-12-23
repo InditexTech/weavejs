@@ -13,9 +13,10 @@ export const WEAVE_STAGE_ZOOM_KEY = 'stageZoom';
 
 export const WEAVE_STAGE_ZOOM_DEFAULT_CONFIG: WeaveStageZoomPluginConfig = {
   zoomInertia: {
+    enabled: true,
     friction: 0.9,
-    mouseWheelStep: 0.01,
-    trackpadStep: 0.005,
+    mouseWheelStep: 0.025,
+    trackpadStep: 0.1,
   },
   zoomSteps: [
     0.01, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.25, 1.5, 1.75,
@@ -27,5 +28,9 @@ export const WEAVE_STAGE_ZOOM_DEFAULT_CONFIG: WeaveStageZoomPluginConfig = {
   },
   fitToSelection: {
     padding: 40,
+  },
+  performance: {
+    lowResolutionWhileMoving: { enabled: true, pixelRatioFactor: 0.5 },
+    stepSettleMs: 150,
   },
 };

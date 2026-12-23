@@ -1,6 +1,6 @@
 {
   "name": "@inditextech/weave",
-  "version": "5.14.0-SNAPSHOT",
+  "version": "5.15.0-SNAPSHOT",
   "description": "Weave.js framework",
   "packageManager": "npm@10.2.4",
   "workspaces": [
@@ -29,8 +29,8 @@
     "pack": "nx run-many -t pack --no-tui",
     "prepare": "cd ../ && node code/.husky/install.mjs",
     "publish:local": "node scripts/publish-local.mjs",
-    "publish:snapshot": "nx run-many -t publish:snapshot --no-tui -- --verbose --unsafe-perm",
-    "release:perform": "nx run-many -t release:perform  --no-tui -- --verbose --unsafe-perm",
+    "publish:snapshot": "nx run-many -t publish:snapshot --no-tui -- --verbose",
+    "release:perform": "node scripts/publish-release.mjs",
     "release:prepare": "nx run-many -t release:prepare --no-tui",
     "release": "nx run-many -t release --no-tui",
     "reset": "nx reset",

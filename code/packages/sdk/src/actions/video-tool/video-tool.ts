@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { resolveActionPoint } from '../shared/stage-point';
 import { v4 as uuidv4 } from 'uuid';
 import { WeaveAction } from '@/actions/action';
 import {
@@ -189,7 +190,18 @@ export class WeaveVideoToolAction extends WeaveAction {
 
   private handleAdding(position?: Konva.Vector2d) {
     if (this.videoId && this.videoParams) {
-      const { mousePoint, container } = this.instance.getMousePointer(position);
+      const { mousePoint: pointerPoint, container } =
+        this.instance.getMousePointer(position);
+
+      const mousePoint = resolveActionPoint({
+        position,
+        mousePoint: pointerPoint,
+        explicitContainer: this.container,
+        container: this.forceMainContainer
+          ? this.instance.getMainLayer()
+          : container,
+        mainLayer: this.instance.getMainLayer(),
+      });
 
       this.clickPoint = mousePoint;
       this.container = this.container ?? container;

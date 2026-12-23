@@ -56,9 +56,17 @@ type WeaveStageZoomPluginConfig = {
     padding: number;
   };
   zoomInertia: {
+    enabled: boolean;
     friction: number;
     mouseWheelStep: number;
     trackpadStep: number;
+  };
+  performance: {
+    lowResolutionWhileMoving: {
+      enabled: boolean;
+      pixelRatioFactor: number;
+    };
+    stepSettleMs: number;
   };
 };
 
@@ -96,9 +104,13 @@ For `WeaveStageZoomPluginConfig`:
 | mono:[defaultZoom] | mono:[number] |  | mono:[1] | The default zoom when loading the stage (canvas).
 | mono:[fitToScreen.padding] | mono:[number] |  | mono:[40] | The default padding zoom when fitting elements to screen (in px).
 | mono:[fitToSelection.padding] | mono:[number] |  | mono:[40] | The default padding zoom when fitting elements to selection (in px).
-| mono:[zoomInertia.friction] | mono:[number] |  | mono:[0.9] | The friction applied to the zoom inertia feature. This smooths the stop of the zoom.
-| mono:[zoomInertia.mouseWheelStep] | mono:[number] |  | mono:[0.01] | The step (zooming) applied to the zoom inertia feature when using the mouse wheel (via the wheel event).
-| mono:[zoomInertia.trackpadStep] | mono:[number] |  | mono:[0.005] | The step (zooming) applied to the zoom inertia feature when using a trackpad (via the wheel event).
+| mono:[zoomInertia.enabled] | mono:[boolean] |  | mono:[true] | When `false` the zoom stops as soon as the wheel stops, with no glide. Each wheel event still zooms by the amount the glide would have added up to.
+| mono:[zoomInertia.friction] | mono:[number] |  | mono:[0.9] | The friction applied to the zoom inertia feature. This smooths the stop of the zoom. A value closer to `1` makes the glide longer.
+| mono:[zoomInertia.mouseWheelStep] | mono:[number] |  | mono:[0.025] | How much each unit of wheel movement zooms, when using a mouse wheel. A wheel notch (`deltaY` of 100) counts as one unit and zooms about 25%. Raise it to zoom more per movement.
+| mono:[zoomInertia.trackpadStep] | mono:[number] |  | mono:[0.1] | The same as `mouseWheelStep`, for trackpads and pinch gestures (wheel events with a small `deltaY`).
+| mono:[performance.lowResolutionWhileMoving.enabled] | mono:[boolean] |  | mono:[true] | Draws the layers at a lower resolution while the stage zooms, and stops drawing their hit canvases. They return to full quality, and are redrawn once, when the zoom ends.
+| mono:[performance.lowResolutionWhileMoving.pixelRatioFactor] | mono:[number] |  | mono:[0.5] | The fraction of the pixel ratio used while the stage moves. The pixel ratio never goes below `1`, so screens with a pixel ratio of `1` are not affected.
+| mono:[performance.stepSettleMs] | mono:[number] |  | mono:[150] | For single zoom steps (zoom buttons, fit to screen) the stage stays in the lower resolution until this many milliseconds pass without another step.
 |===
 
 == Methods
@@ -154,22 +166,24 @@ overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps mini
 
 [source,ts]
 ----
-fitToNodes(nodes: string[], options?: { smartZoom?: boolean; overrideZoom?: boolean }): void
+fitToNodes(nodes: string[], options?: { smartZoom?: boolean; overrideZoom?: boolean; onlyIfNeeded?: boolean }): void
 ----
 
 This method fits the zoom so all elements Id defined on the `nodes` parameter are visible on the user screen or
-viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default
+viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements, and the
+the `onlyIfNeeded` option (default `false`) makes the camera not move at all when the elements, plus the fit padding, are already inside the viewport. By default
 it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
 
 === fitToSelection
 
 [source,ts]
 ----
-fitToSelection(smartZoom?: boolean, overrideZoom?: boolean;): void
+fitToSelection(options?: { smartZoom?: boolean; overrideZoom?: boolean; onlyIfNeeded?: boolean }): void
 ----
 
 This method fits the zoom so all selected elements (uses the WeaveNodesSelectionPlugin) are visible on the user
-screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements.
+screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements,
+and the `onlyIfNeeded` option (default `false`) makes the camera not move at all when they, plus the fit padding, are already inside the viewport.
 By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
 
 == Events

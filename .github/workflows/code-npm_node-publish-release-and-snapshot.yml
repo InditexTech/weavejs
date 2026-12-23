@@ -628,6 +628,7 @@ jobs:
       - name: NPM / Release Perform (OIDC + provenance)
         env:
           NPM_CONFIG_PROVENANCE: "true"
+          NPM_CONFIG_FETCH_RETRIES: "5"
         working-directory: code
         run: |
           set -o pipefail

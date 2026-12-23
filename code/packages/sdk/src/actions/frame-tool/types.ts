@@ -14,13 +14,15 @@ export type WeaveFrameToolActionTriggerParams = {
   frameHeight?: number;
   frameOrientation?: string;
   frameType?: string;
+  editTitleOnCreate?: boolean;
 };
 
 export type WeaveFrameToolProps = {
   title: string;
+  editTitleOnCreate?: boolean;
   editing: boolean;
   opacity: number;
 };
 
 export type WeaveFrameToolActionOnAddingEvent = undefined;
-export type WeaveFrameToolActionOnAddedEvent = undefined;
+export type WeaveFrameToolActionOnAddedEvent = { nodeId: string };

@@ -720,6 +720,39 @@ describe('initialize persistence hooks', () => {
     expect(manager.getAllCustomGuides()).toHaveProperty('c1');
   });
 
+  it('keeps customGuides an object when metadata has no guides, so removing a frame does not throw', async () => {
+    const guide = makeGuide('g1', 'V', 'frameId', true);
+    const stage = makeStage();
+    const weave = makeWeave(stage, {});
+    weave.getMetadata
+      .mockReturnValueOnce({ guides: { frameId: [guide] } })
+      .mockReturnValue({});
+    const layer = makeLayer();
+    layer.find = vi.fn().mockReturnValue([]);
+
+    const manager = new WeaveNodesSnappingCustomGuides(weave as never, layer as never, {
+      persistence: { enabled: true },
+      movement: { delta: 0.5, shiftDelta: 10 },
+      style: DEFAULT_STYLE as never,
+      targetDistanceStyle: DEFAULT_TARGET_STYLE,
+    });
+    await manager.initialize();
+
+    weave._eventListeners['onStateMetadataChange'][0]();
+    expect(manager.getAllCustomGuides()).toEqual({});
+
+    const hookHandler = weave._hooks['weave:onRemoveNode'][0];
+    expect(() =>
+      hookHandler({ getAttrs: () => ({ nodeType: 'frame' }), id: () => 'frameId' })
+    ).not.toThrow();
+  });
+
+  it('falls back to an empty object when persisted guides are not valid JSON', async () => {
+    const { manager } = setup({ persistence: true, metadata: { guides: 'not json' } });
+    await manager.initialize();
+    expect(manager.getAllCustomGuides()).toEqual({});
+  });
+
   it('hides and re-renders guides when onStateMetadataChange fires', async () => {
     const stage = makeStage();
     const weave = makeWeave(stage, {});

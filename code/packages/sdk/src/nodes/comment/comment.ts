@@ -38,6 +38,8 @@ export class WeaveCommentNode<T> extends WeaveNode {
   protected commentDomVisibleId!: string | null;
   protected commentDomVisible!: boolean;
   protected showResolved!: boolean;
+  private avatarImages!: Map<string, Promise<HTMLImageElement | null>>;
+  private avatarPending!: Map<string, () => void>;
 
   constructor(params: WeaveCommentNodeParams<T>) {
     super();
@@ -52,6 +54,8 @@ export class WeaveCommentNode<T> extends WeaveNode {
     this.commentDomVisible = false;
     this.commentDomAction = null;
     this.showResolved = false;
+    this.avatarImages = new Map();
+    this.avatarPending = new Map();
   }
 
   onRender(props: WeaveElementAttributes) {
@@ -451,7 +455,145 @@ export class WeaveCommentNode<T> extends WeaveNode {
       return [];
     };
 
+    this.applyAvatar(commentNode);
+
     return commentNode;
+  }
+
+  private loadAvatarImage(url: string): Promise<HTMLImageElement | null> {
+    const { crossOrigin } = this.config;
+    const key = `${crossOrigin}|${url}`;
+
+    let pending = this.avatarImages.get(key);
+    if (!pending) {
+      pending = new Promise<HTMLImageElement | null>((resolve) => {
+        const image = Konva.Util.createImageElement();
+        image.crossOrigin = crossOrigin;
+        image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
+        image.src = url;
+      });
+      this.avatarImages.set(key, pending);
+    }
+
+    return pending;
+  }
+
+  private clearAvatar(commentNode: Konva.Group) {
+    const circle = commentNode.findOne(
+      `#${commentNode.id()}-circle-big-name`
+    ) as Konva.Circle | undefined;
+    const initials = commentNode.findOne(`#${commentNode.id()}-big-name`);
+
+    this.avatarPending.get(commentNode.id())?.();
+
+    if (circle?.getAttr('avatarUrl') === undefined) {
+      return;
+    }
+
+    circle.setAttrs({
+      avatarUrl: undefined,
+      fillPriority: 'color',
+      fillPatternImage: undefined,
+    });
+    initials?.setAttrs({ opacity: 1 });
+  }
+
+  private applyAvatar(commentNode: Konva.Group) {
+    const circle = commentNode.findOne(
+      `#${commentNode.id()}-circle-big-name`
+    ) as Konva.Circle | undefined;
+    const initials = commentNode.findOne(`#${commentNode.id()}-big-name`);
+
+    if (!circle) {
+      return;
+    }
+
+    const url = this.config.model.getUserImage?.(
+      commentNode.getAttrs().commentModel
+    );
+
+    if (!url) {
+      this.clearAvatar(commentNode);
+      return;
+    }
+
+    if (circle.getAttr('avatarUrl') === url) {
+      return;
+    }
+
+    this.clearAvatar(commentNode);
+    circle.setAttr('avatarUrl', url);
+
+    const settle = this.trackAvatarLoad(commentNode.id());
+
+    void this.loadAvatarImage(url).then((image) => {
+      try {
+        if (
+          image &&
+          circle.getParent() &&
+          circle.getAttr('avatarUrl') === url
+        ) {
+          this.paintAvatar(circle, initials, image);
+        }
+      } finally {
+        settle();
+      }
+    });
+  }
+
+  private paintAvatar(
+    circle: Konva.Circle,
+    initials: Konva.Node | undefined,
+    image: HTMLImageElement
+  ) {
+    // Server-side canvases (skia-canvas) only expose width and height
+    const width = image.naturalWidth ?? image.width;
+    const height = image.naturalHeight ?? image.height;
+
+    if (!(width > 0) || !(height > 0)) {
+      return;
+    }
+
+    const diameter = circle.radius() * 2;
+    const scale = diameter / Math.min(width, height);
+
+    circle.setAttrs({
+      fillPatternImage: image,
+      fillPriority: 'pattern',
+      fillPatternRepeat: 'no-repeat',
+      fillPatternScale: { x: scale, y: scale },
+      fillPatternOffset: { x: width / 2, y: height / 2 },
+      fillPatternX: 0,
+      fillPatternY: 0,
+    });
+    initials?.setAttrs({ opacity: 0 });
+
+    circle.getLayer()?.batchDraw();
+  }
+
+  private trackAvatarLoad(commentId: string): () => void {
+    const asyncId = `${commentId}-avatar`;
+    let settled = false;
+
+    const timer = setTimeout(() => settle(), this.config.avatarLoadTimeoutMs);
+
+    const settle = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timer);
+      if (this.avatarPending.get(commentId) === settle) {
+        this.avatarPending.delete(commentId);
+      }
+      this.instance.resolveAsyncElement(asyncId, WEAVE_COMMENT_NODE_TYPE);
+    };
+
+    this.instance.loadAsyncElement(asyncId, WEAVE_COMMENT_NODE_TYPE);
+    this.avatarPending.set(commentId, settle);
+
+    return settle;
   }
 
   onUpdate(
@@ -545,7 +687,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
       this.commentDomVisibleId = commentNode.id();
       this.commentDomVisible = true;
 
-      this.config.createComment(
+      void this.config.createComment(
         commentDomElement,
         commentNode,
         (
@@ -623,10 +765,22 @@ export class WeaveCommentNode<T> extends WeaveNode {
       return;
     }
 
+    this.applyAvatar(commentNode);
+
     this.normalizeNodeSize(commentNode);
   }
 
+  onDestroyInstance(): void {
+    super.onDestroyInstance();
+    for (const settle of [...this.avatarPending.values()]) {
+      settle();
+    }
+    this.avatarPending.clear();
+    this.avatarImages.clear();
+  }
+
   onDestroy(nodeInstance: WeaveElementInstance) {
+    this.avatarPending.get(nodeInstance.id())?.();
     super.onDestroy(nodeInstance);
   }
 
@@ -936,7 +1090,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
       node: commentNode,
     });
 
-    this.config.viewComment(
+    void this.config.viewComment(
       commentDomElement,
       commentNode,
       (

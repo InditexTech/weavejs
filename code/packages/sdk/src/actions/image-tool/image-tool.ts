@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { resolveActionPoint } from '../shared/stage-point';
 import { v4 as uuidv4 } from 'uuid';
 import { WeaveAction } from '@/actions/action';
 import {
@@ -212,7 +213,7 @@ export class WeaveImageToolAction extends WeaveAction {
       this.pointers.delete(e.evt.pointerId);
 
       if (this.state === WEAVE_IMAGE_TOOL_STATE.SELECTED_POSITION) {
-        this.handleAdding(this.imageId ?? '');
+        void this.handleAdding(this.imageId ?? '');
       }
     });
 
@@ -285,7 +286,7 @@ export class WeaveImageToolAction extends WeaveAction {
           dataURL
         );
 
-        this.addImageNode(nodeId, params?.position);
+        void this.addImageNode(nodeId, params?.position);
       } catch {
         this.cancelAction();
       }
@@ -297,7 +298,7 @@ export class WeaveImageToolAction extends WeaveAction {
         this.saveImageUrl(nodeId, image.url);
       }, 0);
 
-      this.addImageNode(nodeId, params?.position);
+      void this.addImageNode(nodeId, params?.position);
     }
   }
 
@@ -344,7 +345,7 @@ export class WeaveImageToolAction extends WeaveAction {
 
     if (position) {
       this.setState(WEAVE_IMAGE_TOOL_STATE.SELECTED_POSITION);
-      this.handleAdding(nodeId, position);
+      void this.handleAdding(nodeId, position);
       return;
     }
 
@@ -437,7 +438,18 @@ export class WeaveImageToolAction extends WeaveAction {
         return;
       }
 
-      const { mousePoint, container } = this.instance.getMousePointer(position);
+      const { mousePoint: pointerPoint, container } =
+        this.instance.getMousePointer(position);
+
+      const mousePoint = resolveActionPoint({
+        position,
+        mousePoint: pointerPoint,
+        explicitContainer: this.imageAction[nodeId].container,
+        container: forceMainContainer
+          ? this.instance.getMainLayer()
+          : container,
+        mainLayer: this.instance.getMainLayer(),
+      });
 
       this.imageAction[nodeId].clickPoint = mousePoint;
       this.imageAction[nodeId].container =
@@ -531,7 +543,7 @@ export class WeaveImageToolAction extends WeaveAction {
             }
           };
 
-          uploadImageFunctionInternal(this.imageAction[nodeId]);
+          void uploadImageFunctionInternal(this.imageAction[nodeId]);
         }
       }
 
@@ -598,7 +610,7 @@ export class WeaveImageToolAction extends WeaveAction {
       this.imageAction[nodeId].uploadType = WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE;
       this.imageAction[nodeId].imageFile = params.image;
       this.imageAction[nodeId].uploadImageFunction = params.uploadImageFunction;
-      this.loadImage(nodeId, {
+      void this.loadImage(nodeId, {
         type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
         image: params.image,
         position: params?.position,
@@ -617,7 +629,7 @@ export class WeaveImageToolAction extends WeaveAction {
         width: params.image.width,
         height: params.image.height,
       };
-      this.loadImage(nodeId, {
+      void this.loadImage(nodeId, {
         type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.IMAGE_URL,
         image: params.image,
         position: params?.position,
