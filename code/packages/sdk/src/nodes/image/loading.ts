@@ -26,6 +26,15 @@ export const WEAVE_IMAGE_LOADING_FRAME_MS = 33;
 export const WEAVE_IMAGE_LOADING_FADE_FRAME_MS = 16;
 export const WEAVE_IMAGE_LOADING_MAX_ANIMATION_MS = 60_000;
 
+// Every frame redraws the whole layer, so the frames are spaced to keep them
+// under a tenth of the time, and a layer that is too costly is not animated.
+const FRAME_COST_RATIO = 10;
+const MAX_FRAME_MS = 1000;
+const HEAVY_DRAW_MS = 16;
+const HEAVY_RETRY_MS = 5000;
+const INPUT_QUIET_MS = 250;
+const INPUT_EVENTS = ['wheel', 'pointerdown', 'pointermove', 'touchmove'];
+
 type RenderKind = 'renderLoading' | 'renderPending' | 'renderError';
 
 const DEFAULT_RENDERERS: Record<RenderKind, WeaveImageLoadingRender> = {
@@ -89,6 +98,10 @@ export class WeaveImageLoadingEffects {
   private readonly animated = new Set<string>();
   private readonly failedRenderers = new Set<RenderKind>();
   private timer?: ReturnType<typeof setTimeout>;
+  private drawCost = 0;
+  private drawnAt = 0;
+  private lastInput = -Infinity;
+  private inputTarget?: HTMLElement;
 
   constructor(private readonly deps: WeaveImageLoadingDependencies) {}
 
@@ -181,6 +194,7 @@ export class WeaveImageLoadingEffects {
       entry.shown &&
       !entry.settled &&
       this.fadeMs() > 0 &&
+      !this.isHeavy() &&
       !prefersReducedMotion();
     entry.failed = false;
     entry.settled = true;
@@ -285,8 +299,46 @@ export class WeaveImageLoadingEffects {
   destroy() {
     clearTimeout(this.timer);
     this.timer = undefined;
+    INPUT_EVENTS.forEach((type) =>
+      this.inputTarget?.removeEventListener(type, this.onInput, true)
+    );
+    this.inputTarget = undefined;
     this.entries.clear();
     this.animated.clear();
+  }
+
+  // a pointer that moves with no button pressed changes nothing on screen
+  private readonly onInput = (event: Event) => {
+    if (event.type !== 'pointermove' || (event as PointerEvent).buttons > 0) {
+      this.lastInput = performance.now();
+    }
+  };
+
+  private watchInput() {
+    if (this.inputTarget) {
+      return;
+    }
+    this.inputTarget = this.deps.getLiveStage()?.container?.();
+    INPUT_EVENTS.forEach((type) =>
+      this.inputTarget?.addEventListener(type, this.onInput, {
+        capture: true,
+        passive: true,
+      })
+    );
+  }
+
+  private isBusyWith(stage: Konva.Stage | null | undefined): boolean {
+    return (
+      performance.now() - this.lastInput < INPUT_QUIET_MS ||
+      (!!stage && isStageMoving(stage))
+    );
+  }
+
+  private isHeavy(): boolean {
+    return (
+      this.drawCost > HEAVY_DRAW_MS &&
+      performance.now() - this.drawnAt < HEAVY_RETRY_MS
+    );
   }
 
   private fadeMs(): number {
@@ -385,20 +437,20 @@ export class WeaveImageLoadingEffects {
     entry.animatedSince ??= Date.now();
 
     if (
-      Date.now() - entry.animatedSince >=
-      WEAVE_IMAGE_LOADING_MAX_ANIMATION_MS
+      this.isHeavy() ||
+      Date.now() - entry.animatedSince >= WEAVE_IMAGE_LOADING_MAX_ANIMATION_MS
     ) {
       return false;
     }
 
     this.animate(id);
 
-    const stage = shape.getStage();
-    return !stage || !isStageMoving(stage);
+    return !this.isBusyWith(shape.getStage());
   }
 
   private animate(id: string) {
     this.animated.add(id);
+    this.watchInput();
     this.schedule();
   }
 
@@ -411,13 +463,10 @@ export class WeaveImageLoadingEffects {
       (id) => this.entries.get(id)?.fadeStart !== undefined
     );
 
-    this.timer = setTimeout(
-      () => {
-        this.timer = undefined;
-        this.tick();
-      },
-      fading ? WEAVE_IMAGE_LOADING_FADE_FRAME_MS : WEAVE_IMAGE_LOADING_FRAME_MS
-    );
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      this.tick();
+    }, Math.min(MAX_FRAME_MS, Math.max(fading ? WEAVE_IMAGE_LOADING_FADE_FRAME_MS : WEAVE_IMAGE_LOADING_FRAME_MS, this.drawCost * FRAME_COST_RATIO)));
   }
 
   private tick() {
@@ -430,6 +479,10 @@ export class WeaveImageLoadingEffects {
       const layer = shape?.getLayer();
 
       if (entry?.fadeStart !== undefined) {
+        // the last frame has to be drawn: wait for the input to end
+        if (this.isBusyWith(shape?.getStage())) {
+          continue;
+        }
         if (layer) {
           layers.add(layer);
         }
@@ -457,20 +510,25 @@ export class WeaveImageLoadingEffects {
         continue;
       }
 
-      const stage = shape.getStage();
-      if (stage && isStageMoving(stage)) {
+      if (this.isBusyWith(shape.getStage())) {
         continue;
       }
 
       layers.add(layer);
 
       // one last frame, without the movement
-      if (expired) {
+      if (expired || this.isHeavy()) {
         this.animated.delete(id);
       }
     }
 
-    layers.forEach((layer) => layer.batchDraw());
+    if (layers.size > 0) {
+      const start = performance.now();
+      // the animation changes nothing that can be clicked: leave the hit canvas
+      layers.forEach((layer) => layer.drawScene());
+      this.drawnAt = performance.now();
+      this.drawCost = this.drawnAt - start;
+    }
     this.schedule();
   }
 

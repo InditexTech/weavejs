@@ -6,8 +6,12 @@ import type Konva from 'konva';
 import type { WeaveImageLoadingRender } from './types';
 
 const SWEEP_PERIOD_MS = 1600;
-const GLYPH_MIN_WIDTH = 100;
-const GLYPH_MIN_HEIGHT = 80;
+// sizes on screen
+const ICON_MIN_SIDE = 32;
+const ICON_MAX_WIDTH = 40;
+const ICON_SIDE_RATIO = 0.22;
+const ICON_MIN_LINE = 1.5;
+const GLYPH_WIDTH = 68;
 
 // Moves to the center of the image, in screen units.
 const toScreenUnits = (
@@ -33,9 +37,13 @@ const drawGlyph = (
   ctx.save();
   const { width, height } = toScreenUnits(ctx, info);
 
-  if (width >= GLYPH_MIN_WIDTH && height >= GLYPH_MIN_HEIGHT) {
+  const side = Math.min(width, height);
+
+  if (side >= ICON_MIN_SIDE) {
+    const size = Math.min(ICON_MAX_WIDTH, side * ICON_SIDE_RATIO) / GLYPH_WIDTH;
+    ctx.scale(size, size);
     ctx.setAttr('strokeStyle', color);
-    ctx.setAttr('lineWidth', 4);
+    ctx.setAttr('lineWidth', Math.max(4, ICON_MIN_LINE / size));
     ctx.setAttr('lineJoin', 'round');
     ctx.setAttr('lineCap', 'round');
 
@@ -106,23 +114,25 @@ export const defaultImagePendingRender: WeaveImageLoadingRender = (
   const angle = info.animate ? (info.time / 200) % 7 : 0;
   const { width, height } = toScreenUnits(ctx, info);
 
-  if (width < GLYPH_MIN_WIDTH || height < GLYPH_MIN_HEIGHT) {
+  const side = Math.min(width, height);
+  if (side < ICON_MIN_SIDE) {
     return;
   }
 
-  const x = width / 2 - 24;
-  const y = height / 2 - 24;
+  const size = Math.min(1, Math.max(0.45, side / 200));
+  ctx.translate(width / 2 - 24 * size, height / 2 - 24 * size);
+  ctx.scale(size, size);
 
   ctx.setAttr('fillStyle', 'rgba(15,15,22,0.72)');
   ctx.beginPath();
-  ctx.arc(x, y, 14, 0, Math.PI * 2, false);
+  ctx.arc(0, 0, 14, 0, Math.PI * 2, false);
   ctx.fill();
 
   ctx.setAttr('strokeStyle', '#ffffff');
   ctx.setAttr('lineWidth', 2.5);
   ctx.setAttr('lineCap', 'round');
   ctx.beginPath();
-  ctx.arc(x, y, 7, angle, angle + 4.4, false);
+  ctx.arc(0, 0, 7, angle, angle + 4.4, false);
   ctx.stroke();
 };
 
