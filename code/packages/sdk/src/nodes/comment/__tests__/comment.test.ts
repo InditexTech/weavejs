@@ -349,6 +349,13 @@ describe('WeaveCommentNode', () => {
       const group = node1.onRender(defaultProps()) as Konva.Group;
       expect(group.draggable()).toBe(false);
     });
+
+    it('marks the pin background as owning its drag, so no area selection starts', () => {
+      const { node } = makeNode();
+      const group = node.onRender(defaultProps()) as Konva.Group;
+      const background = group.findOne(`#${group.id()}-bg`);
+      expect(background?.getAttr('ownsDrag')).toBe(true);
+    });
   });
 
   // ===========================================================================

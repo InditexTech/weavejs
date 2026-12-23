@@ -111,6 +111,8 @@ export class WeaveCommentNode<T> extends WeaveNode {
       x: 0,
       y: -heightContracted,
       canBeTargeted: false,
+      // dragging the pin must not also start an area selection
+      ownsDrag: true,
       fill: commentParams.userBackgroundColor ?? '#0000FF',
       stroke: this.config.style.stroke,
       strokeWidth: this.config.style.strokeWidth,
@@ -551,7 +553,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
     const width = image.naturalWidth ?? image.width;
     const height = image.naturalHeight ?? image.height;
 
-    if (!(width > 0) || !(height > 0)) {
+    if (!width || width <= 0 || !height || height <= 0) {
       return;
     }
 
@@ -772,7 +774,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
 
   onDestroyInstance(): void {
     super.onDestroyInstance();
-    for (const settle of [...this.avatarPending.values()]) {
+    for (const settle of this.avatarPending.values()) {
       settle();
     }
     this.avatarPending.clear();
