@@ -111,6 +111,8 @@ export class WeaveCommentNode<T> extends WeaveNode {
       x: 0,
       y: -heightContracted,
       canBeTargeted: false,
+      // dragging the pin must not also start an area selection
+      ownsDrag: true,
       fill: commentParams.userBackgroundColor ?? '#0000FF',
       stroke: this.config.style.stroke,
       strokeWidth: this.config.style.strokeWidth,
