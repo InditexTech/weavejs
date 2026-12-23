@@ -7,7 +7,7 @@ Lets apps adjust the look of an image node (sharpness, brightness, contrast, sat
 ## ADDED Requirements
 
 ### Requirement: Adjustment values
-The system SHALL describe an adjustment as: `sharpness`, `brightness` and `contrast`, each from -100 to 100 with 0 meaning unchanged; `saturation` from 0 to 400 with 100 meaning unchanged; `temperature` from 1500 to 11500 kelvin with 6500 meaning unchanged; `recolor`, either `null` or one of black and white, sepia, washout, or a tint with a colour; and a `version`. Values outside a range SHALL be clamped to it, and fractional values SHALL be rounded, before use.
+The system SHALL describe an adjustment as: `sharpness`, `brightness` and `contrast`, each from -100 to 100 with 0 meaning unchanged; `saturation` from 0 to 400 with 100 meaning unchanged; `temperature` from 1500 to 11500 kelvin with 6500 meaning unchanged; `recolor`, either `null` or one of black and white, sepia, washout, or a tint with a colour; an optional `negate` flag, off by default; and a `version`. Values outside a range SHALL be clamped to it, and fractional values SHALL be rounded, before use.
 
 #### Scenario: Neutral adjustment
 - **WHEN** an adjustment has every value at its unchanged position and no recolour
@@ -33,11 +33,15 @@ The system SHALL export a function that applies an adjustment to RGBA pixels giv
 - **THEN** the function throws an error and does not modify the buffer
 
 ### Requirement: Adjustment semantics
-Temperature, saturation, recolour, brightness and contrast SHALL be applied in one pass over the pixels, in that order, and sharpness SHALL be applied after it. Saturation 0 SHALL give the luminance of each pixel and saturation 400 four times the distance to it. Black and white SHALL replace each pixel by its luminance; sepia SHALL use the standard sepia transform; washout SHALL give a lighter, flatter and less saturated picture; a tint SHALL keep each pixel's luminance and take hue and saturation from the tint colour. A positive sharpness SHALL sharpen with an unsharp mask and a negative sharpness SHALL blur. The radius of the sharpness effect SHALL scale with the long side of the image, so a reduced copy and the full-resolution image look the same at the same displayed size.
+Temperature, saturation, recolour, negate, brightness and contrast SHALL be applied in one pass over the pixels, in that order, and sharpness SHALL be applied after it. Saturation 0 SHALL give the luminance of each pixel and saturation 400 four times the distance to it. Black and white SHALL replace each pixel by its luminance; sepia SHALL use the standard sepia transform; washout SHALL give a lighter, flatter and less saturated picture; a tint SHALL keep each pixel's luminance and take hue and saturation from the tint colour. A positive sharpness SHALL sharpen with an unsharp mask and a negative sharpness SHALL blur. The radius of the sharpness effect SHALL scale with the long side of the image, so a reduced copy and the full-resolution image look the same at the same displayed size.
 
 #### Scenario: Brightness
 - **WHEN** brightness is increased
 - **THEN** every colour channel of a mid-grey pixel is higher and none exceeds 255
+
+#### Scenario: Negate
+- **WHEN** negate is on, alone or with a recolour
+- **THEN** the red, green and blue channels of the recoloured pixel are inverted and the alpha is unchanged
 
 #### Scenario: Black and white
 - **WHEN** the recolour is black and white

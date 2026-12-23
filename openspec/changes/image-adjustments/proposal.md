@@ -2,7 +2,7 @@
 
 ## Why
 
-Moodboard apps built on Weave.js need the picture adjustments users know from Office: sharpness, brightness, contrast, saturation and temperature, plus one-click recolour (black and white, sepia, washout, tint). The result must show wherever the image shows, including server-side exports (skia and node-canvas), thumbnails, Safari and backends pinned to older SDK versions. A filter applied at draw time would have to be added to every render path, so the SDK commits a real image: preview live on the client, then render the adjusted picture at full resolution and let the app upload it. This is possible now because 5.14.0 reloads an image node when its `imageURL` changes. See InditexTech/weavejs#1363.
+Moodboard apps built on Weave.js need the picture adjustments users know from Office: sharpness, brightness, contrast, saturation and temperature, plus one-click recolour (black and white, sepia, washout, tint) and negate. The result must show wherever the image shows, including server-side exports (skia and node-canvas), thumbnails, Safari and backends pinned to older SDK versions. A filter applied at draw time would have to be added to every render path, so the SDK commits a real image: preview live on the client, then render the adjusted picture at full resolution and let the app upload it. This is possible now because 5.14.0 reloads an image node when its `imageURL` changes. See InditexTech/weavejs#1363.
 
 ## What Changes
 
