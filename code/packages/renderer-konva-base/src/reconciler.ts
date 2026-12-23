@@ -145,7 +145,14 @@ export const SIMPLE_RECONCILER = {
         return;
       }
 
-      handler.onUpdate(node, nextProps);
+      // whether a node listens to events comes from `locked`, never from a
+      // `listening` value saved in the state
+      const props = { ...nextProps };
+      delete props.listening;
+      handler.onUpdate(node, props);
+      if (Boolean(prevProps.locked) !== Boolean(nextProps.locked)) {
+        node.listening(!nextProps.locked);
+      }
 
       const childZIndex = nextProps.zIndex;
       if (childZIndex) {

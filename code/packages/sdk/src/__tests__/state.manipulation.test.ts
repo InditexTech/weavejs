@@ -399,3 +399,30 @@ describe('WeaveStateManipulation.getNodesBoundingBox', () => {
     expect(bb).toEqual({ x: 5, y: 5, width: 35, height: 35 });
   });
 });
+
+describe('transient node props', () => {
+  it('are never written to the state, also on children', () => {
+    const doc = new Y.Doc();
+    const { element } = WeaveStateManipulation.mapNodeToYjs({
+      key: 'a',
+      type: 'group',
+      props: {
+        id: 'a',
+        listening: false,
+        previousListening: true,
+        children: [
+          { key: 'b', type: 'rect', props: { id: 'b', listening: false } },
+        ],
+      },
+    });
+    doc.getMap('root').set('node', element);
+
+    const saved = (doc.getMap('root').toJSON() as Record<string, never>)
+      .node as { props: { children: Array<{ props: object }> } };
+
+    expect(saved.props).not.toHaveProperty('listening');
+    expect(saved.props).not.toHaveProperty('previousListening');
+    expect(saved.props.children[0].props).not.toHaveProperty('listening');
+  });
+});
+

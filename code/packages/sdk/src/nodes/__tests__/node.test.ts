@@ -1228,13 +1228,12 @@ describe('WeaveNode', () => {
       expect(mock.updateNode).not.toHaveBeenCalled();
     });
 
-    it('12.4 unlock restores previous listening when there is no nodeId', () => {
+    it('12.4 unlock makes the node listen again when there is no nodeId', () => {
       const { node } = makeNode();
       const group = new Konva.Group({
         nodeType: 'test',
         id: 'x',
         locked: true,
-        previousListening: true,
       });
       group.listening(false);
 
