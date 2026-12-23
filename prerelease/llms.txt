@@ -2,6 +2,10 @@
 
 > Weave.js is a visual collaborative apps framework: a headless, store-agnostic SDK plus React helpers for building real-time collaborative canvases.
 
+## Weave.js
+
+- [Home](https://inditextech.github.io/weavejs/prerelease/_agent/pages/ROOT/index.md): Weave.js — the framework for building visual collaborative applications.
+
 ## Framework
 
 - [Add Weave.js to an existing app](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/add-to-existing-app.md): Add a Weave.js canvas to an existing React application, and where to go for real-time collaboration
@@ -156,10 +160,6 @@
 - [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
 - [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
 - [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
-
-## Weave.js
-
-- [Home](https://inditextech.github.io/weavejs/prerelease/_agent/pages/ROOT/index.md): Weave.js — the framework for building visual collaborative applications.
 
 ## React Helper
 
