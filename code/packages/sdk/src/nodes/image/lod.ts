@@ -59,11 +59,10 @@ export class WeaveImageLod {
   private blobBytes = 0;
   private readonly blobRequests = new Map<string, Promise<Blob | undefined>>();
 
-  private readonly bitmapWorker = new WeaveBitmapWorker();
-
   constructor(
     private readonly config: () => WeaveImageDownscaleConfig,
-    private readonly onReady?: (id: string, hasBitmap: boolean) => void
+    private readonly onReady?: (id: string, hasBitmap: boolean) => void,
+    private readonly bitmapWorker: WeaveBitmapWorker = new WeaveBitmapWorker()
   ) {
     this.supported =
       typeof createImageBitmap === 'function' && typeof window !== 'undefined';
@@ -73,20 +72,36 @@ export class WeaveImageLod {
     return this.supported && this.config().enabled;
   }
 
+  /**
+   * Replaces the draw function of the shape. Besides the downscaled bitmaps,
+   * it draws the preview of an adjustment (`getPreview`) on the screen, which
+   * has to be possible with downscaled drawing disabled too.
+   */
   attach(
     shape: Konva.Image,
     getOriginal: () => ImageSource | undefined,
     drawPlaceholder: (ctx: Konva.Context, image: Konva.Image) => void,
-    getLiveStage: () => Konva.Stage | null | undefined
+    getLiveStage: () => Konva.Stage | null | undefined,
+    getPreview?: () => ImageBitmap | undefined
   ) {
-    if (!this.isEnabled()) {
-      return;
-    }
-
     shape.sceneFunc((ctx, node) => {
       const image = node as Konva.Image;
       const original = getOriginal();
-      const source = this.pickSource(ctx, image, original, getLiveStage());
+      // only the shape the preview is for: clones (exports) share this function
+      const preview = image === shape ? getPreview?.() : undefined;
+
+      if (!preview && !this.isEnabled()) {
+        Konva.Image.prototype._sceneFunc.call(image, ctx);
+        return;
+      }
+
+      const source = this.pickSource(
+        ctx,
+        image,
+        original,
+        getLiveStage(),
+        preview
+      );
 
       // the bitmap is on its way: drawing the original now would decode it on
       // the main thread, so the placeholder stays
@@ -165,7 +180,8 @@ export class WeaveImageLod {
     ctx: Konva.Context,
     shape: Konva.Image,
     original: ImageSource | undefined,
-    liveStage: Konva.Stage | null | undefined
+    liveStage: Konva.Stage | null | undefined,
+    preview?: ImageBitmap
   ): ImageSource | null | undefined {
     // only what is drawn on the screen: clones (exports, thumbnails) and other
     // canvases get the original
@@ -175,6 +191,15 @@ export class WeaveImageLod {
     }
 
     const id = shape.getAttr('nodeId') as string | undefined;
+
+    // the preview of an adjustment is drawn on the screen only
+    if (preview && ctx.canvas === layer.getCanvas()) {
+      return preview;
+    }
+
+    if (!this.isEnabled()) {
+      return original;
+    }
 
     if (ctx.canvas !== layer.getCanvas()) {
       // a render that does not need the full quality (the minimap) takes what

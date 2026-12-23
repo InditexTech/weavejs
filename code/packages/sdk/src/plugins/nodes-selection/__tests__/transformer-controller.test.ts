@@ -140,8 +140,10 @@ function makeWeave() {
     getSelectionLayer: vi.fn().mockReturnValue(selectionLayer),
     emitEvent: vi.fn(),
     getHooks: vi.fn().mockReturnValue({ callHook: vi.fn() }),
-    setMutexLock: vi.fn(),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     stateTransactional: vi.fn((fn: () => void) => fn()),
     updateNodesNT: vi.fn(),
     runPhaseHooks: vi.fn(),
@@ -431,8 +433,7 @@ describe('TransformerController', () => {
         'transformstart'
       );
       handler({ evt: {} });
-      expect(weave.setMutexLock).toHaveBeenCalledWith({
-        nodeIds: ['n1', 'n2'],
+      expect(weave.acquireNodesLock).toHaveBeenCalledWith(['n1', 'n2'], {
         operation: 'nodes-transform',
       });
     });
@@ -539,18 +540,22 @@ describe('TransformerController', () => {
       expect(ctrl.isTransforming()).toBe(false);
     });
 
-    it('transformend calls releaseMutexLock when multiple nodes', () => {
+    it('transformend calls releaseNodesLock when multiple nodes', () => {
       const { ctrl, weave } = makeController();
       const tr = ctrl.getTransformer();
       const n1 = makeKonvaNode({ id: 'n1' });
       const n2 = makeKonvaNode({ id: 'n2' });
       (tr.nodes as ReturnType<typeof vi.fn>).mockReturnValue([n1, n2]);
+      getHandler(tr.on as ReturnType<typeof vi.fn>, 'transformstart')({
+        evt: { button: 0 },
+        target: n1,
+      });
       const endHandler = getHandler(
         tr.on as ReturnType<typeof vi.fn>,
         'transformend'
       );
       endHandler({ evt: {} });
-      expect(weave.releaseMutexLock).toHaveBeenCalled();
+      expect(weave.releaseNodesLock).toHaveBeenCalled();
     });
   });
 
@@ -780,8 +785,7 @@ describe('TransformerController', () => {
         'dragstart'
       );
       handler({ evt: { button: 0 }, target: n1, cancelBubble: false });
-      expect(weave.setMutexLock).toHaveBeenCalledWith({
-        nodeIds: ['n1', 'n2'],
+      expect(weave.acquireNodesLock).toHaveBeenCalledWith(['n1', 'n2'], {
         operation: 'nodes-drag',
       });
     });
@@ -1039,7 +1043,7 @@ describe('TransformerController', () => {
       expect(weave.stateTransactional).not.toHaveBeenCalled();
     });
 
-    it('dragend: multi nodes calls releaseMutexLock when didMove=true', () => {
+    it('dragend: multi nodes calls releaseNodesLock when didMove=true', () => {
       const { ctrl, weave } = makeController();
       const tr = ctrl.getTransformer();
       const n1 = makeKonvaNode({ id: 'n1' });
@@ -1060,7 +1064,7 @@ describe('TransformerController', () => {
         'dragend'
       );
       endHandler({ evt: { button: 0 }, target: n1, cancelBubble: false });
-      expect(weave.releaseMutexLock).toHaveBeenCalled();
+      expect(weave.releaseNodesLock).toHaveBeenCalled();
     });
 
     it('dragend: single node path calls hooks and cleans up', () => {

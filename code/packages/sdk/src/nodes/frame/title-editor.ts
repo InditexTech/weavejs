@@ -14,6 +14,7 @@ import type {
   WeaveFrameNodeOnFrameTitleEditStartEvent,
   WeaveFrameProperties,
 } from './types';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 export const WEAVE_FRAME_TITLE_EDIT_LOCK_OPERATION = 'frame-title-edit';
 
@@ -26,6 +27,7 @@ type OpenParams = {
 };
 
 export class WeaveFrameTitleEditor {
+  private editLock: WeaveNodesLock | null = null;
   private readonly instance: Weave;
   private editing = false;
   private frameId: string | null = null;
@@ -58,11 +60,10 @@ export class WeaveFrameTitleEditor {
       return false;
     }
 
-    const locked = this.instance.setMutexLock({
-      nodeIds: [frameId],
+    this.editLock = this.instance.acquireNodesLock([frameId], {
       operation: WEAVE_FRAME_TITLE_EDIT_LOCK_OPERATION,
     });
-    if (!locked) {
+    if (!this.editLock) {
       return false;
     }
 
@@ -222,7 +223,7 @@ export class WeaveFrameTitleEditor {
   ): void {
     const fontStyle = config.fontStyle ?? '';
     let fontWeight = 'normal';
-    const matchNumber = fontStyle.match(/\d+/);
+    const matchNumber = /\d+/.exec(fontStyle);
     if (fontStyle.includes('bold')) {
       fontWeight = 'bold';
     }
@@ -335,7 +336,7 @@ export class WeaveFrameTitleEditor {
     input.style.width = `${baseWidth}px`;
     const needed = input.scrollWidth;
     if (needed > baseWidth) {
-      const fontSize = parseFloat(input.style.fontSize) || 0;
+      const fontSize = Number.parseFloat(input.style.fontSize) || 0;
       input.style.width = `${needed + fontSize}px`;
     }
   }
@@ -392,7 +393,7 @@ export class WeaveFrameTitleEditor {
     this.frameId = null;
     this.commit = null;
 
-    this.instance.releaseMutexLock();
+    this.editLock?.release();
     resumeNodesSelection(this.instance, frameId);
   }
 }

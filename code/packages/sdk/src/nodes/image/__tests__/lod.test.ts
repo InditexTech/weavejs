@@ -51,6 +51,9 @@ function setup(
     scale?: number;
     pixelRatio?: number;
     original?: HTMLImageElement;
+    preview?: () => ImageBitmap | undefined;
+    configure?: () => typeof CONFIG;
+    liveStage?: () => Konva.Stage | null | undefined;
   } = {}
 ) {
   const original = options.original ?? makeOriginal();
@@ -85,12 +88,13 @@ function setup(
       });
     });
 
-  const lod = new WeaveImageLod(() => CONFIG);
+  const lod = new WeaveImageLod(options.configure ?? (() => CONFIG));
   lod.attach(
     shape,
     () => shape.image() as HTMLImageElement,
     drawPlaceholder,
-    () => shape.getStage()
+    options.liveStage ?? (() => shape.getStage()),
+    options.preview
   );
 
   const draw = (canvas: unknown = layerCanvas) => {
@@ -738,29 +742,139 @@ describe('WeaveImageLod', () => {
     expect(bitmap.close).toHaveBeenCalled();
   });
 
-  it('does nothing when disabled', () => {
-    const shape = new Konva.Image({ image: makeOriginal(), nodeId: 'x' });
-    const lod = new WeaveImageLod(() => ({ ...CONFIG, enabled: false }));
-    lod.attach(
-      shape,
-      () => shape.image() as HTMLImageElement,
-      drawPlaceholder,
-      () => shape.getStage()
-    );
-    expect(shape.attrs.sceneFunc).toBeUndefined();
+  it('draws the original and makes no bitmap when disabled', () => {
+    const { draw, drawn, original, lod } = setup({
+      configure: () => ({ ...CONFIG, enabled: false }),
+    });
+
+    draw();
+
+    expect(lod.isEnabled()).toBe(false);
+    expect(drawn.at(-1)?.image).toBe(original);
+    expect(createBitmap).not.toHaveBeenCalled();
   });
 
-  it('does nothing when createImageBitmap is not available', () => {
+  it('draws the original and makes no bitmap when createImageBitmap is not available', () => {
     vi.stubGlobal('createImageBitmap', undefined);
-    const shape = new Konva.Image({ image: makeOriginal(), nodeId: 'x' });
-    const lod = new WeaveImageLod(() => CONFIG);
-    lod.attach(
-      shape,
-      () => shape.image() as HTMLImageElement,
-      drawPlaceholder,
-      () => shape.getStage()
-    );
-    expect(shape.attrs.sceneFunc).toBeUndefined();
+    const { draw, drawn, original, lod } = setup();
+
+    draw();
+
+    expect(lod.isEnabled()).toBe(false);
+    expect(drawn.at(-1)?.image).toBe(original);
+  });
+
+  describe('the preview of an adjustment', () => {
+    it('is drawn on the screen instead of the original', () => {
+      const preview = makeBitmap(1000, 750);
+      const { draw, drawn } = setup({ preview: () => preview });
+
+      draw();
+
+      expect(drawn.at(-1)?.image).toBe(preview);
+    });
+
+    it('is drawn with downscaled drawing disabled', () => {
+      const preview = makeBitmap(1000, 750);
+      const { draw, drawn } = setup({
+        preview: () => preview,
+        configure: () => ({ ...CONFIG, enabled: false }),
+      });
+
+      draw();
+
+      expect(drawn.at(-1)?.image).toBe(preview);
+      expect(createBitmap).not.toHaveBeenCalled();
+    });
+
+    it('is not drawn on other canvases (exports, caches, the minimap)', () => {
+      const preview = makeBitmap(1000, 750);
+      const { draw, drawn, original } = setup({ preview: () => preview });
+
+      draw({ getPixelRatio: () => 1 });
+
+      expect(drawn.at(-1)?.image).toBe(original);
+    });
+
+    it('is not drawn by a clone of the shape, which shares its draw function', () => {
+      const preview = makeBitmap(1000, 750);
+      const { drawn, original, shape, layer } = setup({
+        preview: () => preview,
+        configure: () => ({ ...CONFIG, enabled: false }),
+      });
+      const clone = shape.clone() as Konva.Image;
+      vi.spyOn(clone, 'getLayer').mockReturnValue(
+        layer as unknown as Konva.Layer
+      );
+      vi.spyOn(clone, 'getAbsoluteScale').mockReturnValue({ x: 1, y: 1 });
+
+      shape.sceneFunc()(ctxFor(layer.getCanvas()), clone);
+
+      // what the clone draws is its own image (the original), not the preview
+      expect(drawn.at(-1)?.image).not.toBe(preview);
+      expect(drawn.at(-1)?.image?.width).toBe(original.width);
+    });
+
+    it('is not drawn by a clone of the node', () => {
+      const preview = makeBitmap(1000, 750);
+      const { draw, drawn, original, shape } = setup({
+        preview: () => preview,
+        liveStage: () => ({} as Konva.Stage),
+      });
+      vi.spyOn(shape, 'getStage').mockReturnValue({} as Konva.Stage);
+      void shape;
+
+      draw();
+
+      expect(drawn.at(-1)?.image).toBe(original);
+    });
+
+    it('scales the crop to the size of the preview', () => {
+      const preview = makeBitmap(500, 375);
+      const { draw, drawn, shape } = setup({ preview: () => preview });
+      shape.setAttrs({
+        cropX: 100,
+        cropY: 60,
+        cropWidth: 400,
+        cropHeight: 300,
+      });
+
+      draw();
+
+      expect(drawn.at(-1)?.image).toBe(preview);
+      // 500 is an eighth of the 4000 pixels of the original
+      expect(drawn.at(-1)?.crop).toEqual([12.5, 7.5, 50, 37.5]);
+      // and the crop of the node is as it was
+      expect(shape.attrs.cropX).toBe(100);
+      expect(shape.attrs.cropWidth).toBe(400);
+    });
+
+    it('is not drawn when the image is not loaded yet', () => {
+      const preview = makeBitmap(500, 375);
+      const { draw, drawn, shape } = setup({ preview: () => preview });
+      shape.image(undefined as unknown as HTMLImageElement);
+      const before = drawn.length;
+
+      draw();
+
+      expect(drawn.slice(before).every((call) => call.image !== preview)).toBe(
+        true
+      );
+    });
+
+    it('is drawn again as the original once it is gone', () => {
+      let preview: ImageBitmap | undefined = makeBitmap(1000, 750);
+      const { draw, drawn, original } = setup({
+        preview: () => preview,
+        configure: () => ({ ...CONFIG, enabled: false }),
+      });
+
+      draw();
+      preview = undefined;
+      draw();
+
+      expect(drawn.at(-1)?.image).toBe(original);
+    });
   });
 
   it('draws an image from the original when its bitmap fails, and keeps the others', async () => {

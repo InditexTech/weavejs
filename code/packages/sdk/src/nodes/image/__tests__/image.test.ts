@@ -185,8 +185,10 @@ function createMockInstance() {
     emitEvent: vi.fn(),
     loadAsyncElement: vi.fn(),
     resolveAsyncElement: vi.fn(),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     updateNode: vi.fn(),
     updateNodeNT: vi.fn(),
     removeNodeNT: vi.fn(),
@@ -1968,7 +1970,7 @@ describe('WeaveImageNode', () => {
     it('31.4 returns early when mutex lock is not acquired', () => {
       const { node, mock } = makeNode();
       mock.getActiveAction.mockReturnValue(SELECTION_TOOL_ACTION_NAME);
-      mock.setMutexLock.mockReturnValue(false);
+      mock.acquireNodesLock.mockReturnValue(null);
       const imageNode = new Konva.Group({ id: 'test-image', cropping: false });
       getSelectionPlugin(mock).getSelectedNodes.mockReturnValue([imageNode]);
 
@@ -2413,7 +2415,7 @@ describe('WeaveImageNode', () => {
       mock.getStage().findOne.mockReturnValue(null);
 
       expect(() => node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } })).not.toThrow();
-      expect(mock.setMutexLock).not.toHaveBeenCalled();
+      expect(mock.acquireNodesLock).not.toHaveBeenCalled();
       expect(mock.getStage().mode).not.toHaveBeenCalled();
     });
 
@@ -2642,7 +2644,7 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
 
     node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } });
 
-    expect(mock.setMutexLock).not.toHaveBeenCalled();
+    expect(mock.acquireNodesLock).not.toHaveBeenCalled();
     expect(mock.getStage().mode).not.toHaveBeenCalled();
   });
 });

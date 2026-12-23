@@ -104,8 +104,10 @@ function createMockInstance() {
     getActiveAction: vi.fn().mockReturnValue(undefined),
     loadAsyncElement: vi.fn(),
     resolveAsyncElement: vi.fn(),
-    setMutexLock: vi.fn(),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     getRealSelectedNode: vi.fn().mockReturnValue(undefined),
     updateNode: vi.fn(),
     isServerSide: vi.fn().mockReturnValue(false),

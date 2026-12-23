@@ -899,8 +899,8 @@ setMutexLock<T>({
 ----
 
 This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users
-cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. An user can only have a
-single lock at one time.
+cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. A user has a single lock
+of this kind: use `acquireNodesLock` to hold several.
 
 If the lock is acquired then it returns `true` otherwise `false`.
 
@@ -913,7 +913,101 @@ The lock id is the user id.
 releaseMutexLock(): void
 ----
 
-This method un-locks a user lock, if the user that calls this method has a lock, then this lock is released.
+This method releases the lock taken with `setMutexLock` by the user that calls it, if any. Locks taken with
+`acquireNodesLock` stay.
+
+==== acquireNodesLock
+
+[source,ts]
+----
+acquireNodesLock<T>(
+  nodeIds: string[],
+  options: { operation: string; metadata?: T }
+): WeaveNodesLock | null
+
+type WeaveNodesLock = { release: () => void };
+----
+
+Locks the nodes until `release()` is called on the returned lock. A user can hold any number of these locks, and
+releasing one never releases another. It returns `null`, and locks nothing, when any of the nodes is already locked.
+
+[source,ts]
+----
+const lock = instance.acquireNodesLock([nodeId], { operation: 'export' });
+if (!lock) {
+  return;
+}
+
+try {
+  await exportImage();
+} finally {
+  lock.release();
+}
+----
+
+Other users see these locks, which are not saved with the document. A client on an earlier version of the SDK sees
+only one lock of each user, so it can change nodes held by the others. A lock stops other users, not its owner: use
+`setNodesBusy` for that.
+
+==== setNodesBusy
+
+[source,ts]
+----
+setNodesBusy<T>(
+  nodeIds: string[],
+  options: { operation: string; metadata?: T; keepSelected?: boolean }
+): WeaveNodesLock | null
+----
+
+Marks nodes as busy until `release()` is called, typically while the app processes them. A busy node is locked for
+collaborators and, unlike a plain lock, for its owner too: it cannot be hovered, selected, moved, resized, rotated,
+cropped, flipped, aligned, erased or deleted from the canvas, and the context menu does not open on it. A frame or group
+that holds a busy node cannot be moved or deleted. A crop or drag in progress on those nodes ends.
+
+`keepSelected: true` keeps an existing selection, without transformer handles, so panels and previews stay. Otherwise
+the nodes are deselected.
+
+It returns `null`, and marks nothing, when any of the nodes is already locked: release your own lock on them first.
+
+[source,ts]
+----
+const busy = instance.setNodesBusy([nodeId], {
+  operation: 'remove-background',
+  keepSelected: true,
+});
+if (!busy) {
+  return;
+}
+
+try {
+  const url = await removeBackground();
+  instance.updateNode(nodeWith(url));
+} finally {
+  busy.release();
+}
+----
+
+The API still changes busy nodes: check `isNodeBusy` before doing so from your own toolbar or layers list. Undo and
+redo are not blocked either. Busy state is not saved with the document and is dropped when the user disconnects. A
+client on an earlier version of the SDK treats it as a plain lock.
+
+==== isNodeBusy
+
+[source,ts]
+----
+isNodeBusy(nodeId: string): boolean
+getBusyNodeIds(): string[]
+----
+
+`isNodeBusy` tells whether a node, or a container of it, is busy for any user. Listen to `onNodesBusyChange`, which
+carries `nodeIds` and `busy`, to enable or disable your own controls:
+
+[source,ts]
+----
+instance.addEventListener('onNodesBusyChange', ({ nodeIds, busy }) => {
+  updateToolbar(nodeIds, busy);
+});
+----
 
 ==== getLockDetails
 
@@ -922,7 +1016,8 @@ This method un-locks a user lock, if the user that calls this method has a lock,
 getLockDetails<T>(lockId: string): WeaveUserMutexLock<T> | undefined
 ----
 
-This method returns the lock details if the lock specified exists.
+This method returns the lock details if the lock specified exists. When the user holds several locks, it returns the
+`setMutexLock` one, or else the oldest.
 
 ==== getNodeMutexLock
 

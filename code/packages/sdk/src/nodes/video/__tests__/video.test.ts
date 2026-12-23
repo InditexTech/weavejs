@@ -97,8 +97,10 @@ function createMockInstance() {
     getStore: vi.fn().mockReturnValue({ getUser: vi.fn().mockReturnValue({ id: 'user-1' }) }),
     getInstanceRecursive: vi.fn().mockImplementation((node) => node),
     getActiveAction: vi.fn().mockReturnValue(undefined),
-    setMutexLock: vi.fn(),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     getRealSelectedNode: vi.fn().mockReturnValue(undefined),
     updateNode: vi.fn(),
     loadAsyncElement: vi.fn(),

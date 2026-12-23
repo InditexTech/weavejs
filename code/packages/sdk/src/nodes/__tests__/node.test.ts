@@ -194,8 +194,10 @@ function createMockInstance() {
     updateNode: vi.fn(),
     updateNodeNT: vi.fn(),
     getNodeHandler: vi.fn().mockReturnValue(null),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     getStore: vi.fn().mockReturnValue({
       getUser: vi.fn().mockReturnValue({ id: 'user-1' }),
     }),

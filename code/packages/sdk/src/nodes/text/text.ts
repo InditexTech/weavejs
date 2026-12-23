@@ -33,6 +33,7 @@ import type {
 } from './types';
 import merge from 'lodash/merge';
 import { WEAVE_STAGE_DEFAULT_MODE } from '../stage/constants';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 /**
  * Validates that a link is an absolute http(s) URL. Used both by the zod
@@ -53,7 +54,8 @@ export function isValidTextLink(value: string): boolean {
 }
 
 export class WeaveTextNode extends WeaveNode {
-  private config: WeaveTextProperties;
+  private editLock: WeaveNodesLock | null = null;
+  private readonly config: WeaveTextProperties;
   protected nodeType: string = WEAVE_TEXT_NODE_TYPE;
   private createNode!: boolean;
   private editing!: boolean;
@@ -604,7 +606,7 @@ export class WeaveTextNode extends WeaveNode {
     };
   }
 
-  private onZoomChangeHandler = (textNode: Konva.Text) => () => {
+  private readonly onZoomChangeHandler = (textNode: Konva.Text) => () => {
     if (!this.editing) {
       return;
     }
@@ -612,7 +614,7 @@ export class WeaveTextNode extends WeaveNode {
     this.updateTextAreaDOM(textNode);
   };
 
-  private onStageMoveHandler = (textNode: Konva.Text) => () => {
+  private readonly onStageMoveHandler = (textNode: Konva.Text) => () => {
     if (!this.editing) {
       return;
     }
@@ -1218,7 +1220,7 @@ export class WeaveTextNode extends WeaveNode {
   private removeTextAreaDOM(textNode: Konva.Text) {
     this.restoreUserSelect?.();
 
-    this.instance.releaseMutexLock();
+    this.editLock?.release();
 
     this.instance.getStage().mode(WEAVE_STAGE_DEFAULT_MODE);
 
@@ -1261,12 +1263,11 @@ export class WeaveTextNode extends WeaveNode {
       this.createNode = true;
     }
 
-    const lockAcquired = this.instance.setMutexLock({
-      nodeIds: [textNode.id()],
+    this.editLock = this.instance.acquireNodesLock([textNode.id()], {
       operation: 'text-edit',
     });
 
-    if (!lockAcquired) {
+    if (!this.editLock) {
       return;
     }
 

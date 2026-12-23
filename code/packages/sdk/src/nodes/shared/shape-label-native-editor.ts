@@ -34,6 +34,7 @@ import type {
   WeaveShapeLabelEngine,
   WeaveShapeLabelTextBounds,
 } from './shape-label.types';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 const MAX_GROW_PASSES = 5;
 
@@ -68,6 +69,7 @@ function labelShapeAttrs(
  * layer, no DOM overlay). Persists plain `labelText` only.
  */
 export class WeaveShapeLabelNativeEditor implements WeaveShapeLabelEngine {
+  private editLock: WeaveNodesLock | null = null;
   private readonly instance: Weave;
   private editing = false;
   private editingGroup: Konva.Group | null = null;
@@ -173,7 +175,8 @@ export class WeaveShapeLabelNativeEditor implements WeaveShapeLabelEngine {
     const shape = group.findOne<WeaveTextV2Shape>(`#${labelId(group.id())}`);
     if (!shape) return;
 
-    if (!acquireLabelEditLock(this.instance, group)) return;
+    this.editLock = acquireLabelEditLock(this.instance, group);
+    if (!this.editLock) return;
 
     this.editing = true;
     this.editingGroup = group;
@@ -321,7 +324,7 @@ export class WeaveShapeLabelNativeEditor implements WeaveShapeLabelEngine {
     this.session?.destroy();
     this.session = null;
 
-    this.instance.releaseMutexLock();
+    this.editLock?.release();
     this.instance.getStage().mode(WEAVE_STAGE_DEFAULT_MODE);
     this.editing = false;
 

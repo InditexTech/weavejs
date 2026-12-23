@@ -15,6 +15,10 @@ import type {
   WEAVE_IMAGE_CROP_END_TYPE,
 } from './constants';
 import type { WeaveImageNode } from './image';
+import type {
+  WeaveImageAdjustments,
+  WeaveImageAdjustmentsConfig,
+} from './adjustments/types';
 
 export type ImageProps = WeaveElementAttributes & {
   id: string;
@@ -27,6 +31,12 @@ export type ImageProps = WeaveElementAttributes & {
   };
   flipX?: boolean;
   flipY?: boolean;
+  /** The adjustments applied to the file `imageURL` points to. */
+  adjustments?: WeaveImageAdjustments;
+  /** The id of the image before any adjustment, kept to reset or re-edit. */
+  originalImageId?: string;
+  /** The URL of the image before any adjustment, kept to reset or re-edit. */
+  originalImageURL?: string;
 };
 
 export type WeaveImageFlipAxis = 'horizontal' | 'vertical';
@@ -92,6 +102,7 @@ export type WeaveImageProperties = {
     cache: WeaveImageCache;
     downscale: WeaveImageDownscaleConfig;
   };
+  adjustments: WeaveImageAdjustmentsConfig;
   style: {
     placeholder: {
       fill: string;

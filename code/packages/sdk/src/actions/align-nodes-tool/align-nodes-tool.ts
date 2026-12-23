@@ -18,6 +18,7 @@ import type Konva from 'konva';
 import type { WeaveNode } from '@/nodes/node';
 import type { WeaveElementInstance } from '@inditextech/weave-types';
 import { SELECTION_TOOL_ACTION_NAME } from '../selection-tool/constants';
+import { holdsBusy } from '@/utils/busy';
 
 export class WeaveAlignNodesToolAction extends WeaveAction {
   protected initialized: boolean = false;
@@ -367,6 +368,11 @@ export class WeaveAlignNodesToolAction extends WeaveAction {
       this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
     if (selectionPlugin) {
       selectedNodes = selectionPlugin.getSelectedNodes();
+    }
+
+    if (selectedNodes.some((node) => holdsBusy(this.instance, node))) {
+      this.cancelAction();
+      return;
     }
 
     const parentsIds = this.getParents(selectedNodes);

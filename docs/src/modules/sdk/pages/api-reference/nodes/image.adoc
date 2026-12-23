@@ -1,6 +1,6 @@
 = WeaveImageNode
 :description: Image node API Reference
-:page-symbols: WeaveImageNode
+:page-symbols: WeaveImageNode, applyImageAdjustments, isNeutralImageAdjustments, WeaveImageAdjustments
 
 == Overview
 
@@ -54,6 +54,9 @@ type ImageProps = WeaveElementAttributes & {
   };
   flipX?: boolean;
   flipY?: boolean;
+  adjustments?: WeaveImageAdjustments;
+  originalImageId?: string;
+  originalImageURL?: string;
 };
 
 type WeaveImageFlipAxis = "horizontal" | "vertical";
@@ -212,6 +215,21 @@ The flip is never stored as negative `width`, `height` or scale. The properties 
 when a flip is applied, so images created before this capability are treated as not flipped and are unchanged.
 The crop information (`cropInfo`) is always stored in the unflipped source image space.
 
+When an image has been adjusted (see <<_image_adjustments,Image adjustments>>), the node state can also contain:
+
+[cols="3*"]
+|===
+| Property | Type | Description
+
+| mono:[adjustments] | mono:[WeaveImageAdjustments] | The adjustments applied to the file that `imageURL` points to. Nested, so it never collides with drawing attributes such as `brightness` or `contrast` of Konva.
+| mono:[originalImageId] | mono:[string] | The id of the image before any adjustment, set by the first adjustment and kept after it.
+| mono:[originalImageURL] | mono:[string] | The URL of the image before any adjustment, set by the first adjustment and kept after it.
+|===
+
+The properties are optional and are only in the state of an image that has been adjusted. They do not change the size of the image, `imageInfo`, the crop or the flip.
+
+The properties follow the state: when a state update has none of them, the node on the canvas loses them too. That is what makes an undo of the first adjustment, or a Reset, leave no stale values that a later move or resize would write back.
+
 == Parameters
 
 For `WeaveImageNodeParams`:
@@ -234,6 +252,8 @@ For `WeaveImageProperties`:
 | mono:[performance.downscale.enabled] | mono:[boolean] |  | mono:[true] | Draws images on the screen from a bitmap matched to the size they have on screen, instead of from the full-resolution file. Panning and zooming boards with many large images get much lighter. Exports always use the original image. It needs the browser to support `createImageBitmap`, and the image server to allow CORS requests for the image files.
 | mono:[performance.downscale.minSourceWidth] | mono:[number] |  | mono:[1024] | Images narrower than this (in pixels) are always drawn from the original.
 | mono:[performance.downscale.settleMs] | mono:[number] |  | mono:[150] | How long the size an image needs must stay the same before a new bitmap is created, so zooming does not create one for every step.
+| mono:[adjustments.previewMaxSide] | mono:[number] |  | mono:[1600] | The longest side, in pixels, of the reduced copy of the image that `previewAdjustments` adjusts. A larger value gives a sharper preview and takes more memory and time per change.
+| mono:[adjustments.maxPixels] | mono:[number] |  | mono:[16777216] | The most pixels an image can have to be rendered adjusted with `renderAdjustedImage`. The default is the largest canvas iOS Safari creates, and above it a canvas comes back blank. Raise it if your users do not use iOS.
 | mono:[style.placeholder.fill] | mono:[string] |  | mono:[#aaaaaa] | Fill color of the placeholder rectangle to paint while the image is loaded.
 | mono:[style.loading.enabled] | mono:[boolean] |  | mono:[false] | Shows the loading effects. See <<Loading effects>>.
 | mono:[style.loading.colors.background] | mono:[string] |  | mono:[#e6e6ea] | Fill of the loading skeleton.
@@ -370,6 +390,117 @@ Renders that do not need the full quality, like the minimap, can set the stage a
 
 Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
 
+== Image adjustments
+
+Sharpness, brightness, contrast, saturation, temperature and one-click recolour can be applied to the pixels of an image with `applyImageAdjustments`. The function is pure: it uses no canvas, DOM or Konva, so it can run in a browser, in a Web Worker, in Node (it is also exported from `@inditextech/weave-sdk/server`) and in tests.
+
+[source,ts]
+----
+import { applyImageAdjustments } from "@inditextech/weave-sdk";
+
+const adjustments: WeaveImageAdjustments = {
+  sharpness: 20,
+  brightness: 12,
+  contrast: 10,
+  saturation: 100,
+  temperature: 5200,
+  recolor: null,
+  version: 1,
+};
+
+// RGBA pixels, for example the data of an ImageData
+applyImageAdjustments(pixels, width, height, adjustments);
+----
+
+[source,ts]
+----
+applyImageAdjustments<T extends Uint8ClampedArray | Uint8Array>(
+  pixels: T,
+  width: number,
+  height: number,
+  adjustments: Partial<WeaveImageAdjustments> | null | undefined
+): T
+
+isNeutralImageAdjustments(
+  adjustments: Partial<WeaveImageAdjustments> | null | undefined
+): boolean
+
+areImageAdjustmentsEqual(
+  first: Partial<WeaveImageAdjustments> | null | undefined,
+  second: Partial<WeaveImageAdjustments> | null | undefined
+): boolean
+
+type WeaveImageRecolor =
+  | { type: "grayscale" | "sepia" | "washout" }
+  | { type: "tint"; color: string };
+
+type WeaveImageAdjustedRenderOptions = {
+  type?: "image/jpeg" | "image/png" | "image/webp";
+  quality?: number;
+  signal?: AbortSignal;
+};
+
+type WeaveImageAdjustments = {
+  sharpness: number;
+  brightness: number;
+  contrast: number;
+  saturation: number;
+  temperature: number;
+  recolor: WeaveImageRecolor | null;
+  negate?: boolean;
+  version: 1;
+};
+----
+
+`areImageAdjustmentsEqual` compares two adjustments as they would be applied: missing values are the unchanged ones, out-of-range values are clamped and tint colours are compared whatever their notation. Use it to know whether the controls differ from what the node has.
+
+The pixels are changed in place and the same array is returned. The alpha channel is never changed. It throws a `RangeError` when the length of `pixels` is not `width * height * 4` (the pixels are then left as they were), or when the colour of a tint is not a hex colour (`#rgb` or `#rrggbb`).
+
+[cols="4*"]
+|===
+| Value | Range | Unchanged | Description
+
+| mono:[sharpness] | -100 to 100 | 0 | A positive value sharpens with an unsharp mask. A negative value blurs. The radius of the effect is proportional to the long side of the image, so a reduced copy and the full-size image look the same at the same displayed size.
+| mono:[brightness] | -100 to 100 | 0 | -100 gives black and 100 gives white.
+| mono:[contrast] | -100 to 100 | 0 | -100 gives a flat grey.
+| mono:[saturation] | 0 to 400 | 100 | 0 gives the luminance of each pixel (black and white).
+| mono:[temperature] | 1500 to 11500 (kelvin) | 6500 | The colour temperature of the light of the picture: a lower value is warmer (more orange), a higher value is cooler (more blue). The luminance is kept. Values are rounded to 100 K.
+| mono:[recolor] | `null` or a preset | `null` | `grayscale` uses the luminance, `sepia` the standard sepia transform, `washout` gives a lighter, flatter and less saturated picture, and `tint` keeps the luminance of each pixel and takes hue and saturation from the colour. It replaces the colours of the saturation and temperature steps.
+| mono:[negate] | mono:[boolean] | `false` | Inverts red, green and blue, giving the negative of the picture. It is separate from `recolor`, so it combines with black and white, sepia or a tint.
+|===
+
+Values out of range are clamped, fractional values are rounded, and missing or invalid values are read as unchanged. Neutral adjustments leave the pixels exactly as they were.
+
+The order is: temperature, saturation, recolour, negate, brightness and contrast (one pass over the pixels), and then sharpness.
+
+=== Same result everywhere
+
+The function uses only integer arithmetic and constant tables, so the same input gives the same bytes in Chromium, WebKit and Node. The guarantee is for the pixels: decoding and encoding an image file (JPEG, PNG) is done by the browser and is not byte-identical between engines.
+
+The sharpness of an image reduced to half its size, enlarged back, differs from the full-size result by less than 3 levels on average.
+
+=== Original, re-edit and reset
+
+An adjusted image is a normal image file (`imageURL`) made from the original. The app keeps the original in `originalImageId` and `originalImageURL` the first time it adjusts the image, and does not overwrite them after that, so editing again always starts from the original and quality never degrades from stacked edits.
+
+Reset is an `updateNode` that puts the original back in `imageId` and `imageURL` and leaves out `adjustments`, `originalImageId` and `originalImageURL`. It is one undo step.
+
+=== Lock while adjusting
+
+While a user adjusts an image, the app should hold a node lock with the `image-adjust` operation, as the crop mode does with `image-crop`, so that two users do not adjust the same image at once:
+
+[source,ts]
+----
+const lock = instance.acquireNodesLock([imageNode.id()], {
+  operation: "image-adjust",
+});
+// null when the image is already locked
+// ...
+lock?.release();
+----
+
+Moving or resizing the image while it is locked does not release the lock: each lock is released on its own.
+
 == Methods
 
 === triggerCrop
@@ -400,6 +531,86 @@ resetCrop(imageNode: Konva.Group): void
 ----
 
 Function that when is called reset the image cropping to its original size.
+
+=== canAdjust
+
+[source,ts]
+----
+canAdjust(imageNode: Konva.Group): Promise<
+  | { canAdjust: true }
+  | { canAdjust: false; reason: WeaveImageAdjustmentErrorCause; message: string }
+>
+----
+
+Tells whether an image can be adjusted, to disable the controls before the user starts. It checks the picture the adjustments start from (`originalImageURL` when the node has one), and never rejects. The `reason` is one of the causes of <<_renderadjustedimage,renderAdjustedImage>>: `UnsupportedImageFormat` (GIF and other animated images), `ImageTooLarge`, `ErrorLoadingImage`, `InvalidImage`, `InvalidImageNode` or `RenderUnavailable` (on the server).
+
+The format is read from the first bytes of the file, because nodes do not store it and a server can send a wrong content type. The preview and the render reuse the downloaded file.
+
+=== previewAdjustments
+
+[source,ts]
+----
+previewAdjustments(
+  imageNode: Konva.Group,
+  adjustments: Partial<WeaveImageAdjustments> | null
+): void
+----
+
+Shows a preview of the adjustments on the image, to be called for every change of the values of the controls (sliders, recolour). The preview is drawn on this client only and nothing is saved: other clients, copy and paste, clones, and the client and server-side exports do not see it. `null` removes it.
+
+* It is computed from the original picture (`originalImageURL` when the node has one, otherwise `imageURL`), so previews never stack on an earlier adjustment, and the preview is what `renderAdjustedImage` makes with the same values, at a smaller size.
+* The work runs in the same Web Worker as the downscaled drawing: the first call downloads the original once and reduces it to `adjustments.previewMaxSide` pixels on its long side, and every change of the values adjusts a copy of it, a few milliseconds each. When workers are not available it runs on the main thread. The image server has to allow CORS requests for the image files.
+* When the values change faster than they can be computed, only the newest values are computed: the ones that did not start are skipped.
+* It is drawn with the crop, the flip and the rotation of the node, with downscaled drawing enabled and disabled, and with `performance.cache` enabled (the cache of the node is not made while the preview is shown).
+* Neutral values show the original, which is useful to compare, and when the node was adjusted already it shows the original and not the adjusted picture.
+* It does nothing on the server, and when the preview cannot be computed (a GIF, an image that cannot be loaded): the image stays as it is, and a warning is logged.
+* It throws an `Error` with the cause `InvalidImageNode` when the element is not an image node, and a `RangeError` when the tint colour is not a hex colour.
+
+The preview is removed when:
+
+* it is called with `null`,
+* the node is removed,
+* the node is not selected any more,
+* the `imageURL` of the node changes (after Apply, undo, redo or a remote update), once the new image has loaded or has failed to load, so that replacing the file does not show the unadjusted picture for a moment. Calling it with `null` while the image is being replaced waits in the same way, so it is safe to call it right after `updateNode`.
+
+=== renderAdjustedImage
+
+[source,ts]
+----
+renderAdjustedImage(
+  imageNode: Konva.Group,
+  adjustments: Partial<WeaveImageAdjustments>,
+  options?: WeaveImageAdjustedRenderOptions
+): Promise<Blob>
+----
+
+Renders the adjusted picture of an image node at full resolution and returns it as a `Blob`, for the app to upload and then swap into the node (`imageURL`, `imageId`, `adjustments`, `originalImageId` and `originalImageURL`) with one `updateNode`. The node is not changed. See <<_image_adjustments,Image adjustments>> for the values.
+
+* It is computed from `originalImageURL` when the node has one, otherwise from `imageURL` (after `urlTransformer`, made absolute), so edits never stack.
+* The result has the pixel size of the original, so `imageInfo`, crop and flip stay valid.
+* `type` is the type of the file. When it is not given, the type of the original is used (JPEG, PNG or WebP), and PNG for any other. `quality`, from 0 to 1, is used for JPEG and WebP and is 0.92 when it is not given. PNG keeps the alpha channel.
+* The `type` of the returned `Blob` is the one the browser encoded, which can differ from the requested one when the browser cannot encode it (WebP in Safari).
+* It runs in a Web Worker with the same file cache as the downscaled drawing. When workers are not available (the browser does not support them, or a Content Security Policy blocks them), it runs on the main thread. The image server has to allow CORS requests for the image files.
+* A new call for the same node cancels the render that is not finished, and a `signal` cancels a render. A cancelled render rejects with the cause `Cancelled`.
+* It is not available on the server: it rejects with the cause `RenderUnavailable`. Backends render the file the node points to, or use `applyImageAdjustments` on pixels.
+
+It rejects with an `Error` whose `cause` is one of:
+
+[cols="2*"]
+|===
+| Cause | When
+
+| mono:[ImageTooLarge] | The image has more pixels than `adjustments.maxPixels` (16,777,216 by default). The message has both numbers.
+| mono:[UnsupportedImageFormat] | The original is a GIF or another animated image (animated PNG or WebP), that would be flattened to one frame.
+| mono:[ErrorLoadingImage] | The node has no image, or the file could not be downloaded.
+| mono:[InvalidImage] | The file could not be decoded.
+| mono:[InvalidImageNode] | The first argument is not an image node.
+| mono:[RenderUnavailable] | There is no canvas to draw on, or it runs on the server.
+| mono:[RenderFailed] | The picture could not be encoded.
+| mono:[Cancelled] | The render was cancelled.
+|===
+
+It also rejects with a `RangeError` when the tint colour is not a hex colour. In every failure the node is unchanged and nothing is returned, never a blank or partial image.
 
 === flipImage
 

@@ -52,6 +52,8 @@ import {
   handlePointerUp,
   handleArmedDrag,
 } from './events';
+import { holdsBusy, isBusy } from '@/utils/busy';
+import type { WeaveNodesBusyChangeEvent } from '@/managers/mutex/types';
 
 export class WeaveNodesSelectionPlugin
   extends WeavePlugin
@@ -62,7 +64,7 @@ export class WeaveNodesSelectionPlugin
   private areaSelector!: AreaSelector;
   private transformerCtrl!: TransformerController;
 
-  private config!: WeaveNodesSelectionConfig;
+  private readonly config!: WeaveNodesSelectionConfig;
   private active!: boolean;
   private _defaultEnabledAnchors!: string[];
   private selecting!: boolean;
@@ -421,15 +423,27 @@ export class WeaveNodesSelectionPlugin
   }
 
   removeElement(element: WeaveStateElement): void {
+    const node = this.instance.getStage().findOne(`#${element.key}`);
+    if (node && holdsBusy(this.instance, node)) {
+      return;
+    }
+
     this.instance.removeNode(element);
-    this.instance.getHooks().callHook('weave:onNodesRemoved', [element]);
+    void this.instance.getHooks().callHook('weave:onNodesRemoved', [element]);
     this.selectNone();
     this.triggerSelectedNodesEvent();
   }
 
   removeSelectedNodes(): void {
     const selectedNodes = this.getSelectedNodes();
-    const mappedSelectedNodes = selectedNodes
+    const removable = selectedNodes.filter(
+      (node) => !holdsBusy(this.instance, node)
+    );
+    if (selectedNodes.length > 0 && removable.length === 0) {
+      return;
+    }
+
+    const mappedSelectedNodes = removable
       .map((node) => {
         const handler = this.instance.getNodeHandler<WeaveNode>(
           node.getAttrs().nodeType
@@ -438,14 +452,37 @@ export class WeaveNodesSelectionPlugin
       })
       .filter((node) => typeof node !== 'undefined');
     this.instance.removeNodes(mappedSelectedNodes);
-    this.instance
+    void this.instance
       .getHooks()
       .callHook('weave:onNodesRemoved', mappedSelectedNodes);
     this.selectNone();
     this.triggerSelectedNodesEvent();
   }
 
+  private readonly handleBusyChange = ({
+    busy,
+    keepSelected,
+  }: WeaveNodesBusyChangeEvent) => {
+    const selected = this.getSelectedNodes();
+
+    if (busy && !keepSelected) {
+      const free = selected.filter((node) => !isBusy(this.instance, node));
+      if (free.length !== selected.length) {
+        this.setSelectedNodes(free);
+        this.triggerSelectedNodesEvent();
+      }
+    }
+
+    this.hideHoverState();
+    this.handleBehaviors();
+  };
+
   private initEvents() {
+    this.instance.addEventListener<WeaveNodesBusyChangeEvent>(
+      'onNodesBusyChange',
+      this.handleBusyChange
+    );
+
     this.selecting = false;
     const stage = this.instance.getStage();
 
@@ -580,6 +617,11 @@ export class WeaveNodesSelectionPlugin
       if (transformerAttrs.enabledAnchors?.length === 0) {
         transformerAttrs.resizeEnabled = false;
       }
+      if (nodes.some((node) => holdsBusy(this.instance, node))) {
+        transformerAttrs.resizeEnabled = false;
+        transformerAttrs.rotateEnabled = false;
+        transformerAttrs.enabledAnchors = [];
+      }
       tr.setAttrs(transformerAttrs);
       tr.forceUpdate();
       tr.getLayer()?.batchDraw();
@@ -603,7 +645,12 @@ export class WeaveNodesSelectionPlugin
       }
     }
 
-    tr.setNodes(nodes);
+    // a busy node is not selected anew; it only stays if it already was
+    tr.setNodes(
+      nodes.filter(
+        (node) => previousNodes.includes(node) || !isBusy(this.instance, node)
+      )
+    );
     this.handleBehaviors();
 
     if (nodes.length === 0) {
@@ -645,7 +692,13 @@ export class WeaveNodesSelectionPlugin
   selectAll(): void {
     const mainLayer = this.instance.getMainLayer();
     if (mainLayer) {
-      this.transformerCtrl.getTransformer().nodes(mainLayer.getChildren());
+      this.transformerCtrl
+        .getTransformer()
+        .nodes(
+          mainLayer
+            .getChildren()
+            .filter((node) => !isBusy(this.instance, node))
+        );
     }
   }
 

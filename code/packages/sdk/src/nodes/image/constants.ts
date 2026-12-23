@@ -4,8 +4,15 @@
 
 import Konva from 'konva';
 import type { WeaveImageProperties } from './types';
+import { WEAVE_IMAGE_ADJUSTMENTS_DEFAULT_CONFIG } from './adjustments/constants';
 
 export const WEAVE_IMAGE_NODE_TYPE = 'image';
+
+export const WEAVE_IMAGE_ADJUSTMENT_PROPS = [
+  'adjustments',
+  'originalImageId',
+  'originalImageURL',
+] as const;
 
 export const WEAVE_STAGE_IMAGE_CROPPING_MODE = 'image-cropping';
 
@@ -39,6 +46,7 @@ export const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
       settleMs: 150,
     },
   },
+  adjustments: WEAVE_IMAGE_ADJUSTMENTS_DEFAULT_CONFIG,
   style: {
     placeholder: {
       fill: '#aaaaaa',

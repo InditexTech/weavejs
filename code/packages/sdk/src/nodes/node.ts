@@ -39,6 +39,8 @@ import type { WeaveNodeChangedContainerEvent } from './types';
 import type { WeaveUsersPresencePlugin } from '@/plugins/users-presence/users-presence';
 import { WEAVE_USERS_PRESENCE_PLUGIN_KEY } from '@/plugins/users-presence/constants';
 import { DEFAULT_THROTTLE_MS } from '@/constants';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
+import { holdsBusy, isBusy } from '@/utils/busy';
 
 // Weave instance listeners registered on behalf of each Konva node, so they can
 // be replaced when the node events are set up again and removed on destroy.
@@ -93,6 +95,9 @@ export const addNodeInstanceListener = <T>(
   });
   instance.addEventListener<T>(event, callback);
 };
+
+const NODE_DRAG_LOCK_OPERATION = 'node-drag';
+const NODE_TRANSFORM_LOCK_OPERATION = 'node-transform';
 
 // Keys of the listeners registered by setupDefaultNodeEvents.
 const DEFAULT_NODE_LISTENER_KEYS = ['onNodesChange', 'onSelectionState'];
@@ -187,6 +192,8 @@ export const augmentKonvaNodeClass = (
  */
 export abstract class WeaveNode implements WeaveNodeBase {
   protected instance!: Weave;
+  // the lock of the drag or transform in progress
+  private gestureLock: WeaveNodesLock | null = null;
   protected nodeType!: string;
   protected didMove!: boolean;
   protected logger!: Logger;
@@ -597,9 +604,9 @@ export abstract class WeaveNode implements WeaveNodeBase {
         this.instance.emitEvent('onTransform', e.target);
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.setMutexLock({
-            nodeIds: [e.target.id()],
-            operation: 'node-transform',
+          this.gestureLock?.release();
+          this.gestureLock = this.instance.acquireNodesLock([e.target.id()], {
+            operation: NODE_TRANSFORM_LOCK_OPERATION,
           });
         }
       });
@@ -644,7 +651,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         const node = e.target;
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.releaseMutexLock();
+          this.gestureLock?.release();
         }
 
         if (e.target.getAttrs()._revertStrokeScaleEnabled === true) {
@@ -735,7 +742,11 @@ export abstract class WeaveNode implements WeaveNodeBase {
             ? nodeTarget.canDrag()
             : false;
 
-        if (!canMove || !this.isSelecting()) {
+        if (
+          !canMove ||
+          !this.isSelecting() ||
+          holdsBusy(this.instance, nodeTarget)
+        ) {
           nodeTarget.stopDrag();
           return;
         }
@@ -826,9 +837,9 @@ export abstract class WeaveNode implements WeaveNodeBase {
         }
 
         if (this.getNodesSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.setMutexLock({
-            nodeIds: [e.target.id()],
-            operation: 'node-drag',
+          this.gestureLock?.release();
+          this.gestureLock = this.instance.acquireNodesLock([e.target.id()], {
+            operation: NODE_DRAG_LOCK_OPERATION,
           });
         }
       });
@@ -966,7 +977,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         // }
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.releaseMutexLock();
+          this.gestureLock?.release();
           this.getNodesSelectionFeedbackPlugin()?.showSelectionHalo(nodeTarget);
           this.getNodesSelectionFeedbackPlugin()?.updateSelectionHalo(
             nodeTarget
@@ -1222,8 +1233,9 @@ export abstract class WeaveNode implements WeaveNodeBase {
     const canBeTargeted = realNode.getAttrs().canBeTargeted !== false;
     const isLocked = realNode.getAttrs().locked ?? false;
     const isMutexLocked =
-      realNode.getAttrs().mutexLocked &&
-      realNode.getAttrs().mutexUserId !== user.id;
+      isBusy(this.instance, realNode) ||
+      (realNode.getAttrs().mutexLocked &&
+        realNode.getAttrs().mutexUserId !== user.id);
 
     if ([MOVE_TOOL_ACTION_NAME].includes(activeAction ?? '')) {
       return false;
@@ -1519,11 +1531,11 @@ export abstract class WeaveNode implements WeaveNodeBase {
 
     const selectionPlugin = this.getSelectionPlugin();
     if (selectionPlugin) {
-      const ids = [instance.getAttrs().id];
+      const lockedId = instance.getAttrs().id;
 
       const selectedNodes = selectionPlugin.getSelectedNodes();
       const newSelectedNodes = selectedNodes.filter(
-        (node) => !ids.includes(node.getAttrs().id)
+        (node) => node.getAttrs().id !== lockedId
       );
       selectionPlugin.setSelectedNodes(newSelectedNodes);
       selectionPlugin.getTransformer().forceUpdate();

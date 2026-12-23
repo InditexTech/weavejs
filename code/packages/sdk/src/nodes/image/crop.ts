@@ -34,19 +34,19 @@ const APP_CONTROL_SELECTOR = [
 ].join(',');
 
 export class WeaveImageCrop {
-  private instance!: Weave;
-  private image!: Konva.Group;
-  private internalImage!: Konva.Image;
+  private readonly instance!: Weave;
+  private readonly image!: Konva.Group;
+  private readonly internalImage!: Konva.Image;
   private cropImage!: Konva.Image;
-  private cropGroup!: Konva.Group;
+  private readonly cropGroup!: Konva.Group;
   private cropRect!: Konva.Rect;
   private imageOffsetX!: number;
   private imageOffsetY!: number;
   private grid!: Konva.Group;
   private transformer!: Konva.Transformer;
-  private node: WeaveImageNode;
+  private readonly node: WeaveImageNode;
   private onClose: () => void;
-  private handleHide: (e: KeyboardEvent) => void;
+  private readonly handleHide: (e: KeyboardEvent) => void;
 
   constructor(
     instance: Weave,
@@ -619,8 +619,6 @@ export class WeaveImageCrop {
     }
 
     stage.mode(WEAVE_STAGE_DEFAULT_MODE);
-
-    this.instance.releaseMutexLock();
 
     this.node.cacheNode(this.image as WeaveElementInstance);
 

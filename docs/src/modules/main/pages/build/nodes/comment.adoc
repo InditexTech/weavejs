@@ -64,6 +64,23 @@ const instance = new Weave({
 <.> Added in this step.
 <.> Added in this step.
 
+=== Use the node
+
+Once the node is registered you can use:
+
+* The xref:main:build/actions/comment-tool.adoc[Comment tool] action to manage the comments of a room.
+* The xref:main:build/plugins/comments-renderer.adoc[Comments Renderer plugin] to render the comments
+on a special layer that is not shared using the room state mechanism.
+
+== UI configuration
+
+While the Comment nodes are rendered with the xref:main:build/plugins/comments-renderer.adoc[Comments Renderer plugin],
+interaction with the node is handled here, so if you want to for example view the comment
+details, when the Comment node is clicked a callback function is called, so you can render your
+Comment UI in order to handle that comment.
+
+NOTE: Check the xref:sdk:api-reference/nodes/comment.adoc[Comment Node] API to know how it can be customized.
+
 === Author image
 
 By default the pin shows the initials of the author. To show the author's photo instead,
@@ -72,22 +89,3 @@ shown while the image loads and when it can't be loaded or takes longer than
 mono:[avatarLoadTimeoutMs] (10 seconds by default). The image server must allow
 cross-origin requests (see the mono:[crossOrigin] option in the
 xref:sdk:api-reference/nodes/comment.adoc[Comment Node] API).
-
-=== UI configuration
-[NOTE]
-====
-Check the xref:sdk:api-reference/nodes/comment.adoc[Comment Node] API to know
-how it can be customized.
-
-.Use the node
-Once the node is registered you can use
-
-* The xref:main:build/actions/comment-tool.adoc[Comment tool] action to manage the comments of a room.
-* The xref:main:build/plugins/comments-renderer.adoc[Comments Renderer plugin] to render the comments
-on a special layer that is not shared using the room state mechanism.
-
-While the Comment nodes are rendered with the xref:main:build/plugins/comments-renderer.adoc[Comments Renderer plugin],
-interaction with the node is handled here, so if you want to for example view the comment
-details, when the Comment node is clicked a callback function is called, so you can render your
-Comment UI in order to handle that comment.
-====
