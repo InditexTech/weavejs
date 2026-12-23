@@ -78,6 +78,22 @@ export type WeaveImageCursors = {
   loading: string;
 };
 
+export type WeaveImageLoadingColors = {
+  /** Fill of the skeleton. */
+  background: string;
+  /** Light that sweeps across the skeleton. */
+  highlight: string;
+  /** Picture glyph of the skeleton. */
+  icon: string;
+  errorBackground: string;
+  errorIcon: string;
+};
+
+export type WeaveImageLoadingConfig = {
+  enabled: boolean;
+  colors: WeaveImageLoadingColors;
+};
+
 export type WeaveImageProperties = {
   cleanup: {
     intervalMs: number;
@@ -92,6 +108,7 @@ export type WeaveImageProperties = {
       fill: string;
     };
     cursor: WeaveImageCursors;
+    loading?: WeaveImageLoadingConfig;
   };
   imageLoading: {
     maxRetryAttempts: number;

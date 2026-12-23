@@ -35,6 +35,7 @@ import type {
   WeaveImageAdjustments,
   WeaveImageCanAdjustResult,
 } from './adjustments/types';
+import { WeaveImageLoadingEffects } from './loading';
 import {
   WEAVE_IMAGE_CROP_ANCHOR_POSITION,
   WEAVE_IMAGE_CROP_END_TYPE,
@@ -58,6 +59,7 @@ export class WeaveImageNode extends WeaveNode {
   protected bitmapWorker!: WeaveBitmapWorker;
   protected imageAdjuster!: WeaveImageAdjuster;
   protected imagePreview!: WeaveImagePreview;
+  protected imageLoading!: WeaveImageLoadingEffects;
   protected imageSource!: Record<string, HTMLImageElement>;
   protected imageFallback!: Record<string, HTMLImageElement>;
   protected imageState!: Record<string, WeaveImageState>;
@@ -120,6 +122,20 @@ export class WeaveImageNode extends WeaveNode {
     this.imageFailed = new Set();
     this.imageFallback = {};
     this.imageFallbackURL = {};
+    this.imageLoading?.destroy();
+    this.imageLoading = new WeaveImageLoadingEffects({
+      config: () => this.config.style.loading,
+      getState: (id) => this.imageState[id],
+      getThumbnail: (id) => this.imageFallback[id],
+      getSource: (id) => this.imageSource[id],
+      getLiveStage: () => this.instance.getStage(),
+      onSettled: (id) => {
+        const node = this.instance.getStage().findOne(`#${id}`);
+        if (node && !node.getAttrs().cropping) {
+          this.cacheNode(node as WeaveElementInstance);
+        }
+      },
+    });
   }
 
   getImageFallbackId(params: WeaveElementAttributes): string | undefined {
@@ -185,6 +201,7 @@ export class WeaveImageNode extends WeaveNode {
           delete this.imageTryoutAttempts[nodeId];
           delete this.imageFallback[nodeId];
           this.imageLod.release(nodeId);
+          this.imageLoading.release(nodeId);
         }
       }
 
@@ -735,10 +752,23 @@ export class WeaveImageNode extends WeaveNode {
         internalImage,
         () =>
           internalImage.image() as HTMLImageElement | ImageBitmap | undefined,
-        () => this.config.style.placeholder.fill,
+        (ctx, shape) => {
+          if (this.imageLoading.drawPending(ctx, shape, id)) {
+            return;
+          }
+          ctx.save();
+          ctx.setAttr('fillStyle', this.config.style.placeholder.fill);
+          ctx.fillRect(0, 0, shape.width(), shape.height());
+          ctx.restore();
+        },
         () => this.instance.getStage(),
         () => this.imagePreview.get(id)
       );
+
+      if (this.imageLoading.isEnabled()) {
+        this.imageLoading.attachPlaceholder(imagePlaceholder, id);
+        this.imageLoading.attachImage(internalImage, id);
+      }
     }
 
     const cropGroup = new Konva.Group({
@@ -986,6 +1016,13 @@ export class WeaveImageNode extends WeaveNode {
 
     if (this.config.performance.cache.enabled) {
       nodeInstance.clearCache();
+      // a cached node draws into its own canvas, which would freeze the effects
+      if (
+        this.imageLoading.isEnabled() &&
+        this.imageLoading.isBusy(nodeInstance.getAttrs().id ?? '')
+      ) {
+        return;
+      }
       nodeInstance.cache({
         pixelRatio: this.config.performance.cache.pixelRatio,
       });
@@ -1630,6 +1667,7 @@ export class WeaveImageNode extends WeaveNode {
 
     this.loadAsyncElement(id);
     this.imageFailed.delete(id);
+    this.imageLoading.loadStarted(id);
 
     preloadFunction(
       id,
@@ -1793,6 +1831,7 @@ export class WeaveImageNode extends WeaveNode {
       }
 
       this.imageFailed.add(id);
+      this.imageLoading.failed(id);
       this.setErrorState(id, image);
 
       if (loadTryout) {
@@ -1811,6 +1850,7 @@ export class WeaveImageNode extends WeaveNode {
     }
 
     this.imageFailed.add(id);
+    this.imageLoading.failed(id);
     this.setErrorState(id, image);
 
     this.resolveAsyncElement(id);
@@ -2103,6 +2143,7 @@ export class WeaveImageNode extends WeaveNode {
     if (nodeInstance.getStage?.() === this.instance.getStage()) {
       this.imageLod.release(nodeId);
       this.imagePreview.clear(nodeId);
+      this.imageLoading.release(nodeId);
     }
 
     super.onDestroy(nodeInstance);
@@ -2155,12 +2196,15 @@ export class WeaveImageNode extends WeaveNode {
       source
     );
 
-    if (!waits) {
+    if (waits) {
+      this.imageLoading.waiting(id);
+    } else {
       this.emitDisplayReady(id, hasBitmap, false);
     }
   }
 
   private emitDisplayReady(id: string, bitmap: boolean, error: boolean) {
+    this.imageLoading.ready(id, error);
     this.instance.emitEvent<WeaveImageDisplayReadyEvent>(
       'onImageDisplayReady',
       { id, bitmap, error }
