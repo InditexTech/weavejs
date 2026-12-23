@@ -23,6 +23,8 @@ Commands run in `code/packages/sdk`.
 
 - [x] 3.5 Show the loading cursor for every state drawn as loading; verify with tests for no URL, failed and the flag off
 
+- [x] 3.6 Stop a finished load from forcing the cursor; verify with tests for a loading cursor, a tool cursor and a pointer elsewhere
+
 ## 4. Documentation and checks
 
 - [x] 4.1 Document `style.loading` in `docs/src/modules/main/pages/build/nodes/image.adoc` and `docs/src/modules/sdk/pages/api-reference/nodes/image.adoc` and update the ledger in `AGENTS.md`; verify with `docouture build`

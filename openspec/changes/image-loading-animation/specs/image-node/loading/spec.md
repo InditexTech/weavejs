@@ -39,6 +39,17 @@ When enabled, hovering an image drawn as loading SHALL show the configured loadi
 - **WHEN** the pointer enters a failed image
 - **THEN** the normal cursor is shown
 
+### Requirement: A finished load does not take over the cursor
+With or without loading effects, an image that finishes loading or fails SHALL change the cursor only when the pointer is over it and the loading cursor is showing.
+
+#### Scenario: Another tool is active
+- **WHEN** an image finishes loading while a tool shows its own cursor
+- **THEN** the cursor does not change
+
+#### Scenario: Pointer resting on the image
+- **WHEN** an image finishes loading under a resting pointer that shows the loading cursor
+- **THEN** the normal cursor of the image is shown
+
 ### Requirement: Spinner over the thumbnail
 When enabled, while a thumbnail is shown and the final image is pending, the system SHALL draw a small spinner indicator over the thumbnail, with no text.
 
