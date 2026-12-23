@@ -124,28 +124,28 @@ describe('WeaveMutexManager', () => {
       expect(setSpy).not.toHaveBeenCalled();
     });
 
-    it('calls releaseMutexLockRemote when remote lock is removed (userMutexLock undefined)', () => {
-      // First register a lock for USER2
-      manager.setMutexLockRemote({ nodeIds: [], operation: 'op' }, USER2);
-      const releaseSpy = vi.spyOn(manager, 'releaseMutexLockRemote');
+    it('releases the remote lock when it is removed', () => {
+      manager.setMutexLockRemote({ nodeIds: ['n1'], operation: 'op' }, USER2);
 
       mockWeave._listeners['onAwarenessChange']([
         { [USER_INFO_KEY]: USER2, [MUTEX_LOCK_KEY]: undefined },
       ]);
-      expect(releaseSpy).toHaveBeenCalledWith(USER2);
+
+      expect(manager.getNodeMutexLock('n1')).toBeUndefined();
     });
 
-    it('calls setMutexLockRemote when remote lock appears (userMutexLock defined)', () => {
-      const setSpy = vi.spyOn(manager, 'setMutexLockRemote');
-      const lockInfo = { nodeIds: ['n1'], operation: 'move', metadata: undefined };
-
+    it('takes the remote lock when it appears', () => {
       mockWeave._listeners['onAwarenessChange']([
-        { [USER_INFO_KEY]: USER2, [MUTEX_LOCK_KEY]: lockInfo },
+        {
+          [USER_INFO_KEY]: USER2,
+          [MUTEX_LOCK_KEY]: { nodeIds: ['n1'], operation: 'move' },
+        },
       ]);
-      expect(setSpy).toHaveBeenCalledWith(
-        { nodeIds: ['n1'], operation: 'move', metadata: undefined },
-        USER2
-      );
+
+      expect(manager.getNodeMutexLock('n1')).toMatchObject({
+        user: USER2,
+        operation: 'move',
+      });
     });
 
     it('skips when the change is from the current user (actUser.id === remoteUser.id)', () => {
@@ -286,7 +286,7 @@ describe('WeaveMutexManager', () => {
       expect(() => manager.setMutexLock({ nodeIds: ['n1'], operation: 'op' })).not.toThrow();
     });
 
-    it('unlocks the nodes it had already locked when one is taken', () => {
+    it('locks no node when one is taken', () => {
       const free = makeMockNode();
       mockWeave._stage.findOne.mockImplementation((selector: string) =>
         selector === '#free' ? free : null
@@ -300,7 +300,7 @@ describe('WeaveMutexManager', () => {
 
       expect(locked).toBe(false);
       expect(manager.getNodeMutexLock('free')).toBeUndefined();
-      expect(free.releaseMutex).toHaveBeenCalled();
+      expect(free.lockMutex).not.toHaveBeenCalled();
       expect(manager.getNodeMutexLock('taken')).toBeDefined();
     });
 
@@ -386,4 +386,159 @@ describe('WeaveMutexManager', () => {
       expect(mockWeave.emitEvent).toHaveBeenCalledWith('onMutexLockChange', { locks: [] });
     });
   });
+
+  // ─── Suite 11: several locks per user ────────────────────────────────────
+
+  describe('acquireNodesLock', () => {
+    const awareness = () => mockWeave.getStore().setAwarenessInfo;
+
+    it('holds several locks and releases each on its own', () => {
+      const a = manager.acquireNodesLock(['a'], { operation: 'one' });
+      const b = manager.acquireNodesLock(['b'], { operation: 'two' });
+
+      a?.release();
+      a?.release();
+
+      expect(b).not.toBeNull();
+      expect(manager.getNodeMutexLock('a')).toBeUndefined();
+      expect(manager.getNodeMutexLock('b')).toBeDefined();
+    });
+
+    it('returns null and holds nothing when a node is already held', () => {
+      manager.acquireNodesLock(['taken'], { operation: 'one' });
+
+      expect(
+        manager.acquireNodesLock(['free', 'taken'], { operation: 'two' })
+      ).toBeNull();
+      expect(manager.getNodeMutexLock('free')).toBeUndefined();
+    });
+
+    it('is not released by releaseMutexLock, which drops its own lock', () => {
+      manager.acquireNodesLock(['a'], { operation: 'one' });
+      expect(manager.setMutexLock({ nodeIds: ['b'], operation: 'two' })).toBe(
+        true
+      );
+
+      manager.releaseMutexLock();
+
+      expect(manager.getNodeMutexLock('a')).toBeDefined();
+      expect(manager.getNodeMutexLock('b')).toBeUndefined();
+    });
+
+    it('publishes all locks, and the oldest one for older clients', () => {
+      const a = manager.acquireNodesLock(['a'], { operation: 'one' });
+      manager.acquireNodesLock(['b'], { operation: 'two' });
+
+      expect(awareness()).toHaveBeenCalledWith('userMutexLocks', [
+        expect.objectContaining({ nodeIds: ['a'] }),
+        expect.objectContaining({ nodeIds: ['b'] }),
+      ]);
+      a?.release();
+      expect(awareness()).toHaveBeenLastCalledWith(
+        'userMutexLock',
+        expect.objectContaining({ nodeIds: ['b'] })
+      );
+    });
+
+    it('releases every lock of a user who disconnects', () => {
+      const remote = (id: string) => ({ id, nodeIds: [id], operation: 'op' });
+      mockWeave._listeners['onAwarenessChange']([
+        {
+          [USER_INFO_KEY]: USER2,
+          userMutexLocks: [remote('a'), remote('b')],
+          [MUTEX_LOCK_KEY]: remote('a'),
+        },
+      ]);
+      expect(manager.getNodeMutexLock('b')).toBeDefined();
+
+      mockWeave._listeners['onConnectedUsersChange']({});
+
+      expect(manager.getNodeMutexLock('a')).toBeUndefined();
+      expect(manager.getNodeMutexLock('b')).toBeUndefined();
+    });
+
+    it('applies the difference between the remote lists', () => {
+      const lock = (id: string) => ({ id, nodeIds: [id], operation: 'op' });
+      const send = (locks: unknown[]) =>
+        mockWeave._listeners['onAwarenessChange']([
+          {
+            [USER_INFO_KEY]: USER2,
+            userMutexLocks: locks,
+            [MUTEX_LOCK_KEY]: locks[0],
+          },
+        ]);
+
+      send([lock('a'), lock('b')]);
+      send([lock('b'), lock('c')]);
+
+      expect(manager.getNodeMutexLock('a')).toBeUndefined();
+      expect(manager.getNodeMutexLock('b')).toBeDefined();
+      expect(manager.getNodeMutexLock('c')).toBeDefined();
+
+      send([]);
+      expect(manager.getNodeMutexLock('b')).toBeUndefined();
+    });
+
+    it('follows an older client that changes its lock', () => {
+      const send = (nodeId: string) =>
+        mockWeave._listeners['onAwarenessChange']([
+          {
+            [USER_INFO_KEY]: USER2,
+            [MUTEX_LOCK_KEY]: { nodeIds: [nodeId], operation: 'op' },
+          },
+        ]);
+
+      send('a');
+      send('b');
+
+      expect(manager.getNodeMutexLock('a')).toBeUndefined();
+      expect(manager.getNodeMutexLock('b')).toBeDefined();
+    });
+  });
 });
+
+// ─── Two clients ───────────────────────────────────────────────────────────
+
+describe('WeaveMutexManager between two clients', () => {
+  // each client gets the whole awareness state of the other on every change,
+  // as the stores deliver it
+  const connect = () => {
+    const clients = [USER1, USER2].map((user) => {
+      const weave = makeMockWeave(user);
+      const state: Record<string, unknown> = { [USER_INFO_KEY]: user };
+      return { weave, state };
+    });
+    const [a, b] = clients.map((client, index) => {
+      client.weave.getStore().setAwarenessInfo.mockImplementation(
+        (field: string, value: unknown) => {
+          client.state[field] = value;
+          clients[1 - index].weave._listeners['onAwarenessChange']([
+            structuredClone(client.state),
+          ]);
+        }
+      );
+      return new WeaveMutexManager(client.weave as unknown as Weave);
+    });
+    return { a, b };
+  };
+
+  it('holds two jobs of one user against the other', () => {
+    const { a, b } = connect();
+
+    const first = a.acquireNodesLock(['image-a'], { operation: 'one' });
+    const second = a.acquireNodesLock(['image-b'], { operation: 'two' });
+
+    expect(b.acquireNodesLock(['image-a'], { operation: 'x' })).toBeNull();
+    expect(b.acquireNodesLock(['image-b'], { operation: 'x' })).toBeNull();
+
+    first?.release();
+
+    expect(b.getNodeMutexLock('image-a')).toBeUndefined();
+    expect(b.getNodeMutexLock('image-b')).toBeDefined();
+
+    second?.release();
+
+    expect(b.getNodeMutexLock('image-b')).toBeUndefined();
+  });
+});
+

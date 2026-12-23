@@ -95,8 +95,10 @@ function createMockInstance(
     removeEventListener: vi.fn(),
     emitEvent: vi.fn(),
     getActiveAction: vi.fn().mockReturnValue('selectionTool'),
-    setMutexLock: vi.fn().mockReturnValue(true),
-    releaseMutexLock: vi.fn(),
+    releaseNodesLock: vi.fn(),
+    acquireNodesLock: vi.fn(function (this: { releaseNodesLock: () => void }) {
+      return { release: this.releaseNodesLock };
+    }),
     getRealSelectedNode: vi.fn().mockReturnValue(undefined),
     updateNode: vi.fn(),
     addNode: vi.fn(),

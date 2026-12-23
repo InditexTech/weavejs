@@ -39,6 +39,7 @@ import type { WeaveNodeChangedContainerEvent } from './types';
 import type { WeaveUsersPresencePlugin } from '@/plugins/users-presence/users-presence';
 import { WEAVE_USERS_PRESENCE_PLUGIN_KEY } from '@/plugins/users-presence/constants';
 import { DEFAULT_THROTTLE_MS } from '@/constants';
+import type { WeaveNodesLock } from '@/managers/mutex/types';
 
 // Weave instance listeners registered on behalf of each Konva node, so they can
 // be replaced when the node events are set up again and removed on destroy.
@@ -190,6 +191,8 @@ export const augmentKonvaNodeClass = (
  */
 export abstract class WeaveNode implements WeaveNodeBase {
   protected instance!: Weave;
+  // the lock of the drag or transform in progress
+  private gestureLock: WeaveNodesLock | null = null;
   protected nodeType!: string;
   protected didMove!: boolean;
   protected logger!: Logger;
@@ -428,26 +431,6 @@ export abstract class WeaveNode implements WeaveNodeBase {
   }
 
   /**
-   * Releases the lock taken by a drag or a transform. A lock that a drag or a
-   * transform did not take (for example `image-adjust`, held while the user
-   * moves the node) is kept.
-   */
-  private releaseOwnMutexLock(): void {
-    const user = this.instance.getStore().getUser();
-    const lock = this.instance.getLockDetails(user.id);
-
-    if (
-      lock &&
-      lock.operation !== NODE_DRAG_LOCK_OPERATION &&
-      lock.operation !== NODE_TRANSFORM_LOCK_OPERATION
-    ) {
-      return;
-    }
-
-    this.instance.releaseMutexLock();
-  }
-
-  /**
    * Tells whether a node is currently selected.
    *
    * @param ele - The node instance.
@@ -620,8 +603,8 @@ export abstract class WeaveNode implements WeaveNodeBase {
         this.instance.emitEvent('onTransform', e.target);
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.setMutexLock({
-            nodeIds: [e.target.id()],
+          this.gestureLock?.release();
+          this.gestureLock = this.instance.acquireNodesLock([e.target.id()], {
             operation: NODE_TRANSFORM_LOCK_OPERATION,
           });
         }
@@ -667,7 +650,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         const node = e.target;
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.releaseOwnMutexLock();
+          this.gestureLock?.release();
         }
 
         if (e.target.getAttrs()._revertStrokeScaleEnabled === true) {
@@ -849,8 +832,8 @@ export abstract class WeaveNode implements WeaveNodeBase {
         }
 
         if (this.getNodesSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.instance.setMutexLock({
-            nodeIds: [e.target.id()],
+          this.gestureLock?.release();
+          this.gestureLock = this.instance.acquireNodesLock([e.target.id()], {
             operation: NODE_DRAG_LOCK_OPERATION,
           });
         }
@@ -989,7 +972,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
         // }
 
         if (this.getSelectionPlugin()?.getSelectedNodes().length === 1) {
-          this.releaseOwnMutexLock();
+          this.gestureLock?.release();
           this.getNodesSelectionFeedbackPlugin()?.showSelectionHalo(nodeTarget);
           this.getNodesSelectionFeedbackPlugin()?.updateSelectionHalo(
             nodeTarget

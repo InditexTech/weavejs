@@ -899,8 +899,8 @@ setMutexLock<T>({
 ----
 
 This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users
-cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. An user can only have a
-single lock at one time.
+cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. A user has a single lock
+of this kind: use `acquireNodesLock` to hold several.
 
 If the lock is acquired then it returns `true` otherwise `false`.
 
@@ -913,7 +913,40 @@ The lock id is the user id.
 releaseMutexLock(): void
 ----
 
-This method un-locks a user lock, if the user that calls this method has a lock, then this lock is released.
+This method releases the lock taken with `setMutexLock` by the user that calls it, if any. Locks taken with
+`acquireNodesLock` stay.
+
+==== acquireNodesLock
+
+[source,ts]
+----
+acquireNodesLock<T>(
+  nodeIds: string[],
+  options: { operation: string; metadata?: T }
+): WeaveNodesLock | null
+
+type WeaveNodesLock = { release: () => void };
+----
+
+Locks the nodes until `release()` is called on the returned lock. A user can hold any number of these locks, and
+releasing one never releases another. It returns `null`, and locks nothing, when any of the nodes is already locked.
+
+[source,ts]
+----
+const lock = instance.acquireNodesLock([nodeId], { operation: 'export' });
+if (!lock) {
+  return;
+}
+
+try {
+  await exportImage();
+} finally {
+  lock.release();
+}
+----
+
+Other users see these locks, which are not saved with the document. A client on an earlier version of the SDK sees
+only one lock of each user, so it can change nodes held by the others. A lock stops other users, not its owner.
 
 ==== getLockDetails
 
@@ -922,7 +955,8 @@ This method un-locks a user lock, if the user that calls this method has a lock,
 getLockDetails<T>(lockId: string): WeaveUserMutexLock<T> | undefined
 ----
 
-This method returns the lock details if the lock specified exists.
+This method returns the lock details if the lock specified exists. When the user holds several locks, it returns the
+`setMutexLock` one, or else the oldest.
 
 ==== getNodeMutexLock
 

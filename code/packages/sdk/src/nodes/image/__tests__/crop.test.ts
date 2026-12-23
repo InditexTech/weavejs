@@ -122,7 +122,6 @@ function createMockInstance() {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     emitEvent: vi.fn(),
-    releaseMutexLock: vi.fn(),
     updateNode: vi.fn(),
     updateNodeNT: vi.fn(),
     stateTransactional: vi.fn().mockImplementation((fn: () => void) => fn()),
@@ -514,15 +513,6 @@ describe('WeaveImageCrop', () => {
       expect(instance.getStage().mode).toHaveBeenCalledWith(
         WEAVE_STAGE_DEFAULT_MODE
       );
-    });
-
-    it('7.8 releases the mutex lock', () => {
-      const { crop, instance } = createCrop();
-
-      crop.show(vi.fn(), { cmdCtrl: { triggered: false } });
-      getCropPrivate(crop).hide({ code: 'Enter' } as KeyboardEvent);
-
-      expect(instance.releaseMutexLock).toHaveBeenCalled();
     });
 
     it('7.9 emits onImageCropEnd', () => {
