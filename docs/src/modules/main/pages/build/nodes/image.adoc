@@ -60,7 +60,7 @@ new WeaveImageNode({
 });
 ----
 
-See xref:sdk:api-reference/nodes/image.adoc#_loading_effects[Loading effects] for the states and colors.
+See xref:sdk:api-reference/nodes/image.adoc#_loading_effects[Loading effects] for the states, the colors and how to draw your own.
 
 == Replace the image
 

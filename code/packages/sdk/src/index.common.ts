@@ -71,6 +71,11 @@ export * from './nodes/image/constants';
 export * from './nodes/image/types';
 export { WEAVE_LOW_QUALITY_RENDER_ATTR } from './constants';
 export {
+  defaultImageLoadingRender,
+  defaultImagePendingRender,
+  defaultImageErrorRender,
+} from './nodes/image/loading-renderers';
+export {
   applyImageAdjustments,
   areImageAdjustmentsEqual,
   isNeutralImageAdjustments,

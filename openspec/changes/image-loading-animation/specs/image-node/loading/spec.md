@@ -108,8 +108,27 @@ Animation SHALL run only while at least one image in view is loading or fading. 
 - **WHEN** the user prefers reduced motion
 - **THEN** a static skeleton, spinner or card is shown and the image swaps at once
 
-### Requirement: Effect colours are configurable
+### Requirement: Each state can be drawn by the application
+The system SHALL let a consumer supply its own drawing for the loading, thumbnail pending and failed states, each on its own. A state with no supplied drawing MUST use the built-in one, and the built-in drawings MUST be reusable by the consumer. The system keeps deciding when each is drawn.
+
+#### Scenario: One state replaced
+- **WHEN** a consumer supplies a drawing for the failed state only
+- **THEN** that state uses it and the other states use the built-in drawings
+
+#### Scenario: Flipped image
+- **WHEN** a supplied drawing is used on a flipped image
+- **THEN** it is not mirrored
+
+#### Scenario: Supplied drawing fails
+- **WHEN** a supplied drawing throws
+- **THEN** the built-in drawing is shown and the problem is reported once
+
+### Requirement: Effect colours and fade are configurable
 The system SHALL let the colours of the skeleton, sweep, glyph and error card be configured, with defaults for each.
+
+#### Scenario: Custom fade duration
+- **WHEN** a consumer sets the fade duration to 0
+- **THEN** a ready image is shown at once
 
 #### Scenario: Custom colours
 - **WHEN** a consumer sets one of the colours
