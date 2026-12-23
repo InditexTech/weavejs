@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 export { Weave } from './weave';
+export * from './managers/cloning.types';
 
 // Nodes base class and types
 export { WeaveNode } from './nodes/node';

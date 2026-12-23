@@ -12,7 +12,10 @@ import {
 } from '@inditextech/weave-types';
 import Konva from 'konva';
 import * as Y from 'yjs';
-import { WeaveStateManipulation } from '@/state.manipulation';
+import {
+  WEAVE_TRANSIENT_STATE_PROPS,
+  WeaveStateManipulation,
+} from '@/state.manipulation';
 
 export class WeaveStateManager {
   private instance: Weave;
@@ -292,7 +295,13 @@ export class WeaveStateManager {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const yjsProps = yjsNode.get('props') as Y.Map<any>;
-    this.updateYjsMapFromObject(yjsProps, node.props);
+    // a transient value saved by an older version is removed by this update
+    const props = Object.fromEntries(
+      Object.entries(node.props).filter(
+        ([key]) => !WEAVE_TRANSIENT_STATE_PROPS.includes(key)
+      )
+    );
+    this.updateYjsMapFromObject(yjsProps, props);
 
     // Recursively propagate prop updates for already-present children.
     // Group and frame nodes serialize their Konva children into props.children,

@@ -95,7 +95,7 @@ type ImageNodePrivate = {
 };
 
 function createMockInstance() {
-  const mockContainer = { style: { cursor: '' } };
+  const mockContainer = { style: { cursor: '' }, contains: () => false };
   const mockStage: MockStage = {
     findOne: vi.fn().mockReturnValue(null),
     mode: vi.fn(),
@@ -574,6 +574,77 @@ describe('WeaveImageCrop', () => {
         instance.getUtilityLayer(),
         expect.any(Konva.Group)
       );
+    });
+  });
+
+  describe('keys pressed outside the canvas', () => {
+    const press = (target: EventTarget, code: string) => {
+      const event = new KeyboardEvent('keydown', { code, bubbles: true });
+      target.dispatchEvent(event);
+    };
+
+    const start = () => {
+      const { crop, instance } = createCrop();
+      const canvas = document.createElement('div');
+      canvas.tabIndex = 0;
+      document.body.appendChild(canvas);
+      const focus = vi.spyOn(canvas, 'focus');
+      vi.mocked(instance.getStage().container).mockReturnValue(
+        canvas as HTMLDivElement
+      );
+      const onClose = vi.fn();
+      crop.show(onClose, { cmdCtrl: { triggered: false } });
+      return { canvas, onClose, focus };
+    };
+
+    afterEach(() => {
+      document.body.innerHTML = '';
+    });
+
+    it('gives the focus to the canvas when the crop opens', () => {
+      const { focus } = start();
+      expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+    });
+
+    it.each(['button', 'input', 'textarea', 'select'])(
+      'are left to a focused %s of the app',
+      (tag) => {
+        const { onClose } = start();
+        const control = document.body.appendChild(document.createElement(tag));
+
+        press(control, 'Enter');
+        press(control, 'Escape');
+
+        expect(onClose).not.toHaveBeenCalled();
+      }
+    );
+
+    it('are left to what is inside a control of the app', () => {
+      const { onClose } = start();
+      const button = document.body.appendChild(
+        document.createElement('button')
+      );
+      const label = button.appendChild(document.createElement('span'));
+
+      press(label, 'Enter');
+
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it.each(['Enter', 'Escape'])('%s on the canvas closes the crop', (code) => {
+      const { canvas, onClose } = start();
+
+      press(canvas, code);
+
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('with nothing focused closes the crop', () => {
+      const { onClose } = start();
+
+      press(document.body, 'Enter');
+
+      expect(onClose).toHaveBeenCalledTimes(1);
     });
   });
 
