@@ -375,6 +375,32 @@ describe('5 — SIMPLE_RECONCILER.commitUpdate', () => {
     expect(handler.onUpdate).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['ignores a saved listening value', {}, { listening: false }, undefined],
+    ['stops listening when locked', {}, { locked: true }, false],
+    ['listens again when unlocked', { locked: true }, {}, true],
+  ])('5.2b %s', (_, prevProps, nextProps, listening) => {
+    const handler = makeHandler();
+    const instance = makeMockWeave(handler);
+    const rect = new Konva.Rect({ id: 'rect1', nodeType: 'rect' });
+    const spy = vi.spyOn(rect, 'listening');
+
+    SIMPLE_RECONCILER.commitUpdate(
+      instance as never,
+      rect,
+      'rect',
+      prevProps as never,
+      { ...nextProps, fill: 'blue' } as never
+    );
+
+    expect(handler.onUpdate.mock.calls[0][1]).not.toHaveProperty('listening');
+    if (listening === undefined) {
+      expect(spy).not.toHaveBeenCalled();
+    } else {
+      expect(spy).toHaveBeenCalledWith(listening);
+    }
+  });
+
   it('5.3 calls handler.onUpdate when props differ', () => {
     const handler = makeHandler();
     const instance = makeMockWeave(handler);

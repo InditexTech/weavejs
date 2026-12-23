@@ -2590,7 +2590,6 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
     const state = node.serialize(group as unknown as WeaveElementInstance);
 
     expect(state.props.cropping).toBe(false);
-    expect(state.props.listening).toBe(true);
   });
 
   it('40.8 a state update while cropping keeps the image in crop mode', () => {

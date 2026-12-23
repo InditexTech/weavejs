@@ -106,7 +106,14 @@ export class WeaveReactReconcilerReconciler {
         return;
       }
 
-      handler.onUpdate(instance, nextProps);
+      // whether a node listens to events comes from `locked`, never from a
+      // `listening` value saved in the state
+      const props = { ...nextProps };
+      delete props.listening;
+      handler.onUpdate(instance, props);
+      if (Boolean(prevProps.locked) !== Boolean(nextProps.locked)) {
+        instance.listening(!nextProps.locked);
+      }
 
       const childZIndex = nextProps.zIndex;
       if (childZIndex) {

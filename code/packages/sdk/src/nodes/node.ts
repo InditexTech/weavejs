@@ -1563,11 +1563,9 @@ export abstract class WeaveNode implements WeaveNodeBase {
       return;
     }
 
-    const isListening = instance.listening();
     instance.setAttrs({
       locked: true,
       listening: false,
-      previousListening: isListening,
     });
 
     this.instance.updateNode(this.serialize(instance as WeaveElementInstance));
@@ -1589,7 +1587,7 @@ export abstract class WeaveNode implements WeaveNodeBase {
   }
 
   /**
-   * Unlocks a node, restoring its previous listening state, and updates the
+   * Unlocks a node, so it listens to events again, and updates the
    * shared state. Ignored if the instance is not of this handler's node type.
    *
    * @param instance - The node instance.
@@ -1610,11 +1608,9 @@ export abstract class WeaveNode implements WeaveNodeBase {
       return;
     }
 
-    const previousListening = realInstance.getAttrs().previousListening ?? true;
     realInstance.setAttrs({
       locked: false,
-      listening: previousListening,
-      previousListening: undefined,
+      listening: true,
     });
 
     this.instance.updateNode(
