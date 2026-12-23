@@ -93,6 +93,19 @@ type WeaveImageCursors = {
   loading: string;
 };
 
+type WeaveImageLoadingColors = {
+  background: string;
+  highlight: string;
+  icon: string;
+  errorBackground: string;
+  errorIcon: string;
+};
+
+type WeaveImageLoadingConfig = {
+  enabled: boolean;
+  colors: WeaveImageLoadingColors;
+};
+
 type WeaveImageProperties = {
   cleanup: {
     intervalMs: number;
@@ -106,6 +119,7 @@ type WeaveImageProperties = {
       fill: string;
     };
     cursor: WeaveImageCursors;
+    loading?: WeaveImageLoadingConfig;
   };
   imageLoading: {
     maxRetryAttempts: number;
@@ -221,6 +235,12 @@ For `WeaveImageProperties`:
 | mono:[performance.downscale.minSourceWidth] | mono:[number] |  | mono:[1024] | Images narrower than this (in pixels) are always drawn from the original.
 | mono:[performance.downscale.settleMs] | mono:[number] |  | mono:[150] | How long the size an image needs must stay the same before a new bitmap is created, so zooming does not create one for every step.
 | mono:[style.placeholder.fill] | mono:[string] |  | mono:[#aaaaaa] | Fill color of the placeholder rectangle to paint while the image is loaded.
+| mono:[style.loading.enabled] | mono:[boolean] |  | mono:[false] | Shows the loading effects. See <<Loading effects>>.
+| mono:[style.loading.colors.background] | mono:[string] |  | mono:[#e6e6ea] | Fill of the loading skeleton.
+| mono:[style.loading.colors.highlight] | mono:[string] |  | mono:[rgba(255,255,255,0.75)] | Light that sweeps across the skeleton.
+| mono:[style.loading.colors.icon] | mono:[string] |  | mono:[#b4b4be] | Picture glyph of the skeleton.
+| mono:[style.loading.colors.errorBackground] | mono:[string] |  | mono:[#f3e4e4] | Fill of the broken-picture card.
+| mono:[style.loading.colors.errorIcon] | mono:[string] |  | mono:[#b4453c] | Glyph of the broken-picture card.
 | mono:[crossOrigin] | mono:[ImageCrossOrigin] |  | mono:[anonymous] | Value of the property crossOrigin for the HTMLImageElement DOM element. Useful for CORS support.
 | mono:[transform] | mono:[object] |  |  | Setup the transform properties for the image (if can be resized, rotated, anchors, etc.).
 | mono:[urlTransformer] | mono:[(url: string) => string] |  |  | Function that receives the actual image node URL, and returns an URL. Useful for transformations of the URL.
@@ -268,6 +288,16 @@ const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     placeholder: {
       fill: "#aaaaaa",
     },
+    loading: {
+      enabled: false,
+      colors: {
+        background: "#e6e6ea",
+        highlight: "rgba(255,255,255,0.75)",
+        icon: "#b4b4be",
+        errorBackground: "#f3e4e4",
+        errorIcon: "#b4453c",
+      },
+    },
   },
   crossOrigin: "anonymous",
   cropMode: {
@@ -300,6 +330,30 @@ const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     },
   },
 };
+----
+
+== Loading effects
+
+With `style.loading.enabled` set to `true`, an image node shows the state of its image:
+
+* *Loading*: a skeleton with a picture glyph and a light sweeping across it, also between retries and while a node has no `imageURL` yet (an upload in progress).
+* *Thumbnail shown* (`imageFallback`): the thumbnail with a small spinner until the real image is ready.
+* *Ready*: the image fades in over 350 ms. Events and the loading of async elements are not delayed.
+* *Failed*: a broken-picture card, once all the retries have failed and there is nothing else to show.
+
+Changing the `imageURL` of a loaded image keeps the previous image, with no effects.
+
+The effects are only drawn on the screen of each client: they are not saved, and exports, clones, the minimap and server-side rendering draw as without them. The sweep and the spinner stay still while the stage is panned or zoomed, stop after 60 seconds, and only run for images in view. With the `prefers-reduced-motion` setting of the user there is no sweep, spin or fade. With `performance.cache` enabled, an image is cached once it has settled.
+
+[source,ts]
+----
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: { enabled: true },
+    },
+  },
+});
 ----
 
 == Downscaled drawing

@@ -272,6 +272,8 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | sdk:api-reference/nodes/frame.adoc (`titleEdit.enabled`, `triggerTitleEdit`, title editor, `onFrameTitleEditStart`, `onFrameTitleEditEnd`) | `code/packages/sdk/src/nodes/frame/{frame,title-editor,types,constants}.ts` | unreleased (5.14.0) |
 | main:build/actions/frame-tool.adoc (`editTitleOnCreate`) | `code/packages/sdk/src/actions/frame-tool/{frame-tool,types}.ts` | unreleased (5.14.0) |
 | sdk:api-reference/actions/frame-tool.adoc (`editTitleOnCreate`) | `code/packages/sdk/src/actions/frame-tool/{frame-tool,types}.ts` | unreleased (5.14.0) |
+| main:build/nodes/image.adoc (loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.15.0) |
+| sdk:api-reference/nodes/image.adoc (`style.loading`, loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.15.0) |
 | main:release-notes/5.14.0.adoc | `code/CHANGELOG.md` (the `[5.14.0]` section is generated at release time), hand-written from PRs #1336, #1352, #1353, #1354, #1355, #1361 and #1362 | released in 5.14.0 |
 | main:release-notes/5.1.0.adoc | `code/CHANGELOG.md` (`[5.1.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.1.0 |
 | main:release-notes/5.3.0.adoc | `code/CHANGELOG.md` (`[5.3.0]` section), seeded with `.github/scripts/release-notes-seed.mjs` | released in 5.3.0 |
