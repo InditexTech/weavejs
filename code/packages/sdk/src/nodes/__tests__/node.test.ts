@@ -1311,23 +1311,6 @@ describe('WeaveNode', () => {
   });
 
   describe('14 — serialize', () => {
-    it('14.0 never persists listening: it comes from locked', () => {
-      const { node } = makeNode();
-      const group = new Konva.Group({
-        nodeType: 'test',
-        id: 'x',
-        previousListening: true,
-      });
-      group.listening(false);
-
-      const serialized = node.serialize(
-        group as unknown as WeaveElementInstance
-      );
-
-      expect(serialized.props).not.toHaveProperty('listening');
-      expect(serialized.props).not.toHaveProperty('previousListening');
-    });
-
     it('14.1 removes transient attrs from the serialized props', () => {
       const { node } = makeNode();
       const group = new Konva.Group({

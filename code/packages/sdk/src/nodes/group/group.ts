@@ -194,8 +194,6 @@ export class WeaveGroupNode extends WeaveNode {
     delete cleanedAttrs.draggable;
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.dragBoundFunc;
-    delete cleanedAttrs.listening;
-    delete cleanedAttrs.previousListening;
 
     return {
       key: attrs.id ?? '',

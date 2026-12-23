@@ -728,8 +728,6 @@ export class WeaveTextV2Node extends WeaveNode {
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.shouldUpdateOnTransform;
     delete cleanedAttrs.dragBoundFunc;
-    delete cleanedAttrs.listening;
-    delete cleanedAttrs.previousListening;
 
     if (cleanedAttrs.link) {
       if (typeof cleanedAttrs.linkPreviousFill === 'string') {

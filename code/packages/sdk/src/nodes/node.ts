@@ -1464,8 +1464,6 @@ export abstract class WeaveNode implements WeaveNodeBase {
     delete cleanedAttrs.draggable;
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.dragBoundFunc;
-    delete cleanedAttrs.listening;
-    delete cleanedAttrs.previousListening;
 
     return {
       key: attrs.id ?? '',

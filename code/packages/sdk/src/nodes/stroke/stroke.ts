@@ -1264,8 +1264,6 @@ export class WeaveStrokeNode extends WeaveNode {
     delete cleanedAttrs.hitFunc;
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.dragBoundFunc;
-    delete cleanedAttrs.listening;
-    delete cleanedAttrs.previousListening;
     delete cleanedAttrs.eraseMask;
 
     return {

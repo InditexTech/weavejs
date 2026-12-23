@@ -451,6 +451,34 @@ describe('WeaveStateManager', () => {
       expect(manager.getNode('rect1').node?.props.x).toBe(99);
     });
 
+    it('never saves listening, and removes a saved one', () => {
+      buildYjsRoot(doc);
+      addChildToRoot(doc, {
+        key: 'mainLayer',
+        type: 'layer',
+        props: { children: [] },
+      });
+      manager.addNode({
+        key: 'rect1',
+        type: 'rect',
+        props: { x: 0, listening: false },
+      });
+      expect(manager.getNode('rect1').node?.props).not.toHaveProperty(
+        'listening'
+      );
+
+      manager.updateNode({
+        key: 'rect1',
+        type: 'rect',
+        props: { x: 1, listening: false, previousListening: true },
+      });
+
+      const saved = manager.getNode('rect1').node?.props;
+      expect(saved?.x).toBe(1);
+      expect(saved).not.toHaveProperty('listening');
+      expect(saved).not.toHaveProperty('previousListening');
+    });
+
     it('emits onNodeUpdated event on success', () => {
       buildYjsRoot(doc);
       addChildToRoot(doc, { key: 'mainLayer', type: 'layer', props: { children: [] } });
