@@ -12,6 +12,10 @@ import {
   type WeaveStateElement,
 } from '@inditextech/weave-types';
 import type { WeaveNode } from '@/nodes/node';
+import type { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selection';
+import type { WeaveDuplicateNodeOptions } from './cloning.types';
+
+const DEFAULT_DUPLICATE_OFFSET = { x: 20, y: 20 };
 
 export class WeaveCloningManager {
   private instance: Weave;
@@ -151,6 +155,64 @@ export class WeaveCloningManager {
     newGroup.destroy();
 
     return { serializedNodes, minPoint };
+  }
+
+  duplicateNode(
+    nodeId: string,
+    options: WeaveDuplicateNodeOptions = {}
+  ): string | undefined {
+    const { offset = DEFAULT_DUPLICATE_OFFSET, props, select = true } = options;
+
+    // a copy of the shared state: changing it changes nothing
+    const { node, parent } = this.instance.getNode(nodeId);
+    if (!node || !parent) {
+      return undefined;
+    }
+
+    this.recursivelyUpdateKeys(node.props.children ?? []);
+
+    const newNodeId = uuidv4();
+    node.key = newNodeId;
+    node.props.id = newNodeId;
+    node.props.x = (node.props.x ?? 0) + offset.x;
+    node.props.y = (node.props.y ?? 0) + offset.y;
+    // the copy goes on top of its siblings, and is not locked
+    delete node.props.zIndex;
+    delete node.props.locked;
+    delete node.props.containerId;
+
+    for (const [key, value] of Object.entries(props ?? {})) {
+      if (['id', 'nodeType', 'children'].includes(key)) {
+        continue;
+      }
+      if (value === undefined) {
+        delete node.props[key];
+      } else {
+        node.props[key] = value;
+      }
+    }
+
+    if (select) {
+      this.selectWhenRendered(newNodeId);
+    }
+
+    this.instance.addNode(node, parent.key);
+
+    return newNodeId;
+  }
+
+  private selectWhenRendered(nodeId: string) {
+    const onRendered = (node: Konva.Node) => {
+      if (node.id() !== nodeId) {
+        return;
+      }
+      this.instance.removeEventListener('onNodeRenderedAdded', onRendered);
+      this.instance
+        .getPlugin<WeaveNodesSelectionPlugin>('nodesSelection')
+        ?.setSelectedNodes([node]);
+    };
+
+    this.instance.addEventListener('onNodeRenderedAdded', onRendered);
   }
 
   private recursivelyUpdateKeys(nodes: WeaveStateElement[]) {

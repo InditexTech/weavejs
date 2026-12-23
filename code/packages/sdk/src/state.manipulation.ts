@@ -8,6 +8,13 @@ import {
   type WeaveStateElement,
 } from '@inditextech/weave-types';
 
+// Attributes of a node that are never saved: whether a node listens to events
+// comes from `locked`, not from a momentary `listening(false)`.
+export const WEAVE_TRANSIENT_STATE_PROPS: readonly string[] = [
+  'listening',
+  'previousListening',
+];
+
 export class WeaveStateManipulation {
   /**
    * Converts any JS value to the appropriate Yjs type:
@@ -69,6 +76,10 @@ export class WeaveStateManipulation {
     element.set('props', elementProps);
 
     for (const [propKey, propValue] of Object.entries(node.props)) {
+      if (WEAVE_TRANSIENT_STATE_PROPS.includes(propKey)) {
+        continue;
+      }
+
       if (propKey === 'children' && Array.isArray(propValue)) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const childrenArray = new Y.Array<any>();

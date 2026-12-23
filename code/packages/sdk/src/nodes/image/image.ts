@@ -1742,7 +1742,6 @@ export class WeaveImageNode extends WeaveNode {
 
     if (instance.getAttrs().cropping) {
       state.props.cropping = false;
-      state.props.listening = true;
     }
 
     return state;

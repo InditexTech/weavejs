@@ -436,4 +436,124 @@ describe('WeaveCloningManager', () => {
       expect(mgr.getClones()).toHaveLength(0);
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // duplicateNode()
+  // ---------------------------------------------------------------------------
+
+  describe('duplicateNode()', () => {
+    const source = () =>
+      ({
+        key: 'a',
+        type: 'image',
+        props: {
+          id: 'a',
+          nodeType: 'image',
+          x: 10,
+          y: 30,
+          zIndex: 3,
+          locked: true,
+          containerId: 'a-group-internal',
+          adjustments: { brightness: 1 },
+          children: [
+            { key: 'c', type: 'rect', props: { id: 'c', children: [] } },
+          ],
+        },
+      }) as unknown as WeaveStateElement;
+
+    const setup = (node: WeaveStateElement | null = source()) => {
+      const listeners = new Set<(node: Konva.Node) => void>();
+      const setSelectedNodes = vi.fn();
+      const addNode = vi.fn();
+      const weave = {
+        getChildLogger: vi.fn().mockReturnValue(makeMockLogger()),
+        getNode: vi.fn().mockReturnValue({
+          node,
+          parent: node ? { key: 'frame-1', props: {} } : null,
+          index: 0,
+        }),
+        addNode,
+        getPlugin: vi.fn().mockReturnValue({ setSelectedNodes }),
+        addEventListener: (_: string, cb: (node: Konva.Node) => void) =>
+          listeners.add(cb),
+        removeEventListener: (_: string, cb: (node: Konva.Node) => void) =>
+          listeners.delete(cb),
+      };
+      const manager = new WeaveCloningManager(weave as unknown as Weave);
+      const render = (id: string) => {
+        const rect = new Konva.Rect({ id });
+        for (const listener of [...listeners]) listener(rect);
+        return rect;
+      };
+      return { manager, addNode, setSelectedNodes, listeners, render };
+    };
+
+    it('adds a copy with new ids, offset, on top and unlocked', () => {
+      const { manager, addNode } = setup();
+
+      const id = manager.duplicateNode('a');
+
+      expect(id).toBeDefined();
+      expect(id).not.toBe('a');
+      expect(addNode).toHaveBeenCalledTimes(1);
+      const [state, parentId] = addNode.mock.calls[0];
+      expect(parentId).toBe('frame-1');
+      expect(state.key).toBe(id);
+      expect(state.props).toMatchObject({ id, x: 30, y: 50 });
+      expect(state.props).not.toHaveProperty('zIndex');
+      expect(state.props).not.toHaveProperty('locked');
+      expect(state.props).not.toHaveProperty('containerId');
+      expect(state.props.children[0].key).not.toBe('c');
+    });
+
+    it('applies the offset and the props, leaving out the undefined ones', () => {
+      const { manager, addNode } = setup();
+
+      const id = manager.duplicateNode('a', {
+        offset: { x: 0, y: 100 },
+        props: {
+          adjustments: undefined,
+          imageURL: 'https://example.com/b.jpg',
+          id: 'mine',
+        },
+      });
+
+      const [state] = addNode.mock.calls[0];
+      expect(state.props).toMatchObject({
+        id,
+        x: 10,
+        y: 130,
+        imageURL: 'https://example.com/b.jpg',
+      });
+      expect(state.props).not.toHaveProperty('adjustments');
+    });
+
+    it('selects the copy once it is rendered, and only once', () => {
+      const { manager, setSelectedNodes, listeners, render } = setup();
+
+      const id = manager.duplicateNode('a')!;
+      render('other');
+      expect(setSelectedNodes).not.toHaveBeenCalled();
+
+      const copy = render(id);
+
+      expect(setSelectedNodes).toHaveBeenCalledWith([copy]);
+      expect(listeners.size).toBe(0);
+    });
+
+    it('does not select it when asked not to', () => {
+      const { manager, listeners } = setup();
+
+      manager.duplicateNode('a', { select: false });
+
+      expect(listeners.size).toBe(0);
+    });
+
+    it('does nothing for a node that does not exist', () => {
+      const { manager, addNode } = setup(null);
+
+      expect(manager.duplicateNode('nope')).toBeUndefined();
+      expect(addNode).not.toHaveBeenCalled();
+    });
+  });
 });

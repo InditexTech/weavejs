@@ -549,6 +549,40 @@ cloneNodes(
 This method clone the Konva nodes instances defined in the list to the target container defined
 on the point provided.
 
+==== duplicateNode
+
+[source,ts]
+----
+duplicateNode(
+  nodeId: string,
+  options?: WeaveDuplicateNodeOptions
+): string | undefined
+
+type WeaveDuplicateNodeOptions = {
+  offset?: { x: number; y: number };
+  props?: Record<string, unknown>;
+  select?: boolean;
+};
+----
+
+Adds a copy of a node, in the same container and on top of it, as one undo step, and returns the id of the copy (or `undefined` when there is no such node). The copy gets new ids, also for its children, and is not locked.
+
+* `offset` is the distance from the original, `{ x: 20, y: 20 }` by default.
+* `props` changes properties of the copy. A property set to `undefined` is left out. `id`, `nodeType` and `children` cannot be changed.
+* `select`, `true` by default, selects the copy once it is on the canvas.
+
+[source,ts]
+----
+// a copy of an adjusted image, without its adjustment history
+instance.duplicateNode(nodeId, {
+  props: {
+    adjustments: undefined,
+    originalImageId: undefined,
+    originalImageURL: undefined,
+  },
+});
+----
+
 === Fonts management
 
 ==== getFonts

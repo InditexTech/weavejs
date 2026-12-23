@@ -21,6 +21,18 @@ import { WEAVE_IMAGE_CROP_ANCHOR_POSITION } from './constants';
 
 const SNAP = 8;
 
+const APP_CONTROL_SELECTOR = [
+  'a[href]',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[role="button"]',
+  '[role="menuitem"]',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
+
 export class WeaveImageCrop {
   private instance!: Weave;
   private image!: Konva.Group;
@@ -320,6 +332,10 @@ export class WeaveImageCrop {
     this.cropGroup.show();
 
     if (!this.instance.isServerSide()) {
+      // Enter and Escape are for the canvas: a control of the app that was
+      // used to start the crop does not keep them
+      this.instance.getStage().container().focus?.({ preventScroll: true });
+
       window.addEventListener('keydown', this.handleHide, {
         signal: this.instance.getEventsController().signal,
       });
@@ -545,8 +561,27 @@ export class WeaveImageCrop {
     this.hide({ code: 'Escape' } as KeyboardEvent);
   }
 
+  // A key pressed on a focused control of the app, outside the canvas, is for
+  // that control: Enter on a "Cancel" button must not apply the crop first.
+  private isForAppControl(e: KeyboardEvent): boolean {
+    const target = (e.composedPath?.()[0] ?? e.target) as
+      | Partial<Element>
+      | null
+      | undefined;
+
+    if (!target?.closest?.(APP_CONTROL_SELECTOR)) {
+      return false;
+    }
+
+    // the canvas itself is focusable, and its keys are for the crop
+    return !this.instance
+      .getStage()
+      .container()
+      .contains(target as Node);
+  }
+
   private hide(e: KeyboardEvent) {
-    if (!['Enter', 'Escape'].includes(e.code)) {
+    if (!['Enter', 'Escape'].includes(e.code) || this.isForAppControl(e)) {
       return;
     }
 
