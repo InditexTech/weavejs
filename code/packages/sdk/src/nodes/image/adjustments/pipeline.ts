@@ -188,6 +188,42 @@ export async function renderAdjustedBlobSource(
 }
 
 /**
+ * Tells whether the file of an image can be adjusted: fails, as the render
+ * would, when it is animated, cannot be decoded or has more pixels than
+ * `maxPixels`. It only decodes the file when its size is not known already.
+ */
+export async function inspectImageFileSource(
+  file: Blob,
+  pixels: number,
+  maxPixels: number,
+  sniff: Sniff
+): Promise<void> {
+  const fail = (message: string, cause: string): Error =>
+    new Error(message, { cause });
+
+  await sniff(file);
+
+  let total = pixels;
+  if (!total) {
+    let bitmap: ImageBitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+    } catch {
+      throw fail('The image could not be decoded', 'InvalidImage');
+    }
+    total = bitmap.width * bitmap.height;
+    bitmap.close();
+  }
+
+  if (total > maxPixels) {
+    throw fail(
+      `The image has ${total} pixels, and the limit is ${maxPixels}`,
+      'ImageTooLarge'
+    );
+  }
+}
+
+/**
  * Decodes the file of an image and reduces it to at most `maxSide` pixels on
  * its long side, for the live preview. The pixels are kept to adjust them
  * again and again as the values change.

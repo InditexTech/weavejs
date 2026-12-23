@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyImageAdjustments,
+  areImageAdjustmentsEqual,
   isNeutralImageAdjustments,
   normalizeAdjustmentsSource,
 } from '../kernel';
@@ -329,6 +330,49 @@ describe('applyImageAdjustments', () => {
     it('is not neutral', () => {
       expect(isNeutralImageAdjustments(adj({ negate: true }))).toBe(false);
       expect(isNeutralImageAdjustments(adj({ negate: false }))).toBe(true);
+    });
+  });
+
+  describe('areImageAdjustmentsEqual', () => {
+    it('takes missing values as unchanged', () => {
+      expect(areImageAdjustmentsEqual({}, null)).toBe(true);
+      expect(
+        areImageAdjustmentsEqual(undefined, WEAVE_IMAGE_ADJUSTMENTS_NEUTRAL)
+      ).toBe(true);
+      expect(areImageAdjustmentsEqual({ negate: false }, {})).toBe(true);
+    });
+
+    it('compares values as they are applied', () => {
+      expect(
+        areImageAdjustmentsEqual({ brightness: 100 }, { brightness: 250 })
+      ).toBe(true);
+      expect(
+        areImageAdjustmentsEqual(
+          { recolor: { type: 'tint', color: '#FA0' } },
+          { recolor: { type: 'tint', color: '#ffaa00' } }
+        )
+      ).toBe(true);
+    });
+
+    it.each<Partial<WeaveImageAdjustments>>([
+      { sharpness: 1 },
+      { brightness: 1 },
+      { contrast: 1 },
+      { saturation: 101 },
+      { temperature: 6600 },
+      { negate: true },
+      { recolor: { type: 'sepia' } },
+    ])('tells %o apart from no change', (change) => {
+      expect(areImageAdjustmentsEqual(change, {})).toBe(false);
+    });
+
+    it('tells two tints apart', () => {
+      expect(
+        areImageAdjustmentsEqual(
+          { recolor: { type: 'tint', color: '#27466e' } },
+          { recolor: { type: 'tint', color: '#27466f' } }
+        )
+      ).toBe(false);
     });
   });
 

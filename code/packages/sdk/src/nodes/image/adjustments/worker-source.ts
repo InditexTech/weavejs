@@ -5,6 +5,7 @@
 import { WEAVE_IMAGE_ADJUSTMENTS_KELVIN_GAINS } from './constants';
 import { adjustmentsKernelSource } from './kernel';
 import {
+  inspectImageFileSource,
   openPreviewSourceSource,
   renderAdjustedBlobSource,
   renderPreviewBitmapSource,
@@ -20,6 +21,8 @@ export const WEAVE_IMAGE_ADJUSTMENTS_MAX_PREVIEW_SESSIONS = 4;
  *
  * Messages (all with an `id`, and answered with the same `id`):
  * - `render`: `{ url, adjustments, options }`, answers `{ ok, blob }`.
+ * - `inspect`: `{ url, pixels, maxPixels }`, answers `{ ok }` when the image
+ *   can be adjusted.
  * - `preview-open`: `{ url, session, maxSide }`, keeps the reduced pixels of
  *   the image in a session and answers `{ ok }`.
  * - `preview-adjust`: `{ session, adjustments }`, answers `{ ok, bitmap }`, or
@@ -34,6 +37,7 @@ const MAX_PREVIEW_SESSIONS = ${WEAVE_IMAGE_ADJUSTMENTS_MAX_PREVIEW_SESSIONS};
 const adjustmentsKernel = ${adjustmentsKernelSource.toString()};
 const sniffImageFile = ${sniffImageFileSource.toString()};
 const renderAdjustedBlob = ${renderAdjustedBlobSource.toString()};
+const inspectImageFile = ${inspectImageFileSource.toString()};
 const openPreviewSource = ${openPreviewSourceSource.toString()};
 const renderPreviewBitmap = ${renderPreviewBitmapSource.toString()};
 const previewSessions = new Map();
@@ -60,6 +64,17 @@ async function handleAdjustmentsMessage(data) {
       }
       const blob = await renderAdjustedBlob(file, data.adjustments, KELVIN, adjustmentsKernel, sniffImageFile, data.options);
       self.postMessage({ id, ok: true, blob });
+      return;
+    }
+
+    if (type === 'inspect') {
+      const file = await getFile(data.url);
+      if (!file) {
+        fail(new Error('The image could not be downloaded', { cause: 'ErrorLoadingImage' }));
+        return;
+      }
+      await inspectImageFile(file, data.pixels, data.maxPixels, sniffImageFile);
+      self.postMessage({ id, ok: true });
       return;
     }
 

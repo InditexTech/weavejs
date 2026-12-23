@@ -330,6 +330,28 @@ export function applyImageAdjustments<T extends WeaveImagePixels>(
 }
 
 /**
+ * Tells whether two adjustments give the same picture. Missing values are the
+ * unchanged ones, and values are clamped and rounded as when they are applied,
+ * so there is no need to compare them one by one.
+ *
+ * @param first - Some adjustments, or none.
+ * @param second - Some adjustments, or none.
+ * @throws RangeError when a tint colour is not a hex colour.
+ */
+export function areImageAdjustmentsEqual(
+  first: Partial<WeaveImageAdjustments> | null | undefined,
+  second: Partial<WeaveImageAdjustments> | null | undefined
+): boolean {
+  const a = normalizeAdjustmentsSource(first);
+  const b = normalizeAdjustmentsSource(second);
+
+  // every field of the normalised form, so that a new one is compared too
+  return (Object.keys(a) as Array<keyof typeof a>).every(
+    (key) => String(a[key]) === String(b[key])
+  );
+}
+
+/**
  * Tells whether the adjustments leave an image unchanged.
  *
  * @param adjustments - The adjustments to check.
@@ -337,15 +359,5 @@ export function applyImageAdjustments<T extends WeaveImagePixels>(
 export function isNeutralImageAdjustments(
   adjustments: Partial<WeaveImageAdjustments> | null | undefined
 ): boolean {
-  const n = normalizeAdjustmentsSource(adjustments);
-  const neutral = normalizeAdjustmentsSource(WEAVE_IMAGE_ADJUSTMENTS_NEUTRAL);
-  return (
-    n.sharpness === neutral.sharpness &&
-    n.brightness === neutral.brightness &&
-    n.contrast === neutral.contrast &&
-    n.saturation === neutral.saturation &&
-    n.temperature === neutral.temperature &&
-    n.recolor === 0 &&
-    !n.negate
-  );
+  return areImageAdjustmentsEqual(adjustments, WEAVE_IMAGE_ADJUSTMENTS_NEUTRAL);
 }

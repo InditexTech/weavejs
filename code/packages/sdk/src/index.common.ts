@@ -70,6 +70,7 @@ export * from './nodes/image/constants';
 export * from './nodes/image/types';
 export {
   applyImageAdjustments,
+  areImageAdjustmentsEqual,
   isNeutralImageAdjustments,
 } from './nodes/image/adjustments/kernel';
 export * from './nodes/image/adjustments/constants';

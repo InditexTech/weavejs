@@ -8,13 +8,18 @@ import {
   WEAVE_IMAGE_ADJUSTMENTS_RENDER_TIMEOUT_MS,
 } from './constants';
 import { adjustmentsKernelSource, normalizeAdjustmentsSource } from './kernel';
-import { renderAdjustedBlobSource, sniffImageFileSource } from './pipeline';
+import {
+  inspectImageFileSource,
+  renderAdjustedBlobSource,
+  sniffImageFileSource,
+} from './pipeline';
 import type {
   WeaveImageAdjustmentsNormalized,
   WeaveImageAdjustedRenderOptions,
   WeaveImageAdjustmentErrorCause,
   WeaveImageAdjustments,
   WeaveImageAdjustmentsConfig,
+  WeaveImageCanAdjustResult,
 } from './types';
 
 const fail = (message: string, cause: WeaveImageAdjustmentErrorCause) =>
@@ -83,6 +88,69 @@ export class WeaveImageAdjuster {
     }
   }
 
+  /**
+   * Tells whether the file at `url` can be adjusted. `pixels` is its number of
+   * pixels when it is known, or 0. The worker keeps the file, so the preview
+   * does not download it again.
+   */
+  async inspect(
+    url: string,
+    pixels: number
+  ): Promise<WeaveImageCanAdjustResult> {
+    const { maxPixels } = this.config();
+    const refused = (
+      reason: WeaveImageAdjustmentErrorCause,
+      message: string
+    ): WeaveImageCanAdjustResult => ({ canAdjust: false, reason, message });
+
+    const reply = await this.worker.request(url, {
+      type: 'inspect',
+      url,
+      pixels,
+      maxPixels,
+    });
+
+    if (reply?.ok) {
+      return { canAdjust: true };
+    }
+
+    if (reply) {
+      return refused(
+        (reply.error?.code ?? 'RenderFailed') as WeaveImageAdjustmentErrorCause,
+        reply.error?.message ?? 'The image cannot be adjusted'
+      );
+    }
+
+    // no worker: the same checks on the main thread
+    try {
+      await inspectImageFileSource(
+        await this.download(url),
+        pixels,
+        maxPixels,
+        sniffImageFileSource
+      );
+      return { canAdjust: true };
+    } catch (error) {
+      const { cause, message } = error as Error;
+      return refused(
+        (cause ?? 'RenderFailed') as WeaveImageAdjustmentErrorCause,
+        message
+      );
+    }
+  }
+
+  private async download(url: string): Promise<Blob> {
+    try {
+      const response = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      return await response.blob();
+    } catch {
+      throw fail('The image could not be downloaded', 'ErrorLoadingImage');
+    }
+  }
+
   private async run(
     url: string,
     adjustments: WeaveImageAdjustmentsNormalized,
@@ -106,16 +174,7 @@ export class WeaveImageAdjuster {
     }
 
     // no worker: the same steps on the main thread
-    let file: Blob;
-    try {
-      const response = await fetch(url, { mode: 'cors', cache: 'force-cache' });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      file = await response.blob();
-    } catch {
-      throw fail('The image could not be downloaded', 'ErrorLoadingImage');
-    }
+    const file = await this.download(url);
 
     return renderAdjustedBlobSource(
       file,

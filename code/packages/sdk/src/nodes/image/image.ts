@@ -33,6 +33,7 @@ import type {
   WeaveImageAdjustedRenderOptions,
   WeaveImageAdjustmentErrorCause,
   WeaveImageAdjustments,
+  WeaveImageCanAdjustResult,
 } from './adjustments/types';
 import {
   WEAVE_IMAGE_CROP_ANCHOR_POSITION,
@@ -466,6 +467,48 @@ export class WeaveImageNode extends WeaveNode {
       imageNode.clearCache();
     }
     this.imagePreview.set(id, url, adjustments);
+  }
+
+  /**
+   * Tells whether an image can be adjusted, so an app can disable its controls
+   * before the user starts, and why when it cannot: a GIF or another animated
+   * image, too many pixels, or a file that cannot be loaded. It checks the
+   * picture the adjustments start from (`originalImageURL` when the node has
+   * one). The file it downloads is reused by the preview and the render.
+   *
+   * @param imageNode - The image node instance.
+   */
+  async canAdjust(imageNode: Konva.Group): Promise<WeaveImageCanAdjustResult> {
+    const attrs = imageNode.getAttrs();
+    const refused = (
+      reason: WeaveImageAdjustmentErrorCause,
+      message: string
+    ): WeaveImageCanAdjustResult => ({ canAdjust: false, reason, message });
+
+    if (attrs.nodeType !== WEAVE_IMAGE_NODE_TYPE) {
+      return refused(
+        'InvalidImageNode',
+        'Provided element is not a valid image node.'
+      );
+    }
+
+    if (this.instance.isServerSide()) {
+      return refused(
+        'RenderUnavailable',
+        'Adjusted images can only be rendered in a browser'
+      );
+    }
+
+    const url = this.getAdjustmentSourceURL(imageNode);
+    if (!url) {
+      return refused('ErrorLoadingImage', 'The image node has no image');
+    }
+
+    // an adjusted file has the pixel size of its original
+    const source = this.imageSource[attrs.id ?? ''];
+    const pixels = (source?.naturalWidth ?? 0) * (source?.naturalHeight ?? 0);
+
+    return this.imageAdjuster.inspect(url, pixels);
   }
 
   private redrawImage(id: string): void {

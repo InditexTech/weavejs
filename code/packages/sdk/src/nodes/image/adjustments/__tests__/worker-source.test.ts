@@ -362,4 +362,62 @@ describe('the source of the worker', () => {
       ]);
     });
   });
+
+  describe('inspect', () => {
+    const inspect = async (
+      env: ReturnType<typeof createFakeEnvironment>,
+      pixels = 0,
+      maxPixels = 16_777_216
+    ) => {
+      const worker = runWorkerSource(WORKER_SOURCE, env);
+      await worker.send({
+        id: 1,
+        type: 'inspect',
+        url: 'https://example.com/a',
+        pixels,
+        maxPixels,
+      });
+      return worker.posted[0];
+    };
+
+    const withFile = (file: Blob) => {
+      const env = createFakeEnvironment();
+      env.files.set('https://example.com/a', file);
+      return env;
+    };
+
+    it('accepts a still image within the limit', async () => {
+      expect((await inspect(withFile(JPEG()), 100)).ok).toBe(true);
+    });
+
+    it('does not decode the file when its size is known', async () => {
+      const env = withFile(JPEG());
+      env.failDecode = true;
+
+      expect((await inspect(env, 100)).ok).toBe(true);
+    });
+
+    it('decodes it when the size is not known', async () => {
+      const env = withFile(JPEG());
+      env.size = { width: 8000, height: 6000 };
+
+      expect((await inspect(env)).error?.code).toBe('ImageTooLarge');
+    });
+
+    it.each([
+      ['UnsupportedImageFormat', GIF],
+      ['UnsupportedImageFormat', APNG],
+    ])('refuses with %s', async (code, file) => {
+      expect((await inspect(withFile(file()), 100)).error?.code).toBe(code);
+    });
+
+    it('refuses a known size over the limit, and a missing file', async () => {
+      expect((await inspect(withFile(JPEG()), 101, 100)).error?.code).toBe(
+        'ImageTooLarge'
+      );
+      expect((await inspect(createFakeEnvironment())).error?.code).toBe(
+        'ErrorLoadingImage'
+      );
+    });
+  });
 });

@@ -397,3 +397,71 @@ describe('WeaveImageNode.renderAdjustedImage', () => {
     });
   });
 });
+
+describe('WeaveImageNode.canAdjust', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('asks the worker about the original picture', async () => {
+    const { node, group, request } = setup({
+      originalImageURL: 'https://example.com/original.jpg',
+    });
+    request.mockResolvedValue({ ok: true });
+
+    await expect(node.canAdjust(group)).resolves.toEqual({ canAdjust: true });
+
+    expect(request.mock.calls[0][0]).toBe('https://example.com/original.jpg');
+    expect(request.mock.calls[0][1]).toMatchObject({
+      type: 'inspect',
+      pixels: 0,
+      maxPixels: 16_777_216,
+    });
+  });
+
+  it('gives the reason of the worker', async () => {
+    const { node, group, request } = setup();
+    request.mockResolvedValue({
+      ok: false,
+      error: { code: 'UnsupportedImageFormat', message: 'No GIFs' },
+    });
+
+    await expect(node.canAdjust(group)).resolves.toEqual({
+      canAdjust: false,
+      reason: 'UnsupportedImageFormat',
+      message: 'No GIFs',
+    });
+  });
+
+  it('refuses without doing any work when it can', async () => {
+    const other = new Konva.Group({ id: 'x', nodeType: 'rectangle' });
+    const server = setup({}, { config: {} }, true);
+    const empty = setup({ imageURL: '' });
+
+    await expect(empty.node.canAdjust(other)).resolves.toMatchObject({
+      reason: 'InvalidImageNode',
+    });
+    await expect(server.node.canAdjust(server.group)).resolves.toMatchObject({
+      reason: 'RenderUnavailable',
+    });
+    await expect(empty.node.canAdjust(empty.group)).resolves.toMatchObject({
+      reason: 'ErrorLoadingImage',
+    });
+    expect(server.request).not.toHaveBeenCalled();
+    expect(empty.request).not.toHaveBeenCalled();
+  });
+
+  it('checks on the main thread when there is no worker', async () => {
+    const { node, group, request } = setup();
+    request.mockResolvedValue(undefined);
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 404,
+    } as Response);
+
+    await expect(node.canAdjust(group)).resolves.toMatchObject({
+      canAdjust: false,
+      reason: 'ErrorLoadingImage',
+    });
+  });
+});

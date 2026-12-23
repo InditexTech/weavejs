@@ -63,6 +63,15 @@ export type WeaveImageAdjustedRenderOptions = {
   signal?: AbortSignal;
 };
 
+/** Whether an image can be adjusted, and why not when it cannot. */
+export type WeaveImageCanAdjustResult =
+  | { canAdjust: true }
+  | {
+      canAdjust: false;
+      reason: WeaveImageAdjustmentErrorCause;
+      message: string;
+    };
+
 export type WeaveImageAdjustmentErrorCause =
   | 'ImageTooLarge'
   | 'ErrorLoadingImage'
