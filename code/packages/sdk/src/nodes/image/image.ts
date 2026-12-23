@@ -26,6 +26,7 @@ import {
 } from './types';
 import { WeaveImageCrop } from './crop';
 import { WeaveImageLod } from './lod';
+import { WeaveImageLoadingEffects } from './loading';
 import { WeaveBitmapWorker } from './bitmap-worker';
 import { WeaveImageAdjuster } from './adjustments/adjuster';
 import { WeaveImagePreview } from './adjustments/preview';
@@ -55,6 +56,7 @@ export class WeaveImageNode extends WeaveNode {
   protected config: WeaveImageProperties;
   protected imageBitmapCache!: Record<string, ImageBitmap>;
   protected imageLod!: WeaveImageLod;
+  protected imageLoading!: WeaveImageLoadingEffects;
   protected bitmapWorker!: WeaveBitmapWorker;
   protected imageAdjuster!: WeaveImageAdjuster;
   protected imagePreview!: WeaveImagePreview;
@@ -118,6 +120,26 @@ export class WeaveImageNode extends WeaveNode {
     this.imageReloadKeepsPrevious = {};
     this.imageFallback = {};
     this.imageFallbackURL = {};
+    this.imageLoading?.destroy();
+    this.imageLoading = new WeaveImageLoadingEffects({
+      config: () => this.config.style.loading,
+      getState: (id) => this.imageState[id],
+      getThumbnail: (id) => this.imageFallback[id],
+      getSource: (id) => this.imageSource[id],
+      getLiveStage: () => this.instance.getStage(),
+      onRenderError: (kind, error) => {
+        this.logger?.warn(
+          { kind, error },
+          'A custom image loading renderer failed, using the built-in one'
+        );
+      },
+      onSettled: (id) => {
+        const node = this.instance.getStage().findOne(`#${id}`);
+        if (node && !node.getAttrs().cropping) {
+          this.cacheNode(node as WeaveElementInstance);
+        }
+      },
+    });
   }
 
   getImageFallbackId(params: WeaveElementAttributes): string | undefined {
@@ -162,6 +184,7 @@ export class WeaveImageNode extends WeaveNode {
           delete this.imageTryoutAttempts[nodeId];
           delete this.imageFallback[nodeId];
           this.imageLod.release(nodeId);
+          this.imageLoading.release(nodeId);
         }
       }
 
@@ -563,6 +586,19 @@ export class WeaveImageNode extends WeaveNode {
     this.instance.resolveAsyncElement(nodeId, WEAVE_IMAGE_NODE_TYPE);
   }
 
+  // the loading effects also cover an upload with no URL yet and the wait for
+  // the first bitmap, so the cursor has to say the same
+  private isShownAsLoading(image: Konva.Group): boolean {
+    if (!this.imageLoading.isEnabled()) {
+      return false;
+    }
+
+    const { id, imageURL } = image.getAttrs();
+    const state = this.imageLoading.getVisualState(id ?? '', !!imageURL);
+
+    return state === 'waiting' || state === 'loading';
+  }
+
   onRender(props: WeaveElementAttributes): WeaveElementInstance {
     this.setupNotUsedImagesCleanup();
 
@@ -597,7 +633,10 @@ export class WeaveImageNode extends WeaveNode {
     this.setupDefaultNodeAugmentation(image);
 
     image.defineMousePointer = () => {
-      if (this.imageState[id]?.status === 'loading') {
+      if (
+        this.imageState[id]?.status === 'loading' ||
+        this.isShownAsLoading(image)
+      ) {
         return this.cursors['loading'];
       }
 
@@ -707,10 +746,23 @@ export class WeaveImageNode extends WeaveNode {
         internalImage,
         () =>
           internalImage.image() as HTMLImageElement | ImageBitmap | undefined,
-        () => this.config.style.placeholder.fill,
+        (ctx, shape) => {
+          if (this.imageLoading.drawPending(ctx, shape, id)) {
+            return;
+          }
+          ctx.save();
+          ctx.setAttr('fillStyle', this.config.style.placeholder.fill);
+          ctx.fillRect(0, 0, shape.width(), shape.height());
+          ctx.restore();
+        },
         () => this.instance.getStage(),
         () => this.imagePreview.get(id)
       );
+
+      if (this.imageLoading.isEnabled()) {
+        this.imageLoading.attachPlaceholder(imagePlaceholder, id);
+        this.imageLoading.attachImage(internalImage, id);
+      }
     }
 
     const cropGroup = new Konva.Group({
@@ -958,6 +1010,13 @@ export class WeaveImageNode extends WeaveNode {
 
     if (this.config.performance.cache.enabled) {
       nodeInstance.clearCache();
+      // a cached node draws into its own canvas, which would freeze the effects
+      if (
+        this.imageLoading.isEnabled() &&
+        this.imageLoading.isBusy(nodeInstance.getAttrs().id ?? '')
+      ) {
+        return;
+      }
       nodeInstance.cache({
         pixelRatio: this.config.performance.cache.pixelRatio,
       });
@@ -1508,12 +1567,6 @@ export class WeaveImageNode extends WeaveNode {
         return;
       }
 
-      const stage = this.instance.getStage();
-
-      if (!this.instance.isServerSide()) {
-        stage.container().style.cursor = 'pointer';
-      }
-
       this.imageState[imageId] = {
         status: 'loaded',
         loaded: true,
@@ -1578,6 +1631,7 @@ export class WeaveImageNode extends WeaveNode {
     }
 
     this.loadAsyncElement(id);
+    this.imageLoading.loadStarted(id);
 
     preloadFunction(
       id,
@@ -1740,6 +1794,7 @@ export class WeaveImageNode extends WeaveNode {
         return;
       }
 
+      this.imageLoading.failed(id);
       this.setErrorState(id, image);
 
       if (loadTryout) {
@@ -1757,6 +1812,7 @@ export class WeaveImageNode extends WeaveNode {
       return;
     }
 
+    this.imageLoading.failed(id);
     this.setErrorState(id, image);
 
     this.resolveAsyncElement(id);
@@ -2024,6 +2080,7 @@ export class WeaveImageNode extends WeaveNode {
     // the stage owns the bitmaps
     if (nodeInstance.getStage?.() === this.instance.getStage()) {
       this.imageLod.release(nodeId);
+      this.imageLoading.release(nodeId);
       this.imagePreview.clear(nodeId);
     }
 
@@ -2077,12 +2134,49 @@ export class WeaveImageNode extends WeaveNode {
       source
     );
 
-    if (!waits) {
+    if (waits) {
+      this.imageLoading.waiting(id);
+    } else {
       this.emitDisplayReady(id, hasBitmap, false);
     }
   }
 
+  // The cursor is only set when the pointer enters a node, so a loading cursor
+  // under a resting pointer has to be replaced once its image settles. Any
+  // other cursor, like the one of the active tool, is left as it is.
+  private refreshLoadingCursor(id: string) {
+    if (this.instance.isServerSide()) {
+      return;
+    }
+
+    const stage = this.instance.getStage();
+    const pointer = stage.getPointerPosition();
+    const image = stage.findOne(`#${id}`) as Konva.Group | undefined;
+
+    if (!pointer || !image || !this.cursors['loading']) {
+      return;
+    }
+
+    // the browser rewrites some values, such as url(), when they are set
+    const loading = document.createElement('div').style;
+    loading.cursor = this.cursors['loading'];
+    const style = stage.container().style;
+
+    if (
+      style.cursor === loading.cursor &&
+      Konva.Util.haveIntersection(image.getClientRect(), {
+        ...pointer,
+        width: 1,
+        height: 1,
+      })
+    ) {
+      style.cursor = image.defineMousePointer();
+    }
+  }
+
   private emitDisplayReady(id: string, bitmap: boolean, error: boolean) {
+    this.imageLoading.ready(id, error);
+    this.refreshLoadingCursor(id);
     this.instance.emitEvent<WeaveImageDisplayReadyEvent>(
       'onImageDisplayReady',
       { id, bitmap, error }

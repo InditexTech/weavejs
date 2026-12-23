@@ -96,6 +96,39 @@ type WeaveImageCursors = {
   loading: string;
 };
 
+type WeaveImageLoadingColors = {
+  background: string;
+  highlight: string;
+  icon: string;
+  errorBackground: string;
+  errorIcon: string;
+};
+
+type WeaveImageLoadingRenderInfo = {
+  id: string;
+  width: number;
+  height: number;
+  state: "waiting" | "loading" | "failed";
+  colors: WeaveImageLoadingColors;
+  time: number;
+  scale: { x: number; y: number };
+  animate: boolean;
+};
+
+type WeaveImageLoadingRender = (
+  ctx: Konva.Context,
+  info: WeaveImageLoadingRenderInfo,
+) => void;
+
+type WeaveImageLoadingConfig = {
+  enabled: boolean;
+  colors: WeaveImageLoadingColors;
+  fadeMs: number;
+  renderLoading?: WeaveImageLoadingRender;
+  renderPending?: WeaveImageLoadingRender;
+  renderError?: WeaveImageLoadingRender;
+};
+
 type WeaveImageProperties = {
   cleanup: {
     intervalMs: number;
@@ -109,6 +142,7 @@ type WeaveImageProperties = {
       fill: string;
     };
     cursor: WeaveImageCursors;
+    loading?: WeaveImageLoadingConfig;
   };
   imageLoading: {
     maxRetryAttempts: number;
@@ -241,6 +275,16 @@ For `WeaveImageProperties`:
 | mono:[adjustments.previewMaxSide] | mono:[number] |  | mono:[1600] | The longest side, in pixels, of the reduced copy of the image that `previewAdjustments` adjusts. A larger value gives a sharper preview and takes more memory and time per change.
 | mono:[adjustments.maxPixels] | mono:[number] |  | mono:[16777216] | The most pixels an image can have to be rendered adjusted with `renderAdjustedImage`. The default is the largest canvas iOS Safari creates, and above it a canvas comes back blank. Raise it if your users do not use iOS.
 | mono:[style.placeholder.fill] | mono:[string] |  | mono:[#aaaaaa] | Fill color of the placeholder rectangle to paint while the image is loaded.
+| mono:[style.loading.enabled] | mono:[boolean] |  | mono:[false] | Shows the loading effects. See <<Loading effects>>.
+| mono:[style.loading.colors.background] | mono:[string] |  | mono:[#e6e6ea] | Fill of the loading skeleton.
+| mono:[style.loading.colors.highlight] | mono:[string] |  | mono:[rgba(255,255,255,0.75)] | Light that sweeps across the skeleton.
+| mono:[style.loading.colors.icon] | mono:[string] |  | mono:[#b4b4be] | Picture glyph of the skeleton.
+| mono:[style.loading.colors.errorBackground] | mono:[string] |  | mono:[#f3e4e4] | Fill of the broken-picture card.
+| mono:[style.loading.colors.errorIcon] | mono:[string] |  | mono:[#b4453c] | Glyph of the broken-picture card.
+| mono:[style.loading.fadeMs] | mono:[number] |  | mono:[350] | Duration of the fade-in of a ready image. `0` swaps it at once.
+| mono:[style.loading.renderLoading] | mono:[WeaveImageLoadingRender] |  |  | Draws an image with nothing to show yet. See <<Custom drawing>>.
+| mono:[style.loading.renderPending] | mono:[WeaveImageLoadingRender] |  |  | Draws over the thumbnail while the final image is pending.
+| mono:[style.loading.renderError] | mono:[WeaveImageLoadingRender] |  |  | Draws an image that could not be loaded.
 | mono:[crossOrigin] | mono:[ImageCrossOrigin] |  | mono:[anonymous] | Value of the property crossOrigin for the HTMLImageElement DOM element. Useful for CORS support.
 | mono:[transform] | mono:[object] |  |  | Setup the transform properties for the image (if can be resized, rotated, anchors, etc.).
 | mono:[urlTransformer] | mono:[(url: string) => string] |  |  | Function that receives the actual image node URL, and returns an URL. Useful for transformations of the URL.
@@ -288,6 +332,17 @@ const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     placeholder: {
       fill: "#aaaaaa",
     },
+    loading: {
+      enabled: false,
+      fadeMs: 350,
+      colors: {
+        background: "#e6e6ea",
+        highlight: "rgba(255,255,255,0.75)",
+        icon: "#b4b4be",
+        errorBackground: "#f3e4e4",
+        errorIcon: "#b4453c",
+      },
+    },
   },
   crossOrigin: "anonymous",
   cropMode: {
@@ -322,9 +377,69 @@ const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
 };
 ----
 
+== Loading effects
+
+With `style.loading.enabled` set to `true`, an image node shows the state of its image:
+
+* *Loading*: a skeleton with a picture glyph and a light sweeping across it, also between retries and while a node has no `imageURL` yet (an upload in progress).
+* *Thumbnail shown* (`imageFallback`): the thumbnail with a small spinner until the real image is ready.
+* *Ready*: the image fades in over `style.loading.fadeMs`. Events and the loading of async elements are not delayed.
+* *Failed*: a broken-picture card, once all the retries have failed and there is nothing else to show.
+
+Hovering an image shown as loading displays the `style.cursor.loading` cursor, also while it has no `imageURL` yet.
+
+Changing the `imageURL` of a loaded image keeps the previous image, with no effects.
+
+The effects are only drawn on the screen of each client: they are not saved, and exports, clones, the minimap and server-side rendering draw as without them. The sweep and the spinner stay still while the stage is panned or zoomed and while the user scrolls or drags, stop after 60 seconds, and only run for images in view. Each animation frame redraws the layer, so the more that costs the fewer frames are drawn; on a layer that takes longer than 16 ms to draw, the effects are still and images swap without fade. The icons follow the size of the image on screen, up to 40 pixels, and are omitted under 32. With the `prefers-reduced-motion` setting of the user there is no sweep, spin or fade. With `performance.cache` enabled, an image is cached once it has settled.
+
+[source,ts]
+----
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: { enabled: true },
+    },
+  },
+});
+----
+
+=== Custom drawing
+
+Each state has a built-in look, and can be drawn by the application instead. Set only the functions to replace: the others keep the built-in look. The built-in functions are exported as `defaultImageLoadingRender`, `defaultImagePendingRender` and `defaultImageErrorRender`, so a function can add to them.
+
+[source,ts]
+----
+import {
+  defaultImageLoadingRender,
+  WeaveImageNode,
+} from "@inditextech/weave-sdk";
+
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: {
+        enabled: true,
+        renderLoading: (ctx, info) => {
+          defaultImageLoadingRender(ctx, info);
+          drawMyLogo(ctx, info);
+        },
+        renderError: (ctx, { width, height }) => {
+          ctx.setAttr("fillStyle", "#ffcc00");
+          ctx.fillRect(0, 0, width, height);
+        },
+      },
+    },
+  },
+});
+----
+
+A function draws in the coordinates of the image, from `0, 0` to `width, height`, never mirrored, even on a flipped image. The canvas state is saved and restored around it. `scale` is the size on screen of one unit, to keep something a constant size. `time` drives an animation, and `animate` is `false` while the stage moves, with reduced motion and after 60 seconds: draw a still frame then. `renderError` is drawn once, without animation. The functions run on every frame, so keep them light. If one throws, the built-in look is drawn and a warning is logged once.
+
+`colors` is used by the built-in functions, and is passed to custom ones.
+
 == Downscaled drawing
 
-With `performance.downscale` enabled, an image node keeps the original image and draws the screen from a bitmap created with `createImageBitmap` (decoded off the main thread, from the image file in the browser cache), in power-of-two widths from 256 pixels. Images near the visible area get the width they need, and images far from it keep a small bitmap, so they can be drawn right away when they come back into view. While a larger bitmap is being created, the smaller one is drawn, a little soft for a moment. A large image that has no bitmap yet (for example right after it loads) shows the placeholder (`style.placeholder.fill`) until its first bitmap is ready, a fraction of a second, instead of decoding the original on the main thread. The bitmaps of the images in or near the view are made first, up to six at a time. When about the whole image is needed, a full-size bitmap is created (up to 64 million pixels), and above that the original is drawn.
+With `performance.downscale` enabled, an image node keeps the original image and draws the screen from a bitmap created with `createImageBitmap` (decoded off the main thread, from the image file in the browser cache), in power-of-two widths from 256 pixels. Images near the visible area get the width they need, and images far from it keep a small bitmap, so they can be drawn right away when they come back into view. While a larger bitmap is being created, the smaller one is drawn, a little soft for a moment. A large image that has no bitmap yet (for example right after it loads) shows the placeholder (`style.placeholder.fill`), or the thumbnail or skeleton with <<Loading effects>> enabled, until its first bitmap is ready, a fraction of a second, instead of decoding the original on the main thread. The bitmaps of the images in or near the view are made first, up to six at a time. When about the whole image is needed, a full-size bitmap is created (up to 64 million pixels), and above that the original is drawn.
 
 The bitmaps are made in Web Workers: a worker fetches the image file again (normally from the browser cache, as the `<img>` just loaded it), keeps it, up to 256 MB, so zooming does not download it once per size, decodes it and sends back the finished bitmap. The main thread only sends the URL and receives the bitmap. The same file always goes to the same worker. If workers are not available (the browser does not support them, or a Content Security Policy blocks them), the bitmap is made on the main thread, with the file fetched there.
 
@@ -332,7 +447,18 @@ The bitmap of an image is started as soon as the image loads, without waiting fo
 
 Renders that do not need the full quality, like the minimap, can set the stage attribute `weaveLowQualityRender` to `true` while they render, and the images are then drawn from the bitmaps that already exist instead of from the original images.
 
-Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
+Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image.
+
+An application that renders a clone of the stage for a picture that does not need the full quality, such as a page thumbnail, should ask for the bitmaps. Otherwise every large original is decoded on the main thread, which freezes the page on a board with many of them. The attribute has to be passed to `clone`, as the clone draws while it is being made:
+
+[source,ts]
+----
+const clonedStage = instance.getStage().clone({
+  [WEAVE_LOW_QUALITY_RENDER_ATTR]: true,
+});
+----
+
+A large image that has no bitmap yet is drawn as the placeholder in that clone. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
 
 == Image adjustments
 
