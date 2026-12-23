@@ -47,6 +47,8 @@ users to add Image (one-by-one) nodes to the application.
 
 By default an image shows a flat placeholder until it loads. Enable the loading effects to show an animated skeleton, a spinner over the thumbnail, a fade-in and a broken-picture card when the image cannot be loaded:
 
+image::nodes/image-loading-poster-light.png[An image loads on two boards. By default a flat grey box swaps to the image and with loading effects an animated skeleton fades into it,width=960,height=540,role="weave-demo weave-demo--image-loading"]
+
 [source,ts]
 ----
 new WeaveImageNode({
