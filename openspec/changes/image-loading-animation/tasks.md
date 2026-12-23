@@ -21,6 +21,8 @@ Commands run in `code/packages/sdk`.
 - [x] 3.3 Honour `prefers-reduced-motion`; verify with a test with the media query mocked
 - [x] 3.4 Measure frame time with 50 loading images against the 8 ms budget in design.md; record the numbers in the PR
 
+- [x] 3.5 Show the loading cursor for every state drawn as loading; verify with tests for no URL, failed and the flag off
+
 ## 4. Documentation and checks
 
 - [x] 4.1 Document `style.loading` in `docs/src/modules/main/pages/build/nodes/image.adoc` and `docs/src/modules/sdk/pages/api-reference/nodes/image.adoc` and update the ledger in `AGENTS.md`; verify with `docouture build`

@@ -8,6 +8,7 @@ While an image loads, the image node shows a flat grey box, or the stretched thu
 
 - New opt-in image node setting `style.loading`, disabled by default.
 - When enabled: a skeleton with a picture glyph and a light sweep while loading, a spinner over the thumbnail while the final image is pending, a 350 ms fade-in, and a broken-picture card when loading finally fails.
+- The loading cursor is shown for every state drawn as loading.
 - An image with no URL yet (upload in progress) is shown as loading, never as failed.
 - Effects are visual only and local: not saved, not exported, static under reduced motion.
 - No breaking changes: with the setting unset, drawing, events and state are unchanged.
