@@ -70,6 +70,11 @@ export { WeaveImageNode } from './nodes/image/image';
 export * from './nodes/image/constants';
 export * from './nodes/image/types';
 export {
+  defaultImageLoadingRender,
+  defaultImagePendingRender,
+  defaultImageErrorRender,
+} from './nodes/image/loading-renderers';
+export {
   applyImageAdjustments,
   areImageAdjustmentsEqual,
   isNeutralImageAdjustments,

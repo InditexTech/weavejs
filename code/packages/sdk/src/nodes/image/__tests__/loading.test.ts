@@ -8,23 +8,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Konva from 'konva';
 import {
   WeaveImageLoadingEffects,
-  WEAVE_IMAGE_LOADING_FADE_MS,
   WEAVE_IMAGE_LOADING_MAX_ANIMATION_MS,
 } from '../loading';
 import { WEAVE_IMAGE_DEFAULT_CONFIG } from '../constants';
-import type { WeaveImageState } from '../types';
+import { defaultImageLoadingRender } from '../loading-renderers';
+import type { WeaveImageLoadingConfig, WeaveImageState } from '../types';
 import { beginStageMotion, endStageMotion } from '@/utils/stage-motion';
 
 type SceneFunc = (ctx: unknown, node: unknown) => void;
 
 const ID = 'image-1';
 const colors = WEAVE_IMAGE_DEFAULT_CONFIG.style.loading!.colors;
+const WEAVE_IMAGE_LOADING_FADE_MS =
+  WEAVE_IMAGE_DEFAULT_CONFIG.style.loading!.fadeMs;
 
 function setup({
   enabled = true,
   url = 'http://a/b.png' as string | undefined,
   scaleX = 1,
   cropped = false,
+  custom = {} as Partial<WeaveImageLoadingConfig>,
 } = {}) {
   const calls: unknown[][] = [];
   const context = { globalAlpha: 1 };
@@ -70,9 +73,11 @@ function setup({
   const images: { thumbnail?: HTMLImageElement } = {};
   const onSettled = vi.fn();
   const config = {
+    ...WEAVE_IMAGE_DEFAULT_CONFIG.style.loading!,
+    ...custom,
     enabled,
-    colors: WEAVE_IMAGE_DEFAULT_CONFIG.style.loading!.colors,
   };
+  const onRenderError = vi.fn();
 
   const effects = new WeaveImageLoadingEffects({
     config: () => config,
@@ -81,6 +86,7 @@ function setup({
     getSource: () => source,
     getLiveStage: () => stage as unknown as Konva.Stage,
     onSettled,
+    onRenderError,
   });
 
   const makeShape = () => {
@@ -142,6 +148,7 @@ function setup({
     stage,
     state,
     onSettled,
+    onRenderError,
     showThumbnail,
     thumbnail,
     load,
@@ -317,6 +324,86 @@ describe('WeaveImageLoadingEffects', () => {
       const { placeholder, image, draw, load } = setup();
       expect(names(draw(placeholder))).not.toContain('createLinearGradient');
       expect(vi.getTimerCount()).toBe(0);
+      load();
+      expect(draw(image)).toEqual([['base', 1]]);
+    });
+  });
+
+  describe('custom drawing', () => {
+    it('replaces only the state that has a function', () => {
+      const renderError = vi.fn();
+      const { effects, placeholder, draw } = setup({ custom: { renderError } });
+      expect(fills(draw(placeholder))).toContain(colors.background);
+
+      effects.failed(ID);
+      expect(fills(draw(placeholder))).toEqual([]);
+      expect(renderError).toHaveBeenCalledExactlyOnceWith(
+        expect.anything(),
+        expect.objectContaining({
+          id: ID,
+          width: 400,
+          height: 300,
+          state: 'failed',
+          animate: false,
+          colors,
+        })
+      );
+    });
+
+    it('can build on the built-in drawing', () => {
+      const renderLoading = vi.fn(defaultImageLoadingRender);
+      const { placeholder, draw } = setup({ custom: { renderLoading } });
+      expect(fills(draw(placeholder))).toContain(colors.background);
+      expect(renderLoading.mock.calls[0][1]).toMatchObject({
+        state: 'loading',
+        animate: true,
+      });
+    });
+
+    it('tells waiting apart, and asks for a still frame with reduced motion', () => {
+      window.matchMedia = vi.fn().mockReturnValue({ matches: true });
+      const renderLoading = vi.fn();
+      const { placeholder, draw } = setup({
+        url: '',
+        custom: { renderLoading },
+      });
+      draw(placeholder);
+      expect(renderLoading.mock.calls[0][1]).toMatchObject({
+        state: 'waiting',
+        animate: false,
+      });
+    });
+
+    it('draws over the thumbnail, without mirroring a flipped image', () => {
+      const renderPending = vi.fn();
+      const { image, draw, showThumbnail } = setup({
+        scaleX: -1,
+        custom: { renderPending },
+      });
+      showThumbnail();
+      const calls = draw(image);
+      expect(renderPending).toHaveBeenCalledOnce();
+      expect(calls).toContainEqual(['translate', 400, 0]);
+      expect(calls).toContainEqual(['scale', -1, 1]);
+    });
+
+    it('falls back to the built-in drawing and reports the error once', () => {
+      const renderLoading = vi.fn(() => {
+        throw new Error('boom');
+      });
+      const { placeholder, draw, onRenderError } = setup({
+        custom: { renderLoading },
+      });
+      expect(fills(draw(placeholder))).toContain(colors.background);
+      expect(fills(draw(placeholder))).toContain(colors.background);
+      expect(onRenderError).toHaveBeenCalledOnce();
+    });
+
+    it('swaps at once with a fade of 0', () => {
+      const { placeholder, image, draw, load } = setup({
+        custom: { fadeMs: 0 },
+      });
+      draw(placeholder);
       load();
       expect(draw(image)).toEqual([['base', 1]]);
     });

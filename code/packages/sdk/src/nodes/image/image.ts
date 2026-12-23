@@ -127,6 +127,12 @@ export class WeaveImageNode extends WeaveNode {
       getThumbnail: (id) => this.imageFallback[id],
       getSource: (id) => this.imageSource[id],
       getLiveStage: () => this.instance.getStage(),
+      onRenderError: (kind, error) => {
+        this.logger?.warn(
+          { kind, error },
+          'A custom image loading renderer failed, using the built-in one'
+        );
+      },
       onSettled: (id) => {
         const node = this.instance.getStage().findOne(`#${id}`);
         if (node && !node.getAttrs().cropping) {

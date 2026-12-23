@@ -34,7 +34,9 @@ See proposal.md. Facts from the current code that shape the approach:
 
 8. **The hover cursor stays `style.cursor.loading`** and follows the visual state, so it also covers an upload with no URL. `progress` or the normal cursor were considered; keeping it respects what apps already configure.
 
-9. **Config:** `style.loading = { enabled, colors: { background, highlight, icon, errorBackground, errorIcon } }`, merged with defaults like the rest of the node config. Timings are constants.
+9. **Each state has a replaceable draw function** (`renderLoading`, `renderPending`, `renderError`), like `cropMode.selection.anchorStyleFunc`. The library is headless, so the look must not be fixed. The effects module keeps the lifecycle, the animation and the screen-only rule; the built-in drawing lives in `loading-renderers.ts` and is exported. More settings alone, or only reporting the state for the app to draw its own overlay, were considered.
+
+10. **Config:** `style.loading = { enabled, colors: { background, highlight, icon, errorBackground, errorIcon } }`, merged with defaults like the rest of the node config. Timings are constants.
 
 ## Risks / Trade-offs
 

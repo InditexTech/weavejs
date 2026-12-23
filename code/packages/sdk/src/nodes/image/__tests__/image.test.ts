@@ -2884,11 +2884,21 @@ describe('WeaveImageNode — loading effects', () => {
 
     expect(node.getConfiguration().style.loading).toEqual({
       enabled: true,
+      fadeMs: 350,
       colors: {
         ...WEAVE_IMAGE_DEFAULT_CONFIG.style.loading!.colors,
         icon: 'red',
       },
     });
+  });
+
+  it('keeps the functions of the configuration', () => {
+    const renderError = vi.fn();
+    const { node } = makeNode({
+      style: { loading: { enabled: true, renderError } },
+    } as unknown as Partial<WeaveImageProperties>);
+
+    expect(node.getConfiguration().style.loading?.renderError).toBe(renderError);
   });
 
   it('is disabled by default', () => {

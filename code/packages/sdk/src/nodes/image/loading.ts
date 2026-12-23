@@ -4,7 +4,17 @@
 
 import Konva from 'konva';
 import { isStageMoving } from '@/utils/stage-motion';
-import type { WeaveImageLoadingConfig, WeaveImageState } from './types';
+import {
+  defaultImageErrorRender,
+  defaultImageLoadingRender,
+  defaultImagePendingRender,
+} from './loading-renderers';
+import type {
+  WeaveImageLoadingConfig,
+  WeaveImageLoadingRender,
+  WeaveImageLoadingRenderInfo,
+  WeaveImageState,
+} from './types';
 
 export type WeaveImageLoadingVisualState =
   | 'waiting'
@@ -12,14 +22,17 @@ export type WeaveImageLoadingVisualState =
   | 'failed'
   | 'ready';
 
-export const WEAVE_IMAGE_LOADING_FADE_MS = 350;
 export const WEAVE_IMAGE_LOADING_FRAME_MS = 33;
 export const WEAVE_IMAGE_LOADING_FADE_FRAME_MS = 16;
 export const WEAVE_IMAGE_LOADING_MAX_ANIMATION_MS = 60_000;
 
-const SWEEP_PERIOD_MS = 1600;
-const GLYPH_MIN_WIDTH = 100;
-const GLYPH_MIN_HEIGHT = 80;
+type RenderKind = 'renderLoading' | 'renderPending' | 'renderError';
+
+const DEFAULT_RENDERERS: Record<RenderKind, WeaveImageLoadingRender> = {
+  renderLoading: defaultImageLoadingRender,
+  renderPending: defaultImagePendingRender,
+  renderError: defaultImageErrorRender,
+};
 
 export type WeaveImageLoadingDependencies = {
   config: () => WeaveImageLoadingConfig | undefined;
@@ -29,6 +42,7 @@ export type WeaveImageLoadingDependencies = {
   getLiveStage: () => Konva.Stage | null | undefined;
   /** The image stopped showing effects: what was held back can be done. */
   onSettled: (id: string) => void;
+  onRenderError?: (kind: string, error: unknown) => void;
 };
 
 type Entry = {
@@ -73,6 +87,7 @@ const isInView = (shape: Konva.Shape): boolean => {
 export class WeaveImageLoadingEffects {
   private readonly entries = new Map<string, Entry>();
   private readonly animated = new Set<string>();
+  private readonly failedRenderers = new Set<RenderKind>();
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor(private readonly deps: WeaveImageLoadingDependencies) {}
@@ -162,7 +177,11 @@ export class WeaveImageLoadingEffects {
       return;
     }
 
-    const fade = entry.shown && !entry.settled && !prefersReducedMotion();
+    const fade =
+      entry.shown &&
+      !entry.settled &&
+      this.fadeMs() > 0 &&
+      !prefersReducedMotion();
     entry.failed = false;
     entry.settled = true;
 
@@ -187,7 +206,7 @@ export class WeaveImageLoadingEffects {
       const hasURL = !!rect.getParent()?.attrs.imageURL;
       if (this.getVisualState(id, hasURL) === 'failed') {
         this.entry(id).shape = rect;
-        this.drawError(ctx, rect);
+        this.drawError(ctx, rect, id);
         return;
       }
 
@@ -270,6 +289,10 @@ export class WeaveImageLoadingEffects {
     this.animated.clear();
   }
 
+  private fadeMs(): number {
+    return this.deps.config()?.fadeMs ?? 0;
+  }
+
   private entry(id: string): Entry {
     let entry = this.entries.get(id);
     if (!entry) {
@@ -344,8 +367,8 @@ export class WeaveImageLoadingEffects {
     }
 
     const elapsed = Date.now() - entry.fadeStart;
-    if (elapsed < WEAVE_IMAGE_LOADING_FADE_MS) {
-      return elapsed / WEAVE_IMAGE_LOADING_FADE_MS;
+    if (elapsed < this.fadeMs()) {
+      return elapsed / this.fadeMs();
     }
 
     return undefined;
@@ -410,7 +433,7 @@ export class WeaveImageLoadingEffects {
         if (layer) {
           layers.add(layer);
         }
-        if (now - entry.fadeStart >= WEAVE_IMAGE_LOADING_FADE_MS) {
+        if (now - entry.fadeStart >= this.fadeMs()) {
           entry.fadeStart = undefined;
           this.releaseHeld(id, entry);
         }
@@ -488,132 +511,75 @@ export class WeaveImageLoadingEffects {
     );
   }
 
-  // Moves to the center of the shape, in screen units and never mirrored.
-  private toScreenUnits(ctx: Konva.Context, shape: Konva.Shape) {
-    const scale = shape.getAbsoluteScale();
-    const x = Math.abs(scale.x) || 1;
-    const y = Math.abs(scale.y) || 1;
-
-    ctx.translate(shape.width() / 2, shape.height() / 2);
-    ctx.scale(
-      (shape.scaleX() < 0 ? -1 : 1) / x,
-      (shape.scaleY() < 0 ? -1 : 1) / y
-    );
-
-    return { width: shape.width() * x, height: shape.height() * y };
-  }
-
-  private drawGlyph(
-    ctx: Konva.Context,
-    shape: Konva.Shape,
-    color: string,
-    broken: boolean
-  ) {
-    ctx.save();
-    const { width, height } = this.toScreenUnits(ctx, shape);
-
-    if (width >= GLYPH_MIN_WIDTH && height >= GLYPH_MIN_HEIGHT) {
-      ctx.setAttr('strokeStyle', color);
-      ctx.setAttr('lineWidth', 4);
-      ctx.setAttr('lineJoin', 'round');
-      ctx.setAttr('lineCap', 'round');
-
-      ctx.beginPath();
-      ctx.rect(-34, -27, 68, 54);
-      ctx.moveTo(-26, 18);
-      ctx.lineTo(-8, -2);
-      ctx.lineTo(4, 10);
-      ctx.lineTo(14, 1);
-      ctx.lineTo(26, 14);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(14, -12, 5, 0, Math.PI * 2, false);
-      ctx.stroke();
-
-      if (broken) {
-        ctx.beginPath();
-        ctx.moveTo(-40, 34);
-        ctx.lineTo(40, -34);
-        ctx.stroke();
-      }
-    }
-
-    ctx.restore();
-  }
-
   private drawSkeleton(ctx: Konva.Context, shape: Konva.Shape, id: string) {
-    const colors = this.deps.config()!.colors;
-    const width = shape.width();
-    const height = shape.height();
-
     this.entry(id).shown = true;
-
-    ctx.save();
-    ctx.setAttr('fillStyle', colors.background);
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
-
-    this.drawGlyph(ctx, shape, colors.icon, false);
-
-    if (!this.isMoving(shape, id)) {
-      return;
-    }
-
-    // all images sweep in phase
-    const phase = (Date.now() % SWEEP_PERIOD_MS) / SWEEP_PERIOD_MS;
-    const band = width * 0.4;
-    const center = -band + phase * (width + band * 2);
-    const gradient = ctx.createLinearGradient(
-      center - band,
-      0,
-      center + band,
-      0
-    );
-    gradient.addColorStop(0, 'rgba(255,255,255,0)');
-    gradient.addColorStop(0.5, colors.highlight);
-    gradient.addColorStop(1, 'rgba(255,255,255,0)');
-
-    ctx.save();
-    ctx.setAttr('fillStyle', gradient);
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
+    this.render(ctx, shape, id, 'renderLoading', this.isMoving(shape, id));
   }
 
-  private drawError(ctx: Konva.Context, shape: Konva.Shape) {
-    const colors = this.deps.config()!.colors;
-
-    ctx.save();
-    ctx.setAttr('fillStyle', colors.errorBackground);
-    ctx.fillRect(0, 0, shape.width(), shape.height());
-    ctx.restore();
-
-    this.drawGlyph(ctx, shape, colors.errorIcon, true);
+  private drawError(ctx: Konva.Context, shape: Konva.Shape, id: string) {
+    this.render(ctx, shape, id, 'renderError', false);
   }
 
   private drawSpinner(ctx: Konva.Context, shape: Konva.Shape, id: string) {
-    const angle = this.isMoving(shape, id) ? (Date.now() / 200) % 7 : 0;
+    this.render(ctx, shape, id, 'renderPending', this.isMoving(shape, id));
+  }
 
-    ctx.save();
-    const { width, height } = this.toScreenUnits(ctx, shape);
+  // Draws with the function of the app when there is one, and with the built-in
+  // one when there is none or it throws.
+  private render(
+    ctx: Konva.Context,
+    shape: Konva.Shape,
+    id: string,
+    kind: RenderKind,
+    animate: boolean
+  ) {
+    const config = this.deps.config()!;
+    const scale = shape.getAbsoluteScale();
+    const hasURL = !!shape.getParent()?.attrs.imageURL;
+    const state = this.getVisualState(id, hasURL);
+    const info: WeaveImageLoadingRenderInfo = {
+      id,
+      width: shape.width(),
+      height: shape.height(),
+      state: state === 'ready' ? 'loading' : state,
+      colors: config.colors,
+      time: Date.now(),
+      scale: { x: Math.abs(scale.x) || 1, y: Math.abs(scale.y) || 1 },
+      animate,
+    };
 
-    if (width >= GLYPH_MIN_WIDTH && height >= GLYPH_MIN_HEIGHT) {
-      const x = width / 2 - 24;
-      const y = height / 2 - 24;
+    const draw = (renderer: WeaveImageLoadingRender) => {
+      ctx.save();
+      try {
+        // a flipped image is drawn mirrored: the effects are not
+        if (shape.scaleX() < 0) {
+          ctx.translate(info.width, 0);
+          ctx.scale(-1, 1);
+        }
+        if (shape.scaleY() < 0) {
+          ctx.translate(0, info.height);
+          ctx.scale(1, -1);
+        }
+        renderer(ctx, info);
+      } finally {
+        ctx.restore();
+      }
+    };
 
-      ctx.setAttr('fillStyle', 'rgba(15,15,22,0.72)');
-      ctx.beginPath();
-      ctx.arc(x, y, 14, 0, Math.PI * 2, false);
-      ctx.fill();
-
-      ctx.setAttr('strokeStyle', '#ffffff');
-      ctx.setAttr('lineWidth', 2.5);
-      ctx.setAttr('lineCap', 'round');
-      ctx.beginPath();
-      ctx.arc(x, y, 7, angle, angle + 4.4, false);
-      ctx.stroke();
+    const custom = config[kind];
+    if (custom) {
+      try {
+        draw(custom);
+        return;
+      } catch (error) {
+        // it is called on every frame: report it once
+        if (!this.failedRenderers.has(kind)) {
+          this.failedRenderers.add(kind);
+          this.deps.onRenderError?.(kind, error);
+        }
+      }
     }
 
-    ctx.restore();
+    draw(DEFAULT_RENDERERS[kind]);
   }
 }

@@ -10,6 +10,7 @@ While an image loads, the image node shows a flat grey box, or the stretched thu
 - When enabled: a skeleton with a picture glyph and a light sweep while loading, a spinner over the thumbnail while the final image is pending, a 350 ms fade-in, and a broken-picture card when loading finally fails.
 - The loading cursor is shown for every state drawn as loading.
 - An image with no URL yet (upload in progress) is shown as loading, never as failed.
+- An application can draw any of the states itself; the built-in look is the default.
 - Effects are visual only and local: not saved, not exported, static under reduced motion.
 - Fix: a finished image load no longer forces the `pointer` cursor over the cursor of the active tool. This applies with effects on or off.
 - No breaking changes: with the setting unset, drawing, events and state are unchanged.

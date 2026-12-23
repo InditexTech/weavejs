@@ -56,6 +56,7 @@ export const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     },
     loading: {
       enabled: false,
+      fadeMs: 350,
       colors: {
         background: '#e6e6ea',
         highlight: 'rgba(255,255,255,0.75)',

@@ -104,9 +104,29 @@ type WeaveImageLoadingColors = {
   errorIcon: string;
 };
 
+type WeaveImageLoadingRenderInfo = {
+  id: string;
+  width: number;
+  height: number;
+  state: "waiting" | "loading" | "failed";
+  colors: WeaveImageLoadingColors;
+  time: number;
+  scale: { x: number; y: number };
+  animate: boolean;
+};
+
+type WeaveImageLoadingRender = (
+  ctx: Konva.Context,
+  info: WeaveImageLoadingRenderInfo,
+) => void;
+
 type WeaveImageLoadingConfig = {
   enabled: boolean;
   colors: WeaveImageLoadingColors;
+  fadeMs: number;
+  renderLoading?: WeaveImageLoadingRender;
+  renderPending?: WeaveImageLoadingRender;
+  renderError?: WeaveImageLoadingRender;
 };
 
 type WeaveImageProperties = {
@@ -261,6 +281,10 @@ For `WeaveImageProperties`:
 | mono:[style.loading.colors.icon] | mono:[string] |  | mono:[#b4b4be] | Picture glyph of the skeleton.
 | mono:[style.loading.colors.errorBackground] | mono:[string] |  | mono:[#f3e4e4] | Fill of the broken-picture card.
 | mono:[style.loading.colors.errorIcon] | mono:[string] |  | mono:[#b4453c] | Glyph of the broken-picture card.
+| mono:[style.loading.fadeMs] | mono:[number] |  | mono:[350] | Duration of the fade-in of a ready image. `0` swaps it at once.
+| mono:[style.loading.renderLoading] | mono:[WeaveImageLoadingRender] |  |  | Draws an image with nothing to show yet. See <<Custom drawing>>.
+| mono:[style.loading.renderPending] | mono:[WeaveImageLoadingRender] |  |  | Draws over the thumbnail while the final image is pending.
+| mono:[style.loading.renderError] | mono:[WeaveImageLoadingRender] |  |  | Draws an image that could not be loaded.
 | mono:[crossOrigin] | mono:[ImageCrossOrigin] |  | mono:[anonymous] | Value of the property crossOrigin for the HTMLImageElement DOM element. Useful for CORS support.
 | mono:[transform] | mono:[object] |  |  | Setup the transform properties for the image (if can be resized, rotated, anchors, etc.).
 | mono:[urlTransformer] | mono:[(url: string) => string] |  |  | Function that receives the actual image node URL, and returns an URL. Useful for transformations of the URL.
@@ -310,6 +334,7 @@ const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     },
     loading: {
       enabled: false,
+      fadeMs: 350,
       colors: {
         background: "#e6e6ea",
         highlight: "rgba(255,255,255,0.75)",
@@ -358,7 +383,7 @@ With `style.loading.enabled` set to `true`, an image node shows the state of its
 
 * *Loading*: a skeleton with a picture glyph and a light sweeping across it, also between retries and while a node has no `imageURL` yet (an upload in progress).
 * *Thumbnail shown* (`imageFallback`): the thumbnail with a small spinner until the real image is ready.
-* *Ready*: the image fades in over 350 ms. Events and the loading of async elements are not delayed.
+* *Ready*: the image fades in over `style.loading.fadeMs`. Events and the loading of async elements are not delayed.
 * *Failed*: a broken-picture card, once all the retries have failed and there is nothing else to show.
 
 Hovering an image shown as loading displays the `style.cursor.loading` cursor, also while it has no `imageURL` yet.
@@ -377,6 +402,40 @@ new WeaveImageNode({
   },
 });
 ----
+
+=== Custom drawing
+
+Each state has a built-in look, and can be drawn by the application instead. Set only the functions to replace: the others keep the built-in look. The built-in functions are exported as `defaultImageLoadingRender`, `defaultImagePendingRender` and `defaultImageErrorRender`, so a function can add to them.
+
+[source,ts]
+----
+import {
+  defaultImageLoadingRender,
+  WeaveImageNode,
+} from "@inditextech/weave-sdk";
+
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: {
+        enabled: true,
+        renderLoading: (ctx, info) => {
+          defaultImageLoadingRender(ctx, info);
+          drawMyLogo(ctx, info);
+        },
+        renderError: (ctx, { width, height }) => {
+          ctx.setAttr("fillStyle", "#ffcc00");
+          ctx.fillRect(0, 0, width, height);
+        },
+      },
+    },
+  },
+});
+----
+
+A function draws in the coordinates of the image, from `0, 0` to `width, height`, never mirrored, even on a flipped image. The canvas state is saved and restored around it. `scale` is the size on screen of one unit, to keep something a constant size. `time` drives an animation, and `animate` is `false` while the stage moves, with reduced motion and after 60 seconds: draw a still frame then. `renderError` is drawn once, without animation. The functions run on every frame, so keep them light. If one throws, the built-in look is drawn and a warning is logged once.
+
+`colors` is used by the built-in functions, and is passed to custom ones.
 
 == Downscaled drawing
 
