@@ -1979,6 +1979,58 @@ Nodes, making it ideal for modular UIs, flow sections, or structured diagrams.</
 </div>
 </div>
 <div class="sect1">
+<h2 id="usage"><a class="anchor" href="#usage"></a>Usage</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="import-the-node"><a class="anchor" href="#import-the-node"></a>Import the Node</h3>
+<div class="paragraph">
+<p>Start by importing the node:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "@inditextech/weave-sdk"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="register-the-node"><a class="anchor" href="#register-the-node"></a>Register the Node</h3>
+<div class="paragraph">
+<p>Then register the node on the <a href="../../../../sdk/api-reference/weave/" class="xref page">Weave</a> class instance.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> Weave</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ...</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  nodes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: [</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    ...,</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(), </span></span><i class="conum" data-value="1"></i><b>(1)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ]</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">})</span></span></span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Added in this step.</td>
+</tr>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="use-the-node"><a class="anchor" href="#use-the-node"></a>Use the node</h3>
+<div class="paragraph">
+<p>Once the node is registered you can use it on <a href="../../actions/" class="xref page">Actions</a> or
+<a href="../../plugins/" class="xref page">Plugins</a> or even other <a href="../" class="xref page">Nodes</a>.</p>
+</div>
+<div class="paragraph">
+<p>We provide an action named <a href="../../actions/frame-tool/" class="xref page">Frame Tool</a> that
+allows users to add Frame nodes to the application.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="the-frame-title"><a class="anchor" href="#the-frame-title"></a>The frame title</h2>
 <div class="sectionbody">
 <div class="paragraph">
@@ -2089,58 +2141,6 @@ uses the same width as the selection outline (<code>transform.borderStrokeWidth<
 <div class="paragraph">
 <p>Hover and selection feedback uses the colors of the <a href="../../plugins/nodes-selection/" class="xref page">Nodes Selection</a>
 plugin, as for any other node.</p>
-</div>
-</div>
-</div>
-<div class="sect1">
-<h2 id="usage"><a class="anchor" href="#usage"></a>Usage</h2>
-<div class="sectionbody">
-<div class="sect2">
-<h3 id="import-the-node"><a class="anchor" href="#import-the-node"></a>Import the Node</h3>
-<div class="paragraph">
-<p>Start by importing the node:</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "@inditextech/weave-sdk"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
-</div>
-</div>
-</div>
-<div class="sect2">
-<h3 id="register-the-node"><a class="anchor" href="#register-the-node"></a>Register the Node</h3>
-<div class="paragraph">
-<p>Then register the node on the <a href="../../../../sdk/api-reference/weave/" class="xref page">Weave</a> class instance.</p>
-</div>
-<div class="listingblock">
-<div class="content">
-<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> Weave</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ...</span></span>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  nodes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: [</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    ...,</span></span>
-<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveFrameNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(), </span></span><i class="conum" data-value="1"></i><b>(1)</b>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ]</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">})</span></span></span></code></pre>
-</div>
-</div>
-<div class="colist arabic">
-<table>
-<tr>
-<td><i class="conum" data-value="1"></i><b>1</b></td>
-<td>Added in this step.</td>
-</tr>
-</table>
-</div>
-</div>
-<div class="sect2">
-<h3 id="use-the-node"><a class="anchor" href="#use-the-node"></a>Use the node</h3>
-<div class="paragraph">
-<p>Once the node is registered you can use it on <a href="../../actions/" class="xref page">Actions</a> or
-<a href="../../plugins/" class="xref page">Plugins</a> or even other <a href="../" class="xref page">Nodes</a>.</p>
-</div>
-<div class="paragraph">
-<p>We provide an action named <a href="../../actions/ellipse-tool/" class="xref page">Frame Tool</a> that
-allows users to add Frame nodes to the application.</p>
-</div>
 </div>
 </div>
 </div>

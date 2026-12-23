@@ -2437,8 +2437,8 @@ function returns.</p>
 </div>
 <div class="paragraph">
 <p>This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users
-cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. An user can only have a
-single lock at one time.</p>
+cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. A user has a single lock
+of this kind: use <code>acquireNodesLock</code> to hold several.</p>
 </div>
 <div class="paragraph">
 <p>If the lock is acquired then it returns <code>true</code> otherwise <code>false</code>.</p>
@@ -2455,7 +2455,111 @@ single lock at one time.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>This method un-locks a user lock, if the user that calls this method has a lock, then this lock is released.</p>
+<p>This method releases the lock taken with <code>setMutexLock</code> by the user that calls it, if any. Locks taken with
+<code>acquireNodesLock</code> stay.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="acquirenodeslock"><a class="anchor" href="#acquirenodeslock"></a>acquireNodesLock</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">acquireNodesLock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">T</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  nodeIds</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[],</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  options</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">operation:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">metadata</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">T</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveNodesLock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveNodesLock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = { </span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">release</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: () </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> void</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> };</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Locks the nodes until <code>release()</code> is called on the returned lock. A user can hold any number of these locks, and
+releasing one never releases another. It returns <code>null</code>, and locks nothing, when any of the nodes is already locked.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> lock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">acquireNodesLock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">], { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">operation:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> 'export'</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">if</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (!</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">lock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">  return</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">try</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">  await</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> exportImage</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">();</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">} </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">finally</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  lock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">release</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">();</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Other users see these locks, which are not saved with the document. A client on an earlier version of the SDK sees
+only one lock of each user, so it can change nodes held by the others. A lock stops other users, not its owner: use
+<code>setNodesBusy</code> for that.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="setnodesbusy"><a class="anchor" href="#setnodesbusy"></a>setNodesBusy</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setNodesBusy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">T</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  nodeIds</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[],</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  options</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">operation:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">metadata</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">T</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">keepSelected</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveNodesLock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Marks nodes as busy until <code>release()</code> is called, typically while the app processes them. A busy node is locked for
+collaborators and, unlike a plain lock, for its owner too: it cannot be hovered, selected, moved, resized, rotated,
+cropped, flipped, aligned, erased or deleted from the canvas, and the context menu does not open on it. A frame or group
+that holds a busy node cannot be moved or deleted. A crop or drag in progress on those nodes ends.</p>
+</div>
+<div class="paragraph">
+<p><code>keepSelected: true</code> keeps an existing selection, without transformer handles, so panels and previews stay. Otherwise
+the nodes are deselected.</p>
+</div>
+<div class="paragraph">
+<p>It returns <code>null</code>, and marks nothing, when any of the nodes is already locked: release your own lock on them first.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> busy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setNodesBusy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">], {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  operation:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> 'remove-background'</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  keepSelected:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">if</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (!</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">busy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">  return</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">try</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">  const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> url</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">await</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> removeBackground</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">();</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">updateNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">nodeWith</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">url</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">));</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">} </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">finally</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  busy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">release</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">();</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The API still changes busy nodes: check <code>isNodeBusy</code> before doing so from your own toolbar or layers list. Undo and
+redo are not blocked either. Busy state is not saved with the document and is dropped when the user disconnects. A
+client on an earlier version of the SDK treats it as a plain lock.</p>
+</div>
+</div>
+<div class="sect3">
+<h4 id="isnodebusy"><a class="anchor" href="#isnodebusy"></a>isNodeBusy</h4>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">isNodeBusy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getBusyNodeIds</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[]</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>isNodeBusy</code> tells whether a node, or a container of it, is busy for any user. Listen to <code>onNodesBusyChange</code>, which
+carries <code>nodeIds</code> and <code>busy</code>, to enable or disable your own controls:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">'onNodesBusyChange'</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeIds</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">busy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">  updateToolbar</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">nodeIds</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">busy</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
 </div>
 </div>
 <div class="sect3">
@@ -2466,7 +2570,8 @@ single lock at one time.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>This method returns the lock details if the lock specified exists.</p>
+<p>This method returns the lock details if the lock specified exists. When the user holds several locks, it returns the
+<code>setMutexLock</code> one, or else the oldest.</p>
 </div>
 </div>
 <div class="sect3">

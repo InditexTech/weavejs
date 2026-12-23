@@ -1339,6 +1339,9 @@ collaborative experience even when working with dynamic media content.</p>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  };</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  flipX</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  flipY</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  originalImageId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  originalImageURL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageFlipAxis</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"horizontal"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"vertical"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
@@ -1510,6 +1513,46 @@ collaborative experience even when working with dynamic media content.</p>
 when a flip is applied, so images created before this capability are treated as not flipped and are unchanged.
 The crop information (<code>cropInfo</code>) is always stored in the unflipped source image space.</p>
 </div>
+<div class="paragraph">
+<p>When an image has been adjusted (see <a href="#_image_adjustments">Image adjustments</a>), the node state can also contain:</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Property</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">adjustments</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">WeaveImageAdjustments</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The adjustments applied to the file that <code>imageURL</code> points to. Nested, so it never collides with drawing attributes such as <code>brightness</code> or <code>contrast</code> of Konva.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">originalImageId</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The id of the image before any adjustment, set by the first adjustment and kept after it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">originalImageURL</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The URL of the image before any adjustment, set by the first adjustment and kept after it.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p>The properties are optional and are only in the state of an image that has been adjusted. They do not change the size of the image, <code>imageInfo</code>, the crop or the flip.</p>
+</div>
+<div class="paragraph">
+<p>The properties follow the state: when a state update has none of them, the node on the canvas loses them too. That is what makes an undo of the first adjustment, or a Reset, leave no stale values that a later move or resize would write back.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -1597,6 +1640,20 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">150</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">How long the size an image needs must stay the same before a new bitmap is created, so zooming does not create one for every step.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">adjustments.previewMaxSide</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">1600</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The longest side, in pixels, of the reduced copy of the image that <code>previewAdjustments</code> adjusts. A larger value gives a sharper preview and takes more memory and time per change.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">adjustments.maxPixels</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">16777216</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The most pixels an image can have to be rendered adjusted with <code>renderAdjustedImage</code>. The default is the largest canvas iOS Safari creates, and above it a canvas comes back blank. Raise it if your users do not use iOS.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">style.placeholder.fill</code></p></td>
@@ -1790,6 +1847,181 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 </div>
 </div>
 <div class="sect1">
+<h2 id="image-adjustments"><a class="anchor" href="#image-adjustments"></a>Image adjustments</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Sharpness, brightness, contrast, saturation, temperature and one-click recolour can be applied to the pixels of an image with <code>applyImageAdjustments</code>. The function is pure: it uses no canvas, DOM or Konva, so it can run in a browser, in a Web Worker, in Node (it is also exported from <code>@inditextech/weave-sdk/server</code>) and in tests.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">applyImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "@inditextech/weave-sdk"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  sharpness:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 20</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  brightness:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 12</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  contrast:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 10</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  saturation:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 100</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  temperature:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 5200</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  recolor:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  version:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 1</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// RGBA pixels, for example the data of an ImageData</span></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">applyImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">pixels</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">width</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">height</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span></span></code></pre>
+</div>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">applyImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">T</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> extends</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> Uint8ClampedArray</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Uint8Array</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  pixels</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">T</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  width</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  height</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Partial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">undefined</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">T</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">isNeutralImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Partial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">undefined</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">areImageAdjustmentsEqual</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  first</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Partial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">undefined</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  second</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Partial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">undefined</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageRecolor</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> =</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  | { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">type</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"grayscale"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"sepia"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"washout"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  | { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">type</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"tint"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">color</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> };</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageAdjustedRenderOptions</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  type</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"image/jpeg"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"image/png"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"image/webp"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  quality</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  signal</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">AbortSignal</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  sharpness</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  brightness</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  contrast</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  saturation</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  temperature</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  recolor</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveImageRecolor</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  negate</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  version</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8">1</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>areImageAdjustmentsEqual</code> compares two adjustments as they would be applied: missing values are the unchanged ones, out-of-range values are clamped and tint colours are compared whatever their notation. Use it to know whether the controls differ from what the node has.</p>
+</div>
+<div class="paragraph">
+<p>The pixels are changed in place and the same array is returned. The alpha channel is never changed. It throws a <code>RangeError</code> when the length of <code>pixels</code> is not <code>width * height * 4</code> (the pixels are then left as they were), or when the colour of a tint is not a hex colour (<code>#rgb</code> or <code>#rrggbb</code>).</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">Range</th>
+<th class="tableblock halign-left valign-top">Unchanged</th>
+<th class="tableblock halign-left valign-top">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">sharpness</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-100 to 100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A positive value sharpens with an unsharp mask. A negative value blurs. The radius of the effect is proportional to the long side of the image, so a reduced copy and the full-size image look the same at the same displayed size.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">brightness</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-100 to 100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-100 gives black and 100 gives white.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">contrast</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-100 to 100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">-100 gives a flat grey.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">saturation</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 to 400</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">100</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">0 gives the luminance of each pixel (black and white).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">temperature</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1500 to 11500 (kelvin)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6500</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The colour temperature of the light of the picture: a lower value is warmer (more orange), a higher value is cooler (more blue). The luminance is kept. Values are rounded to 100 K.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">recolor</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code> or a preset</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>null</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>grayscale</code> uses the luminance, <code>sepia</code> the standard sepia transform, <code>washout</code> gives a lighter, flatter and less saturated picture, and <code>tint</code> keeps the luminance of each pixel and takes hue and saturation from the colour. It replaces the colours of the saturation and temperature steps.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">negate</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Inverts red, green and blue, giving the negative of the picture. It is separate from <code>recolor</code>, so it combines with black and white, sepia or a tint.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p>Values out of range are clamped, fractional values are rounded, and missing or invalid values are read as unchanged. Neutral adjustments leave the pixels exactly as they were.</p>
+</div>
+<div class="paragraph">
+<p>The order is: temperature, saturation, recolour, negate, brightness and contrast (one pass over the pixels), and then sharpness.</p>
+</div>
+<div class="sect2">
+<h3 id="same-result-everywhere"><a class="anchor" href="#same-result-everywhere"></a>Same result everywhere</h3>
+<div class="paragraph">
+<p>The function uses only integer arithmetic and constant tables, so the same input gives the same bytes in Chromium, WebKit and Node. The guarantee is for the pixels: decoding and encoding an image file (JPEG, PNG) is done by the browser and is not byte-identical between engines.</p>
+</div>
+<div class="paragraph">
+<p>The sharpness of an image reduced to half its size, enlarged back, differs from the full-size result by less than 3 levels on average.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="original-re-edit-and-reset"><a class="anchor" href="#original-re-edit-and-reset"></a>Original, re-edit and reset</h3>
+<div class="paragraph">
+<p>An adjusted image is a normal image file (<code>imageURL</code>) made from the original. The app keeps the original in <code>originalImageId</code> and <code>originalImageURL</code> the first time it adjusts the image, and does not overwrite them after that, so editing again always starts from the original and quality never degrades from stacked edits.</p>
+</div>
+<div class="paragraph">
+<p>Reset is an <code>updateNode</code> that puts the original back in <code>imageId</code> and <code>imageURL</code> and leaves out <code>adjustments</code>, <code>originalImageId</code> and <code>originalImageURL</code>. It is one undo step.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="lock-while-adjusting"><a class="anchor" href="#lock-while-adjusting"></a>Lock while adjusting</h3>
+<div class="paragraph">
+<p>While a user adjusts an image, the app should hold a node lock with the <code>image-adjust</code> operation, as the crop mode does with <code>image-crop</code>, so that two users do not adjust the same image at once:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> lock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">acquireNodesLock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">imageNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">id</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">()], {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  operation:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "image-adjust"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span>
+<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// null when the image is already locked</span></span>
+<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// ...</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">lock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">release</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">();</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Moving or resizing the image while it is locked does not release the lock: each lock is released on its own.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="methods"><a class="anchor" href="#methods"></a>Methods</h2>
 <div class="sectionbody">
 <div class="sect2">
@@ -1826,6 +2058,173 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 </div>
 <div class="paragraph">
 <p>Function that when is called reset the image cropping to its original size.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="canadjust"><a class="anchor" href="#canadjust"></a>canAdjust</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">canAdjust</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">imageNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Group</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Promise</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  | { </span><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">canAdjust</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  | { </span><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">canAdjust</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">false</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">reason</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustmentErrorCause</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#C8C8C8;--shiki-dark:#C8C8C8">message</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">></span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Tells whether an image can be adjusted, to disable the controls before the user starts. It checks the picture the adjustments start from (<code>originalImageURL</code> when the node has one), and never rejects. The <code>reason</code> is one of the causes of <a href="#_renderadjustedimage">renderAdjustedImage</a>: <code>UnsupportedImageFormat</code> (GIF and other animated images), <code>ImageTooLarge</code>, <code>ErrorLoadingImage</code>, <code>InvalidImage</code>, <code>InvalidImageNode</code> or <code>RenderUnavailable</code> (on the server).</p>
+</div>
+<div class="paragraph">
+<p>The format is read from the first bytes of the file, because nodes do not store it and a server can send a wrong content type. The preview and the render reuse the downloaded file.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="previewadjustments"><a class="anchor" href="#previewadjustments"></a>previewAdjustments</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">previewAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  imageNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Group</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Partial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">> | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">null</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">void</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Shows a preview of the adjustments on the image, to be called for every change of the values of the controls (sliders, recolour). The preview is drawn on this client only and nothing is saved: other clients, copy and paste, clones, and the client and server-side exports do not see it. <code>null</code> removes it.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It is computed from the original picture (<code>originalImageURL</code> when the node has one, otherwise <code>imageURL</code>), so previews never stack on an earlier adjustment, and the preview is what <code>renderAdjustedImage</code> makes with the same values, at a smaller size.</p>
+</li>
+<li>
+<p>The work runs in the same Web Worker as the downscaled drawing: the first call downloads the original once and reduces it to <code>adjustments.previewMaxSide</code> pixels on its long side, and every change of the values adjusts a copy of it, a few milliseconds each. When workers are not available it runs on the main thread. The image server has to allow CORS requests for the image files.</p>
+</li>
+<li>
+<p>When the values change faster than they can be computed, only the newest values are computed: the ones that did not start are skipped.</p>
+</li>
+<li>
+<p>It is drawn with the crop, the flip and the rotation of the node, with downscaled drawing enabled and disabled, and with <code>performance.cache</code> enabled (the cache of the node is not made while the preview is shown).</p>
+</li>
+<li>
+<p>Neutral values show the original, which is useful to compare, and when the node was adjusted already it shows the original and not the adjusted picture.</p>
+</li>
+<li>
+<p>It does nothing on the server, and when the preview cannot be computed (a GIF, an image that cannot be loaded): the image stays as it is, and a warning is logged.</p>
+</li>
+<li>
+<p>It throws an <code>Error</code> with the cause <code>InvalidImageNode</code> when the element is not an image node, and a <code>RangeError</code> when the tint colour is not a hex colour.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The preview is removed when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>it is called with <code>null</code>,</p>
+</li>
+<li>
+<p>the node is removed,</p>
+</li>
+<li>
+<p>the node is not selected any more,</p>
+</li>
+<li>
+<p>the <code>imageURL</code> of the node changes (after Apply, undo, redo or a remote update), once the new image has loaded or has failed to load, so that replacing the file does not show the unadjusted picture for a moment. Calling it with <code>null</code> while the image is being replaced waits in the same way, so it is safe to call it right after <code>updateNode</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="renderadjustedimage"><a class="anchor" href="#renderadjustedimage"></a>renderAdjustedImage</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">renderAdjustedImage</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  imageNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Group</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  adjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Partial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustments</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  options</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveImageAdjustedRenderOptions</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Promise</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Blob</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">></span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Renders the adjusted picture of an image node at full resolution and returns it as a <code>Blob</code>, for the app to upload and then swap into the node (<code>imageURL</code>, <code>imageId</code>, <code>adjustments</code>, <code>originalImageId</code> and <code>originalImageURL</code>) with one <code>updateNode</code>. The node is not changed. See <a href="#_image_adjustments">Image adjustments</a> for the values.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It is computed from <code>originalImageURL</code> when the node has one, otherwise from <code>imageURL</code> (after <code>urlTransformer</code>, made absolute), so edits never stack.</p>
+</li>
+<li>
+<p>The result has the pixel size of the original, so <code>imageInfo</code>, crop and flip stay valid.</p>
+</li>
+<li>
+<p><code>type</code> is the type of the file. When it is not given, the type of the original is used (JPEG, PNG or WebP), and PNG for any other. <code>quality</code>, from 0 to 1, is used for JPEG and WebP and is 0.92 when it is not given. PNG keeps the alpha channel.</p>
+</li>
+<li>
+<p>The <code>type</code> of the returned <code>Blob</code> is the one the browser encoded, which can differ from the requested one when the browser cannot encode it (WebP in Safari).</p>
+</li>
+<li>
+<p>It runs in a Web Worker with the same file cache as the downscaled drawing. When workers are not available (the browser does not support them, or a Content Security Policy blocks them), it runs on the main thread. The image server has to allow CORS requests for the image files.</p>
+</li>
+<li>
+<p>A new call for the same node cancels the render that is not finished, and a <code>signal</code> cancels a render. A cancelled render rejects with the cause <code>Cancelled</code>.</p>
+</li>
+<li>
+<p>It is not available on the server: it rejects with the cause <code>RenderUnavailable</code>. Backends render the file the node points to, or use <code>applyImageAdjustments</code> on pixels.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>It rejects with an <code>Error</code> whose <code>cause</code> is one of:</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Cause</th>
+<th class="tableblock halign-left valign-top">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">ImageTooLarge</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The image has more pixels than <code>adjustments.maxPixels</code> (16,777,216 by default). The message has both numbers.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">UnsupportedImageFormat</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The original is a GIF or another animated image (animated PNG or WebP), that would be flattened to one frame.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">ErrorLoadingImage</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The node has no image, or the file could not be downloaded.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">InvalidImage</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The file could not be decoded.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">InvalidImageNode</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The first argument is not an image node.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">RenderUnavailable</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">There is no canvas to draw on, or it runs on the server.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">RenderFailed</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The picture could not be encoded.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">Cancelled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The render was cancelled.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p>It also rejects with a <code>RangeError</code> when the tint colour is not a hex colour. In every failure the node is unchanged and nothing is returned, never a blank or partial image.</p>
 </div>
 </div>
 <div class="sect2">

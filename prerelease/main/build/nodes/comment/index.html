@@ -2090,32 +2090,9 @@ to be shared via the room state mechanism.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="author-image"><a class="anchor" href="#author-image"></a>Author image</h3>
+<h3 id="use-the-node"><a class="anchor" href="#use-the-node"></a>Use the node</h3>
 <div class="paragraph">
-<p>By default the pin shows the initials of the author. To show the author&#8217;s photo instead,
-return its URL from the optional <code class="dt-mono">getUserImage</code> function of the model. The initials are
-shown while the image loads and when it can&#8217;t be loaded or takes longer than
-<code class="dt-mono">avatarLoadTimeoutMs</code> (10 seconds by default). The image server must allow
-cross-origin requests (see the <code class="dt-mono">crossOrigin</code> option in the
-<a href="../../../../sdk/api-reference/nodes/comment/" class="xref page">Comment Node</a> API).</p>
-</div>
-</div>
-<div class="sect2">
-<h3 id="ui-configuration"><a class="anchor" href="#ui-configuration"></a>UI configuration</h3>
-<div class="admonitionblock note">
-<table>
-<tr>
-<td class="icon">
-<i class="fa icon-note" title="Note"></i>
-</td>
-<td class="content">
-<div class="paragraph">
-<p>Check the <a href="../../../../sdk/api-reference/nodes/comment/" class="xref page">Comment Node</a> API to know
-how it can be customized.</p>
-</div>
-<div class="paragraph">
-<div class="title">Use the node</div>
-<p>Once the node is registered you can use</p>
+<p>Once the node is registered you can use:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -2128,15 +2105,39 @@ on a special layer that is not shared using the room state mechanism.</p>
 </li>
 </ul>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="ui-configuration"><a class="anchor" href="#ui-configuration"></a>UI configuration</h2>
+<div class="sectionbody">
 <div class="paragraph">
 <p>While the Comment nodes are rendered with the <a href="../../plugins/comments-renderer/" class="xref page">Comments Renderer plugin</a>,
 interaction with the node is handled here, so if you want to for example view the comment
 details, when the Comment node is clicked a callback function is called, so you can render your
 Comment UI in order to handle that comment.</p>
 </div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Check the <a href="../../../../sdk/api-reference/nodes/comment/" class="xref page">Comment Node</a> API to know how it can be customized.
 </td>
 </tr>
 </table>
+</div>
+<div class="sect2">
+<h3 id="author-image"><a class="anchor" href="#author-image"></a>Author image</h3>
+<div class="paragraph">
+<p>By default the pin shows the initials of the author. To show the author&#8217;s photo instead,
+return its URL from the optional <code class="dt-mono">getUserImage</code> function of the model. The initials are
+shown while the image loads and when it can&#8217;t be loaded or takes longer than
+<code class="dt-mono">avatarLoadTimeoutMs</code> (10 seconds by default). The image server must allow
+cross-origin requests (see the <code class="dt-mono">crossOrigin</code> option in the
+<a href="../../../../sdk/api-reference/nodes/comment/" class="xref page">Comment Node</a> API).</p>
 </div>
 </div>
 </div>

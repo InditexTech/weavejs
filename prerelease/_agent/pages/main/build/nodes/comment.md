@@ -61,20 +61,20 @@ const instance = new Weave({
 | **7** | Added in this step. |
 | **8** | Added in this step. |
 
-### Author image
+### Use the node
 
-By default the pin shows the initials of the author. To show the author’s photo instead, return its URL from the optional `getUserImage` function of the model. The initials are shown while the image loads and when it can’t be loaded or takes longer than `avatarLoadTimeoutMs` (10 seconds by default). The image server must allow cross-origin requests (see the `crossOrigin` option in the [Comment Node](../../../sdk/api-reference/nodes/comment.md) API).
+Once the node is registered you can use:
 
-### UI configuration
+- The [Comment tool](../actions/comment-tool.md) action to manage the comments of a room.
+- The [Comments Renderer plugin](../plugins/comments-renderer.md) to render the comments on a special layer that is not shared using the room state mechanism.
+
+## UI configuration
+
+While the Comment nodes are rendered with the [Comments Renderer plugin](../plugins/comments-renderer.md), interaction with the node is handled here, so if you want to for example view the comment details, when the Comment node is clicked a callback function is called, so you can render your Comment UI in order to handle that comment.
 
 > **Note**
 > Check the [Comment Node](../../../sdk/api-reference/nodes/comment.md) API to know how it can be customized.
->
-> Use the node
->
-> Once the node is registered you can use
->
-> - The [Comment tool](../actions/comment-tool.md) action to manage the comments of a room.
-> - The [Comments Renderer plugin](../plugins/comments-renderer.md) to render the comments on a special layer that is not shared using the room state mechanism.
->
-> While the Comment nodes are rendered with the [Comments Renderer plugin](../plugins/comments-renderer.md), interaction with the node is handled here, so if you want to for example view the comment details, when the Comment node is clicked a callback function is called, so you can render your Comment UI in order to handle that comment.
+
+### Author image
+
+By default the pin shows the initials of the author. To show the author’s photo instead, return its URL from the optional `getUserImage` function of the model. The initials are shown while the image loads and when it can’t be loaded or takes longer than `avatarLoadTimeoutMs` (10 seconds by default). The image server must allow cross-origin requests (see the `crossOrigin` option in the [Comment Node](../../../sdk/api-reference/nodes/comment.md) API).
