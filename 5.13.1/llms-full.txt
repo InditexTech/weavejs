@@ -866,40 +866,6 @@ In Weave.js, a room refers to the collaborative session context — it’s the s
 
 ---
 
-# Requirements
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/requirements/
-
-Before you begin, make sure your system meets the following requirements:
-
-- macOS, Windows (WSL), or Linux.
-- [Node.js](https://nodejs.org/es/download) `18.18.0` or later.
-
-> **Note**
-> UI agnostic
->
-> Install Weave.js on top of any UI framework, such as Next.js, React, Angular, or Vue. As Weave.js is UI agnostic.
-
-## Peer dependencies
-
-- [React](https://reactjs.org/docs/create-a-new-react-app.html) and `react-dom`, `18.2.0` or later and earlier than `19`. With TypeScript, `@types/react` `18.3.1` or later and earlier than `19`, and the same range for `@types/react-dom`.
-- [Konva](https://konvajs.org/) `10.0.2`, exactly.
-- [Yjs](https://github.com/yjs/yjs) `13.6.27`, exactly.
-
-> **Warning**
-> Why React is a requirement?
->
-> Weave.js uses a custom React Reconciler internally, so React must be installed as a peer dependency. Only specific React versions within the supported range are compatible. Some framework templates install React 19 by default: check the version your project has, and pin it to the supported range.
-
-> **Note**
-> Pinned on purpose
->
-> The Weave.js packages require exactly these `konva` and `yjs` versions, so install them with an exact version and keep them when you upgrade Weave.js. The [Quickstart](../quickstart/#by-hand) lists a `package.json` with every pin, which CI checks against the packages on every change.
-
-Although not required, some basic knowledge of [Konva.js](https://konvajs.org/docs/overview.html) can be helpful for further customizations.
-
----
-
 # Roadmap
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/roadmap/
@@ -955,6 +921,40 @@ Based on the current team size and velocity, we propose the following timeline:
 | Q2 2026 | Other cloud providers stores |
 | Q3 2026 | Koa server, Fastify server, NestJS server |
 | Q4 2026 | Bindings kit for Vue, Bindings for Svelte |
+
+---
+
+# Requirements
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/requirements/
+
+Before you begin, make sure your system meets the following requirements:
+
+- macOS, Windows (WSL), or Linux.
+- [Node.js](https://nodejs.org/es/download) `18.18.0` or later.
+
+> **Note**
+> UI agnostic
+>
+> Install Weave.js on top of any UI framework, such as Next.js, React, Angular, or Vue. As Weave.js is UI agnostic.
+
+## Peer dependencies
+
+- [React](https://reactjs.org/docs/create-a-new-react-app.html) and `react-dom`, `18.2.0` or later and earlier than `19`. With TypeScript, `@types/react` `18.3.1` or later and earlier than `19`, and the same range for `@types/react-dom`.
+- [Konva](https://konvajs.org/) `10.0.2`, exactly.
+- [Yjs](https://github.com/yjs/yjs) `13.6.27`, exactly.
+
+> **Warning**
+> Why React is a requirement?
+>
+> Weave.js uses a custom React Reconciler internally, so React must be installed as a peer dependency. Only specific React versions within the supported range are compatible. Some framework templates install React 19 by default: check the version your project has, and pin it to the supported range.
+
+> **Note**
+> Pinned on purpose
+>
+> The Weave.js packages require exactly these `konva` and `yjs` versions, so install them with an exact version and keep them when you upgrade Weave.js. The [Quickstart](../quickstart/#by-hand) lists a `package.json` with every pin, which CI checks against the packages on every change.
+
+Although not required, some basic knowledge of [Konva.js](https://konvajs.org/docs/overview.html) can be helpful for further customizations.
 
 ---
 
@@ -4549,30 +4549,6 @@ We’re excited to see what you build with **Weave.js 1.0**.
 
 ---
 
-# v1.3.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.0/
-
-## 🔷 Multi-selection feedback.
-
-**Release date:** October 23, 2025
-
-This release improves the feedback shown when several nodes are selected.
-
-## Changes
-
-### Improved Multi-Selection Feedback
-
-Multi-selection feedback was improved.
-
-[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
-
-## Migration Steps
-
-None.
-
----
-
 # v1.3.1
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.1/
@@ -4594,23 +4570,23 @@ None.
 
 ---
 
-# v2.10.0
+# v1.3.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.10.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.0/
 
-## ⚡ CSS upscaling.
+## 🔷 Multi-selection feedback.
 
-**Release date:** December 11, 2025
+**Release date:** October 23, 2025
 
-This release adds an option to improve performance.
+This release improves the feedback shown when several nodes are selected.
 
 ## Changes
 
-### Upscale via CSS Transforms
+### Improved Multi-Selection Feedback
 
-Upscaling through CSS transforms is supported to improve performance.
+Multi-selection feedback was improved.
 
-[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
+[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
 
 ## Migration Steps
 
@@ -4685,6 +4661,30 @@ const store = new AzureWebPubSubStore(roomData,
 2. Pass the retrieved state using the `initialRoomData` constructor option.
 
 This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v2.10.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.10.0/
+
+## ⚡ CSS upscaling.
+
+**Release date:** December 11, 2025
+
+This release adds an option to improve performance.
+
+## Changes
+
+### Upscale via CSS Transforms
+
+Upscaling through CSS transforms is supported to improve performance.
+
+[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -4883,6 +4883,30 @@ None.
 
 ---
 
+# v2.19.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.19.0/
+
+## 🚀 Image caching.
+
+**Release date:** February 11, 2026
+
+This release speeds up image nodes.
+
+## Changes
+
+### Image Node Caching
+
+The Image node can cache its rendering.
+
+[https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.2.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.2.0/
@@ -4906,30 +4930,6 @@ The Azure Web PubSub store splits big messages into chunks.
 State operations are more transactional.
 
 [https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.19.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.19.0/
-
-## 🚀 Image caching.
-
-**Release date:** February 11, 2026
-
-This release speeds up image nodes.
-
-## Changes
-
-### Image Node Caching
-
-The Image node can cache its rendering.
-
-[https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
 
 ## Migration Steps
 
@@ -5001,26 +5001,6 @@ None.
 
 ---
 
-# v2.21.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.21.1/
-
-## 🔧 Stage window event setup.
-
-**Release date:** February 24, 2026
-
-One fix.
-
-## Fixes
-
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.22.0/
@@ -5050,6 +5030,26 @@ On Image nodes, the `urlTransform` property now also receives the node.
 The crop is adjusted when an image is downscaled, keeping its aspect ratio.
 
 [https://github.com/InditexTech/weavejs/issues/935](https://github.com/InditexTech/weavejs/issues/935)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -5135,46 +5135,6 @@ None.
 
 ---
 
-# v2.7.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.7.0/
-
-## 🧲 Center guides in frames.
-
-**Release date:** November 24, 2025
-
-This release adds center alignment guides while dragging inside a frame.
-
-## Changes
-
-### Center Alignment Guides Inside a Frame
-
-Center alignment guides show while dragging an element inside a frame.
-
-[https://github.com/InditexTech/weavejs/issues/809](https://github.com/InditexTech/weavejs/issues/809)
-
-### Websockets Store Loads Initial Room State Like Azure Web PubSub
-
-Both stores now load the initial room state the same way.
-
-[https://github.com/InditexTech/weavejs/issues/808](https://github.com/InditexTech/weavejs/issues/808)
-
-### Polished create-apps and Docs
-
-The app templates and docs were polished.
-
-[https://github.com/InditexTech/weavejs/issues/804](https://github.com/InditexTech/weavejs/issues/804)
-
-## Fixes
-
-- Line size handlers were not positioned correctly inside a frame ([#806](https://github.com/InditexTech/weavejs/issues/806))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.5.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.5.0/
@@ -5246,28 +5206,39 @@ None.
 
 ---
 
-# v3.1.0
+# v2.7.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.1.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.7.0/
 
-## 📝 A smarter text node.
+## 🧲 Center guides in frames.
 
-**Release date:** March 6, 2026
+**Release date:** November 24, 2025
 
-This release reworks the layout and interaction of the text node.
+This release adds center alignment guides while dragging inside a frame.
 
 ## Changes
 
-### Smart Layout and UX for the Text Node
+### Center Alignment Guides Inside a Frame
 
-The text node has a new smart layout and an improved editing experience.
+Center alignment guides show while dragging an element inside a frame.
 
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+[https://github.com/InditexTech/weavejs/issues/809](https://github.com/InditexTech/weavejs/issues/809)
+
+### Websockets Store Loads Initial Room State Like Azure Web PubSub
+
+Both stores now load the initial room state the same way.
+
+[https://github.com/InditexTech/weavejs/issues/808](https://github.com/InditexTech/weavejs/issues/808)
+
+### Polished create-apps and Docs
+
+The app templates and docs were polished.
+
+[https://github.com/InditexTech/weavejs/issues/804](https://github.com/InditexTech/weavejs/issues/804)
 
 ## Fixes
 
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
+- Line size handlers were not positioned correctly inside a frame ([#806](https://github.com/InditexTech/weavejs/issues/806))
 
 ## Migration Steps
 
@@ -5583,23 +5554,28 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v3.3.0
+# v3.1.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.3.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.1.0/
 
-## 📐 Angle lock when drawing strokes.
+## 📝 A smarter text node.
 
-**Release date:** March 18, 2026
+**Release date:** March 6, 2026
 
-A small drawing improvement for stroke-based tools.
+This release reworks the layout and interaction of the text node.
 
 ## Changes
 
-### Lock on Angles While Holding Shift
+### Smart Layout and UX for the Text Node
 
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
+The text node has a new smart layout and an improved editing experience.
 
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
 
 ## Migration Steps
 
@@ -5641,6 +5617,30 @@ None.
 
 ---
 
+# v3.3.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.3.0/
+
+## 📐 Angle lock when drawing strokes.
+
+**Release date:** March 18, 2026
+
+A small drawing improvement for stroke-based tools.
+
+## Changes
+
+### Lock on Angles While Holding Shift
+
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
+
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.4.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.4.0/
@@ -5668,30 +5668,6 @@ Weave.js now supports Node.js 24.x LTS.
 ## Fixes
 
 - Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.6.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.6.0/
-
-## 📤 Export a canvas area.
-
-**Release date:** April 7, 2026
-
-This release lets you export an arbitrary area of the canvas.
-
-## Changes
-
-### Export an Area of the Canvas
-
-Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
-
-[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
 
 ## Migration Steps
 
@@ -5727,6 +5703,30 @@ Rendering on the client can output an Image, Blob, Canvas or DataURL.
 
 - Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
 - `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.6.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.6.0/
+
+## 📤 Export a canvas area.
+
+**Release date:** April 7, 2026
+
+This release lets you export an arbitrary area of the canvas.
+
+## Changes
+
+### Export an Area of the Canvas
+
+Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+
+[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
 
 ## Migration Steps
 
@@ -5789,26 +5789,6 @@ A new API crops an image given the image and an element (bounding box).
 ## Fixes
 
 - Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.9.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.1/
-
-## 🔧 Azure Web PubSub client logging.
-
-**Release date:** May 13, 2026
-
-One cleanup.
-
-## Fixes
-
-- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
 
 ## Migration Steps
 
@@ -5917,6 +5897,26 @@ const instance = new Weave({
 
 ---
 
+# v3.9.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.1/
+
+## 🔧 Azure Web PubSub client logging.
+
+**Release date:** May 13, 2026
+
+One cleanup.
+
+## Fixes
+
+- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
+
+## Migration Steps
+
+None.
+
+---
+
 # v4.1.1
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/4.1.1/
@@ -6013,26 +6013,6 @@ None.
 
 ---
 
-# v5.1.3
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.3/
-
-## 🔧 Dragging a node stacked over the selection.
-
-**Release date:** July 6, 2026
-
-One interaction fix.
-
-## Fixes
-
-- Dragging a node stacked on top of the current selection silently did nothing ([#1126](https://github.com/InditexTech/weavejs/issues/1126))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.4
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.4/
@@ -6046,6 +6026,26 @@ One store fix.
 ## Fixes
 
 - The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.1.3
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.3/
+
+## 🔧 Dragging a node stacked over the selection.
+
+**Release date:** July 6, 2026
+
+One interaction fix.
+
+## Fixes
+
+- Dragging a node stacked on top of the current selection silently did nothing ([#1126](https://github.com/InditexTech/weavejs/issues/1126))
 
 ## Migration Steps
 
@@ -6098,36 +6098,6 @@ None.
 
 ---
 
-# v5.12.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.12.0/
-
-## 🔧 ioredis is now an optional peer
-
-**Release date:** December 1, 2026
-
-A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
-
-## Fixes
-
-- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
-
-`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
-
-See [WebSockets store setup](../../../store-websockets/setup/).
-
-## Migration Steps
-
-If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
-
-```shell
-npm install ioredis
-```
-
-No action is needed otherwise.
-
----
-
 # v5.11.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.11.0/
@@ -6174,6 +6144,36 @@ Viewers on a release before 5.11.0 draw erased and split strokes in full, so an 
 
 ---
 
+# v5.12.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.12.0/
+
+## 🔧 ioredis is now an optional peer
+
+**Release date:** December 1, 2026
+
+A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
+
+## Fixes
+
+- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
+
+`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
+
+See [WebSockets store setup](../../../store-websockets/setup/).
+
+## Migration Steps
+
+If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
+
+```shell
+npm install ioredis
+```
+
+No action is needed otherwise.
+
+---
+
 # v5.13.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.13.0/
@@ -6196,6 +6196,28 @@ This release helps AI coding agents write Weave.js code for the version you inst
 Nothing in the SDK API changes, and the existing packages are unaffected.
 
 [https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.2.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.1/
+
+## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
+
+**Release date:** August 6, 2026
+
+Three interaction fixes.
+
+## Fixes
+
+- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
+- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
+- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
 
 ## Migration Steps
 
@@ -6227,28 +6249,6 @@ Nothing in the SDK API changes.
 ## Migration Steps
 
 Update every `@inditextech/weave-*` package to 5.13.1. If your backend pins `ws` itself, or a lockfile or an `overrides` entry keeps an older copy, make sure it resolves to 8.23.0 or later.
-
----
-
-# v5.2.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.1/
-
-## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
-
-**Release date:** August 6, 2026
-
-Three interaction fixes.
-
-## Fixes
-
-- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
-- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
-- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -6338,6 +6338,26 @@ None.
 
 ---
 
+# v5.4.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.4.1/
+
+## 🔧 Brush tool pressure smoothing and performance.
+
+**Release date:** September 16, 2026
+
+One brush tool fix.
+
+## Fixes
+
+- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.6.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.6.0/
@@ -6394,26 +6414,6 @@ Node event listeners were registered on every render and never removed on destro
 
 ---
 
-# v5.4.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.4.1/
-
-## 🔧 Brush tool pressure smoothing and performance.
-
-**Release date:** September 16, 2026
-
-One brush tool fix.
-
-## Fixes
-
-- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.8.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.8.0/
@@ -6466,6 +6466,31 @@ If you removed empty hook implementations only to satisfy the compiler, no chang
 
 ---
 
+# v5.7.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.1/
+
+## 🔧 Text V2 fixes and dependency security updates.
+
+**Release date:** October 27, 2026
+
+Text editing fixes and a security update.
+
+## Fixes
+
+- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
+- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
+
+## Security
+
+- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.7.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.0/
@@ -6510,31 +6535,6 @@ None required. Rich text is opt-in through node configuration.
 
 > **Note**
 > 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
-
----
-
-# v5.7.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.1/
-
-## 🔧 Text V2 fixes and dependency security updates.
-
-**Release date:** October 27, 2026
-
-Text editing fixes and a security update.
-
-## Fixes
-
-- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
-- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
-
-## Security
-
-- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -7116,42 +7116,6 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ---
 
-# useWeaveEvents
-
-Source: https://inditextech.github.io/weavejs/5.13.1/react/api-reference/hooks/use-weave-events/
-
-## Overview
-
-The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
-
-- `onZoomChange`
-- `onNodesChange`
-- `onConnectedUsersChange`
-
-Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
-
-## Import
-
-```shell
-import { useWeaveEvents } from "@inditextech/weave-react";
-```
-
-## Usage
-
-Usage is pretty straight-forward, we just instantiate the hook like this:
-
-```tsx
-import { useWeaveEvents } from "@inditextech/weave-react";
-
-const MyComponent = () => {
-  useWeaveEvents();
-
-  return <div>{`Events initialized`}</div>;
-};
-```
-
----
-
 # useWeave
 
 Source: https://inditextech.github.io/weavejs/5.13.1/react/api-reference/hooks/use-weave/
@@ -7240,6 +7204,42 @@ const MyComponent = () => {
   const nodesSelected = useWeave((state) => state.selection.nodes);
 
   return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
+};
+```
+
+---
+
+# useWeaveEvents
+
+Source: https://inditextech.github.io/weavejs/5.13.1/react/api-reference/hooks/use-weave-events/
+
+## Overview
+
+The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
+
+- `onZoomChange`
+- `onNodesChange`
+- `onConnectedUsersChange`
+
+Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
+
+## Import
+
+```shell
+import { useWeaveEvents } from "@inditextech/weave-react";
+```
+
+## Usage
+
+Usage is pretty straight-forward, we just instantiate the hook like this:
+
+```tsx
+import { useWeaveEvents } from "@inditextech/weave-react";
+
+const MyComponent = () => {
+  useWeaveEvents();
+
+  return <div>{`Events initialized`}</div>;
 };
 ```
 
@@ -7618,6 +7618,313 @@ A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
 Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-azure-web-pubsub/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
+
+---
+
+# WeaveStoreAzureWebPubsub
+
+Source: https://inditextech.github.io/weavejs/5.13.1/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
+
+## Overview
+
+The WeaveStoreAzureWebPubsub class is a client-side store in the Weave.js Azure Web PubSub store that enables real-time collaboration via Azure Web PubSub. It connects to a backend powered by [WeaveAzureWebPubsubServer](../../../), using Yjs under the hood to handle conflict-free data syncing and user awareness.
+
+This store allows your Weave.js-based frontend application to join a collaborative session, share state with other users, and reflect live updates instantly—all while leveraging the scalability and reliability of Azure’s managed infrastructure.
+
+## Import
+
+```shell
+import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
+```
+
+## Instantiation
+
+```ts
+const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, azureWebPubsubOptions: WeaveStoreAzureWebPubsubOptions);
+```
+
+## Parameters
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
+| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
+| `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
+| `azureWebPubsubOptions.url` | `string` | Required |   | Azure Web PubSub get connection URL |
+| `azureWebPubsubOptions.fetchClient` | `FetchClient` |   | `fetch` | Fetch client |
+| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkWindowTimeMs` | `number` |   | `10000` | Check heartbeat for sync host window time, in miliseconds |
+| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
+| `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
+| `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
+
+## TypeScript types
+
+```ts
+type WeaveStoreAzureWebPubsubConfig = {
+  endpoint: string;
+  persistIntervalMs?: number;
+  hubName: string;
+  auth?: {
+    key?: string;
+    custom?: TokenCredential;
+  };
+  connectionHandlers?: DeepPartial<WeaveAzureWebPubsubSyncHandlerOptions>;
+};
+
+type WeaveAzureWebPubsubSyncHandlerOptions = {
+  onConnect?: (
+    connectionId: string,
+    queries: Record<string, string[]> | undefined,
+  ) => Promise<void>;
+  onConnected?: (connectionId: string) => Promise<void>;
+  removeConnection?: (connectionId: string) => Promise<void>;
+  getConnectionRoom?: (connectionId: string) => Promise<string | null>;
+  getRoomConnections?: (roomId: string) => Promise<string[]>;
+  persistIntervalMs?: number;
+};
+
+type WeaveStoreAzureWebPubsubOptions = {
+  roomId: string;
+  url: string;
+  fetchClient?: FetchClient;
+  syncClientOptions?: DeepPartial<WeaveStoreAzureWebPubSubSyncClientOptions>;
+  /** Optional IndexedDB persistence to pre-populate the Yjs doc before the WebSocket connects. */
+  indexedDb?: IndexedDbOptions;
+};
+
+type IndexedDbOptions = {
+  /** Enable IndexedDB offline persistence for faster initial load. Default: false. */
+  enabled: boolean;
+  /**
+   * IndexedDB database name. Defaults to the roomId when omitted.
+   * Override to namespace databases in multi-tenant applications.
+   */
+  dbName?: string;
+};
+
+type WeaveStoreAzureWebPubsubOnStoreFetchConnectionUrlEvent = {
+  loading: boolean;
+  error: Error | null;
+};
+
+type FetchClient = (
+  input: string | URL | globalThis.Request,
+  init?: RequestInit,
+) => Promise<Response>;
+
+type FetchInitialState = (doc: Doc) => void;
+type PersistRoom = (
+  roomId: string,
+  actualState: Uint8Array<ArrayBufferLike>,
+) => Promise<void>;
+type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
+
+type WeaveStoreAzureWebPubsubEvents = {
+  onConnect: WeaveStoreAzureWebPubsubOnConnectEvent;
+  onConnected: WeaveStoreAzureWebPubsubOnConnectedEvent;
+  onDisconnected: WeaveStoreAzureWebPubsubOnDisconnectedEvent;
+};
+
+type WeaveStoreAzureWebPubsubOnConnectEvent = {
+  context: ConnectionContext;
+  queries: Record<string, string[]> | undefined;
+};
+
+type WeaveStoreAzureWebPubsubOnConnectedEvent = {
+  context: ConnectionContext;
+  queries?: Record<string, string[]>;
+};
+
+type WeaveStoreAzureWebPubsubOnDisconnectedEvent = {
+  context: ConnectionContext;
+  queries?: Record<string, string[]>;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketOpenEvent = {
+  group: string;
+  event: WebSocket.Event;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketJoinGroupEvent = {
+  group: string;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketMessageEvent = {
+  group: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  event: WebSocket.MessageEvent;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketCloseEvent = {
+  group: string;
+  event: CloseEvent;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent = {
+  group: string;
+  connectionAttempt: number;
+  timeoutMs: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketErrorEvent = {
+  group: string;
+  error: ErrorEvent;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubSubSyncHostClientConnectOptions = {
+  expirationTimeInMinutes?: number;
+};
+
+// Client types
+
+type WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys =
+  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS;
+type WeaveStoreAzureWebPubSubSyncClientConnectionStatus =
+  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS)[WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys];
+
+enum MessageType {
+  System = "system",
+  JoinGroup = "joinGroup",
+  SendToGroup = "sendToGroup",
+}
+
+enum MessageDataType {
+  Init = "init",
+  Sync = "sync",
+  Awareness = "awareness",
+}
+
+interface MessageData {
+  payloadId?: string;
+  index?: number;
+  type?: "heartbeat" | "resync" | "chunk" | "end";
+  totalChunks?: number;
+  group: string;
+  t: string; // type / target uuid
+  f: string; // origin uuid
+  c: string; // base64 encoded binary data
+}
+
+interface Message {
+  type: string;
+  fromUserId: string;
+  from: string;
+  group: string;
+  data: MessageData;
+}
+
+type MessageHandler = (
+  encoder: Encoder,
+  decoder: Decoder,
+  client: WeaveStoreAzureWebPubSubSyncClient,
+  clientId: string,
+  emitSynced: boolean,
+  messageType: number,
+) => void;
+
+type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys =
+  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS;
+type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus =
+  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS)[WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys];
+
+type WeaveStoreAzureWebPubSubSyncClientOptions = {
+  heartbeat: {
+    checkWindowTimeMs: number;
+    checkIntervalMs: number;
+  };
+};
+
+type WeaveStoreAzureWebPubsubSyncHostOptions = {
+  heartbeat: {
+    sendIntervalMs: number;
+  };
+  resync: {
+    checkIntervalMs: number;
+    attemptsLimit: number;
+  };
+};
+```
+
+## Events
+
+### onStateChange
+
+```ts
+onStateChange: WeaveStoreOnStateChangeEvent;
+```
+
+The `onStateChange` event is called when the shared-state changes.
+
+### onRoomLoaded
+
+```ts
+onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
+```
+
+The `onRoomLoaded` event is called when the room shared-state is loaded.
+
+### onUndoManagerStatusChange
+
+```ts
+onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
+```
+
+The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
+
+### onNodeChange
+
+```ts
+onNodeChange: WeaveStoreOnNodeChangeEvent;
+```
+
+The `onNodeChange` event is called when there is a single node selected and the node changes.
+
+## Methods
+
+### connect
+
+```ts
+connect(): Promise<void>
+```
+
+The `connect` method is called when an user tries to join a room.
+
+### disconnect
+
+```ts
+disconnect(): Promise<void>
+```
+
+The `disconnect` method is called when an user leaves a room.
+
+### setAwarenessInfo
+
+```ts
+setAwarenessInfo(field: string, value: unknown): void
+```
+
+This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
+
+## Static Methods
+
+### roomHasIndexedDbData
+
+```ts
+static roomHasIndexedDbData(dbName: string): Promise<boolean>
+```
+
+Checks whether an IndexedDB database with the given name already contains Weave document data. Useful to decide whether to skip setting `initialRoomData` when local cached state exists.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
+
+Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
 
 ---
 
@@ -8610,45 +8917,6 @@ new WeaveSelectionToolAction();
 
 ---
 
-# WeaveStickyNoteToolAction
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/sticky-note-tool/
-
-## Overview
-
-The [WeaveStickyNoteToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/sticky-note-tool/sticky-note-tool.ts) class allows users to place sticky note nodes on the canvas by clicking/touching or by dragging to size.
-
-A click or micro-drag below `20px` places a default `200x200` sticky note; larger drags display a live preview clamped to at least `120x120` px (`MIN_STICKY_NOTE_SIZE`). Each interaction creates a [WeaveStickyNoteNode](../../nodes/sticky-note/), synchronizes it to shared state, and transitions back to the selection tool with the new note selected.
-
-While dragging, hold `Shift` to constrain proportions to `1:1`, `Alt`/`Option` to draw from the initial point as the center, or both to combine the behaviors. Press `Escape` to cancel before pointer release.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `stickyNoteTool`.
-
-## Import
-
-```shell
-import { WeaveStickyNoteToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStickyNoteToolAction();
-```
-
-## Events
-
-| Event | Payload | Description |
-| --- | --- | --- |
-| `onAddingStickyNote` | `undefined` | Fired when the action enters the adding state (user is about to place a sticky note). |
-| `onAddedStickyNote` | `undefined` | Fired once after pointer release when the sticky note has been added to state. Not fired if cancelled with `Escape` before release. |
-
----
-
 # WeaveStrokeEraserToolAction
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/stroke-eraser-tool/
@@ -8783,6 +9051,45 @@ An erase that leaves more than one stretch of a stroke visible cuts it into piec
 - **Slivers.** The erase is exact, so an eraser that does not cover the whole width of a stroke, such as one of 24 pixels dragged along a line 22 pixels wide a pixel off its middle, leaves a sliver of the part it did not cover. Use a larger eraser.
 - **Concurrent erases.** If two users erase the same stroke within the time it takes the mutex lock to reach the other, one of the two erases can be lost: the last write wins. The lock is the mitigation.
 - **Uneven scale.** A stroke scaled differently on each axis keeps the eraser round in screen space only on average: the radius of a circle follows the mean scale. A square follows the scale exactly.
+
+---
+
+# WeaveStickyNoteToolAction
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/sticky-note-tool/
+
+## Overview
+
+The [WeaveStickyNoteToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/sticky-note-tool/sticky-note-tool.ts) class allows users to place sticky note nodes on the canvas by clicking/touching or by dragging to size.
+
+A click or micro-drag below `20px` places a default `200x200` sticky note; larger drags display a live preview clamped to at least `120x120` px (`MIN_STICKY_NOTE_SIZE`). Each interaction creates a [WeaveStickyNoteNode](../../nodes/sticky-note/), synchronizes it to shared state, and transitions back to the selection tool with the new note selected.
+
+While dragging, hold `Shift` to constrain proportions to `1:1`, `Alt`/`Option` to draw from the initial point as the center, or both to combine the behaviors. Press `Escape` to cancel before pointer release.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `stickyNoteTool`.
+
+## Import
+
+```shell
+import { WeaveStickyNoteToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStickyNoteToolAction();
+```
+
+## Events
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `onAddingStickyNote` | `undefined` | Fired when the action enters the adding state (user is about to place a sticky note). |
+| `onAddedStickyNote` | `undefined` | Fired once after pointer release when the sticky note has been added to state. Not fired if cancelled with `Escape` before release. |
 
 ---
 
@@ -10795,6 +11102,170 @@ The SDK exports the following constants alongside `WeaveStickyNoteNode`:
 
 ---
 
+# WeaveTextV2Node
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/nodes/text-v2/
+
+## Overview
+
+The [WeaveTextV2Node](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/text-v2/text-v2.ts) class represents a text element on the Weave.js canvas, with editing drawn natively on the canvas instead of a DOM textarea overlay. It is a drop-in replacement for [WeaveTextNode](../text/); the existing class is unchanged and stays available.
+
+Built on a `Konva.Shape` with its own layout engine, it keeps the editing and idle appearance identical, and supports opt-in rich text.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `text`, the same as `WeaveTextNode`.
+
+> **Note**
+> Existing documents load and render without migration. Register `WeaveTextV2Node` **instead of** `WeaveTextNode`: a Weave instance holds one handler per node type, so both cannot be registered together.
+
+## Import
+
+```ts
+import { WeaveTextV2Node } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+const node = new WeaveTextV2Node({
+  config: {
+    edition: { outline: { color: "#0074ff", width: 1, padding: 0 } },
+    sizeWarning: { threshold: 200000 },
+  },
+});
+```
+
+## Differences from WeaveTextNode
+
+- Renders through `WeaveTextV2Shape` (a `Konva.Shape`) with Konva.Text-compatible getters (`text()`, `fontSize()`, `getTextWidth()`, …​). The `onEnterTextNodeEditMode` and `onExitTextNodeEditMode` event payload `node` is a `WeaveTextV2Shape`, not a `Konva.Text`.
+- Editing happens on the canvas: a hidden proxy textarea handles typing, IME and clipboard, and the caret and selection are painted on the utility layer, together with an outline of the text box (useful with fixed width or height). There is no DOM overlay.
+- Entering edit mode on existing text selects all of it (like Figma), so typing replaces it; a newly created node starts with the caret.
+- Selection supports click, drag, double-click (word), triple-click (paragraph), arrows, Home/End and Up/Down on visual lines.
+- Undo/redo is local to the edit session (typing, deletion, paste and IME composition each coalesce into one step). Leaving edit mode commits a single `updateNode`, skipped when the text is unchanged. While editing, keydown does not propagate to the page, so app-level undo does not fire; `window.weaveTextEditing` holds the editing node id.
+- The pointer is a text cursor (I-beam) over the text box while editing and the default cursor outside it, also while dragging a selection. Elements with `data-weave-text-edit-keep` and touch pointers keep their own cursor. It is restored when the session ends.
+- Clipboard: with rich text on, copy and cut write `text/plain` plus a `WEAVE_TEXT_MIME` payload (`{ v: 1, blocks }`) that paste restores with marks and lists. Otherwise it is plain text. Large pastes are laid out in time slices.
+- While editing, the stage pans to keep the caret in view; the margin is `edition.followPadding`.
+- A pointer press inside an element with the attribute `data-weave-text-edit-keep` does not end the edit session, so an app toolbar or sidebar can apply formatting commands to the live selection. Mouse-down on such an element keeps focus on the editor, except on form fields (`input`, `textarea`, `select`, `contenteditable`), which take focus normally. Portaled popups (for example a font picker) need the attribute too.
+- All four layouts (`smart`, `auto-all`, `auto-height`, `fixed`) keep their behavior. Auto-sized layouts measure from the engine and no longer depend on the zoom level.
+- [WeaveTextToolAction](../../actions/text-tool/) works with it unchanged.
+
+## Content model
+
+Content is stored as `blocks` (paragraphs) of `runs` (`{ t, m }`: text and marks). The `text` prop stays as a derived mirror. A node without `blocks` is synthesized from `text` on load without rewriting the document; a whole-text `link` becomes a full-range `link` mark.
+
+Marks are `bold`, `italic`, `underline`, `strike`, `color`, `size` and `family` `lineHeight` (a multiplier of the run font size, clamped to 0.5 to 4) and `link` (a per-run URL). `size` is a ratio of the node `fontSize`, so resizing the node or calling `setBaseFontSize` scales every run. Blocks may carry `kind` (`ul` or `ol`), `depth` and `start` to form lists, and `align` (`left`, `center` or `right`) for the paragraph. An empty block may also carry `m` (marks, never `link`) so a new list item keeps the previous item’s size and format before any text is typed; it is dropped once the block has text. Documents without marks and lists are byte-identical to before.
+
+Marks and lists already present in a document always render and are preserved when the text is edited, whatever `richText.enabled` is, so every client shows the same document.
+
+## Rich text
+
+Rich text is switched on **per node** with the boolean attribute `richText`. Nodes without the attribute follow `config.richText.enabled` (default `false`), so you can offer a plain and a rich text tool in the same app (see [WeaveTextToolAction](../../actions/text-tool/)). Turning it off for a node only removes the commands: marks and lists already in it still render. The toolbar is yours: the node only exposes commands, a format query and events.
+
+```ts
+const handler = instance.getNodeHandler<WeaveTextV2Node>("text");
+
+handler.toggleMark(node, "bold");                       // whole text, or the editor selection
+handler.applyMark(node, "color", "#ff0000", { start: 0, end: 5 });
+handler.applyMark(node, "size", 24);                    // px
+handler.toggleList(node, "ul");
+handler.indent(node);
+handler.setBaseFontSize(node, 32);                      // scales every run
+const format = handler.getSelectionFormat(node);
+```
+
+- While the node is being edited the commands act on the editor selection (the `range` argument is ignored) and each one is a single session-undo entry. At a collapsed caret, mark commands set the marks of the next typed text.
+- On a selected node that is not being edited they act on `range` (UTF-16 offsets into `text`, default: the whole text) and are one `updateNode`, so one Weave undo step. This lets an application edit text from a modal.
+- When rich text is off for the node every command returns `false` and does nothing. `isRich(node)` reports it, so a toolbar can show or hide itself. `isRichTextEnabled()` without arguments returns the handler default (`config.richText.enabled`).
+
+| Method | Description |
+| --- | --- |
+| `applyMark(node` | Set a mark (`undefined` clears it). `size` is in px and stored as a ratio. |
+| `toggleMark(node` | Toggle a boolean mark (`bold`, `italic`, `underline`, `strike`): off when the whole range has it. |
+| `setAlign(node` | Align every paragraph the range touches (`undefined` goes back to the node `align`). Alignment is per paragraph, never per line. |
+| `toggleList(node` | Toggle `ul` / `ol` on the blocks of the range. |
+| `indent(node` / `outdent(node` | Change the depth of every block in the range, list items and plain paragraphs. A plain paragraph is indented by `depth` steps (see `richText.indentStep`); outdent at depth 0 does nothing on a paragraph and removes the marker on a list item. |
+| `setRunLink(node` / `removeRunLink(node` | Link a range to an absolute http(s) URL (others return `false`), or remove it. Same as `applyMark` with `link`. |
+| `setBaseFontSize(node` | Set the node `fontSize`. Event reason `base-size`. |
+| `getSelectionFormat(node` | Per mark (including `lineHeight` and `align`) `{ state: 'all' |
+| 'none' | 'some', value? }`, `size` in px, `list: { kind, depth? }` for list items and `indent: { state: 'all' |
+| 'none' | 'some', depth? }` for the paragraph depth of plain (non-list) blocks. The two never include each other’s blocks. |
+
+When editing with rich text enabled: Ctrl/Cmd + B, I, U toggle marks; Enter continues a list item (and the formatting of the text before it) and exits on an empty one; Backspace at the start of an item outdents it or removes the marker, and at the start of an indented paragraph outdents it by one level; Tab / Shift+Tab change the depth of list items and paragraphs (a collapsed caret indents the whole paragraph). Pasting a `WEAVE_TEXT_MIME` payload restores its marks and lists; other text is inserted as plain text with the marks at the caret. With it disabled, Enter in a list item still creates an item with the same `kind` and `depth`.
+
+Link runs are drawn with `link.defaultColor` and an underline; the hovered run uses `link.hoverColor` and the cursor becomes a pointer only over the run. Ctrl/Cmd + click opens it, as does a click on an already-selected node. Only http(s) URLs render and open. A node-level `link` (see [Hyperlinks](../text/#hyperlinks)) takes precedence. Links render whatever `richText.enabled` is; creating and removing them is a command.
+
+A line is as tall as its tallest run: the `lineHeight` mark of a run, or the node `lineHeight`, times the run font size. Only the lines that contain the marked text change height, and a smaller value next to a taller run on the same line has no visible effect. Empty paragraphs use the node `lineHeight`. The node `align` and `lineHeight` are defaults: changing them does not clear paragraph or run values. Vertical alignment (`verticalAlign`) stays a setting of the whole node.
+
+Lists show markers in a gutter (`disc`, `circle`, `square`; `1.`, `a.`, `i.` by depth). Numbering is continuous across consecutive same-depth items and restarts after a plain paragraph or a shallower item; `start` sets the first number. Markers are not part of `text`. With centre or right alignment the marker stays attached to the first line of its item.
+
+Press Shift+Enter inside a list item to add another paragraph to it: a continuation block (`cont: true`) with the item indent and no marker. It does not break the numbering. Enter in a continuation starts a new item, and Backspace at its start merges it into the previous paragraph.
+
+Plain paragraphs can be indented too: each level moves every line of the paragraph (wrapped lines included) one `indentStep` to the right, with no marker. The indent is kept when you edit, press Enter, copy and paste, and renders for everyone even when rich text is off. Clients on an older version show these paragraphs without indent.
+
+Images export with the formatting. Exporting to PDF rasterizes each frame, so it follows the image. Register every font family you use in runs on the server as well.
+
+## Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `config` | `DeepPartial<WeaveTextV2Properties>` |   |   | Config parameters for the node. |
+
+## Configuration
+
+Same properties as [WeaveTextNode](../text/), except `edition`, plus:
+
+> **Warning**
+> `edition.borderSize` does not exist on `WeaveTextV2Node`: there is no DOM textarea border to size. Passing it is a type error. Use `edition.outline` instead.
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `edition.outline.enabled` | `true` | Draw an outline of the text box while editing. |
+| `edition.outline.color` | `#0074ff` | Outline colour. |
+| `edition.outline.width` | `1` | Outline width in screen pixels (constant across zoom levels). |
+| `edition.outline.padding` | `0` | Gap between the text box and the outline, in screen pixels. |
+| `edition.followPadding` | `{ top: 40, right: 40, bottom: 40, left: 40 }` | While editing, the stage pans to keep the caret inside the container. This is the margin kept between the caret and each edge, in screen pixels. Raise a side when app UI (toolbars, sidebars) covers that edge. |
+| `richText.enabled` | `false` | Default for nodes without a `richText` attribute: formatting commands, shortcuts and list key rules. |
+| `richText.indentStep` | `1.5` | List and paragraph indent per depth, as a multiple of `fontSize`. The total indent is limited so at least 4 times `fontSize` stays for text in fixed-width nodes. Must be the same on every client. |
+| `sizeWarning.threshold` | `200000` | Serialized size of `blocks` (characters) above which the `onTextSizeWarning` event is emitted. Content is never truncated. |
+
+## Events
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `onEnterTextNodeEditMode` | `{ node: WeaveTextV2Shape }` | An edit session started. |
+| `onExitTextNodeEditMode` | `{ node: WeaveTextV2Shape }` | An edit session ended and its content was committed. |
+| `onTextSelectionChange` | `{ node, start, end, format }` | The selection, caret or content changed while editing (throttled). |
+| `onTextFormatChange` | `+{ node, format, reason: 'command' | 'undo' |
+| 'redo' | 'base-size' }+` | A format command, undo, redo or base size change ran. |
+| `onTextSizeWarning` | `{ node: WeaveTextV2Shape, size: number, threshold: number }` | The serialized `blocks` grew past `sizeWarning.threshold`. Emitted once per crossing. |
+
+## Hyperlinks
+
+Same behavior and methods as [WeaveTextNode](../text/#hyperlinks): `getLink`, `setLink` and `removeLink`. Removing the link also removes the link underline. Link hover colour and the pointer cursor only show while Ctrl/Cmd is held, and Ctrl/Cmd + click opens the URL. While it is held the blue hover halo of the node is hidden.
+
+## Exports
+
+`WeaveTextV2Node`, `WeaveTextV2Shape`, `TextLayoutEngine`, `TextEditSession`, `TextEditModel` and the related types. `TextEditSession` works on a `TextEditTarget` and a `TextEditHost`, so other shapes can reuse the layout engine and the editor. The pure model functions (`applyMark`, `toggleList`, `listMarkers`, `getSelectionFormat`, …​) and `clearSyntheticItalicCache` are exported too.
+
+## Server side
+
+Measurement and painting work on the node-canvas backend (`setupCanvasBackend()`) and were also verified on the skia-canvas backend (`setupSkiaBackend()`). Register fonts in your app; they are not registered by the SDK.
+
+### Italic on the server
+
+Browsers slant (synthesize) italic text when a font family has no italic file. skia-canvas and node-canvas do not: the text comes out upright. `WeaveTextV2Shape` detects this on the server by rendering a small probe with the run’s font, and when the italic does not render slanted it applies the same slant browsers use (a shear of about 14 degrees, on the glyphs only). Families that have a real italic file are drawn with it, unchanged. It works the same on both backends and never runs in a browser. Layout is not affected: wrapping and line breaks are identical to the canvas.
+
+The result is cached per font. If you register fonts after the first render, call `clearSyntheticItalicCache()` so it is probed again.
+
+> **Note**
+> The slant is close to, but not pixel-identical with, the one Chrome draws. Server images of
+> text with italic runs in families without an italic file now come out slanted instead of upright.
+
+---
+
 # WeaveTextNode
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/nodes/text/
@@ -10966,170 +11437,6 @@ Removes the link from a text node. The node’s original `fill`/`textDecoration`
 ## Native on-canvas editing
 
 `WeaveTextNode` edits through a DOM textarea overlay. For editing drawn natively on the canvas, use [WeaveTextV2Node](../text-v2/), a drop-in replacement that keeps the same node type.
-
----
-
-# WeaveTextV2Node
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/nodes/text-v2/
-
-## Overview
-
-The [WeaveTextV2Node](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/text-v2/text-v2.ts) class represents a text element on the Weave.js canvas, with editing drawn natively on the canvas instead of a DOM textarea overlay. It is a drop-in replacement for [WeaveTextNode](../text/); the existing class is unchanged and stays available.
-
-Built on a `Konva.Shape` with its own layout engine, it keeps the editing and idle appearance identical, and supports opt-in rich text.
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `text`, the same as `WeaveTextNode`.
-
-> **Note**
-> Existing documents load and render without migration. Register `WeaveTextV2Node` **instead of** `WeaveTextNode`: a Weave instance holds one handler per node type, so both cannot be registered together.
-
-## Import
-
-```ts
-import { WeaveTextV2Node } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-const node = new WeaveTextV2Node({
-  config: {
-    edition: { outline: { color: "#0074ff", width: 1, padding: 0 } },
-    sizeWarning: { threshold: 200000 },
-  },
-});
-```
-
-## Differences from WeaveTextNode
-
-- Renders through `WeaveTextV2Shape` (a `Konva.Shape`) with Konva.Text-compatible getters (`text()`, `fontSize()`, `getTextWidth()`, …​). The `onEnterTextNodeEditMode` and `onExitTextNodeEditMode` event payload `node` is a `WeaveTextV2Shape`, not a `Konva.Text`.
-- Editing happens on the canvas: a hidden proxy textarea handles typing, IME and clipboard, and the caret and selection are painted on the utility layer, together with an outline of the text box (useful with fixed width or height). There is no DOM overlay.
-- Entering edit mode on existing text selects all of it (like Figma), so typing replaces it; a newly created node starts with the caret.
-- Selection supports click, drag, double-click (word), triple-click (paragraph), arrows, Home/End and Up/Down on visual lines.
-- Undo/redo is local to the edit session (typing, deletion, paste and IME composition each coalesce into one step). Leaving edit mode commits a single `updateNode`, skipped when the text is unchanged. While editing, keydown does not propagate to the page, so app-level undo does not fire; `window.weaveTextEditing` holds the editing node id.
-- The pointer is a text cursor (I-beam) over the text box while editing and the default cursor outside it, also while dragging a selection. Elements with `data-weave-text-edit-keep` and touch pointers keep their own cursor. It is restored when the session ends.
-- Clipboard: with rich text on, copy and cut write `text/plain` plus a `WEAVE_TEXT_MIME` payload (`{ v: 1, blocks }`) that paste restores with marks and lists. Otherwise it is plain text. Large pastes are laid out in time slices.
-- While editing, the stage pans to keep the caret in view; the margin is `edition.followPadding`.
-- A pointer press inside an element with the attribute `data-weave-text-edit-keep` does not end the edit session, so an app toolbar or sidebar can apply formatting commands to the live selection. Mouse-down on such an element keeps focus on the editor, except on form fields (`input`, `textarea`, `select`, `contenteditable`), which take focus normally. Portaled popups (for example a font picker) need the attribute too.
-- All four layouts (`smart`, `auto-all`, `auto-height`, `fixed`) keep their behavior. Auto-sized layouts measure from the engine and no longer depend on the zoom level.
-- [WeaveTextToolAction](../../actions/text-tool/) works with it unchanged.
-
-## Content model
-
-Content is stored as `blocks` (paragraphs) of `runs` (`{ t, m }`: text and marks). The `text` prop stays as a derived mirror. A node without `blocks` is synthesized from `text` on load without rewriting the document; a whole-text `link` becomes a full-range `link` mark.
-
-Marks are `bold`, `italic`, `underline`, `strike`, `color`, `size` and `family` `lineHeight` (a multiplier of the run font size, clamped to 0.5 to 4) and `link` (a per-run URL). `size` is a ratio of the node `fontSize`, so resizing the node or calling `setBaseFontSize` scales every run. Blocks may carry `kind` (`ul` or `ol`), `depth` and `start` to form lists, and `align` (`left`, `center` or `right`) for the paragraph. An empty block may also carry `m` (marks, never `link`) so a new list item keeps the previous item’s size and format before any text is typed; it is dropped once the block has text. Documents without marks and lists are byte-identical to before.
-
-Marks and lists already present in a document always render and are preserved when the text is edited, whatever `richText.enabled` is, so every client shows the same document.
-
-## Rich text
-
-Rich text is switched on **per node** with the boolean attribute `richText`. Nodes without the attribute follow `config.richText.enabled` (default `false`), so you can offer a plain and a rich text tool in the same app (see [WeaveTextToolAction](../../actions/text-tool/)). Turning it off for a node only removes the commands: marks and lists already in it still render. The toolbar is yours: the node only exposes commands, a format query and events.
-
-```ts
-const handler = instance.getNodeHandler<WeaveTextV2Node>("text");
-
-handler.toggleMark(node, "bold");                       // whole text, or the editor selection
-handler.applyMark(node, "color", "#ff0000", { start: 0, end: 5 });
-handler.applyMark(node, "size", 24);                    // px
-handler.toggleList(node, "ul");
-handler.indent(node);
-handler.setBaseFontSize(node, 32);                      // scales every run
-const format = handler.getSelectionFormat(node);
-```
-
-- While the node is being edited the commands act on the editor selection (the `range` argument is ignored) and each one is a single session-undo entry. At a collapsed caret, mark commands set the marks of the next typed text.
-- On a selected node that is not being edited they act on `range` (UTF-16 offsets into `text`, default: the whole text) and are one `updateNode`, so one Weave undo step. This lets an application edit text from a modal.
-- When rich text is off for the node every command returns `false` and does nothing. `isRich(node)` reports it, so a toolbar can show or hide itself. `isRichTextEnabled()` without arguments returns the handler default (`config.richText.enabled`).
-
-| Method | Description |
-| --- | --- |
-| `applyMark(node` | Set a mark (`undefined` clears it). `size` is in px and stored as a ratio. |
-| `toggleMark(node` | Toggle a boolean mark (`bold`, `italic`, `underline`, `strike`): off when the whole range has it. |
-| `setAlign(node` | Align every paragraph the range touches (`undefined` goes back to the node `align`). Alignment is per paragraph, never per line. |
-| `toggleList(node` | Toggle `ul` / `ol` on the blocks of the range. |
-| `indent(node` / `outdent(node` | Change the depth of every block in the range, list items and plain paragraphs. A plain paragraph is indented by `depth` steps (see `richText.indentStep`); outdent at depth 0 does nothing on a paragraph and removes the marker on a list item. |
-| `setRunLink(node` / `removeRunLink(node` | Link a range to an absolute http(s) URL (others return `false`), or remove it. Same as `applyMark` with `link`. |
-| `setBaseFontSize(node` | Set the node `fontSize`. Event reason `base-size`. |
-| `getSelectionFormat(node` | Per mark (including `lineHeight` and `align`) `{ state: 'all' |
-| 'none' | 'some', value? }`, `size` in px, `list: { kind, depth? }` for list items and `indent: { state: 'all' |
-| 'none' | 'some', depth? }` for the paragraph depth of plain (non-list) blocks. The two never include each other’s blocks. |
-
-When editing with rich text enabled: Ctrl/Cmd + B, I, U toggle marks; Enter continues a list item (and the formatting of the text before it) and exits on an empty one; Backspace at the start of an item outdents it or removes the marker, and at the start of an indented paragraph outdents it by one level; Tab / Shift+Tab change the depth of list items and paragraphs (a collapsed caret indents the whole paragraph). Pasting a `WEAVE_TEXT_MIME` payload restores its marks and lists; other text is inserted as plain text with the marks at the caret. With it disabled, Enter in a list item still creates an item with the same `kind` and `depth`.
-
-Link runs are drawn with `link.defaultColor` and an underline; the hovered run uses `link.hoverColor` and the cursor becomes a pointer only over the run. Ctrl/Cmd + click opens it, as does a click on an already-selected node. Only http(s) URLs render and open. A node-level `link` (see [Hyperlinks](../text/#hyperlinks)) takes precedence. Links render whatever `richText.enabled` is; creating and removing them is a command.
-
-A line is as tall as its tallest run: the `lineHeight` mark of a run, or the node `lineHeight`, times the run font size. Only the lines that contain the marked text change height, and a smaller value next to a taller run on the same line has no visible effect. Empty paragraphs use the node `lineHeight`. The node `align` and `lineHeight` are defaults: changing them does not clear paragraph or run values. Vertical alignment (`verticalAlign`) stays a setting of the whole node.
-
-Lists show markers in a gutter (`disc`, `circle`, `square`; `1.`, `a.`, `i.` by depth). Numbering is continuous across consecutive same-depth items and restarts after a plain paragraph or a shallower item; `start` sets the first number. Markers are not part of `text`. With centre or right alignment the marker stays attached to the first line of its item.
-
-Press Shift+Enter inside a list item to add another paragraph to it: a continuation block (`cont: true`) with the item indent and no marker. It does not break the numbering. Enter in a continuation starts a new item, and Backspace at its start merges it into the previous paragraph.
-
-Plain paragraphs can be indented too: each level moves every line of the paragraph (wrapped lines included) one `indentStep` to the right, with no marker. The indent is kept when you edit, press Enter, copy and paste, and renders for everyone even when rich text is off. Clients on an older version show these paragraphs without indent.
-
-Images export with the formatting. Exporting to PDF rasterizes each frame, so it follows the image. Register every font family you use in runs on the server as well.
-
-## Parameters
-
-| Name | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `config` | `DeepPartial<WeaveTextV2Properties>` |   |   | Config parameters for the node. |
-
-## Configuration
-
-Same properties as [WeaveTextNode](../text/), except `edition`, plus:
-
-> **Warning**
-> `edition.borderSize` does not exist on `WeaveTextV2Node`: there is no DOM textarea border to size. Passing it is a type error. Use `edition.outline` instead.
-
-| Property | Default | Description |
-| --- | --- | --- |
-| `edition.outline.enabled` | `true` | Draw an outline of the text box while editing. |
-| `edition.outline.color` | `#0074ff` | Outline colour. |
-| `edition.outline.width` | `1` | Outline width in screen pixels (constant across zoom levels). |
-| `edition.outline.padding` | `0` | Gap between the text box and the outline, in screen pixels. |
-| `edition.followPadding` | `{ top: 40, right: 40, bottom: 40, left: 40 }` | While editing, the stage pans to keep the caret inside the container. This is the margin kept between the caret and each edge, in screen pixels. Raise a side when app UI (toolbars, sidebars) covers that edge. |
-| `richText.enabled` | `false` | Default for nodes without a `richText` attribute: formatting commands, shortcuts and list key rules. |
-| `richText.indentStep` | `1.5` | List and paragraph indent per depth, as a multiple of `fontSize`. The total indent is limited so at least 4 times `fontSize` stays for text in fixed-width nodes. Must be the same on every client. |
-| `sizeWarning.threshold` | `200000` | Serialized size of `blocks` (characters) above which the `onTextSizeWarning` event is emitted. Content is never truncated. |
-
-## Events
-
-| Event | Payload | Description |
-| --- | --- | --- |
-| `onEnterTextNodeEditMode` | `{ node: WeaveTextV2Shape }` | An edit session started. |
-| `onExitTextNodeEditMode` | `{ node: WeaveTextV2Shape }` | An edit session ended and its content was committed. |
-| `onTextSelectionChange` | `{ node, start, end, format }` | The selection, caret or content changed while editing (throttled). |
-| `onTextFormatChange` | `+{ node, format, reason: 'command' | 'undo' |
-| 'redo' | 'base-size' }+` | A format command, undo, redo or base size change ran. |
-| `onTextSizeWarning` | `{ node: WeaveTextV2Shape, size: number, threshold: number }` | The serialized `blocks` grew past `sizeWarning.threshold`. Emitted once per crossing. |
-
-## Hyperlinks
-
-Same behavior and methods as [WeaveTextNode](../text/#hyperlinks): `getLink`, `setLink` and `removeLink`. Removing the link also removes the link underline. Link hover colour and the pointer cursor only show while Ctrl/Cmd is held, and Ctrl/Cmd + click opens the URL. While it is held the blue hover halo of the node is hidden.
-
-## Exports
-
-`WeaveTextV2Node`, `WeaveTextV2Shape`, `TextLayoutEngine`, `TextEditSession`, `TextEditModel` and the related types. `TextEditSession` works on a `TextEditTarget` and a `TextEditHost`, so other shapes can reuse the layout engine and the editor. The pure model functions (`applyMark`, `toggleList`, `listMarkers`, `getSelectionFormat`, …​) and `clearSyntheticItalicCache` are exported too.
-
-## Server side
-
-Measurement and painting work on the node-canvas backend (`setupCanvasBackend()`) and were also verified on the skia-canvas backend (`setupSkiaBackend()`). Register fonts in your app; they are not registered by the SDK.
-
-### Italic on the server
-
-Browsers slant (synthesize) italic text when a font family has no italic file. skia-canvas and node-canvas do not: the text comes out upright. `WeaveTextV2Shape` detects this on the server by rendering a small probe with the run’s font, and when the italic does not render slanted it applies the same slant browsers use (a shear of about 14 degrees, on the glyphs only). Families that have a real italic file are drawn with it, unchanged. It works the same on both backends and never runs in a browser. Layout is not affected: wrapping and line breaks are identical to the canvas.
-
-The result is cached per font. If you register fonts after the first render, call `clearSyntheticItalicCache()` so it is probed again.
-
-> **Note**
-> The slant is close to, but not pixel-identical with, the one Chrome draws. Server images of
-> text with italic runs in families without an italic file now come out slanted instead of upright.
 
 ---
 
@@ -11370,6 +11677,193 @@ Function that when is called returns video source for the defined node.
 
 ---
 
+# Low-level State Manipulation
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/state-api/
+
+## Overview
+
+The [WeaveStateManipulation](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/state.manipulation.ts) class is a collection of **static helpers** for reading and writing the Yjs document that backs the collaborative canvas state.
+
+All canvas state in Weave.js is stored as two `Y.Map` roots inside a `Y.Doc`:
+
+- `weave` — the node tree (stage → layers → nodes)
+- `weaveMetadata` — metadata not directly rendered
+
+`WeaveStateManipulation` gives you direct access to that tree, letting you build, insert, update, delete, and query nodes at the Yjs level without going through the higher-level `Weave` instance methods.
+
+> **Warning**
+> Low-level API
+>
+> Prefer the `Weave` instance methods (`addNode`, `updateNode`, `removeNode`, etc.) for everyday node management. Use `WeaveStateManipulation` only when you need precise, transactional control over the Yjs document — for example when writing a custom store, seeding initial state, or implementing a bulk-import operation.
+
+## Import
+
+```ts
+import { WeaveStateManipulation } from "@inditextech/weave-sdk";
+```
+
+## Static Methods
+
+### mapValueToYjs
+
+```ts
+static mapValueToYjs(value: unknown): unknown
+```
+
+Converts any JavaScript value to its Yjs-compatible equivalent, recursively:
+
+| Input type | Output type |
+| --- | --- |
+| `null` / `undefined` / primitive | returned as-is |
+| `Array` | `Y.Array` (elements mapped recursively) |
+| plain `object` | `Y.Map` (values mapped recursively) |
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | `unknown` | Required | The JavaScript value to convert |
+
+#### Returns
+
+The Yjs-compatible representation of `value`.
+
+### mapPropsToYjs
+
+```ts
+static mapPropsToYjs(props: Record<string, unknown>): Y.Map<unknown>
+```
+
+Converts a flat or nested props object into a `Y.Map`, mapping each value through [`mapValueToYjs`](#mapvaluetoyjs).
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `props` | `Record<string` | Required | A record of node properties to convert |
+
+#### Returns
+
+`Y.Map<unknown>` — a Yjs map with all props converted to Yjs types.
+
+### mapNodeToYjs
+
+```ts
+static mapNodeToYjs(node: WeaveStateElement): {
+  nodeId: string;
+  element: Y.Map<WeaveStateElement>;
+}
+```
+
+Converts a `WeaveStateElement` JSON model into a Yjs `Y.Map` structure ready to be inserted into the document. Children are handled recursively as `Y.Array` elements.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `node` | `WeaveStateElement` | Required | The node JSON model to convert |
+
+#### Returns
+
+An object with:
+
+- `nodeId` — the `key` of the input node
+- `element` — the `Y.Map` representing the node, with `key`, `type`, and `props` fields
+
+### addElements
+
+```ts
+static addElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElements: Y.Map<unknown>[]
+): void
+```
+
+Appends one or more Yjs element maps to the `children` array of the given layer element.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer (or container) that will receive the new children |
+| `yjsElements` | `Y.Map<unknown>[]` | Required | An array of Y.Map elements to append as children |
+
+### updateElements
+
+```ts
+static updateElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElements: { nodeId: string; element: Y.Map<unknown> }[]
+): void
+```
+
+Replaces existing child elements inside a layer by matching on `nodeId`. For each entry, the old element at that position is deleted and the new one is inserted at the same index.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be updated |
+| `yjsElements` | `{ nodeId: string; element: Y.Map<unknown> }[]` | Required | An array of objects with the target nodeId and the replacement Y.Map element |
+
+### deleteElements
+
+```ts
+static deleteElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElementsIds: string[]
+): void
+```
+
+Removes child elements from a layer by their node ids.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be modified |
+| `yjsElementsIds` | `string[]` | Required | An array of node ids to remove from the layer’s children |
+
+### getYjsElement
+
+```ts
+static getYjsElement(doc: Y.Doc, nodeId: string): Y.Map<unknown> | null
+```
+
+Searches the `weave` root of the document for a node by its `id` prop. Looks in both direct children of the stage and one level deeper (grandchildren / container children).
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `doc` | `Y.Doc` | Required | The Yjs document to search in |
+| `nodeId` | `string` | Required | The id of the node to find (matches `props.id`) |
+
+#### Returns
+
+The `Y.Map` for the matching node, or `null` if not found.
+
+### getNodesBoundingBox
+
+```ts
+static getNodesBoundingBox(nodes: WeaveStateElement[]): BoundingBox
+```
+
+Computes the axis-aligned bounding box that contains all the provided nodes, based on their `x`, `y`, `width`, and `height` props.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `nodes` | `WeaveStateElement[]` | Required | An array of WeaveStateElement nodes to compute the bounding box for |
+
+#### Returns
+
+`BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
+
+---
+
 # WeaveCommentsRendererPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/comments-renderer/
@@ -11438,6 +11932,80 @@ For `WeaveCommentsRendererPluginConfig<T>`:
 | `getUser` | `() ⇒ WeaveUser` | Required | A function that return the actual user model |
 | `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user background color base on its model. |
 | `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user foreground color base on its model. |
+
+---
+
+# WeaveContextMenuPlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/context-menu/
+
+## Overview
+
+The [WeaveContextMenuPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/context-menu/context-menu.ts) class that enables custom right-click (context) menus on the canvas. It provides a flexible and modular way to trigger context-aware actions based on where and what the user right-clicks—whether it’s a node, empty space, or selection.
+
+This plugin enhances usability by letting developers define dynamic, context-sensitive options, making the user experience faster, more intuitive, and better organized.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `contextMenu`.
+
+## Import
+
+```shell
+import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveContextMenuPlugin(params?: WeaveStageContextMenuPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveStageContextMenuPluginParams = {
+  config?: WeaveStageContextMenuPluginConfig;
+};
+
+type WeaveStageContextMenuPluginConfig = {
+  xOffset?: number;
+  yOffset?: number;
+};
+
+type WeaveStageContextMenuPluginOnNodeContextMenuEvent = {
+  selection: WeaveSelection[];
+  point: Vector2d;
+  visible: boolean;
+};
+```
+
+## Parameters
+
+For `WeaveStageContextMenuPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageContextMenuPluginConfig` | Required | Config parameters for the plugin. |
+
+For `WeaveStageContextMenuPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `xOffset` | `number` |   | `4` | X-axis offset of the click point in pixels. |
+| `yOffset` | `number` |   | `4` | Y-axis offset of the click point in pixes |
+
+## Events
+
+### onNodeContextMenu
+
+```ts
+onNodeContextMenu: WeaveStageContextMenuPluginOnNodeContextMenuEvent;
+```
+
+The `onNodeContextMenu` event is called when an user triggers the context menu on a node or the stage.
 
 ---
 
@@ -11516,80 +12084,6 @@ onConnectedUsersChange: WeaveConnectedUsersChangeEvent;
 ```
 
 The `onConnectedUsersChange` event is called every time a user connect / disconnect from a room.
-
----
-
-# WeaveContextMenuPlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/context-menu/
-
-## Overview
-
-The [WeaveContextMenuPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/context-menu/context-menu.ts) class that enables custom right-click (context) menus on the canvas. It provides a flexible and modular way to trigger context-aware actions based on where and what the user right-clicks—whether it’s a node, empty space, or selection.
-
-This plugin enhances usability by letting developers define dynamic, context-sensitive options, making the user experience faster, more intuitive, and better organized.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `contextMenu`.
-
-## Import
-
-```shell
-import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveContextMenuPlugin(params?: WeaveStageContextMenuPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveStageContextMenuPluginParams = {
-  config?: WeaveStageContextMenuPluginConfig;
-};
-
-type WeaveStageContextMenuPluginConfig = {
-  xOffset?: number;
-  yOffset?: number;
-};
-
-type WeaveStageContextMenuPluginOnNodeContextMenuEvent = {
-  selection: WeaveSelection[];
-  point: Vector2d;
-  visible: boolean;
-};
-```
-
-## Parameters
-
-For `WeaveStageContextMenuPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageContextMenuPluginConfig` | Required | Config parameters for the plugin. |
-
-For `WeaveStageContextMenuPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `xOffset` | `number` |   | `4` | X-axis offset of the click point in pixels. |
-| `yOffset` | `number` |   | `4` | Y-axis offset of the click point in pixes |
-
-## Events
-
-### onNodeContextMenu
-
-```ts
-onNodeContextMenu: WeaveStageContextMenuPluginOnNodeContextMenuEvent;
-```
-
-The `onNodeContextMenu` event is called when an user triggers the context menu on a node or the stage.
 
 ---
 
@@ -12588,62 +13082,6 @@ The `onStageDrop` event is called when the user drops an element on the stage.
 
 ---
 
-# WeaveStageKeyboardMovePlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-keyboard-move/
-
-## Overview
-
-The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageKeyboardMove`.
-
-## Import
-
-```shell
-import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveMoveOrientation = "up" | "down" | "left" | "right";
-
-type WeaveStageKeyboardMovePluginConfig = {
-  movementDelta: number;
-};
-
-type WeaveStageKeyboardMovePluginParams = {
-  config?: WeaveStageKeyboardMovePluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveStageKeyboardMovePluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveStageKeyboardMovePluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
-
----
-
 # WeaveStageGridPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-grid/
@@ -12777,6 +13215,124 @@ This method disables the grid.
 
 ---
 
+# WeaveStageKeyboardMovePlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-keyboard-move/
+
+## Overview
+
+The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageKeyboardMove`.
+
+## Import
+
+```shell
+import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveMoveOrientation = "up" | "down" | "left" | "right";
+
+type WeaveStageKeyboardMovePluginConfig = {
+  movementDelta: number;
+};
+
+type WeaveStageKeyboardMovePluginParams = {
+  config?: WeaveStageKeyboardMovePluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveStageKeyboardMovePluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveStageKeyboardMovePluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
+
+---
+
+# WeaveStagePanningPlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-panning/
+
+## Overview
+
+The [WeaveStagePanningPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-panning/stage-panning.ts) class that enables panning the Stage by dragging the canvas background. It allows users to move across large workspaces easily, improving navigation and usability, especially in collaborative and zoomable environments.
+
+This plugin provides a smooth, intuitive drag-to-move experience, essential for exploring detailed or expansive canvases.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stagePanning`.
+
+## Import
+
+```shell
+import { WeaveStagePanningPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStagePanningPlugin(params?: WeaveStagePanningPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveStagePanningPluginParams = {
+  config?: Partial<WeaveStagePanningPluginConfig>;
+};
+
+type WeaveStagePanningPluginConfig = {
+  edgePanOffset: number;
+  edgePanMinSpeed: number;
+  edgePanSpeed: number;
+  edgePanMaxSpeed: number;
+};
+```
+
+## Parameters
+
+For `WeaveStagePanningPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStagePanningPluginConfig` | Required | Config parameters for the plugin. |
+
+For `WeaveStagePanningPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `edgePanOffset` | `number` |   | `25` | The offset from stage borders where auto-panning happens when dragging nodes. In pixels. |
+| `edgePanMinSpeed` | `number` |   | `2` | The minimum speed of the auto-panning. In pixels. |
+| `edgePanSpeed` | `number` |   | `10` | The base speed of the auto-panning. In pixels. |
+| `edgePanMaxSpeed` | `number` |   | `30` | The maximum speed of the auto-panning. In pixels. |
+
+---
+
 # WeaveStageMinimapPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-minimap/
@@ -12844,68 +13400,6 @@ For `WeaveStageMinimapPluginConfig`:
 | `width` | `number` | Required | The width of the minimap, by default, the height is calculated based on the aspect ratio of the window. |
 | `fitToContentPadding` | `number` | Required | Padding to apply to the stage generated image in order to make a 1:1 if you fit to content when zooming. |
 | `style` | `WeaveStageMinimapPluginStyle` |   | Style configuration for the minimap |
-
----
-
-# WeaveStagePanningPlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/stage-panning/
-
-## Overview
-
-The [WeaveStagePanningPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-panning/stage-panning.ts) class that enables panning the Stage by dragging the canvas background. It allows users to move across large workspaces easily, improving navigation and usability, especially in collaborative and zoomable environments.
-
-This plugin provides a smooth, intuitive drag-to-move experience, essential for exploring detailed or expansive canvases.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stagePanning`.
-
-## Import
-
-```shell
-import { WeaveStagePanningPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStagePanningPlugin(params?: WeaveStagePanningPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveStagePanningPluginParams = {
-  config?: Partial<WeaveStagePanningPluginConfig>;
-};
-
-type WeaveStagePanningPluginConfig = {
-  edgePanOffset: number;
-  edgePanMinSpeed: number;
-  edgePanSpeed: number;
-  edgePanMaxSpeed: number;
-};
-```
-
-## Parameters
-
-For `WeaveStagePanningPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStagePanningPluginConfig` | Required | Config parameters for the plugin. |
-
-For `WeaveStagePanningPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `edgePanOffset` | `number` |   | `25` | The offset from stage borders where auto-panning happens when dragging nodes. In pixels. |
-| `edgePanMinSpeed` | `number` |   | `2` | The minimum speed of the auto-panning. In pixels. |
-| `edgePanSpeed` | `number` |   | `10` | The base speed of the auto-panning. In pixels. |
-| `edgePanMaxSpeed` | `number` |   | `30` | The maximum speed of the auto-panning. In pixels. |
 
 ---
 
@@ -13188,193 +13682,6 @@ For `WeaveUsersPointersPluginConfig`:
 
 ---
 
-# Low-level State Manipulation
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/state-api/
-
-## Overview
-
-The [WeaveStateManipulation](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/state.manipulation.ts) class is a collection of **static helpers** for reading and writing the Yjs document that backs the collaborative canvas state.
-
-All canvas state in Weave.js is stored as two `Y.Map` roots inside a `Y.Doc`:
-
-- `weave` — the node tree (stage → layers → nodes)
-- `weaveMetadata` — metadata not directly rendered
-
-`WeaveStateManipulation` gives you direct access to that tree, letting you build, insert, update, delete, and query nodes at the Yjs level without going through the higher-level `Weave` instance methods.
-
-> **Warning**
-> Low-level API
->
-> Prefer the `Weave` instance methods (`addNode`, `updateNode`, `removeNode`, etc.) for everyday node management. Use `WeaveStateManipulation` only when you need precise, transactional control over the Yjs document — for example when writing a custom store, seeding initial state, or implementing a bulk-import operation.
-
-## Import
-
-```ts
-import { WeaveStateManipulation } from "@inditextech/weave-sdk";
-```
-
-## Static Methods
-
-### mapValueToYjs
-
-```ts
-static mapValueToYjs(value: unknown): unknown
-```
-
-Converts any JavaScript value to its Yjs-compatible equivalent, recursively:
-
-| Input type | Output type |
-| --- | --- |
-| `null` / `undefined` / primitive | returned as-is |
-| `Array` | `Y.Array` (elements mapped recursively) |
-| plain `object` | `Y.Map` (values mapped recursively) |
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | `unknown` | Required | The JavaScript value to convert |
-
-#### Returns
-
-The Yjs-compatible representation of `value`.
-
-### mapPropsToYjs
-
-```ts
-static mapPropsToYjs(props: Record<string, unknown>): Y.Map<unknown>
-```
-
-Converts a flat or nested props object into a `Y.Map`, mapping each value through [`mapValueToYjs`](#mapvaluetoyjs).
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `props` | `Record<string` | Required | A record of node properties to convert |
-
-#### Returns
-
-`Y.Map<unknown>` — a Yjs map with all props converted to Yjs types.
-
-### mapNodeToYjs
-
-```ts
-static mapNodeToYjs(node: WeaveStateElement): {
-  nodeId: string;
-  element: Y.Map<WeaveStateElement>;
-}
-```
-
-Converts a `WeaveStateElement` JSON model into a Yjs `Y.Map` structure ready to be inserted into the document. Children are handled recursively as `Y.Array` elements.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `node` | `WeaveStateElement` | Required | The node JSON model to convert |
-
-#### Returns
-
-An object with:
-
-- `nodeId` — the `key` of the input node
-- `element` — the `Y.Map` representing the node, with `key`, `type`, and `props` fields
-
-### addElements
-
-```ts
-static addElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElements: Y.Map<unknown>[]
-): void
-```
-
-Appends one or more Yjs element maps to the `children` array of the given layer element.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer (or container) that will receive the new children |
-| `yjsElements` | `Y.Map<unknown>[]` | Required | An array of Y.Map elements to append as children |
-
-### updateElements
-
-```ts
-static updateElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElements: { nodeId: string; element: Y.Map<unknown> }[]
-): void
-```
-
-Replaces existing child elements inside a layer by matching on `nodeId`. For each entry, the old element at that position is deleted and the new one is inserted at the same index.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be updated |
-| `yjsElements` | `{ nodeId: string; element: Y.Map<unknown> }[]` | Required | An array of objects with the target nodeId and the replacement Y.Map element |
-
-### deleteElements
-
-```ts
-static deleteElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElementsIds: string[]
-): void
-```
-
-Removes child elements from a layer by their node ids.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be modified |
-| `yjsElementsIds` | `string[]` | Required | An array of node ids to remove from the layer’s children |
-
-### getYjsElement
-
-```ts
-static getYjsElement(doc: Y.Doc, nodeId: string): Y.Map<unknown> | null
-```
-
-Searches the `weave` root of the document for a node by its `id` prop. Looks in both direct children of the stage and one level deeper (grandchildren / container children).
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `doc` | `Y.Doc` | Required | The Yjs document to search in |
-| `nodeId` | `string` | Required | The id of the node to find (matches `props.id`) |
-
-#### Returns
-
-The `Y.Map` for the matching node, or `null` if not found.
-
-### getNodesBoundingBox
-
-```ts
-static getNodesBoundingBox(nodes: WeaveStateElement[]): BoundingBox
-```
-
-Computes the axis-aligned bounding box that contains all the provided nodes, based on their `x`, `y`, `width`, and `height` props.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `nodes` | `WeaveStateElement[]` | Required | An array of WeaveStateElement nodes to compute the bounding box for |
-
-#### Returns
-
-`BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
-
----
-
 # Events
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/weave/events/
@@ -13466,313 +13773,6 @@ instance.addEventListener('onAsyncElementsLoaded', () => void);
 ```
 
 The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
-
----
-
-# WeaveStoreAzureWebPubsub
-
-Source: https://inditextech.github.io/weavejs/5.13.1/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
-
-## Overview
-
-The WeaveStoreAzureWebPubsub class is a client-side store in the Weave.js Azure Web PubSub store that enables real-time collaboration via Azure Web PubSub. It connects to a backend powered by [WeaveAzureWebPubsubServer](../../../), using Yjs under the hood to handle conflict-free data syncing and user awareness.
-
-This store allows your Weave.js-based frontend application to join a collaborative session, share state with other users, and reflect live updates instantly—all while leveraging the scalability and reliability of Azure’s managed infrastructure.
-
-## Import
-
-```shell
-import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
-```
-
-## Instantiation
-
-```ts
-const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, azureWebPubsubOptions: WeaveStoreAzureWebPubsubOptions);
-```
-
-## Parameters
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
-| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
-| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
-| `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
-| `azureWebPubsubOptions.url` | `string` | Required |   | Azure Web PubSub get connection URL |
-| `azureWebPubsubOptions.fetchClient` | `FetchClient` |   | `fetch` | Fetch client |
-| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkWindowTimeMs` | `number` |   | `10000` | Check heartbeat for sync host window time, in miliseconds |
-| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
-| `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
-| `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
-
-## TypeScript types
-
-```ts
-type WeaveStoreAzureWebPubsubConfig = {
-  endpoint: string;
-  persistIntervalMs?: number;
-  hubName: string;
-  auth?: {
-    key?: string;
-    custom?: TokenCredential;
-  };
-  connectionHandlers?: DeepPartial<WeaveAzureWebPubsubSyncHandlerOptions>;
-};
-
-type WeaveAzureWebPubsubSyncHandlerOptions = {
-  onConnect?: (
-    connectionId: string,
-    queries: Record<string, string[]> | undefined,
-  ) => Promise<void>;
-  onConnected?: (connectionId: string) => Promise<void>;
-  removeConnection?: (connectionId: string) => Promise<void>;
-  getConnectionRoom?: (connectionId: string) => Promise<string | null>;
-  getRoomConnections?: (roomId: string) => Promise<string[]>;
-  persistIntervalMs?: number;
-};
-
-type WeaveStoreAzureWebPubsubOptions = {
-  roomId: string;
-  url: string;
-  fetchClient?: FetchClient;
-  syncClientOptions?: DeepPartial<WeaveStoreAzureWebPubSubSyncClientOptions>;
-  /** Optional IndexedDB persistence to pre-populate the Yjs doc before the WebSocket connects. */
-  indexedDb?: IndexedDbOptions;
-};
-
-type IndexedDbOptions = {
-  /** Enable IndexedDB offline persistence for faster initial load. Default: false. */
-  enabled: boolean;
-  /**
-   * IndexedDB database name. Defaults to the roomId when omitted.
-   * Override to namespace databases in multi-tenant applications.
-   */
-  dbName?: string;
-};
-
-type WeaveStoreAzureWebPubsubOnStoreFetchConnectionUrlEvent = {
-  loading: boolean;
-  error: Error | null;
-};
-
-type FetchClient = (
-  input: string | URL | globalThis.Request,
-  init?: RequestInit,
-) => Promise<Response>;
-
-type FetchInitialState = (doc: Doc) => void;
-type PersistRoom = (
-  roomId: string,
-  actualState: Uint8Array<ArrayBufferLike>,
-) => Promise<void>;
-type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
-
-type WeaveStoreAzureWebPubsubEvents = {
-  onConnect: WeaveStoreAzureWebPubsubOnConnectEvent;
-  onConnected: WeaveStoreAzureWebPubsubOnConnectedEvent;
-  onDisconnected: WeaveStoreAzureWebPubsubOnDisconnectedEvent;
-};
-
-type WeaveStoreAzureWebPubsubOnConnectEvent = {
-  context: ConnectionContext;
-  queries: Record<string, string[]> | undefined;
-};
-
-type WeaveStoreAzureWebPubsubOnConnectedEvent = {
-  context: ConnectionContext;
-  queries?: Record<string, string[]>;
-};
-
-type WeaveStoreAzureWebPubsubOnDisconnectedEvent = {
-  context: ConnectionContext;
-  queries?: Record<string, string[]>;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketOpenEvent = {
-  group: string;
-  event: WebSocket.Event;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketJoinGroupEvent = {
-  group: string;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketMessageEvent = {
-  group: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  event: WebSocket.MessageEvent;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketCloseEvent = {
-  group: string;
-  event: CloseEvent;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent = {
-  group: string;
-  connectionAttempt: number;
-  timeoutMs: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketErrorEvent = {
-  group: string;
-  error: ErrorEvent;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubSubSyncHostClientConnectOptions = {
-  expirationTimeInMinutes?: number;
-};
-
-// Client types
-
-type WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys =
-  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS;
-type WeaveStoreAzureWebPubSubSyncClientConnectionStatus =
-  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS)[WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys];
-
-enum MessageType {
-  System = "system",
-  JoinGroup = "joinGroup",
-  SendToGroup = "sendToGroup",
-}
-
-enum MessageDataType {
-  Init = "init",
-  Sync = "sync",
-  Awareness = "awareness",
-}
-
-interface MessageData {
-  payloadId?: string;
-  index?: number;
-  type?: "heartbeat" | "resync" | "chunk" | "end";
-  totalChunks?: number;
-  group: string;
-  t: string; // type / target uuid
-  f: string; // origin uuid
-  c: string; // base64 encoded binary data
-}
-
-interface Message {
-  type: string;
-  fromUserId: string;
-  from: string;
-  group: string;
-  data: MessageData;
-}
-
-type MessageHandler = (
-  encoder: Encoder,
-  decoder: Decoder,
-  client: WeaveStoreAzureWebPubSubSyncClient,
-  clientId: string,
-  emitSynced: boolean,
-  messageType: number,
-) => void;
-
-type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys =
-  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS;
-type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus =
-  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS)[WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys];
-
-type WeaveStoreAzureWebPubSubSyncClientOptions = {
-  heartbeat: {
-    checkWindowTimeMs: number;
-    checkIntervalMs: number;
-  };
-};
-
-type WeaveStoreAzureWebPubsubSyncHostOptions = {
-  heartbeat: {
-    sendIntervalMs: number;
-  };
-  resync: {
-    checkIntervalMs: number;
-    attemptsLimit: number;
-  };
-};
-```
-
-## Events
-
-### onStateChange
-
-```ts
-onStateChange: WeaveStoreOnStateChangeEvent;
-```
-
-The `onStateChange` event is called when the shared-state changes.
-
-### onRoomLoaded
-
-```ts
-onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
-```
-
-The `onRoomLoaded` event is called when the room shared-state is loaded.
-
-### onUndoManagerStatusChange
-
-```ts
-onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
-```
-
-The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
-
-### onNodeChange
-
-```ts
-onNodeChange: WeaveStoreOnNodeChangeEvent;
-```
-
-The `onNodeChange` event is called when there is a single node selected and the node changes.
-
-## Methods
-
-### connect
-
-```ts
-connect(): Promise<void>
-```
-
-The `connect` method is called when an user tries to join a room.
-
-### disconnect
-
-```ts
-disconnect(): Promise<void>
-```
-
-The `disconnect` method is called when an user leaves a room.
-
-### setAwarenessInfo
-
-```ts
-setAwarenessInfo(field: string, value: unknown): void
-```
-
-This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
-## Static Methods
-
-### roomHasIndexedDbData
-
-```ts
-static roomHasIndexedDbData(dbName: string): Promise<boolean>
-```
-
-Checks whether an IndexedDB database with the given name already contains Weave document data. Useful to decide whether to skip setting `initialRoomData` when local cached state exists.
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
-
-Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
 
 ---
 
@@ -14104,228 +14104,6 @@ Explanation:
 | **6** | We set the room Id where we want to connect to. |
 | **7** | Define server URL where we want to connect on the `serverUrl` parameter. |
 | **8** | Set the instantiated store to the Weave instance. |
-
----
-
-# Brush tuning
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/brush-tuning/
-
-## Overview
-
-The [WeaveBrushToolAction](../brush-tool/) has many settings that decide how pen, finger and mouse input becomes a stroke. The SDK publishes them as plain data, so an application can build controls for them, validate values and save configurations without knowing each setting in advance. The SDK itself has no user interface.
-
-Settings come in two kinds:
-
-- **capture** settings belong to an input profile and change which points are saved for **new** strokes.
-- **draw** settings belong to a **look**. A look is saved with each stroke, so every user and every export draws that stroke the same way. Strokes saved without a look are drawn exactly as in earlier releases.
-
-Every default below is the value of the **legacy** preset, which reproduces the behaviour of earlier releases. Nothing changes until an application selects another preset.
-
-> **Note**
-> Some modes are introduced progressively. A setting whose mode is not implemented yet behaves as the legacy mode.
-
-## Import
-
-```ts
-import {
-  BRUSH_TUNABLES,
-  BRUSH_PROFILE_TUNABLES,
-  BRUSH_LOOK_TUNABLES,
-  BRUSH_PROFILE_PRESETS,
-  BRUSH_LOOK_PRESETS,
-  BRUSH_SCENARIOS,
-  WeaveBrushPresetRegistry,
-  validateBrushTunablePatch,
-} from "@inditextech/weave-sdk";
-```
-
-## The list of settings
-
-Each entry of `BRUSH_TUNABLES` has this shape:
-
-```ts
-type WeaveBrushTunable = {
-  key: string; // dotted path of the setting, unique inside its scope
-  scope: "profile" | "look";
-  path: string[];
-  stage: "capture" | "pressure" | "stabilizer" | "finalize" | "touch" | "outline" | "curve" | "width" | "ends" | "detail";
-  group: string; // heading a control is shown under
-  kind: "capture" | "draw";
-  type: "number" | "boolean" | "enum";
-  default: number | boolean | string | null; // value of the legacy preset
-  min?: number; max?: number; step?: number; integer?: boolean;
-  options?: string[];
-  nullable?: boolean;
-  unit?: "px" | "ms" | "Hz" | "fraction" | "canvas units" | "count";
-  help: string;
-  advanced?: boolean; // show in an "advanced" section
-};
-```
-
-A value outside a setting’s range or option list is invalid. `validateBrushTunablePatch(scope, patch)` returns the problems found in a partial profile or look; an empty list means the patch is valid.
-
-### Input profile settings (capture)
-
-These settings live in an input profile, see [Input profiles](../brush-tool/#input-profiles).
-
-| Setting | Values | Default | Unit | Applied | Description |
-| --- | --- | --- | --- | --- | --- |
-| `capture.source` | legacy \| coalesced | `legacy` |   | capture | legacy keeps one position per event; coalesced keeps every batched pen sample with its own position. |
-| `capture.clock` | now \| event | `now` |   | capture | Time base of time-dependent filters: processing time or the time reported by each sample. |
-| `capture.minMovePx` | 0 to 3 | `0` | px | capture | Samples closer than this to the last recorded one are skipped. |
-| `capture.predicted` | off \| tail | `tail` |   | capture | Draw the browser-predicted tail ahead of the pen to hide latency. |
-| `capture.event` | pointermove \| pointerrawupdate | `pointermove` |   | capture | Event that delivers samples. pointerrawupdate lowers latency where supported. (advanced) |
-| `capture.shiftLock` | true \| false | `false` |   | capture | Holding Shift locks a mouse stroke to the nearest of eight headings once the pointer is 16 px from where Shift was pressed. Touch and pen strokes are never locked. |
-| `pressure.zero` | legacy \| keep \| holdLast | `legacy` |   | capture | How a pen pressure of 0 is treated: legacy replaces it with 0.5, keep records it, holdLast repeats the last non-zero value. |
-| `pressure.filter` | legacy \| timeEma \| oneEuro \| none | `legacy` |   | capture | Pressure smoothing: the legacy velocity-adaptive filter, a time-based one, the One Euro filter, or none. |
-| `pressure.timeConstantMs` | 1 to 500 | `40` | ms | capture | Time constant of the timeEma filter; larger is smoother and slower. |
-| `pressure.oneEuro.minCutoff` | 0.01 to 10 | `1` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. (advanced) |
-| `pressure.oneEuro.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. (advanced) |
-| `pressure.floor` | 0 to 0.5 | `0.15` | fraction | capture | Lowest pressure that is recorded; prevents invisible strokes. |
-| `pressure.start` | backfill \| average \| none | `backfill` |   | capture | First point: backfill takes the next real sample, average takes the mean of the first movement readings, none keeps the contact reading. |
-| `pressure.startSamples` | 1 to 10 (whole) | `3` | count | capture | Number of readings averaged by the average start policy. (advanced) |
-| `pressure.end` | backfill \| none | `backfill` |   | capture | Last point: backfill takes the second-to-last pressure, none keeps the lift-off reading. |
-| `pressure.synth` | off \| velocity | `off` |   | capture | Where a device that reports no pressure gets it from: off records a constant, velocity derives it from the pointer speed so fast strokes are thinner. A pen keeps its own pressure. |
-| `stabilizer.type` | none \| oneEuro \| pulledString \| streamline | `none` |   | capture | Smooths the pen position while drawing. |
-| `stabilizer.minCutoff` | 0.1 to 20 | `3` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. |
-| `stabilizer.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. |
-| `stabilizer.dCutoff` | 0.1 to 60 | `1` | Hz | capture | One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen. |
-| `stabilizer.radiusPx` | 0 to 40 | `4` | px | capture | Pulled string leash length: the pen must move this far before the line follows. |
-| `stabilizer.amount` | 0 to 1 | `0.3` | fraction | capture | Streamline strength: 0 follows the pen exactly, 1 is the strongest smoothing. |
-| `stabilizer.zoomAware` | true \| false | `false` |   | capture | Interpret the distances in screen pixels, so the effect on screen is the same at every zoom level. Off: canvas units. |
-| `stabilizer.catchUpOnEnd` | true \| false | `true` |   | capture | Complete the stroke at the position where the pen was lifted. |
-| `finalize.mode` | dp \| dpPressure \| bezierFit \| none | `dp` |   | capture | How points are reduced when the stroke ends: simplification, simplification keeping pressure detail, curve fitting, or nothing. |
-| `finalize.tolerance` | 0 to 20 | `tool-level value` |   | capture | Tolerance of the finishing step. Empty uses the tool-level tolerance. |
-| `finalize.toleranceUnit` | canvas \| screen | `canvas` |   | capture | canvas: tolerance in canvas units. screen: in pixels, converted with the zoom when the stroke ends. |
-| `finalize.pressureWeight` | 0 to 200 | `20` |   | capture | Distance units per pressure unit when simplification keeps pressure detail. (advanced) |
-| `finalize.resampleSpacingPx` | 0.5 to 20 | `2` | px | capture | Spacing of the points a fitted curve is resampled to. (advanced) |
-| `finalize.maxDeviationPx` | 0 to 5 | `tool-level value` | px | capture | Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level `finalizeMaxDeviationPx` (0.25). 0 keeps the result of the finishing step as it is. |
-| `touchGuard.waitMs` | 0 to 500 | `0` | ms | capture | Wait before a finger stroke is committed, so a second finger can cancel it. |
-| `touchGuard.movePx` | 0 to 40 | `0` | px | capture | Movement that commits the stroke before the wait ends. |
-| `touchGuard.cancelOnSecondTouch` | true \| false | `false` |   | capture | Cancel the stroke when a second finger lands during the wait. |
-| `touchGuard.ignoreAfterPen` | true \| false | `false` |   | capture | Finger input does not draw once a pen has been used. |
-
-### Look settings (draw)
-
-These settings live in the look saved with each stroke.
-
-| Setting | Values | Default | Unit | Applied | Description |
-| --- | --- | --- | --- | --- | --- |
-| `outline` | legacy \| round \| freehand | `legacy` |   | draw | Shape of the stroke: legacy ribbon, round (discs and segments, no spikes) or freehand. |
-| `curve` | uniform \| centripetal \| none | `uniform` |   | draw | Curve through the points. centripetal does not overshoot when points are unevenly spaced. |
-| `pressureInterp` | catmullRom \| linear | `catmullRom` |   | draw | How pressure is interpolated between points. linear never bulges. |
-| `zoomAware` | true \| false | `false` |   | draw | Choose spacing and subdivision in screen pixels so smoothness does not depend on zoom. |
-| `spacingPx` | 0.5 to 10 | `2` | px | draw | Minimum spacing between control points. (advanced) |
-| `edgePx` | 0.25 to 5 | `1` | px | draw | Detail of the curve. The centripetal curve keeps every edge within a tenth of this of the true curve; the uniform curve uses it as the target length of an edge. (advanced) |
-| `caps` | separate \| merged | `separate` |   | draw | merged draws the round ends inside the same fill, so translucent colours stay uniform. |
-| `ends` | round \| flat | `round` |   | draw | round draws a disc at the start and end; flat cuts them square. A one-point stroke is always a disc. |
-| `variance` | 0 to 1 | `0` | fraction | draw | Width variation along the stroke, the same for every viewer; 0 for none. |
-| `width.min` | 0 to 1 | `0` | fraction | draw | Width at pressure 0, as a fraction of the stroke width. |
-| `width.max` | 0 to 1 | `1` | fraction | draw | Width at pressure 1, as a fraction of the stroke width. |
-| `width.gamma` | 0.2 to 3 | `1` |   | draw | Response curve: below 1 reacts faster to light pressure, above 1 needs a firmer press. |
-| `width.taperStart` | 0 to 200 | `0` | px | draw | Distance over which the start narrows; 0 for none. |
-| `width.taperEnd` | 0 to 200 | `0` | px | draw | Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion. |
-| `width.easing` | linear \| easeIn \| easeOut \| easeInOut | `easeOut` |   | draw | Shape of the start and end tapers. |
-| `width.nibAngle` | -180 to 180 | `0` |   | draw | Angle of the nib in degrees; the stroke is widest when travelling across it. |
-| `width.nibContrast` | 0 to 1 | `0` | fraction | draw | How much narrower the stroke is when travelling along the nib; 0 for a round nib. |
-
-## Factory presets
-
-A preset is a set of changes relative to the legacy profile or look. The factory presets are read-only. The values are starting points to be tuned on real hardware.
-
-### Profile `mouse`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Stabilized | `stabilized` | Fixed, plus One Euro position smoothing that follows the zoom and a Bézier-fitted finish. |
-| Pulled string | `pulledString` | Fixed, plus a pulled-string stabilizer. |
-
-### Profile `touch`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Guarded | `guarded` | Fixed, plus a short wait that a second finger can cancel. |
-| Smooth | `smooth` | Guarded, plus One Euro position smoothing and a Bézier-fitted finish. |
-
-### Profile `pen.applePencil`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
-| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
-
-### Profile `pen.desktop`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
-| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
-
-### Look
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | No look is stored: strokes are drawn as in earlier releases. |
-| Width curve | `widthCurve` | Legacy outline with a minimum width and a pressure curve. |
-| Round | `round` | Round outline: no spikes at turns, uniform translucent colour. |
-| Freehand | `freehand` | Freehand outline. |
-| Illustrator-like | `illustrator` | Round outline with a Size ± Variation style width range. |
-
-## Scenarios
-
-A scenario selects one preset for each profile and one look preset.
-
-| Scenario | `mouse` | `touch` | `pen.applePencil` | `pen.desktop` | Look | Description |
-| --- | --- | --- | --- | --- | --- | --- |
-| A: legacy | legacy | legacy | legacy | legacy | legacy | Today’s behaviour, identical point for point. |
-| B: fixes | fixed | fixed | fixed | fixed | legacy | Every pen sample, event time and zero pressure kept. |
-| C: smooth | stabilized | smooth | smooth | smooth | widthCurve | B plus smoothing and a pressure curve. |
-| D: round | stabilized | smooth | smooth | smooth | round | C plus the round outline. |
-| E: freehand | fixed | fixed | fixed | fixed | freehand | B plus the freehand outline. |
-| F: Illustrator-like | stabilized | smooth | illustrator | illustrator | illustrator | Bézier-fitted finish, streamline stabilizing and a Size ± Variation width. |
-
-Applying scenario A leaves every profile on its legacy preset and stores no look, so strokes are recorded and drawn exactly as in earlier releases.
-
-```ts
-const brush = weave.getActionHandler<WeaveBrushToolAction>("brushTool");
-
-brush.applyScenario("B");
-```
-
-## Custom presets
-
-`WeaveBrushPresetRegistry` holds the factory presets and any custom ones. A factory preset cannot be changed or removed; copy it under a new id and change the copy. Custom presets live in memory: the application decides whether to save them.
-
-```ts
-const registry = new WeaveBrushPresetRegistry();
-
-registry.copyProfilePreset("pen.desktop", "smooth", "my-wacom", "My Wacom");
-registry.setProfilePreset("pen.desktop", "my-wacom", { pressure: { floor: 0.1 } });
-
-brush.applyScenario(
-  { ...BRUSH_SCENARIOS[1], id: "mine", profiles: { ...BRUSH_SCENARIOS[1].profiles, "pen.desktop": "my-wacom" } },
-  registry
-);
-```
-
-## Saving and restoring a configuration
-
-| Method | Description |
-| --- | --- |
-| `exportConfig()` | The four profiles and the look as a document with a `version`. |
-| `exportConfigJson()` | The same document as JSON text. |
-| `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
-| `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
-| `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
 
 ---
 
@@ -14701,6 +14479,228 @@ const BRUSH_TOOL_DEFAULT_CONFIG = {
   },
 };
 ```
+
+---
+
+# Brush tuning
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/brush-tuning/
+
+## Overview
+
+The [WeaveBrushToolAction](../brush-tool/) has many settings that decide how pen, finger and mouse input becomes a stroke. The SDK publishes them as plain data, so an application can build controls for them, validate values and save configurations without knowing each setting in advance. The SDK itself has no user interface.
+
+Settings come in two kinds:
+
+- **capture** settings belong to an input profile and change which points are saved for **new** strokes.
+- **draw** settings belong to a **look**. A look is saved with each stroke, so every user and every export draws that stroke the same way. Strokes saved without a look are drawn exactly as in earlier releases.
+
+Every default below is the value of the **legacy** preset, which reproduces the behaviour of earlier releases. Nothing changes until an application selects another preset.
+
+> **Note**
+> Some modes are introduced progressively. A setting whose mode is not implemented yet behaves as the legacy mode.
+
+## Import
+
+```ts
+import {
+  BRUSH_TUNABLES,
+  BRUSH_PROFILE_TUNABLES,
+  BRUSH_LOOK_TUNABLES,
+  BRUSH_PROFILE_PRESETS,
+  BRUSH_LOOK_PRESETS,
+  BRUSH_SCENARIOS,
+  WeaveBrushPresetRegistry,
+  validateBrushTunablePatch,
+} from "@inditextech/weave-sdk";
+```
+
+## The list of settings
+
+Each entry of `BRUSH_TUNABLES` has this shape:
+
+```ts
+type WeaveBrushTunable = {
+  key: string; // dotted path of the setting, unique inside its scope
+  scope: "profile" | "look";
+  path: string[];
+  stage: "capture" | "pressure" | "stabilizer" | "finalize" | "touch" | "outline" | "curve" | "width" | "ends" | "detail";
+  group: string; // heading a control is shown under
+  kind: "capture" | "draw";
+  type: "number" | "boolean" | "enum";
+  default: number | boolean | string | null; // value of the legacy preset
+  min?: number; max?: number; step?: number; integer?: boolean;
+  options?: string[];
+  nullable?: boolean;
+  unit?: "px" | "ms" | "Hz" | "fraction" | "canvas units" | "count";
+  help: string;
+  advanced?: boolean; // show in an "advanced" section
+};
+```
+
+A value outside a setting’s range or option list is invalid. `validateBrushTunablePatch(scope, patch)` returns the problems found in a partial profile or look; an empty list means the patch is valid.
+
+### Input profile settings (capture)
+
+These settings live in an input profile, see [Input profiles](../brush-tool/#input-profiles).
+
+| Setting | Values | Default | Unit | Applied | Description |
+| --- | --- | --- | --- | --- | --- |
+| `capture.source` | legacy \| coalesced | `legacy` |   | capture | legacy keeps one position per event; coalesced keeps every batched pen sample with its own position. |
+| `capture.clock` | now \| event | `now` |   | capture | Time base of time-dependent filters: processing time or the time reported by each sample. |
+| `capture.minMovePx` | 0 to 3 | `0` | px | capture | Samples closer than this to the last recorded one are skipped. |
+| `capture.predicted` | off \| tail | `tail` |   | capture | Draw the browser-predicted tail ahead of the pen to hide latency. |
+| `capture.event` | pointermove \| pointerrawupdate | `pointermove` |   | capture | Event that delivers samples. pointerrawupdate lowers latency where supported. (advanced) |
+| `capture.shiftLock` | true \| false | `false` |   | capture | Holding Shift locks a mouse stroke to the nearest of eight headings once the pointer is 16 px from where Shift was pressed. Touch and pen strokes are never locked. |
+| `pressure.zero` | legacy \| keep \| holdLast | `legacy` |   | capture | How a pen pressure of 0 is treated: legacy replaces it with 0.5, keep records it, holdLast repeats the last non-zero value. |
+| `pressure.filter` | legacy \| timeEma \| oneEuro \| none | `legacy` |   | capture | Pressure smoothing: the legacy velocity-adaptive filter, a time-based one, the One Euro filter, or none. |
+| `pressure.timeConstantMs` | 1 to 500 | `40` | ms | capture | Time constant of the timeEma filter; larger is smoother and slower. |
+| `pressure.oneEuro.minCutoff` | 0.01 to 10 | `1` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. (advanced) |
+| `pressure.oneEuro.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. (advanced) |
+| `pressure.floor` | 0 to 0.5 | `0.15` | fraction | capture | Lowest pressure that is recorded; prevents invisible strokes. |
+| `pressure.start` | backfill \| average \| none | `backfill` |   | capture | First point: backfill takes the next real sample, average takes the mean of the first movement readings, none keeps the contact reading. |
+| `pressure.startSamples` | 1 to 10 (whole) | `3` | count | capture | Number of readings averaged by the average start policy. (advanced) |
+| `pressure.end` | backfill \| none | `backfill` |   | capture | Last point: backfill takes the second-to-last pressure, none keeps the lift-off reading. |
+| `pressure.synth` | off \| velocity | `off` |   | capture | Where a device that reports no pressure gets it from: off records a constant, velocity derives it from the pointer speed so fast strokes are thinner. A pen keeps its own pressure. |
+| `stabilizer.type` | none \| oneEuro \| pulledString \| streamline | `none` |   | capture | Smooths the pen position while drawing. |
+| `stabilizer.minCutoff` | 0.1 to 20 | `3` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. |
+| `stabilizer.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. |
+| `stabilizer.dCutoff` | 0.1 to 60 | `1` | Hz | capture | One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen. |
+| `stabilizer.radiusPx` | 0 to 40 | `4` | px | capture | Pulled string leash length: the pen must move this far before the line follows. |
+| `stabilizer.amount` | 0 to 1 | `0.3` | fraction | capture | Streamline strength: 0 follows the pen exactly, 1 is the strongest smoothing. |
+| `stabilizer.zoomAware` | true \| false | `false` |   | capture | Interpret the distances in screen pixels, so the effect on screen is the same at every zoom level. Off: canvas units. |
+| `stabilizer.catchUpOnEnd` | true \| false | `true` |   | capture | Complete the stroke at the position where the pen was lifted. |
+| `finalize.mode` | dp \| dpPressure \| bezierFit \| none | `dp` |   | capture | How points are reduced when the stroke ends: simplification, simplification keeping pressure detail, curve fitting, or nothing. |
+| `finalize.tolerance` | 0 to 20 | `tool-level value` |   | capture | Tolerance of the finishing step. Empty uses the tool-level tolerance. |
+| `finalize.toleranceUnit` | canvas \| screen | `canvas` |   | capture | canvas: tolerance in canvas units. screen: in pixels, converted with the zoom when the stroke ends. |
+| `finalize.pressureWeight` | 0 to 200 | `20` |   | capture | Distance units per pressure unit when simplification keeps pressure detail. (advanced) |
+| `finalize.resampleSpacingPx` | 0.5 to 20 | `2` | px | capture | Spacing of the points a fitted curve is resampled to. (advanced) |
+| `finalize.maxDeviationPx` | 0 to 5 | `tool-level value` | px | capture | Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level `finalizeMaxDeviationPx` (0.25). 0 keeps the result of the finishing step as it is. |
+| `touchGuard.waitMs` | 0 to 500 | `0` | ms | capture | Wait before a finger stroke is committed, so a second finger can cancel it. |
+| `touchGuard.movePx` | 0 to 40 | `0` | px | capture | Movement that commits the stroke before the wait ends. |
+| `touchGuard.cancelOnSecondTouch` | true \| false | `false` |   | capture | Cancel the stroke when a second finger lands during the wait. |
+| `touchGuard.ignoreAfterPen` | true \| false | `false` |   | capture | Finger input does not draw once a pen has been used. |
+
+### Look settings (draw)
+
+These settings live in the look saved with each stroke.
+
+| Setting | Values | Default | Unit | Applied | Description |
+| --- | --- | --- | --- | --- | --- |
+| `outline` | legacy \| round \| freehand | `legacy` |   | draw | Shape of the stroke: legacy ribbon, round (discs and segments, no spikes) or freehand. |
+| `curve` | uniform \| centripetal \| none | `uniform` |   | draw | Curve through the points. centripetal does not overshoot when points are unevenly spaced. |
+| `pressureInterp` | catmullRom \| linear | `catmullRom` |   | draw | How pressure is interpolated between points. linear never bulges. |
+| `zoomAware` | true \| false | `false` |   | draw | Choose spacing and subdivision in screen pixels so smoothness does not depend on zoom. |
+| `spacingPx` | 0.5 to 10 | `2` | px | draw | Minimum spacing between control points. (advanced) |
+| `edgePx` | 0.25 to 5 | `1` | px | draw | Detail of the curve. The centripetal curve keeps every edge within a tenth of this of the true curve; the uniform curve uses it as the target length of an edge. (advanced) |
+| `caps` | separate \| merged | `separate` |   | draw | merged draws the round ends inside the same fill, so translucent colours stay uniform. |
+| `ends` | round \| flat | `round` |   | draw | round draws a disc at the start and end; flat cuts them square. A one-point stroke is always a disc. |
+| `variance` | 0 to 1 | `0` | fraction | draw | Width variation along the stroke, the same for every viewer; 0 for none. |
+| `width.min` | 0 to 1 | `0` | fraction | draw | Width at pressure 0, as a fraction of the stroke width. |
+| `width.max` | 0 to 1 | `1` | fraction | draw | Width at pressure 1, as a fraction of the stroke width. |
+| `width.gamma` | 0.2 to 3 | `1` |   | draw | Response curve: below 1 reacts faster to light pressure, above 1 needs a firmer press. |
+| `width.taperStart` | 0 to 200 | `0` | px | draw | Distance over which the start narrows; 0 for none. |
+| `width.taperEnd` | 0 to 200 | `0` | px | draw | Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion. |
+| `width.easing` | linear \| easeIn \| easeOut \| easeInOut | `easeOut` |   | draw | Shape of the start and end tapers. |
+| `width.nibAngle` | -180 to 180 | `0` |   | draw | Angle of the nib in degrees; the stroke is widest when travelling across it. |
+| `width.nibContrast` | 0 to 1 | `0` | fraction | draw | How much narrower the stroke is when travelling along the nib; 0 for a round nib. |
+
+## Factory presets
+
+A preset is a set of changes relative to the legacy profile or look. The factory presets are read-only. The values are starting points to be tuned on real hardware.
+
+### Profile `mouse`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Stabilized | `stabilized` | Fixed, plus One Euro position smoothing that follows the zoom and a Bézier-fitted finish. |
+| Pulled string | `pulledString` | Fixed, plus a pulled-string stabilizer. |
+
+### Profile `touch`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Guarded | `guarded` | Fixed, plus a short wait that a second finger can cancel. |
+| Smooth | `smooth` | Guarded, plus One Euro position smoothing and a Bézier-fitted finish. |
+
+### Profile `pen.applePencil`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
+| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
+
+### Profile `pen.desktop`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
+| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
+
+### Look
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | No look is stored: strokes are drawn as in earlier releases. |
+| Width curve | `widthCurve` | Legacy outline with a minimum width and a pressure curve. |
+| Round | `round` | Round outline: no spikes at turns, uniform translucent colour. |
+| Freehand | `freehand` | Freehand outline. |
+| Illustrator-like | `illustrator` | Round outline with a Size ± Variation style width range. |
+
+## Scenarios
+
+A scenario selects one preset for each profile and one look preset.
+
+| Scenario | `mouse` | `touch` | `pen.applePencil` | `pen.desktop` | Look | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: legacy | legacy | legacy | legacy | legacy | legacy | Today’s behaviour, identical point for point. |
+| B: fixes | fixed | fixed | fixed | fixed | legacy | Every pen sample, event time and zero pressure kept. |
+| C: smooth | stabilized | smooth | smooth | smooth | widthCurve | B plus smoothing and a pressure curve. |
+| D: round | stabilized | smooth | smooth | smooth | round | C plus the round outline. |
+| E: freehand | fixed | fixed | fixed | fixed | freehand | B plus the freehand outline. |
+| F: Illustrator-like | stabilized | smooth | illustrator | illustrator | illustrator | Bézier-fitted finish, streamline stabilizing and a Size ± Variation width. |
+
+Applying scenario A leaves every profile on its legacy preset and stores no look, so strokes are recorded and drawn exactly as in earlier releases.
+
+```ts
+const brush = weave.getActionHandler<WeaveBrushToolAction>("brushTool");
+
+brush.applyScenario("B");
+```
+
+## Custom presets
+
+`WeaveBrushPresetRegistry` holds the factory presets and any custom ones. A factory preset cannot be changed or removed; copy it under a new id and change the copy. Custom presets live in memory: the application decides whether to save them.
+
+```ts
+const registry = new WeaveBrushPresetRegistry();
+
+registry.copyProfilePreset("pen.desktop", "smooth", "my-wacom", "My Wacom");
+registry.setProfilePreset("pen.desktop", "my-wacom", { pressure: { floor: 0.1 } });
+
+brush.applyScenario(
+  { ...BRUSH_SCENARIOS[1], id: "mine", profiles: { ...BRUSH_SCENARIOS[1].profiles, "pen.desktop": "my-wacom" } },
+  registry
+);
+```
+
+## Saving and restoring a configuration
+
+| Method | Description |
+| --- | --- |
+| `exportConfig()` | The four profiles and the look as a document with a `version`. |
+| `exportConfigJson()` | The same document as JSON text. |
+| `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
+| `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
+| `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
 
 ---
 
@@ -15333,56 +15333,6 @@ const WEAVE_STROKE_TOOL_DEFAULT_CONFIG = {
 
 ---
 
-# WeaveZoomInToolAction
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/zoom-in-tool/
-
-## Overview
-
-The [WeaveZoomInToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts) class that allows users to incrementally zoom in on the canvas Stage. It provides a simple, user-friendly way to enlarge the view, helping users focus on fine details within a complex visual environment.
-
-This action works in coordination with the [WeaveStageZoomPlugin](../../plugins/stage-zoom/) plugin and ensures a smooth zooming experience without disrupting the layout or collaboration session.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `zoomInTool`.
-
-## Import
-
-```shell
-import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveZoomInToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveZoomInToolActionParams = {
-  previousAction: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveZoomInToolActionParams): void;
-```
-
-For `WeaveZoomInToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
-
----
-
 # WeaveVideoToolAction
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/video-tool/
@@ -15497,6 +15447,56 @@ setDragAndDropProperties(properties: WeaveVideoToolDragAndDropProperties): void
 ```
 
 The `setDragAndDropProperties` method set the necessary properties when drag & drop videos that are inside the application.
+
+---
+
+# WeaveZoomInToolAction
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/zoom-in-tool/
+
+## Overview
+
+The [WeaveZoomInToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts) class that allows users to incrementally zoom in on the canvas Stage. It provides a simple, user-friendly way to enlarge the view, helping users focus on fine details within a complex visual environment.
+
+This action works in coordination with the [WeaveStageZoomPlugin](../../plugins/stage-zoom/) plugin and ensures a smooth zooming experience without disrupting the layout or collaboration session.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `zoomInTool`.
+
+## Import
+
+```shell
+import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveZoomInToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveZoomInToolActionParams = {
+  previousAction: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveZoomInToolActionParams): void;
+```
+
+For `WeaveZoomInToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
 
 ---
 
@@ -16324,79 +16324,6 @@ Provides a scaled-down preview of the stage content, useful for quick navigation
 
 ---
 
-# WeaveNodesMultiSelectionFeedbackPlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/nodes-multi-selection-feedback/
-
-## Overview
-
-The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
-
-Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesMultiSelectionFeedback`.
-
-## Import
-
-```shell
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodesMultiSelectionFeedbackStyle = {
-  stroke: string;
-  strokeWidth: number;
-  fill: string;
-};
-
-type WeaveNodesMultiSelectionFeedbackConfig = {
-  style: WeaveNodesMultiSelectionFeedbackStyle;
-};
-
-type WeaveNodesMultiSelectionFeedbackPluginConfig =
-  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
-
-type WeaveNodesMultiSelectionFeedbackPluginParams = {
-  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesMultiSelectionFeedbackPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
-
-For `WeaveNodesMultiSelectionFeedbackStyle`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
-| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
-| `fill` | `string` |   | `transparent` | The fill of the selector |
-
----
-
 # WeaveNodesEdgeSnappingPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/nodes-edge-snapping/
@@ -16502,6 +16429,79 @@ For `WeaveNodesEdgeSnappingPluginConfig`:
 | `guideLine` | `Konva.LineConfig` |   | `{ stroke: "rgb(0` | Guide lines configuration, extend from Konva.Line |
 | `dragSnappingThreshold` | `number` |   | `10` | Drag snapping threshold (in px) to the guides. |
 | `transformSnappingThreshold` | `number` |   | `10` | Transform (resize) snapping threshold (in px) to the guides. |
+
+---
+
+# WeaveNodesMultiSelectionFeedbackPlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/plugins/nodes-multi-selection-feedback/
+
+## Overview
+
+The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
+
+Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesMultiSelectionFeedback`.
+
+## Import
+
+```shell
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodesMultiSelectionFeedbackStyle = {
+  stroke: string;
+  strokeWidth: number;
+  fill: string;
+};
+
+type WeaveNodesMultiSelectionFeedbackConfig = {
+  style: WeaveNodesMultiSelectionFeedbackStyle;
+};
+
+type WeaveNodesMultiSelectionFeedbackPluginConfig =
+  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
+
+type WeaveNodesMultiSelectionFeedbackPluginParams = {
+  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesMultiSelectionFeedbackPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
+
+For `WeaveNodesMultiSelectionFeedbackStyle`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
+| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
+| `fill` | `string` |   | `transparent` | The fill of the selector |
 
 ---
 
@@ -19118,6 +19118,57 @@ You can also add some listeners with the [Weave](../../../../sdk/api-reference/w
 
 ---
 
+# Nodes Snapping
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-snapping/
+
+![A rectangle snaps to another with a red guide across the whole stage then a third rectangle snaps to equal spacing with the same distance shown in both gaps](../../../_images/plugins/nodes-snapping-poster-light.png)
+
+## Introduction
+
+This plugin adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. It helps users place elements with precision, improving layout consistency and visual structure.
+
+It’s especially useful in design tools, diagram editors, and any interface where visual alignment matters.
+
+## Dependencies
+
+This plugin needs also registered on the Weave instance the following:
+
+- [Nodes selection](../nodes-selection/) plugin.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesSnappingPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered the final user now can snap the nodes when moved or resized relative to other nodes or some guides like the center of the relative canvas.
+
+---
+
 # Nodes Selection
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-selection/
@@ -19168,57 +19219,6 @@ For more information check the [WeaveNodesSelectionPlugin](../../../../sdk/api-r
 ### Use the plugin
 
 Once the plugin is registered nodes are selectable.
-
----
-
-# Nodes Snapping
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-snapping/
-
-![A rectangle snaps to another with a red guide across the whole stage then a third rectangle snaps to equal spacing with the same distance shown in both gaps](../../../_images/plugins/nodes-snapping-poster-light.png)
-
-## Introduction
-
-This plugin adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. It helps users place elements with precision, improving layout consistency and visual structure.
-
-It’s especially useful in design tools, diagram editors, and any interface where visual alignment matters.
-
-## Dependencies
-
-This plugin needs also registered on the Weave instance the following:
-
-- [Nodes selection](../nodes-selection/) plugin.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesSnappingPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered the final user now can snap the nodes when moved or resized relative to other nodes or some guides like the center of the relative canvas.
 
 ---
 
@@ -21228,55 +21228,6 @@ We provide an action named [Video Tool](../../actions/video-tool/) that allows u
 
 ---
 
-# Nodes Multi-selection Feedback
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-multi-selection-feedback/
-
-![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
-
-## Introduction
-
-This plugin enables more feedback to users when selecting multiple nodes on the canvas.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also:
-
-- Customize the transformer style.
-
-For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered when multi-selection, more feedback is provided to the end user.
-
----
-
 # Plugins
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/
@@ -21467,6 +21418,55 @@ disable(): void
 ```
 
 The `enable` method is called when the user wants to disable the plugin.
+
+---
+
+# Nodes Multi-selection Feedback
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-multi-selection-feedback/
+
+![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
+
+## Introduction
+
+This plugin enables more feedback to users when selecting multiple nodes on the canvas.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also:
+
+- Customize the transformer style.
+
+For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered when multi-selection, more feedback is provided to the end user.
 
 ---
 

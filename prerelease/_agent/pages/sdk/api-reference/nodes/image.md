@@ -304,6 +304,8 @@ triggerCrop(imageNode: Konva.Group, options: WeaveImageTriggerCropOptions): void
 
 Function that when is called triggers the image cropping on the specified node.
 
+While cropping, Enter applies and Escape cancels. Opening the crop gives the keyboard focus to the canvas, and a key pressed while a control of your application has the focus (a button, a field, a menu item) is left to that control.
+
 ### closeCrop
 
 ```ts
