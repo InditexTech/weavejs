@@ -39,6 +39,13 @@ function ctxFor(canvas: unknown) {
   } as unknown as Konva.Context;
 }
 
+function drawPlaceholder(ctx: Konva.Context, image: Konva.Image) {
+  ctx.save();
+  ctx.setAttr('fillStyle', '#aaaaaa');
+  ctx.fillRect(0, 0, image.width(), image.height());
+  ctx.restore();
+}
+
 function setup(
   options: {
     scale?: number;
@@ -82,7 +89,7 @@ function setup(
   lod.attach(
     shape,
     () => shape.image() as HTMLImageElement,
-    () => '#aaaaaa',
+    drawPlaceholder,
     () => shape.getStage()
   );
 
@@ -355,7 +362,7 @@ describe('WeaveImageLod', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       return shape;
@@ -440,7 +447,7 @@ describe('WeaveImageLod', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       return { shape, layerCanvas };
@@ -737,7 +744,7 @@ describe('WeaveImageLod', () => {
     lod.attach(
       shape,
       () => shape.image() as HTMLImageElement,
-      () => '#aaaaaa',
+      drawPlaceholder,
       () => shape.getStage()
     );
     expect(shape.attrs.sceneFunc).toBeUndefined();
@@ -750,7 +757,7 @@ describe('WeaveImageLod', () => {
     lod.attach(
       shape,
       () => shape.image() as HTMLImageElement,
-      () => '#aaaaaa',
+      drawPlaceholder,
       () => shape.getStage()
     );
     expect(shape.attrs.sceneFunc).toBeUndefined();
@@ -789,7 +796,7 @@ describe('WeaveImageLod', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       shape.sceneFunc()(ctxFor(canvas), shape);
@@ -823,7 +830,7 @@ describe('WeaveImageLod', () => {
     lod.attach(
       shape,
       () => shape.image() as HTMLImageElement,
-      () => '#aaaaaa',
+      drawPlaceholder,
       () => shape.getStage()
     );
     lod.prepare('img-1', shape, original);

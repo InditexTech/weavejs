@@ -76,7 +76,7 @@ export class WeaveImageLod {
   attach(
     shape: Konva.Image,
     getOriginal: () => ImageSource | undefined,
-    getPlaceholderFill: () => string,
+    drawPlaceholder: (ctx: Konva.Context, image: Konva.Image) => void,
     getLiveStage: () => Konva.Stage | null | undefined
   ) {
     if (!this.isEnabled()) {
@@ -91,10 +91,7 @@ export class WeaveImageLod {
       // the bitmap is on its way: drawing the original now would decode it on
       // the main thread, so the placeholder stays
       if (source === null) {
-        ctx.save();
-        ctx.setAttr('fillStyle', getPlaceholderFill());
-        ctx.fillRect(0, 0, image.width(), image.height());
-        ctx.restore();
+        drawPlaceholder(ctx, image);
         return;
       }
 

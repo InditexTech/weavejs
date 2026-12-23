@@ -23,6 +23,7 @@ import {
   WEAVE_STAGE_IMAGE_CROPPING_MODE,
 } from '../constants';
 import { WeaveImageCrop } from '../crop';
+import type { WeaveImageLoadingEffects } from '../loading';
 import { augmentKonvaNodeClass } from '../../node';
 import type {
   ImageProps,
@@ -2830,5 +2831,156 @@ describe('WeaveImageNode imageURL change reload', () => {
     expect(priv.imageState['test-image'].error).toBe(true);
     expect(internalImage.image()).toBe(previous);
     expect(internalImage.visible()).toBe(true);
+  });
+});
+
+describe('WeaveImageNode — loading effects', () => {
+  type Created = MockImageElement;
+
+  function setup(
+    overrides: Partial<ImageProps> = {},
+    config: Record<string, unknown> = {}
+  ) {
+    const created: Created[] = [];
+    vi.spyOn(Konva.Util, 'createImageElement').mockImplementation(() => {
+      const element = makeMockImageElement();
+      created.push(element);
+      return element as unknown as HTMLImageElement;
+    });
+
+    const { node, mock } = makeNode({
+      style: { loading: { enabled: true } },
+      ...config,
+    } as unknown as Partial<WeaveImageProperties>);
+    const { group } = createRenderableGroup(overrides);
+    mock.getStage().findOne.mockReturnValue(group);
+    const privateNode = getPrivateNode(node);
+    const loading = (
+      node as unknown as { imageLoading: WeaveImageLoadingEffects }
+    ).imageLoading;
+    const load = () =>
+      privateNode.loadImage(
+        group.getAttrs() as ImageProps,
+        group,
+        false,
+        false
+      );
+    const state = () =>
+      loading.getVisualState('test-image', !!group.getAttrs().imageURL);
+    const last = () => created[created.length - 1];
+
+    return { node, mock, group, privateNode, loading, load, state, last };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('keeps the other default colours when one is configured', () => {
+    const { node } = makeNode({
+      style: { loading: { enabled: true, colors: { icon: 'red' } } },
+    } as unknown as Partial<WeaveImageProperties>);
+
+    expect(node.getConfiguration().style.loading).toEqual({
+      enabled: true,
+      colors: {
+        ...WEAVE_IMAGE_DEFAULT_CONFIG.style.loading!.colors,
+        icon: 'red',
+      },
+    });
+  });
+
+  it('is disabled by default', () => {
+    const { node } = makeNode();
+    expect(node.getConfiguration().style.loading?.enabled).toBe(false);
+  });
+
+  it('is loading while retrying and failed once the retries are used up', () => {
+    vi.useFakeTimers();
+    const { load, state, last } = setup();
+    load();
+
+    last().onerror!();
+    expect(state()).toBe('loading');
+
+    for (let attempt = 0; attempt < 10 && state() !== 'failed'; attempt++) {
+      vi.advanceTimersByTime(2000);
+      last().onerror!();
+    }
+
+    expect(state()).toBe('failed');
+  });
+
+  it('is failed at once for an invalid image, and recovers with a new URL', () => {
+    const { load, state, last, group, node } = setup();
+    load();
+    last().width = 0;
+    last().onload!();
+    expect(state()).toBe('failed');
+
+    group.setAttr('imageURL', 'http://example.com/other.jpg');
+    node.forceLoadImage(group as unknown as WeaveElementInstance);
+    expect(state()).toBe('loading');
+    last().onload!();
+    expect(state()).toBe('ready');
+  });
+
+  it('is waiting, not failed, without a URL', () => {
+    const { load, state } = setup({ imageURL: undefined });
+    load();
+    expect(state()).toBe('waiting');
+  });
+
+  it('emits the readiness event as soon as the image loads', () => {
+    const { load, last, mock, loading } = setup();
+    loading.failed('unrelated');
+    load();
+    last().onload!();
+
+    expect(mock.emitEvent).toHaveBeenCalledWith('onImageDisplayReady', {
+      id: 'test-image',
+      bitmap: false,
+      error: false,
+    });
+    expect(mock.resolveAsyncElement).toHaveBeenCalled();
+  });
+
+  it('does not show effects when the URL of a loaded image is replaced', () => {
+    const { load, last, group, node, loading, state } = setup();
+    load();
+    last().onload!();
+
+    group.setAttr('imageURL', 'http://example.com/other.jpg');
+    node.forceLoadImage(group as unknown as WeaveElementInstance);
+
+    expect(state()).toBe('ready');
+    expect(loading.isBusy('test-image')).toBe(false);
+  });
+
+  it('does not cache while loading, and caches once settled', () => {
+    const { load, last, group, node } = setup(
+      {},
+      { performance: { cache: { enabled: true, pixelRatio: 2 } } }
+    );
+    const cache = vi.spyOn(group, 'cache').mockReturnValue(group);
+    load();
+    node.cacheNode(group as unknown as WeaveElementInstance);
+    expect(cache).not.toHaveBeenCalled();
+
+    last().onload!();
+    expect(cache).toHaveBeenCalledWith({ pixelRatio: 2 });
+  });
+
+  it('installs no effects on the server', () => {
+    const { node, mock } = makeNode({
+      style: { loading: { enabled: true } },
+    } as unknown as Partial<WeaveImageProperties>);
+    mock.isServerSide.mockReturnValue(true);
+
+    const group = node.onRender(defaultProps()) as unknown as Konva.Group;
+
+    expect(
+      group.findOne<Konva.Rect>('#test-image-placeholder')!.sceneFunc()
+    ).toBe(Konva.Rect.prototype._sceneFunc);
   });
 });

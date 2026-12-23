@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type Konva from 'konva';
 import {
   beginStageMotion,
+  isStageMoving,
   endStageMotion,
   getFullPixelRatio,
   holdStageMotion,
@@ -301,5 +302,23 @@ describe('stage motion', () => {
       expect(layer.listening()).toBe(true);
       expect(layer.canvas.setPixelRatio).toHaveBeenCalledTimes(2);
     });
+  });
+});
+
+describe('isStageMoving', () => {
+  it('is true while any reason is active', () => {
+    const stage = makeStage([makeLayer(true)]);
+    const options = {
+      lowResolutionWhileMoving: { enabled: false, pixelRatioFactor: 1 },
+    };
+    expect(isStageMoving(stage)).toBe(false);
+
+    beginStageMotion(stage, 'pan', options);
+    beginStageMotion(stage, 'zoom', options);
+    endStageMotion(stage, 'pan');
+    expect(isStageMoving(stage)).toBe(true);
+
+    endStageMotion(stage, 'zoom');
+    expect(isStageMoving(stage)).toBe(false);
   });
 });
