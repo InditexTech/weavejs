@@ -611,6 +611,8 @@ export class WeaveFrameNode extends WeaveNode {
     delete cleanedAttrs.onTargetEnter;
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.dragBoundFunc;
+    delete cleanedAttrs.listening;
+    delete cleanedAttrs.previousListening;
 
     return {
       key: realAttrs?.id ?? '',

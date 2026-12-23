@@ -572,6 +572,8 @@ export class WeaveTextNode extends WeaveNode {
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.shouldUpdateOnTransform;
     delete cleanedAttrs.dragBoundFunc;
+    delete cleanedAttrs.listening;
+    delete cleanedAttrs.previousListening;
 
     // The live node's own fill/textDecoration are the link's forced styling
     // (see onRender()/onUpdate()) whenever a link is set, not the user's

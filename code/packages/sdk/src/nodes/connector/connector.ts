@@ -1230,6 +1230,8 @@ export class WeaveConnectorNode extends WeaveNode {
     delete cleanedAttrs.endInfoLoaded;
     delete cleanedAttrs.overridesMouseControl;
     delete cleanedAttrs.dragBoundFunc;
+    delete cleanedAttrs.listening;
+    delete cleanedAttrs.previousListening;
 
     return {
       key: attrs.id ?? '',
