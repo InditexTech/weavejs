@@ -553,7 +553,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
     const width = image.naturalWidth ?? image.width;
     const height = image.naturalHeight ?? image.height;
 
-    if (!(width > 0) || !(height > 0)) {
+    if (!width || width <= 0 || !height || height <= 0) {
       return;
     }
 
@@ -774,7 +774,7 @@ export class WeaveCommentNode<T> extends WeaveNode {
 
   onDestroyInstance(): void {
     super.onDestroyInstance();
-    for (const settle of [...this.avatarPending.values()]) {
+    for (const settle of this.avatarPending.values()) {
       settle();
     }
     this.avatarPending.clear();
