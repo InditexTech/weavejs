@@ -184,10 +184,13 @@ export class WeaveImageLod {
     preview?: ImageBitmap
   ): ImageSource | null | undefined {
     // only what is drawn on the screen: clones (exports, thumbnails) and other
-    // canvases get the original
+    // canvases get the original, unless they ask for low quality
     const layer = shape.getLayer();
-    if (!original || !layer || shape.getStage() !== liveStage) {
+    if (!original || !layer) {
       return original;
+    }
+    if (shape.getStage() !== liveStage) {
+      return this.pickCloneSource(shape, original);
     }
 
     const id = shape.getAttr('nodeId') as string | undefined;
@@ -230,6 +233,38 @@ export class WeaveImageLod {
     }
 
     return original;
+  }
+
+  // A clone of the stage marked as low quality (a thumbnail) never decodes a
+  // large original: it takes the bitmap of the node, or draws the placeholder
+  // while there is none yet.
+  private pickCloneSource(
+    shape: Konva.Image,
+    original: ImageSource
+  ): ImageSource | null {
+    const id = shape.getAttr('nodeId') as string | undefined;
+
+    if (
+      !id ||
+      !this.isEnabled() ||
+      !shape.getStage()?.getAttr?.(WEAVE_LOW_QUALITY_RENDER_ATTR)
+    ) {
+      return original;
+    }
+
+    const entry = this.entries.get(id);
+    const bitmap =
+      entry?.bitmap ?? (shape.cropWidth() ? undefined : entry?.staleBitmap);
+    if (bitmap) {
+      return bitmap;
+    }
+
+    const canHaveBitmap =
+      !entry?.failed &&
+      !entry?.gaveUp &&
+      this.sourceWidth(original) >= this.config().minSourceWidth;
+
+    return canHaveBitmap ? null : original;
   }
 
   private bitmapToDraw(

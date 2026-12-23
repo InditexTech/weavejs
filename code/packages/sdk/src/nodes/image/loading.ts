@@ -240,7 +240,10 @@ export class WeaveImageLoadingEffects {
       return false;
     }
 
-    if (ctx.canvas !== shape.getLayer()?.getCanvas()) {
+    if (
+      shape.getStage() !== this.deps.getLiveStage() ||
+      ctx.canvas !== shape.getLayer()?.getCanvas()
+    ) {
       return false;
     }
 

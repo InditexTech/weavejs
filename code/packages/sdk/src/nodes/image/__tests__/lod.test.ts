@@ -960,3 +960,77 @@ describe('WeaveImageLod', () => {
     expect(onReady).toHaveBeenCalledWith('img-1', false);
   });
 });
+
+describe('WeaveImageLod - low quality clones of the stage', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(
+        async (
+          _source: unknown,
+          opts: { resizeWidth: number; resizeHeight: number }
+        ) => makeBitmap(opts.resizeWidth, opts.resizeHeight)
+      )
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  // the shape is drawn as a clone would be: on a stage that is not the live one
+  const cloneSetup = (lowQuality: boolean, original = makeOriginal()) => {
+    let live: Konva.Stage | undefined;
+    const result = setup({ original, liveStage: () => live });
+    const stage = (attr: boolean) =>
+      ({
+        getAttr: () => attr,
+        width: () => 1000,
+        height: () => 800,
+      } as unknown as Konva.Stage);
+    const liveStage = stage(false);
+    const clone = stage(lowQuality);
+    const getStage = vi.spyOn(result.shape, 'getStage');
+    const drawLive = () => {
+      live = liveStage;
+      getStage.mockReturnValue(liveStage);
+      result.draw();
+    };
+    const drawClone = () => {
+      live = liveStage;
+      getStage.mockReturnValue(clone);
+      result.draw();
+    };
+    return { ...result, drawLive, drawClone };
+  };
+
+  it('draws the placeholder, not the large original, while there is no bitmap', () => {
+    placeholderCalls.length = 0;
+    const { drawClone, drawn } = cloneSetup(true);
+    drawClone();
+    expect(drawn).toHaveLength(0);
+    expect(placeholderCalls.length).toBeGreaterThan(0);
+  });
+
+  it('draws the bitmap of the node once there is one', async () => {
+    const { drawLive, drawClone, drawn, original } = cloneSetup(true);
+    drawLive();
+    await vi.advanceTimersByTimeAsync(1000);
+    drawClone();
+    expect(drawn.at(-1)?.image).not.toBe(original);
+  });
+
+  it('draws the original of a small image, and for any other clone', () => {
+    const small = makeOriginal(400, 300);
+    const first = cloneSetup(true, small);
+    first.drawClone();
+    expect(first.drawn.at(-1)?.image).toBe(small);
+
+    const second = cloneSetup(false);
+    second.drawClone();
+    expect(second.drawn.at(-1)?.image).toBe(second.original);
+  });
+});
