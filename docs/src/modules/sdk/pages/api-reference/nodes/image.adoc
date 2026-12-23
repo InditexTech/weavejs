@@ -386,6 +386,7 @@ type WeaveImageAdjustments = {
   saturation: number;
   temperature: number;
   recolor: WeaveImageRecolor | null;
+  negate?: boolean;
   version: 1;
 };
 ----
@@ -402,11 +403,12 @@ The pixels are changed in place and the same array is returned. The alpha channe
 | mono:[saturation] | 0 to 400 | 100 | 0 gives the luminance of each pixel (black and white).
 | mono:[temperature] | 1500 to 11500 (kelvin) | 6500 | The colour temperature of the light of the picture: a lower value is warmer (more orange), a higher value is cooler (more blue). The luminance is kept. Values are rounded to 100 K.
 | mono:[recolor] | `null` or a preset | `null` | `grayscale` uses the luminance, `sepia` the standard sepia transform, `washout` gives a lighter, flatter and less saturated picture, and `tint` keeps the luminance of each pixel and takes hue and saturation from the colour. It replaces the colours of the saturation and temperature steps.
+| mono:[negate] | mono:[boolean] | `false` | Inverts red, green and blue, giving the negative of the picture. It is separate from `recolor`, so it combines with black and white, sepia or a tint.
 |===
 
 Values out of range are clamped, fractional values are rounded, and missing or invalid values are read as unchanged. Neutral adjustments leave the pixels exactly as they were.
 
-The order is: temperature, saturation, recolour, brightness and contrast (one pass over the pixels), and then sharpness.
+The order is: temperature, saturation, recolour, negate, brightness and contrast (one pass over the pixels), and then sharpness.
 
 === Same result everywhere
 

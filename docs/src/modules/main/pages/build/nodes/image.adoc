@@ -81,7 +81,7 @@ imageNode.flipVertical();
 
 == Adjust an image
 
-Image nodes can be adjusted with the pictures controls known from office suites: sharpness, brightness, contrast, saturation and temperature, plus one-click recolour (black and white, sepia, washout, or a tint in one colour). The result is not a filter applied while drawing: when the user applies the adjustments, the SDK renders a new picture at full resolution and the node points to it. Because the node then points to an ordinary image file, every renderer shows it with no extra work: collaborators, thumbnails, client exports, Safari, and the server-side renders, whatever SDK version the backend runs.
+Image nodes can be adjusted with the pictures controls known from office suites: sharpness, brightness, contrast, saturation and temperature, plus one-click recolour (black and white, sepia, washout, or a tint in one colour) and negate. The result is not a filter applied while drawing: when the user applies the adjustments, the SDK renders a new picture at full resolution and the node points to it. Because the node then points to an ordinary image file, every renderer shows it with no extra work: collaborators, thumbnails, client exports, Safari, and the server-side renders, whatever SDK version the backend runs.
 
 The SDK provides the pixel maths and the full-resolution render. Your application owns the controls, the upload and the storage.
 
@@ -119,6 +119,7 @@ const adjustments: WeaveImageAdjustments = {
   saturation: 100,   // 0 to 400, 100 is unchanged
   temperature: 5200, // 1500 to 11500 K, 6500 is unchanged
   recolor: null,     // or { type: "grayscale" | "sepia" | "washout" } or { type: "tint", color: "#27466e" }
+  negate: false,     // true inverts the colours, also on top of a recolour
   version: 1,
 };
 
