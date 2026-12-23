@@ -369,6 +369,11 @@ isNeutralImageAdjustments(
   adjustments: Partial<WeaveImageAdjustments> | null | undefined
 ): boolean
 
+areImageAdjustmentsEqual(
+  first: Partial<WeaveImageAdjustments> | null | undefined,
+  second: Partial<WeaveImageAdjustments> | null | undefined
+): boolean
+
 type WeaveImageRecolor =
   | { type: "grayscale" | "sepia" | "washout" }
   | { type: "tint"; color: string };
@@ -390,6 +395,8 @@ type WeaveImageAdjustments = {
   version: 1;
 };
 ----
+
+`areImageAdjustmentsEqual` compares two adjustments as they would be applied: missing values are the unchanged ones, out-of-range values are clamped and tint colours are compared whatever their notation. Use it to know whether the controls differ from what the node has.
 
 The pixels are changed in place and the same array is returned. The alpha channel is never changed. It throws a `RangeError` when the length of `pixels` is not `width * height * 4` (the pixels are then left as they were), or when the colour of a tint is not a hex colour (`#rgb` or `#rrggbb`).
 
@@ -466,6 +473,20 @@ resetCrop(imageNode: Konva.Group): void
 ----
 
 Function that when is called reset the image cropping to its original size.
+
+=== canAdjust
+
+[source,ts]
+----
+canAdjust(imageNode: Konva.Group): Promise<
+  | { canAdjust: true }
+  | { canAdjust: false; reason: WeaveImageAdjustmentErrorCause; message: string }
+>
+----
+
+Tells whether an image can be adjusted, to disable the controls before the user starts. It checks the picture the adjustments start from (`originalImageURL` when the node has one), and never rejects. The `reason` is one of the causes of <<_renderadjustedimage,renderAdjustedImage>>: `UnsupportedImageFormat` (GIF and other animated images), `ImageTooLarge`, `ErrorLoadingImage`, `InvalidImage`, `InvalidImageNode` or `RenderUnavailable` (on the server).
+
+The format is read from the first bytes of the file, because nodes do not store it and a server can send a wrong content type. The preview and the render reuse the downloaded file.
 
 === previewAdjustments
 
