@@ -13,9 +13,9 @@
 
 ## 3. Docs
 
-- [ ] 3.1 Document when `initialRoomData` is applied in both client store API pages; verify `npm run build` in `docs/` passes
+- [x] 3.1 Document when `initialRoomData` is applied in both client store API pages; verify `npm run build` in `docs/` passes
 - [x] 3.2 Add the documentation ledger row in `AGENTS.md`; verify it names the pages changed in 3.1
 
 ## 4. Integration
 
-- [ ] 4.1 Run the tests of both packages, `npm run build`, `npm run lint` and `openspec validate seed-room-after-sync --strict`; verify all pass
+- [x] 4.1 Run the tests of both packages, `npm run build`, `npm run lint` and `openspec validate seed-room-after-sync --strict`; verify all pass
