@@ -22,6 +22,7 @@ export default defineConfig({
       'konva',
       'lodash/isEmpty',
       'lodash/isEqual',
+      'lodash/isEqualWith',
       'lodash/orderBy',
       'pino',
       'uuid',
