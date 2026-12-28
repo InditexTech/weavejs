@@ -35,10 +35,9 @@ import {
   handleMessageBufferData,
   uint8ToBase64,
 } from './utils';
-import Y from './yjs';
 import { mergeExceptArrays } from '@inditextech/weave-sdk';
 
-const messageSyncStep1 = 0;
+const messageSync = 0;
 const messageAwareness = 1;
 const messageQueryAwareness = 3;
 
@@ -46,7 +45,7 @@ const AzureWebPubSubJsonProtocol = 'json.webpubsub.azure.v1';
 
 const messageHandlers: MessageHandler[] = [];
 
-messageHandlers[messageSyncStep1] = (
+messageHandlers[messageSync] = (
   encoder,
   decoder,
   client,
@@ -198,7 +197,7 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
     this._updateHandler = (update: Uint8Array, origin: any) => {
       if (origin !== this) {
         const encoder = encoding.createEncoder();
-        encoding.writeVarUint(encoder, messageSyncStep1);
+        encoding.writeVarUint(encoder, messageSync);
         syncProtocol.writeUpdate(encoder, update);
 
         sendToControlGroup(
@@ -434,25 +433,6 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
         return;
       }
 
-      if (messageData.type === 'resync') {
-        // Resync requested by sync host
-        const encoder = encoding.createEncoder();
-        encoding.writeVarUint(encoder, messageSyncStep1);
-        const stateVector = Y.encodeStateVector(this.doc);
-        syncProtocol.writeUpdate(
-          encoder,
-          Y.encodeStateAsUpdate(this.doc, stateVector)
-        );
-
-        sendToControlGroup(
-          this,
-          this.topic,
-          MessageDataType.Sync,
-          encoding.toUint8Array(encoder)
-        );
-        return;
-      }
-
       if (messageData.t !== undefined && messageData.t !== this._uuid) {
         // should ignore message for other clients.
         return;
@@ -486,6 +466,13 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
           MessageDataType.Sync,
           encoding.toUint8Array(encoder)
         );
+      }
+
+      // A sync step 1 for the whole room means the host has just connected. A
+      // client that has not received the room sent its request while the host
+      // was away, so it asks again.
+      if (messageData.t === undefined && !this.synced && isSyncStep1(buffer)) {
+        sendSyncStep1(this, MessageDataType.Sync);
       }
     };
 
@@ -538,22 +525,7 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
       console.log(`✅ [Azure Web PubSub] room <${this.topic}> joined`);
 
       // always send sync step 1 when connected
-      const encoder = encoding.createEncoder();
-      encoding.writeVarUint(encoder, messageSyncStep1);
-      syncProtocol.writeSyncStep1(encoder, this.doc);
-      const u8 = encoding.toUint8Array(encoder);
-      sendToControlGroup(this, this.topic, MessageDataType.Init, u8);
-
-      // broadcast local state
-      const encoderState = encoding.createEncoder();
-      encoding.writeVarUint(encoderState, messageSyncStep1);
-      syncProtocol.writeSyncStep2(encoderState, this.doc);
-      sendToControlGroup(this, this.topic, MessageDataType.Init, u8);
-
-      // write queryAwareness
-      const encoderAwarenessQuery = encoding.createEncoder();
-      encoding.writeVarUint(encoderAwarenessQuery, messageQueryAwareness);
-      sendToControlGroup(this, this.topic, MessageDataType.Init, u8);
+      sendSyncStep1(this, MessageDataType.Init);
 
       // broadcast awareness state
       if (this.awareness.getLocalState() !== null) {
@@ -565,9 +537,13 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
             this.doc.clientID,
           ])
         );
-        const u82 = encoding.toUint8Array(encoder);
 
-        sendToControlGroup(this, this.topic, MessageDataType.Awareness, u82);
+        sendToControlGroup(
+          this,
+          this.topic,
+          MessageDataType.Awareness,
+          encoding.toUint8Array(encoderAwarenessState)
+        );
       }
 
       this.setupCheckHeartbeat();
@@ -672,6 +648,29 @@ function sendToControlGroup(
   }
 
   client.ws?.send(payload);
+}
+
+function sendSyncStep1(
+  client: WeaveStoreAzureWebPubSubSyncClient,
+  type: string
+) {
+  const encoder = encoding.createEncoder();
+  encoding.writeVarUint(encoder, messageSync);
+  syncProtocol.writeSyncStep1(encoder, client.doc);
+  sendToControlGroup(
+    client,
+    client.topic,
+    type,
+    encoding.toUint8Array(encoder)
+  );
+}
+
+function isSyncStep1(buf: Uint8Array) {
+  const decoder = decoding.createDecoder(buf);
+  return (
+    decoding.readVarUint(decoder) === messageSync &&
+    decoding.readVarUint(decoder) === syncProtocol.messageYjsSyncStep1
+  );
 }
 
 function chunkString(str: string, size: number) {
