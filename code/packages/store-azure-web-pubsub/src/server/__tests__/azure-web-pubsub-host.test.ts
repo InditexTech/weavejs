@@ -265,7 +265,8 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     });
     expect(MockWebSocket).toHaveBeenCalledWith(
       'ws://token-url',
-      'json.webpubsub.azure.v1'
+      'json.webpubsub.azure.v1',
+      { handshakeTimeout: 30000 }
     );
 
     ws.handlers.open({ type: 'open' });
@@ -513,6 +514,48 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
       'Error reconnecting the sync host:',
       expect.any(Error)
     );
+  });
+
+  it('rejects and gives up when a new host closes before opening', async () => {
+    vi.useFakeTimers();
+    const { host, server } = makeHost();
+    const ws = createWsInstance(0);
+    MockWebSocket.mockImplementationOnce(function () {
+      return ws as never;
+    });
+
+    const started = host.start();
+    await waitForSocketSetup(ws);
+    ws.handlers.close({ code: 1006 });
+
+    await expect(started).rejects.toThrow(
+      'The sync host of room room-123 could not connect'
+    );
+    expect(host.isReconnecting()).toBe(false);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(1);
+    expect(
+      server.emitEvent.mock.calls.map(([eventName]) => eventName)
+    ).not.toContain('onWsReconnect');
+  });
+
+  it('rejects but keeps reconnecting when a connected host fails to start again', async () => {
+    vi.useFakeTimers();
+    const { host } = makeHost();
+    await connectHost(host, createWsInstance());
+    const ws = createWsInstance(0);
+    MockWebSocket.mockImplementationOnce(function () {
+      return ws as never;
+    });
+
+    const started = host.start();
+    await waitForSocketSetup(ws);
+    ws.handlers.close({ code: 1006 });
+
+    await expect(started).rejects.toThrow('could not connect');
+    expect(host.isReconnecting()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(3);
   });
 
   it('start resets force close and reconnect attempts before creating the websocket', async () => {

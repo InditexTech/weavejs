@@ -420,4 +420,25 @@ describe('6 — handleUpgrade()', () => {
     expect(socket.listenerCount('error')).toBe(0);
     consoleError.mockRestore();
   });
+
+  it('6.10 performUpgrade rejects → 503, socket destroyed, no upgrade', async () => {
+    mockHandleUpgrade.mockClear();
+    vi.mocked(getYDoc).mockClear();
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('auth service down');
+
+    const socket = upgrade(
+      makeServer({ performUpgrade: vi.fn().mockRejectedValue(error) })
+    );
+    await flush();
+
+    expect(socket.write).toHaveBeenCalledWith(
+      'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
+    );
+    expect(socket.destroy).toHaveBeenCalled();
+    expect(getYDoc).not.toHaveBeenCalled();
+    expect(mockHandleUpgrade).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
 });

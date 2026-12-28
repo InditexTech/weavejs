@@ -112,7 +112,15 @@ clientConnect(roomId: string): Promise<string>
 This method return a secure connection URL to use client-side to connect to the Azure
 Web PubSub infrastructure.
 
-Used
+The first call for a room loads it: it calls `fetchRoom` and connects the sync host of the
+room. Calls made while the room loads share that load, so a server instance has one sync
+host per room.
+
+The call rejects when the room cannot be loaded, for example when `fetchRoom` rejects or
+the sync host cannot connect. Nothing is kept of a failed load, and the next call loads the
+room again. Answer your connection route with an error status: the client asks for a new URL.
+
+`getRoomDocument` loads a room in the same way.
 
 == TypeScript types
 
