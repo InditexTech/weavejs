@@ -29,6 +29,7 @@ export * from './state.manipulation';
 // Store
 export { WeaveStore } from './stores/store';
 export { defaultInitialState } from './stores/default-initial-state';
+export { applyServerInitialState } from './stores/initial-state';
 export * from './stores/types';
 
 // Renderer

@@ -13,8 +13,13 @@ export interface WeaveRedisClient {
     listener: (channel: Buffer, message: Buffer) => void
   ): this;
   on(event: 'connect' | 'ready' | 'end', listener: () => void): this;
+  off(
+    event: 'messageBuffer',
+    listener: (channel: Buffer, message: Buffer) => void
+  ): this;
   publish(channel: string, message: Buffer): Promise<number>;
   subscribe(...channels: string[]): Promise<unknown>;
+  unsubscribe(...channels: string[]): Promise<unknown>;
 }
 
 export type WeaveRedisClientConstructor = new (

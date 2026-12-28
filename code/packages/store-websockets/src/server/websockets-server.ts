@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import type { Server as HttpServer } from 'node:http';
+import type { IncomingMessage, Server as HttpServer } from 'node:http';
 import type { Server as HttpsServer } from 'node:https';
+import type { Duplex } from 'node:stream';
 import Emittery from 'emittery';
 import { WebSocketServer } from 'ws';
 import { getYDoc, setServer, setupWSConnection } from './websockets-utils';
@@ -26,16 +27,18 @@ type WeaveWebsocketsServerParams = {
   extractRoomId: ExtractRoomId;
   persistRoom?: PersistRoom;
   fetchRoom?: FetchRoom;
+  unloadIdleRooms?: boolean;
 };
 
 export class WeaveWebsocketsServer extends Emittery {
-  private initialState: FetchInitialState;
-  private horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis;
-  private performUpgrade: PerformUpgrade;
-  private extractRoomId: ExtractRoomId;
-  private wss: WebSocketServer;
+  private readonly initialState: FetchInitialState;
+  private readonly horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis;
+  private readonly performUpgrade: PerformUpgrade;
+  private readonly extractRoomId: ExtractRoomId;
+  private readonly wss: WebSocketServer;
   persistRoom: PersistRoom | undefined = undefined;
   fetchRoom: FetchRoom | undefined = undefined;
+  readonly unloadIdleRooms: boolean;
 
   constructor({
     initialState = defaultInitialState,
@@ -44,6 +47,7 @@ export class WeaveWebsocketsServer extends Emittery {
     extractRoomId,
     persistRoom,
     fetchRoom,
+    unloadIdleRooms = true,
   }: WeaveWebsocketsServerParams) {
     super();
 
@@ -52,6 +56,7 @@ export class WeaveWebsocketsServer extends Emittery {
     this.extractRoomId = extractRoomId;
     this.persistRoom = persistRoom;
     this.fetchRoom = fetchRoom;
+    this.unloadIdleRooms = unloadIdleRooms;
 
     switch (horizontalSyncHandlerConfig?.type) {
       case 'redis':
@@ -88,7 +93,9 @@ export class WeaveWebsocketsServer extends Emittery {
   }
 
   emitEvent<T>(event: string, payload?: T): void {
-    this.emit(event, payload);
+    this.emit(event, payload).catch((err: Error) => {
+      console.error(err);
+    });
   }
 
   addEventListener<T>(event: string, callback: (payload: T) => void): void {
@@ -109,7 +116,19 @@ export class WeaveWebsocketsServer extends Emittery {
 
   handleUpgrade(server: HttpServer | HttpsServer): void {
     server.on('upgrade', async (request, socket, head) => {
-      const continueToUpgrade = await this.performUpgrade(request);
+      // A client that resets the connection before the upgrade must not throw
+      const onSocketError = (err: Error) => {
+        console.error(err);
+      };
+      socket.on('error', onSocketError);
+
+      let continueToUpgrade: boolean;
+      try {
+        continueToUpgrade = await this.performUpgrade(request);
+      } catch (err) {
+        this.rejectUnavailable(socket, err);
+        return;
+      }
 
       if (!continueToUpgrade) {
         socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
@@ -117,9 +136,43 @@ export class WeaveWebsocketsServer extends Emittery {
         return;
       }
 
+      // The room is loaded before the upgrade: a client sends its first message
+      // as soon as the connection opens, and it would be lost while loading
+      if (!(await this.loadRoom(request, socket))) {
+        return;
+      }
+
+      // ws listens for socket errors from here on
+      socket.removeListener('error', onSocketError);
+
       this.wss.handleUpgrade(request, socket, head, (ws) => {
         this.wss.emit('connection', ws, request);
       });
     });
+  }
+
+  private async loadRoom(
+    request: IncomingMessage,
+    socket: Duplex
+  ): Promise<boolean> {
+    try {
+      const roomId = this.extractRoomId(request);
+      if (roomId) {
+        await this.getRoomDocument(roomId);
+      }
+    } catch (err) {
+      this.rejectUnavailable(socket, err);
+      return false;
+    }
+
+    return true;
+  }
+
+  private rejectUnavailable(socket: Duplex, err: unknown): void {
+    console.error(err);
+    socket.write(
+      'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
+    );
+    socket.destroy();
   }
 }

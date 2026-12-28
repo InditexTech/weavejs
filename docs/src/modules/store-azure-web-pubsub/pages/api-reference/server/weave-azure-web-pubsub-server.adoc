@@ -46,9 +46,9 @@ const azureWebPubSubServer = new WeaveAzureWebPubsubServer(params: WeaveAzureWeb
 | mono:[persistRoom] | mono:[PersistRoom] |  |  | Weave.js Store to use to handle the real-time communication
 | mono:[fetchRoom] | mono:[FetchRoom] |  |  | Child nodes to render
 | mono:[initialState] | mono:[initialState] |  | mono:[defaultInitialState] | Array of nodes to register and use by the instance
-| mono:[syncHostConfig.heartbeat.sendIntervalMs] | mono:[number] |  | mono:[2500] | Interval to send sync room heartbeat to clients, in miliseconds
-| mono:[syncHostConfig.resync.checkIntervalMs] | mono:[number] |  | mono:[5000] | Sync host resync request check interval, used to request a resync event to clients when sync host disconnect / reconnect, in miliseconds
-| mono:[syncHostConfig.resync.attemptsLimit] | mono:[number] |  | mono:[12] | Maximum limit of resync attempts
+| mono:[syncHostConfig.heartbeat.sendIntervalMs] | mono:[number] |  | mono:[5000] | Interval to send sync room heartbeat to clients, in miliseconds
+| mono:[syncHostConfig.resync.checkIntervalMs] | mono:[number] |  | mono:[60000] | How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds. A room built from the initial state is not asked until the sync host reconnects
+| mono:[syncHostConfig.resync.attemptsLimit] | mono:[number] |  | mono:[12] | How many times the sync host asks for those changes on each connection
 |===
 
 == Webhook authentication
@@ -112,7 +112,19 @@ clientConnect(roomId: string): Promise<string>
 This method return a secure connection URL to use client-side to connect to the Azure
 Web PubSub infrastructure.
 
-Used
+The first call for a room loads it: it calls `fetchRoom` and connects the sync host of the
+room. Calls made while the room loads share that load, so a server instance has one sync
+host per room.
+
+The call rejects when the room cannot be loaded, for example when `fetchRoom` rejects or
+the sync host cannot connect. Nothing is kept of a failed load, and the next call loads the
+room again. Answer your connection route with an error status: the client asks for a new URL.
+
+A call made while the room is being unloaded waits for the unload to end and loads the room
+again.
+
+`getRoomDocument` loads a room in the same way. Do not call it, or `clientConnect`, from
+`fetchRoom` or `persistRoom` for the room they are handling: the call would wait for itself.
 
 == TypeScript types
 
@@ -349,5 +361,7 @@ to render the selection overlay elements.
 to render the users pointers overlay elements.
 * *utilityLayer*: is a wildcard layer defined that can be used by any plugin.
 
-Check out here the https://github.com/InditexTech/weavejs/blob/main/code/packages/store-azure-web-pubsub/src/server/default-initial-state.ts[code]
-hat defines the `defaultInitialState` function.
+Check out here the https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts[code]
+that defines the `defaultInitialState` function.
+
+include::main:partial$initial-state-merge.adoc[]

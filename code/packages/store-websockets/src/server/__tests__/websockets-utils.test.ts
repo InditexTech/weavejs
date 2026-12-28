@@ -16,6 +16,7 @@ import EventEmitter from 'node:events';
 import * as encoding from 'lib0/encoding';
 import * as syncProtocol from 'y-protocols/sync';
 import * as awarenessProtocol from 'y-protocols/awareness';
+import { defaultInitialState } from '@inditextech/weave-sdk/server';
 
 // ---------------------------------------------------------------------------
 // Mock heavy dependencies before importing the module under test
@@ -45,7 +46,6 @@ import {
   setContentInitializor,
   setServer,
   setupWSConnection,
-  destroyWSConnection,
   getYDoc,
   WSSharedDoc,
 } from '../websockets-utils';
@@ -56,6 +56,8 @@ import {
 
 type MockSubClient = {
   subscribe: ReturnType<typeof vi.fn>;
+  unsubscribe: ReturnType<typeof vi.fn>;
+  off: (event: string, handler: (...args: unknown[]) => void) => void;
   on: (event: string, handler: (...args: unknown[]) => void) => void;
   emit: (event: string, ...args: unknown[]) => void;
 };
@@ -63,8 +65,10 @@ type MockSubClient = {
 function makeHandler(enabled = false) {
   const subEmitter = new EventEmitter();
   const sub: MockSubClient = {
-    subscribe: vi.fn(),
+    subscribe: vi.fn().mockResolvedValue(null),
+    unsubscribe: vi.fn().mockResolvedValue(null),
     on: subEmitter.on.bind(subEmitter),
+    off: subEmitter.off.bind(subEmitter),
     emit: subEmitter.emit.bind(subEmitter),
   };
   return {
@@ -440,10 +444,11 @@ describe('6 — getYDoc', () => {
     const initialState = vi.fn();
     const handler = makeHandler(false);
     const doc1 = await getYDoc(roomId, initialState, handler as never);
+    const runs = initialState.mock.calls.length;
     const doc2 = await getYDoc(roomId, initialState, handler as never);
 
     expect(doc1).toBe(doc2);
-    expect(initialState).toHaveBeenCalledTimes(1);
+    expect(initialState).toHaveBeenCalledTimes(runs);
   });
 
   it('6.5 calls persistRoom immediately (setupRoomPersistence)', async () => {
@@ -470,6 +475,37 @@ describe('6 — getYDoc', () => {
       getYDoc(roomId, vi.fn(), makeHandler(false) as never)
     ).resolves.toBeDefined();
     await new Promise((r) => setTimeout(r, 10));
+  });
+});
+
+describe('6b — the initial state of a new room', () => {
+  const mainNodes = (doc: Y.Doc) => {
+    const props = doc.getMap('weave').get('props') as Y.Map<unknown>;
+    const layers = props.get('children') as Y.Array<Y.Map<unknown>>;
+    const main = layers.get(1).get('props') as Y.Map<unknown>;
+    return main.get('children') as Y.Array<string>;
+  };
+
+  it('6b.1 two documents loaded for the same new room merge', async () => {
+    const roomId = nextRoomId();
+    const load = async (node: string) => {
+      docs.clear();
+      const doc = await getYDoc(
+        roomId,
+        defaultInitialState,
+        makeHandler(false) as never
+      );
+      mainNodes(doc!).push([node]);
+      return doc!;
+    };
+    const first = await load('first');
+    const second = await load('second');
+
+    Y.applyUpdate(first, Y.encodeStateAsUpdate(second));
+    Y.applyUpdate(second, Y.encodeStateAsUpdate(first));
+
+    expect(mainNodes(first).toArray().sort()).toEqual(['first', 'second']);
+    expect(mainNodes(second).toArray().sort()).toEqual(['first', 'second']);
   });
 });
 
@@ -789,25 +825,233 @@ describe('9 — send', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Suite 10 — destroyWSConnection
+// Suite 10 — unloading idle rooms
 // ---------------------------------------------------------------------------
 
-describe('10 — destroyWSConnection', () => {
-  it('10.1 roomId in docs → doc removed and destroy() called', async () => {
+describe('10 — unloading idle rooms', () => {
+  const TICK =
+    parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') *
+    1000;
+  const ticks = (count = 1) => vi.advanceTimersByTimeAsync(TICK * count);
+
+  async function loadRoom(
+    overrides: Partial<ReturnType<typeof makeUnloadingServer>> = {},
+    handler = makeHandler(false)
+  ) {
+    vi.useFakeTimers();
+    const server = { ...makeUnloadingServer(), ...overrides };
+    setServer(server as never);
     const roomId = nextRoomId();
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc);  // override Promise with actual doc
+    const doc = (await getYDoc(roomId, vi.fn(), handler as never))!;
+    const connect = async () => {
+      const conn = makeConn();
+      await setupWSConnection(
+        () => roomId,
+        vi.fn(),
+        handler as never
+      )(conn, {} as never);
+      return conn;
+    };
+    const getRoom = () => getYDoc(roomId, vi.fn(), handler as never);
+    return { server, roomId, handler, doc, connect, getRoom };
+  }
 
-    const destroySpy = vi.spyOn(preDoc!, 'destroy');
+  function makeUnloadingServer() {
+    return {
+      unloadIdleRooms: true,
+      fetchRoom: vi.fn().mockResolvedValue(null) as Mock | undefined,
+      persistRoom: vi.fn().mockResolvedValue(undefined) as Mock | undefined,
+    };
+  }
 
-    destroyWSConnection(roomId);
+  it('10.1 an idle room is persisted and unloaded on the second tick', async () => {
+    const { server, roomId, doc } = await loadRoom();
+    const destroySpy = vi.spyOn(doc, 'destroy');
 
+    await ticks();
+    expect(docs.get(roomId)).toBe(doc);
+
+    server.persistRoom!.mockClear();
+    await ticks();
+
+    expect(server.persistRoom).toHaveBeenCalledExactlyOnceWith(
+      roomId,
+      expect.any(Uint8Array)
+    );
     expect(docs.has(roomId)).toBe(false);
     expect(destroySpy).toHaveBeenCalled();
+
+    server.persistRoom!.mockClear();
+    await ticks(3);
+    expect(server.persistRoom).not.toHaveBeenCalled();
   });
 
-  it('10.2 roomId NOT in docs → no error', () => {
-    expect(() => destroyWSConnection('nonexistent-room')).not.toThrow();
+  it('10.2 an unloaded room is fetched again on its next use', async () => {
+    const { server, doc, getRoom } = await loadRoom();
+
+    await ticks(2);
+    const reloaded = await getRoom();
+
+    expect(reloaded).not.toBe(doc);
+    expect(server.fetchRoom).toHaveBeenCalledTimes(2);
+
+    server.persistRoom!.mockClear();
+    await ticks();
+    expect(server.persistRoom).toHaveBeenCalled();
+  });
+
+  it('10.3 a room with a connection stays loaded until it closes', async () => {
+    const { roomId, connect } = await loadRoom();
+    const conn = await connect();
+
+    // Longer than the ping timeout would close a silent connection
+    await ticks(2);
+    expect(docs.has(roomId)).toBe(true);
+
+    conn._handlers['close']?.[0]?.();
+    await ticks();
+    expect(docs.has(roomId)).toBe(true);
+    await ticks();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.4 asking for a room keeps it loaded for one more tick', async () => {
+    const { roomId, getRoom } = await loadRoom();
+
+    await ticks();
+    await getRoom();
+    await ticks();
+    expect(docs.has(roomId)).toBe(true);
+    await ticks();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.5 a change made by the server is persisted before unloading', async () => {
+    const { server, roomId, doc } = await loadRoom();
+
+    await ticks();
+    doc.getMap('weave').set('edited', true);
+    await ticks();
+    expect(docs.has(roomId)).toBe(true);
+    await ticks();
+
+    const persisted = new Y.Doc();
+    Y.applyUpdate(persisted, server.persistRoom!.mock.lastCall![1]);
+    expect(persisted.getMap('weave').get('edited')).toBe(true);
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.6 a change from another instance does not keep a room loaded', async () => {
+    const handler = makeHandler(true);
+    const { roomId, doc } = await loadRoom({}, handler);
+    const remote = new Y.Doc();
+    remote.getMap('weave').set('remote', true);
+
+    await ticks();
+    handler._subEmitter.emit(
+      'messageBuffer',
+      Buffer.from(roomId),
+      Buffer.from(Y.encodeStateAsUpdate(remote))
+    );
+    expect(doc.getMap('weave').get('remote')).toBe(true);
+    await ticks();
+
+    expect(docs.has(roomId)).toBe(false);
+    expect(handler._sub.unsubscribe).toHaveBeenCalledWith(
+      roomId,
+      `${roomId}-awareness`,
+      `weave:sync-request:${roomId}`
+    );
+  });
+
+  it('10.7 a client joining during the last persist keeps the room', async () => {
+    let finishPersist: () => void = () => {};
+    const { server, roomId, doc, connect } = await loadRoom();
+
+    await ticks();
+    server.persistRoom!.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishPersist = resolve))
+    );
+    await ticks();
+    const conn = await connect();
+    finishPersist();
+    await ticks();
+
+    expect(docs.get(roomId)).toBe(doc);
+    expect(doc.conns.has(conn)).toBe(true);
+    expect(server.fetchRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('10.8 a use during the last persist keeps the room even after a later tick', async () => {
+    let finishPersist: () => void = () => {};
+    const { server, roomId, doc, getRoom } = await loadRoom();
+
+    await ticks();
+    server.persistRoom!.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishPersist = resolve))
+    );
+    await ticks();
+    await getRoom();
+    await ticks();
+    finishPersist();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(docs.get(roomId)).toBe(doc);
+  });
+
+  it('10.9 a room whose persist fails stays loaded until one succeeds', async () => {
+    const { server, roomId } = await loadRoom();
+    server.persistRoom!.mockRejectedValue(new Error('storage down'));
+
+    await ticks(4);
+    expect(docs.has(roomId)).toBe(true);
+
+    server.persistRoom!.mockResolvedValue(undefined);
+    await ticks();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.10 waits for a running persist before the last one', async () => {
+    let finishPersist: () => void = () => {};
+    const persistRoom = vi
+      .fn()
+      .mockImplementationOnce(
+        () => new Promise<void>((resolve) => (finishPersist = resolve))
+      );
+    persistRoom.mockResolvedValue(undefined);
+    const { roomId } = await loadRoom({ persistRoom });
+
+    await ticks(3);
+    // The load and the first idle tick
+    expect(persistRoom).toHaveBeenCalledTimes(2);
+    expect(docs.has(roomId)).toBe(true);
+
+    finishPersist();
+    await ticks();
+    expect(persistRoom).toHaveBeenCalledTimes(3);
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it.each([
+    ['unloadIdleRooms is false', { unloadIdleRooms: false }],
+    ['fetchRoom is not set', { fetchRoom: undefined }],
+  ])('10.11 keeps and persists an idle room when %s', async (_, overrides) => {
+    const { server, roomId } = await loadRoom(overrides);
+
+    await ticks(3);
+    server.persistRoom!.mockClear();
+    await ticks();
+
+    expect(docs.has(roomId)).toBe(true);
+    expect(server.persistRoom).toHaveBeenCalled();
+  });
+
+  it('10.12 keeps an idle room when persistRoom is not set', async () => {
+    const { roomId } = await loadRoom({ persistRoom: undefined });
+
+    await ticks(3);
+
+    expect(docs.has(roomId)).toBe(true);
   });
 });
 
@@ -851,95 +1095,255 @@ describe('11 — persistence lifecycle', () => {
 
     vi.useRealTimers();
   });
+});
 
-  it('11.2 destroyWSConnection clears the interval and removes the persistenceMap entry', async () => {
-    vi.useFakeTimers();
+// ---------------------------------------------------------------------------
+// Suite 12 — a room that fails to load
+// ---------------------------------------------------------------------------
 
-    const roomId = nextRoomId();
+describe('12 — a room that fails to load', () => {
+  const failingOnce = () =>
+    vi.fn().mockImplementationOnce(() => {
+      throw new Error('initial state');
+    });
+
+  const snapshot = () => {
+    const doc = new Y.Doc();
+    doc.getMap('weave').set('stored', 'content');
+    return Y.encodeStateAsUpdate(doc);
+  };
+
+  it('12.1 fetchRoom rejects once → the next call loads the room', async () => {
     const mockServer = makeMockServer();
-    const persistRoom = vi.fn().mockResolvedValue(undefined);
-    mockServer.persistRoom = persistRoom;
+    mockServer.fetchRoom = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('storage down'))
+      .mockResolvedValue(snapshot());
     setServer(mockServer as never);
+    const roomId = nextRoomId();
+    const handler = makeHandler(false);
 
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc); // explicitly place actual doc (pattern used across this suite)
+    await expect(
+      getYDoc(roomId, vi.fn(), handler as never)
+    ).rejects.toThrow('storage down');
+    expect(docs.has(roomId)).toBe(false);
 
-    const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
-
-    destroyWSConnection(roomId);
-
-    // clearInterval must have been called for the persistence interval
-    expect(clearIntervalSpy).toHaveBeenCalled();
-
-    // Drain the fire-and-forget flush microtask (flush + .catch = 2 ticks minimum)
-    await Promise.resolve();
-    await Promise.resolve();
-    persistRoom.mockClear();
-
-    // Advance 3× past the interval — no further ticks must fire (interval was cleared)
-    await vi.advanceTimersByTimeAsync(
-      parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') * 1000 * 3 + 100
-    );
-
-    expect(persistRoom).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
+    const doc = await getYDoc(roomId, vi.fn(), handler as never);
+    expect(doc!.getMap('weave').get('stored')).toBe('content');
+    expect(mockServer.fetchRoom).toHaveBeenCalledTimes(2);
   });
 
-  it('11.3 destroyWSConnection flushes the final document state before destroying', async () => {
+  it('12.2 initialState throws without fetchRoom → not cached', async () => {
     const roomId = nextRoomId();
-    const mockServer = makeMockServer();
-    const persistRoom = vi.fn().mockResolvedValue(undefined);
-    mockServer.persistRoom = persistRoom;
-    setServer(mockServer as never);
+    const initialState = failingOnce();
+    const handler = makeHandler(false);
 
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc);
+    await expect(
+      getYDoc(roomId, initialState, handler as never)
+    ).rejects.toThrow('initial state');
+    expect(docs.has(roomId)).toBe(false);
 
-    // Give the fire-and-forget initial persist a tick
-    await new Promise((r) => setTimeout(r, 10));
-    persistRoom.mockClear();
-
-    destroyWSConnection(roomId);
-
-    // Final flush is fire-and-forget async; give it a tick
-    await new Promise((r) => setTimeout(r, 10));
-
-    expect(persistRoom).toHaveBeenCalledWith(roomId, expect.any(Uint8Array));
+    await expect(
+      getYDoc(roomId, initialState, handler as never)
+    ).resolves.toBeInstanceOf(WSSharedDoc);
   });
 
-  it('11.4 new connection to the same roomId gets a fresh persistence interval after destroyWSConnection', async () => {
-    const roomId = nextRoomId();
+  it('12.3 initialState throws after fetchRoom → not cached nor persisted', async () => {
     const mockServer = makeMockServer();
-    const persistRoom = vi.fn().mockResolvedValue(undefined);
-    mockServer.persistRoom = persistRoom;
+    mockServer.fetchRoom = vi.fn().mockResolvedValue(null);
+    mockServer.persistRoom = vi.fn().mockResolvedValue(undefined);
     setServer(mockServer as never);
+    const roomId = nextRoomId();
 
-    // First lifecycle — real timers so destroyWSConnection's clearInterval works on a real timer
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc);
-    destroyWSConnection(roomId);
+    await expect(
+      getYDoc(roomId, failingOnce(), makeHandler(false) as never)
+    ).rejects.toThrow('initial state');
 
-    // Switch to fake timers BEFORE the second lifecycle so its setInterval is captured as a fake timer
-    vi.useFakeTimers();
+    expect(docs.has(roomId)).toBe(false);
+    expect(mockServer.persistRoom).not.toHaveBeenCalled();
+  });
 
-    // Second lifecycle — setInterval is registered as a fake timer
-    const myHandler = makeHandler(false);
-    const preDoc2 = await getYDoc(roomId, vi.fn(), myHandler as never);
-    docs.set(roomId, preDoc2);
+  it('12.4 stored data cannot be applied → not cached', async () => {
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi
+      .fn()
+      .mockResolvedValue(new Uint8Array([255, 255, 255]));
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
 
-    // Drain the immediate persistHandler() fire-and-forget from setupRoomPersistence (2 microtask ticks)
-    await Promise.resolve();
-    await Promise.resolve();
-    persistRoom.mockClear();
+    await expect(
+      getYDoc(roomId, vi.fn(), makeHandler(false) as never)
+    ).rejects.toThrow();
+    expect(docs.has(roomId)).toBe(false);
+  });
 
-    // Advance past the interval — fake timer fires
-    await vi.advanceTimersByTimeAsync(
-      parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') * 1000 + 100
+  it('12.5 concurrent calls share the failing load', async () => {
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi.fn().mockRejectedValue(new Error('down'));
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+    const handler = makeHandler(false);
+
+    const results = await Promise.allSettled([
+      getYDoc(roomId, vi.fn(), handler as never),
+      getYDoc(roomId, vi.fn(), handler as never),
+    ]);
+
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    expect(mockServer.fetchRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('12.6 releases the horizontal sync of the failed room', async () => {
+    const roomId = nextRoomId();
+    const handler = makeHandler(true);
+
+    await expect(
+      getYDoc(roomId, failingOnce(), handler as never)
+    ).rejects.toThrow('initial state');
+
+    expect(handler._sub.unsubscribe).toHaveBeenCalledWith(
+      roomId,
+      `${roomId}-awareness`,
+      `weave:sync-request:${roomId}`
+    );
+    expect(handler._subEmitter.listenerCount('messageBuffer')).toBe(0);
+  });
+
+  it('12.9 logs a subscription that fails', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const handler = makeHandler(true);
+    const error = new Error('redis down');
+    handler._sub.subscribe.mockRejectedValue(error);
+
+    new WSSharedDoc(nextRoomId(), handler as never);
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
+
+  it('12.10 logs an awareness publication that fails', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const handler = makeHandler(true);
+    const error = new Error('redis down');
+    handler.getPubClient().publish.mockRejectedValue(error);
+    const roomId = nextRoomId();
+    const conn = makeConn();
+    await setupWSConnection(() => roomId, vi.fn(), handler as never)(
+      conn,
+      {} as never
     );
 
-    expect(persistRoom).toHaveBeenCalledWith(roomId, expect.any(Uint8Array));
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, 1);
+    encoding.writeVarUint8Array(
+      encoder,
+      awarenessProtocol.encodeAwarenessUpdate(
+        new awarenessProtocol.Awareness(new Y.Doc()),
+        []
+      )
+    );
+    conn._handlers['message']?.[0]?.(encoding.toUint8Array(encoder).buffer);
+    await new Promise((r) => setTimeout(r, 10));
 
-    vi.useRealTimers();
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
+
+  it('12.7 without fetchRoom the loaded document replaces the promise', async () => {
+    const roomId = nextRoomId();
+    const doc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
+    expect(docs.get(roomId)).toBe(doc);
+  });
+
+  it('12.8 connection to a failing room → closed with 1011', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi.fn().mockRejectedValue(new Error('down'));
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+    const conn = makeConn();
+    const handler = setupWSConnection(
+      () => roomId,
+      vi.fn(),
+      makeHandler(false) as never
+    );
+
+    await expect(handler(conn, {} as never)).resolves.toBeUndefined();
+
+    expect(conn.close).toHaveBeenCalledWith(1011);
+    expect(conn.send).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Suite 13 — a room loaded while other instances have it
+// ---------------------------------------------------------------------------
+
+describe('13 — horizontal sync on load', () => {
+  // Delivers to every subscriber, the publisher included, as Redis does
+  function makeBus() {
+    const channels = new Map<string, Set<EventEmitter>>();
+    return () => {
+      const sub = new EventEmitter();
+      const subClient = {
+        subscribe: (channel: string) => {
+          const subscribers = channels.get(channel) ?? new Set();
+          channels.set(channel, subscribers.add(sub));
+          return Promise.resolve();
+        },
+        unsubscribe: (...names: string[]) => {
+          names.forEach((name) => channels.get(name)?.delete(sub));
+          return Promise.resolve();
+        },
+        on: sub.on.bind(sub),
+        off: sub.off.bind(sub),
+      };
+      const deliver = (channel: string, message: Buffer) => {
+        channels
+          .get(channel)
+          ?.forEach((subscriber) =>
+            subscriber.emit('messageBuffer', Buffer.from(channel), message)
+          );
+      };
+      const pubClient = {
+        publish: (channel: string, message: Buffer) => {
+          queueMicrotask(() => deliver(channel, message));
+          return Promise.resolve(0);
+        },
+      };
+      return {
+        isEnabledPubSub: () => true,
+        getPubClient: () => pubClient,
+        getSubClient: () => subClient,
+      };
+    };
+  }
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+  it('13.1 receives what storage does not have, and the changes after it', async () => {
+    const instance = makeBus();
+    const loaded = new WSSharedDoc('shared-room', instance() as never);
+    loaded.getArray('t').push(['stored']);
+    const stored = Y.encodeStateAsUpdate(loaded);
+    loaded.getArray('t').push(['not stored yet']);
+    await settle();
+
+    const loading = new WSSharedDoc('shared-room', instance() as never);
+    Y.applyUpdate(loading, stored);
+    await settle();
+    loaded.getArray('t').push(['later']);
+    await settle();
+
+    expect(loading.getArray('t').toArray()).toEqual([
+      'stored',
+      'not stored yet',
+      'later',
+    ]);
+
+    loaded.destroy();
+    loading.destroy();
   });
 });

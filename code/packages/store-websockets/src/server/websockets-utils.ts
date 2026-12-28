@@ -10,6 +10,7 @@ import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
 import * as map from 'lib0/map';
 import debounce from 'lodash.debounce';
+import { applyServerInitialState } from '@inditextech/weave-sdk/server';
 
 import { isCallbackSet, callbackHandler } from './websockets-callbacks';
 import { type ExtractRoomId, type FetchInitialState } from '../types';
@@ -42,7 +43,15 @@ const messageAwareness = 1;
 const getUpdateHandler =
   (horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (update: any, _origin: any, doc: any) => {
+  (update: any, origin: any, doc: any) => {
+    // Changes from other instances don't keep a room loaded
+    if (
+      !horizontalSyncHandler.isEnabledPubSub() ||
+      origin !== horizontalSyncHandler.getPubClient()
+    ) {
+      doc.useCount++;
+    }
+
     const encoder = encoding.createEncoder();
     encoding.writeVarUint(encoder, messageSync);
     syncProtocol.writeUpdate(encoder, update);
@@ -77,6 +86,9 @@ export class WSSharedDoc extends Y.Doc {
   conns: Map<any, any>;
   awareness: awarenessProtocol.Awareness;
   whenInitialized: Promise<void>;
+  // Grows each time the room is asked for or changed on this instance
+  useCount = 0;
+  private readonly stopHorizontalSync: (() => void) | undefined;
 
   constructor(
     name: string,
@@ -139,29 +151,62 @@ export class WSSharedDoc extends Y.Doc {
     this.whenInitialized = contentInitializor();
 
     if (horizontalSyncHandler.isEnabledPubSub()) {
-      horizontalSyncHandler.getSubClient().subscribe(this.topic);
-      horizontalSyncHandler
-        .getSubClient()
-        .subscribe(this.topicAwarenessChannel);
-      horizontalSyncHandler
-        .getSubClient()
-        .on('messageBuffer', (channel, update) => {
-          const channelId = channel.toString();
-
-          // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
-          // as an update directly
-
-          if (channelId === this.topic) {
-            Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
-          } else if (channelId === this.topicAwarenessChannel) {
-            awarenessProtocol.applyAwarenessUpdate(
-              this.awareness,
-              update,
-              horizontalSyncHandler.getPubClient()
-            );
-          }
-        });
+      this.stopHorizontalSync = this.startHorizontalSync(horizontalSyncHandler);
     }
+  }
+
+  private startHorizontalSync(
+    horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis
+  ): () => void {
+    const subClient = horizontalSyncHandler.getSubClient();
+    const syncRequestChannel = `weave:sync-request:${this.name}`;
+    const logError = (err: Error) => {
+      console.error(err);
+    };
+    const onMessage = (channel: Buffer, update: Buffer) => {
+      const channelId = channel.toString();
+
+      // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
+      // as an update directly
+
+      if (channelId === this.topic) {
+        Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
+      } else if (channelId === this.topicAwarenessChannel) {
+        awarenessProtocol.applyAwarenessUpdate(
+          this.awareness,
+          update,
+          horizontalSyncHandler.getPubClient()
+        );
+      } else if (channelId === syncRequestChannel) {
+        // Another instance loaded the room: send it what it is missing
+        horizontalSyncHandler
+          .getPubClient()
+          .publish(this.topic, Buffer.from(Y.encodeStateAsUpdate(this, update)))
+          .catch(logError);
+      }
+    };
+
+    subClient.subscribe(this.topicAwarenessChannel).catch(logError);
+    subClient.subscribe(syncRequestChannel).catch(logError);
+    subClient.on('messageBuffer', onMessage);
+    // Storage can be behind the instances that already have the room. They are
+    // asked once their updates can be received, which is after the stored data
+    // has been applied
+    subClient
+      .subscribe(this.topic)
+      .then(() =>
+        horizontalSyncHandler
+          .getPubClient()
+          .publish(syncRequestChannel, Buffer.from(Y.encodeStateVector(this)))
+      )
+      .catch(logError);
+
+    return () => {
+      subClient.off('messageBuffer', onMessage);
+      subClient
+        .unsubscribe(this.topic, this.topicAwarenessChannel, syncRequestChannel)
+        .catch(logError);
+    };
   }
 
   destroy(): void {
@@ -169,37 +214,70 @@ export class WSSharedDoc extends Y.Doc {
       conn.close();
     });
     this.conns.clear();
+    this.stopHorizontalSync?.();
     this.awareness.destroy();
     super.destroy();
   }
 }
+
+const loadYDoc = async (
+  docName: string,
+  initialState: FetchInitialState,
+  horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
+  gc: boolean
+): Promise<WSSharedDoc> => {
+  let documentData = undefined;
+  if (actualServer && actualServer.fetchRoom) {
+    documentData = await actualServer.fetchRoom(docName);
+  }
+  // const documentData = await getRoomStateFromFile(`${docName}.room`);
+  const doc = new WSSharedDoc(docName, horizontalSyncHandler);
+  doc.gc = gc;
+
+  try {
+    if (documentData) {
+      Y.applyUpdate(doc, documentData);
+    } else {
+      applyServerInitialState(doc, initialState);
+    }
+
+    setupRoomPersistence(docName, doc);
+  } catch (err) {
+    doc.destroy();
+    throw err;
+  }
+
+  return doc;
+};
 
 export const getYDoc = (
   docName: string,
   initialState: FetchInitialState,
   horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
   gc = true
-): Promise<WSSharedDoc | null> =>
-  map.setIfUndefined(docs, docName, async () => {
-    let documentData = undefined;
-    if (actualServer && actualServer.fetchRoom) {
-      documentData = await actualServer.fetchRoom(docName);
-    }
-    // const documentData = await getRoomStateFromFile(`${docName}.room`);
-    const doc = new WSSharedDoc(docName, horizontalSyncHandler);
-    doc.gc = gc;
-    docs.set(docName, doc);
+): Promise<WSSharedDoc | null> => {
+  const room = map.setIfUndefined(docs, docName, () =>
+    // Both callbacks run after the promise is cached, also when the load fails
+    // before its first await
+    loadYDoc(docName, initialState, horizontalSyncHandler, gc).then(
+      (doc) => {
+        docs.set(docName, doc);
+        return doc;
+      },
+      (err) => {
+        docs.delete(docName);
+        throw err;
+      }
+    )
+  );
 
-    if (documentData) {
-      Y.applyUpdate(doc, documentData);
-    } else {
-      initialState(doc);
-    }
+  // A loaded room is cached as the document itself
+  if (room instanceof WSSharedDoc) {
+    room.useCount++;
+  }
 
-    await setupRoomPersistence(docName, doc);
-
-    return doc;
-  });
+  return room;
+};
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const messageListener = (
@@ -230,7 +308,10 @@ const messageListener = (
         if (horizontalSyncHandler.isEnabledPubSub() && update.length > 0) {
           horizontalSyncHandler
             .getPubClient()
-            .publish(doc.topicAwarenessChannel, Buffer.from(update));
+            .publish(doc.topicAwarenessChannel, Buffer.from(update))
+            .catch((err: Error) => {
+              console.error(err);
+            });
         }
 
         awarenessProtocol.applyAwarenessUpdate(doc.awareness, update, conn);
@@ -307,7 +388,14 @@ export const setupWSConnection = (
     }
     conn.binaryType = 'arraybuffer';
     // get doc, initialize if it does not exist yet
-    const doc = await getYDoc(docName, initialState, horizontalSyncHandler, gc);
+    let doc: WSSharedDoc | null;
+    try {
+      doc = await getYDoc(docName, initialState, horizontalSyncHandler, gc);
+    } catch (err) {
+      console.error(err);
+      conn.close(1011);
+      return;
+    }
 
     if (!doc) {
       conn.close();
@@ -371,22 +459,76 @@ export const setupWSConnection = (
   };
 };
 
-async function setupRoomPersistence(roomId: string, doc: Y.Doc): Promise<void> {
+// Without both callbacks a room only lives in memory
+const canUnloadRooms = (): boolean =>
+  !!(
+    actualServer?.unloadIdleRooms &&
+    actualServer.fetchRoom &&
+    actualServer.persistRoom
+  );
+
+const releaseRoom = (roomId: string, doc: WSSharedDoc): void => {
+  clearInterval(persistenceMap.get(roomId));
+  persistenceMap.delete(roomId);
+  docs.delete(roomId);
+  doc.destroy();
+};
+
+function setupRoomPersistence(roomId: string, doc: WSSharedDoc): void {
   if (!persistenceMap.has(roomId)) {
-    const persistHandler = async () => {
-      const actualState = Y.encodeStateAsUpdate(doc);
-      if (actualServer && actualServer.persistRoom) {
-        try {
-          await actualServer.persistRoom(roomId, actualState);
-        } catch (ex) {
-          console.error(ex);
-        }
+    let pendingPersists = 0;
+    // Use count of the room when a tick last found it without connections
+    let idleUseCount: number | undefined;
+
+    const persist = async (): Promise<boolean> => {
+      if (!actualServer?.persistRoom) {
+        return false;
+      }
+
+      pendingPersists++;
+      try {
+        await actualServer.persistRoom(roomId, Y.encodeStateAsUpdate(doc));
+        return true;
+      } catch (ex) {
+        console.error(ex);
+        return false;
+      } finally {
+        pendingPersists--;
       }
     };
 
-    persistHandler();
+    // A room is unloaded by the second tick that finds it idle and unused
+    const onSyncTick = async (): Promise<void> => {
+      if (!canUnloadRooms() || doc.conns.size > 0) {
+        idleUseCount = undefined;
+        await persist();
+        return;
+      }
+
+      const useCount = doc.useCount;
+
+      if (idleUseCount !== useCount) {
+        idleUseCount = useCount;
+        await persist();
+        return;
+      }
+
+      // An older state still being written could land after the last one
+      if (pendingPersists > 0) {
+        return;
+      }
+
+      const persisted = await persist();
+
+      // The room may have been used while it was being persisted
+      if (persisted && doc.useCount === useCount) {
+        releaseRoom(roomId, doc);
+      }
+    };
+
+    void persist();
     const intervalId = setInterval(
-      persistHandler,
+      onSyncTick,
       parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') *
         1000
     );
@@ -394,21 +536,3 @@ async function setupRoomPersistence(roomId: string, doc: Y.Doc): Promise<void> {
     persistenceMap.set(roomId, intervalId);
   }
 }
-
-export const destroyWSConnection = (roomId: string): void => {
-  if (persistenceMap.has(roomId)) {
-    clearInterval(persistenceMap.get(roomId));
-    persistenceMap.delete(roomId);
-  }
-  if (docs.has(roomId)) {
-    const doc = docs.get(roomId);
-    docs.delete(roomId);
-    if (actualServer?.persistRoom) {
-      const finalState = Y.encodeStateAsUpdate(doc);
-      actualServer.persistRoom(roomId, finalState).catch((ex: Error) => {
-        console.error(ex);
-      });
-    }
-    doc.destroy();
-  }
-};

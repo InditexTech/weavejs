@@ -76,35 +76,33 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
     });
   }
 
-  private loadRoomInitialData(hasIndexedDbData: boolean): void {
-    let loadedData = false;
-
-    if (
-      !loadedData &&
-      this.initialRoomData &&
-      this.initialRoomData instanceof Uint8Array
-    ) {
+  private loadRoomInitialData(): void {
+    if (this.initialRoomData instanceof Uint8Array) {
       this.loadDocument(this.initialRoomData);
-      loadedData = true;
+      this.initialRoomData = undefined;
     }
-    if (
-      !loadedData &&
-      this.initialRoomData &&
-      typeof this.initialRoomData === 'function'
-    ) {
-      this.loadDefaultDocument(this.initialRoomData);
-      loadedData = true;
-    }
-    if (
-      !loadedData &&
-      !this.initialRoomData &&
-      (!this.azureWebPubsubOptions.indexedDb?.enabled || !hasIndexedDbData)
-    ) {
-      this.loadDefaultDocument();
-      loadedData = true;
-    }
+  }
 
+  // Writing before the server sends the room would compete with its content,
+  // and could replace it
+  private async initializeEmptyRoom(
+    doc: ReturnType<WeaveStore['getDocument']>
+  ) {
+    // Cached content is part of the room
+    await this.indexedDbPersistence?.whenSynced;
+
+    // The room was switched meanwhile
+    if (doc !== this.getDocument()) return;
+
+    const initialState =
+      typeof this.initialRoomData === 'function'
+        ? this.initialRoomData
+        : undefined;
     this.initialRoomData = undefined;
+
+    if (doc.getMap('weave').size === 0) {
+      this.loadDefaultDocument(initialState);
+    }
   }
 
   private initIndexedDb() {
@@ -152,7 +150,10 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
       );
     });
 
-    this.provider.on('status', async (status) => {
+    const doc = this.getDocument();
+    void this.provider.once('synced').then(() => this.initializeEmptyRoom(doc));
+
+    this.provider.on('status', (status) => {
       if (
         this.actualStatus !== WEAVE_STORE_CONNECTION_STATUS.SWITCHING_ROOM ||
         (this.actualStatus === WEAVE_STORE_CONNECTION_STATUS.SWITCHING_ROOM &&
@@ -173,11 +174,8 @@ export class WeaveStoreAzureWebPubsub extends WeaveStore {
         this.actualStatus = status;
       }
 
-      const hasIndexedDbData =
-        await WeaveStoreAzureWebPubsub.roomHasIndexedDbData(this.roomId);
-
       if (status === WEAVE_STORE_CONNECTION_STATUS.CONNECTED && !this.started) {
-        this.loadRoomInitialData(hasIndexedDbData);
+        this.loadRoomInitialData();
         this.started = true;
 
         this.initIndexedDb();

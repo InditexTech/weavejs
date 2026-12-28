@@ -13,6 +13,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.15.0] - 2026-12-28
+
+### Added
+
+- [#1395](https://github.com/InditexTech/weavejs/issues/1395) Accept a thumbnail when dragging images onto the canvas
+- [#1389](https://github.com/InditexTech/weavejs/issues/1389) Add exportThumbnail and an event for settled document changes
+- [#1363](https://github.com/InditexTech/weavejs/issues/1363) Add image adjustments (sharpness, brightness, contrast, saturation, temperature) and recolour presets
+- [#1380](https://github.com/InditexTech/weavejs/issues/1380) Let a user hold several node locks, each released on its own
+- [#1383](https://github.com/InditexTech/weavejs/issues/1383) Mark nodes as busy so their owner cannot change them either
+- [#1378](https://github.com/InditexTech/weavejs/issues/1378) Add duplicateNode to copy a node with an offset, prop changes and selection
+
+### Fixed
+
+- [#1408](https://github.com/InditexTech/weavejs/issues/1408) WebSockets server: a performUpgrade that rejects stops the process
+- [#1398](https://github.com/InditexTech/weavejs/issues/1398) Azure Web PubSub: the sync host does not recover edits it missed while disconnected
+- [#1401](https://github.com/InditexTech/weavejs/issues/1401) WebSockets server: a room that fails to load stays failed until restart
+- [#1403](https://github.com/InditexTech/weavejs/issues/1403) WebSockets server: the first client of a room that is still loading never receives its content
+- [#1394](https://github.com/InditexTech/weavejs/issues/1394) Image node waits 2 s after showing the thumbnail before loading the real image
+- [#1388](https://github.com/InditexTech/weavejs/issues/1388) Captures of the canvas draw full-size originals and depend on the current zoom
+- [#1376](https://github.com/InditexTech/weavejs/issues/1376) A temporary listening(false) is saved and the node can no longer be selected
+- [#1374](https://github.com/InditexTech/weavejs/issues/1374) Enter in crop mode applies the crop even when a control of the app has the focus
+- [#1371](https://github.com/InditexTech/weavejs/issues/1371) Dragging a comment also draws the area selection rectangle
+- [#1364](https://github.com/InditexTech/weavejs/issues/1364) Keyboard copy and paste fail silently when the browser blocks clipboard access
+
 ## [5.14.0] - 2026-12-22
 
 ### Added
@@ -2059,7 +2083,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.14.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.15.0...HEAD
+
+[5.15.0]: https://github.com/InditexTech/weavejs/compare/5.14.0...5.15.0
 
 [5.14.0]: https://github.com/InditexTech/weavejs/compare/5.13.1...5.14.0
 

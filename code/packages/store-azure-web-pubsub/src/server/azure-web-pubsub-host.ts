@@ -40,6 +40,8 @@ const messageAwareness = 1;
 const AzureWebPubSubJsonProtocol = 'json.webpubsub.azure.v1';
 
 const HostUserId = 'host';
+const HandshakeTimeoutMs = 30000;
+const MaxReconnectDelayMs = 30000;
 
 export interface WebPubSubHostOptions {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -62,6 +64,17 @@ export class WeaveStoreAzureWebPubSubSyncHost {
   private _awareness!: awarenessProtocol.Awareness | undefined;
 
   private _chunkedMessages: Map<string, string[]>;
+
+  // Document updates made while the socket was not open, to send once it is
+  private _missedUpdates: Uint8Array[] = [];
+
+  private _hasConnected: boolean = false;
+  private _socket: WebSocket | null = null;
+  // Grows with each connection attempt and on stop, which voids older ones
+  private _attempt: number = 0;
+
+  // Whether connecting should ask the clients for what the document lacks
+  private _requestState: boolean;
 
   private readonly _syncHostOptions: WeaveStoreAzureWebPubsubSyncHostOptions;
 
@@ -86,7 +99,8 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     client: WebPubSubServiceClient,
     topic: string,
     doc: Y.Doc,
-    syncHostOptions?: DeepPartial<WeaveStoreAzureWebPubsubSyncHostOptions>
+    syncHostOptions?: DeepPartial<WeaveStoreAzureWebPubsubSyncHostOptions>,
+    docFromStorage: boolean = true
   ) {
     this._syncHostOptions = mergeExceptArrays(
       WEAVE_STORE_AZURE_WEB_PUBSUB_SYNC_HOST_DEFAULT_OPTIONS,
@@ -97,6 +111,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     this.doc = doc;
     this.topic = topic;
     this.topicAwarenessChannel = `${topic}-awareness`;
+    this._requestState = docFromStorage;
     this._client = client;
     this._chunkedMessages = new Map();
 
@@ -149,15 +164,14 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this._updateHandler = (update: Uint8Array, origin: any) => {
       try {
-        const encoder = encoding.createEncoder();
-        encoding.writeVarUint(encoder, messageSync);
-        syncProtocol.writeUpdate(encoder, update);
-        const u8 = encoding.toUint8Array(encoder);
-
-        this.broadcast(this.topic, origin, u8);
+        if (this.isConnected()) {
+          this.broadcastUpdate(origin, update);
+        } else {
+          this._missedUpdates.push(update);
+        }
 
         if (!this.syncHandler.isPersistingOnInterval()) {
-          this.syncHandler.persistRoomTask(this.topic);
+          void this.syncHandler.persistRoomTask(this.topic);
         }
       } catch (err) {
         console.error('Error in document update handler:', err);
@@ -199,20 +213,68 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     }, this._syncHostOptions.heartbeat.sendIntervalMs);
   }
 
+  private scheduleStateRequests() {
+    const request = () => {
+      this.broadcastSyncStep1();
+      this._resyncAttempt++;
+      if (
+        this._resyncAttempt >= this._syncHostOptions.resync.attemptsLimit &&
+        this._resyncIntervalId
+      ) {
+        clearInterval(this._resyncIntervalId);
+      }
+    };
+
+    this._resyncIntervalId = setInterval(
+      request,
+      this._syncHostOptions.resync.checkIntervalMs
+    );
+
+    request();
+  }
+
   async createWebSocket(): Promise<void> {
     const group = this.topic;
+    const attempt = ++this._attempt;
+    const isSuperseded = () => attempt !== this._attempt;
+    const connectionError = () =>
+      new Error(`The sync host of room ${group} could not connect`);
 
-    const { url } = await this.negotiate(this.topic);
+    let url: string;
+    try {
+      ({ url } = await this.negotiate(this.topic));
+    } catch (err) {
+      // Without a socket there is no close event to retry from
+      if (!isSuperseded() && this._hasConnected) this.scheduleReconnection();
+      throw err;
+    }
+    if (isSuperseded()) throw connectionError();
 
-    return new Promise((resolve) => {
-      const ws = new WebSocket(url, AzureWebPubSubJsonProtocol);
+    this.closeSocket();
+
+    return new Promise((resolve, reject) => {
+      const ws = new WebSocket(url, AzureWebPubSubJsonProtocol, {
+        handshakeTimeout: HandshakeTimeoutMs,
+      });
+      this._socket = ws;
 
       const connectionAttempt = this._reconnectAttempts;
+      let opened = false;
 
       this._resyncAttempt = 0;
       this._resyncIntervalId = null;
 
       ws.addEventListener('open', (event) => {
+        if (isSuperseded()) {
+          ws.close();
+          reject(connectionError());
+          return;
+        }
+
+        opened = true;
+        this._hasConnected = true;
+        this._conn = ws;
+        this.clearReconnection();
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketOpenEvent>(
           'onWsOpen',
           {
@@ -235,35 +297,18 @@ export class WeaveStoreAzureWebPubSubSyncHost {
           }
         );
 
-        const handleResync = () => {
-          ws.send(
-            JSON.stringify({
-              type: MessageType.SendToGroup,
-              group,
-              noEcho: true,
-              data: { type: 'resync' },
-            })
-          );
-          this._resyncAttempt++;
-          if (
-            this._resyncAttempt >= this._syncHostOptions.resync.attemptsLimit &&
-            this._resyncIntervalId
-          ) {
-            clearInterval(this._resyncIntervalId);
-          }
-        };
+        this.broadcastMissedUpdates();
 
-        this._resyncIntervalId = setInterval(() => {
-          handleResync();
-        }, this._syncHostOptions.resync.checkIntervalMs);
-
-        handleResync();
+        // A document built from the initial state has a history of its own:
+        // the content of clients still connected would collide with it and
+        // could be lost. From the next connection on, they share it.
+        if (this._requestState) this.scheduleStateRequests();
+        this._requestState = true;
 
         this.setupHeartbeat();
 
         this._reconnectAttempts = 0; // reset on successful connection
 
-        this._conn = ws;
         resolve();
       });
 
@@ -291,7 +336,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
           switch (event.data.t) {
             case MessageDataType.Init:
-              this.onClientInit(group, event.data);
+              void this.onClientInit(group, event.data);
               this.onClientSync(
                 group,
                 event.data.f,
@@ -314,13 +359,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
       });
 
       ws.addEventListener('close', (e) => {
-        if (this._heartbeatIntervalId) {
-          clearInterval(this._heartbeatIntervalId);
-        }
-
-        if (this._resyncIntervalId) {
-          clearInterval(this._resyncIntervalId);
-        }
+        if (!isSuperseded()) this.clearIntervals();
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketCloseEvent>(
           'onWsClose',
@@ -331,37 +370,18 @@ export class WeaveStoreAzureWebPubSubSyncHost {
           }
         );
 
-        if (this._forceClose) {
-          return;
-        } else {
-          this._reconnectAttempts++;
-          const timeoutMs = Math.round(
-            1000 * Math.pow(1.5, this._reconnectAttempts - 1)
-          );
+        if (!opened) reject(connectionError());
 
-          this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent>(
-            'onWsReconnect',
-            {
-              group: `${group}.host`,
-              connectionAttempt: this._reconnectAttempts,
-              timeoutMs,
-            }
-          );
+        // A host that never connected is discarded, so it must not retry
+        if (isSuperseded() || this._forceClose || !this._hasConnected) return;
 
-          this._reconnectionTimeoutId = setTimeout(() => {
-            this.createWebSocket(); // start fresh with a new token
-          }, timeoutMs);
-        }
+        this.scheduleReconnection();
       });
 
       ws.addEventListener('error', (error) => {
-        if (this._heartbeatIntervalId) {
-          clearInterval(this._heartbeatIntervalId);
-        }
+        if (isSuperseded()) return;
 
-        if (this._resyncIntervalId) {
-          clearInterval(this._resyncIntervalId);
-        }
+        this.clearIntervals();
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketErrorEvent>(
           'onWsError',
@@ -379,13 +399,67 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     });
   }
 
+  private scheduleReconnection() {
+    this.clearReconnection();
+
+    this._reconnectAttempts++;
+    const timeoutMs = Math.min(
+      MaxReconnectDelayMs,
+      Math.round(1000 * Math.pow(1.5, this._reconnectAttempts - 1))
+    );
+
+    this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent>(
+      'onWsReconnect',
+      {
+        group: `${this.topic}.host`,
+        connectionAttempt: this._reconnectAttempts,
+        timeoutMs,
+      }
+    );
+
+    this._reconnectionTimeoutId = setTimeout(() => {
+      // start fresh with a new token
+      this.createWebSocket().catch((error) => {
+        if (!this._forceClose) {
+          console.error('Error reconnecting the sync host:', error);
+        }
+      });
+    }, timeoutMs);
+  }
+
+  private clearReconnection() {
+    if (this._reconnectionTimeoutId) {
+      clearTimeout(this._reconnectionTimeoutId);
+      this._reconnectionTimeoutId = null;
+    }
+  }
+
+  private clearIntervals() {
+    if (this._heartbeatIntervalId) {
+      clearInterval(this._heartbeatIntervalId);
+      this._heartbeatIntervalId = null;
+    }
+
+    if (this._resyncIntervalId) {
+      clearInterval(this._resyncIntervalId);
+      this._resyncIntervalId = null;
+    }
+  }
+
+  // Also aborts a socket that is still connecting
+  private closeSocket() {
+    this.clearIntervals();
+
+    const socket = this._socket ?? this._conn;
+    this._socket = null;
+    this._conn = null;
+    socket?.close?.();
+  }
+
   async start(): Promise<void> {
     this._forceClose = false;
     this._reconnectAttempts = 0;
-
-    if (this._reconnectionTimeoutId) {
-      clearTimeout(this._reconnectionTimeoutId);
-    }
+    this.clearReconnection();
 
     await this.createWebSocket();
   }
@@ -399,29 +473,19 @@ export class WeaveStoreAzureWebPubSubSyncHost {
   }
 
   async stop(): Promise<void> {
-    if (this._heartbeatIntervalId) {
-      clearInterval(this._heartbeatIntervalId);
-    }
-
-    if (this._reconnectionTimeoutId) {
-      clearTimeout(this._reconnectionTimeoutId);
-    }
-
-    if (this._resyncIntervalId) {
-      clearInterval(this._resyncIntervalId);
-    }
+    this._attempt++;
+    this.clearIntervals();
+    this.clearReconnection();
 
     this.doc?.destroy();
     this._awareness?.destroy();
     this.doc = undefined;
     this._awareness = undefined;
+    this._missedUpdates = [];
 
     this._reconnectAttempts = 0;
     this._forceClose = true;
-    if (this._conn?.readyState === WebSocket.OPEN) {
-      this._conn?.close();
-      this._conn = null;
-    }
+    this.closeSocket();
   }
 
   public simulateWebsocketError(): void {
@@ -508,6 +572,32 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     } catch (ex) {
       console.error('Error broadcasting message:', ex);
     }
+  }
+
+  private broadcastUpdate(from: string, update: Uint8Array) {
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, messageSync);
+    syncProtocol.writeUpdate(encoder, update);
+    this.broadcast(this.topic, from, encoding.toUint8Array(encoder));
+  }
+
+  private broadcastMissedUpdates() {
+    if (this._missedUpdates.length === 0) return;
+
+    const update = Y.mergeUpdates(this._missedUpdates);
+    this._missedUpdates = [];
+    this.broadcastUpdate(HostUserId, update);
+  }
+
+  // Asks every client for what the document lacks: each one answers with the
+  // missing content and its deletions
+  private broadcastSyncStep1() {
+    if (!this.doc) return;
+
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, messageSync);
+    syncProtocol.writeSyncStep1(encoder, this.doc);
+    this.broadcast(this.topic, HostUserId, encoding.toUint8Array(encoder));
   }
 
   private chunkedSend(group: string, to: string, u8: Uint8Array) {

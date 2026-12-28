@@ -136,6 +136,15 @@ function getSentPayloads(ws: WsInstance) {
   return ws.send.mock.calls.map(([payload]) => JSON.parse(payload as string));
 }
 
+/** Sync step 1 the host sends to the whole room: sync message type 0, step 0. */
+function getStateRequests(ws: WsInstance) {
+  return getSentPayloads(ws).filter((payload) => {
+    if (payload.group !== 'room-123' || !payload.data?.c) return false;
+    const [messageType, syncType] = Buffer.from(payload.data.c, 'base64');
+    return messageType === 0 && syncType === 0;
+  });
+}
+
 async function flushPromises() {
   await Promise.resolve();
   await Promise.resolve();
@@ -231,7 +240,7 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     });
   });
 
-  it('createWebSocket negotiates, opens the socket and starts heartbeat and resync', async () => {
+  it('createWebSocket negotiates, opens the socket and starts heartbeat and state requests', async () => {
     vi.useFakeTimers();
     const { host, client, server } = makeHost({
       heartbeat: { sendIntervalMs: 50 },
@@ -256,7 +265,8 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     });
     expect(MockWebSocket).toHaveBeenCalledWith(
       'ws://token-url',
-      'json.webpubsub.azure.v1'
+      'json.webpubsub.azure.v1',
+      { handshakeTimeout: 30000 }
     );
 
     ws.handlers.open({ type: 'open' });
@@ -278,11 +288,7 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
       type: MessageType.JoinGroup,
       group: 'room-123.host',
     });
-    expect(initialPayloads[1]).toMatchObject({
-      type: MessageType.SendToGroup,
-      group: 'room-123',
-      data: { type: 'resync' },
-    });
+    expect(initialPayloads[1]).toEqual(getStateRequests(ws)[0]);
 
     await vi.advanceTimersByTimeAsync(50);
     await vi.advanceTimersByTimeAsync(100);
@@ -295,16 +301,10 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
           payload.data?.type === 'heartbeat'
       )
     ).toBe(true);
-    expect(
-      laterPayloads.filter(
-        (payload) =>
-          payload.type === MessageType.SendToGroup &&
-          payload.data?.type === 'resync'
-      )
-    ).toHaveLength(2);
+    expect(getStateRequests(ws)).toHaveLength(2);
   });
 
-  it('stops resync attempts after reaching the limit', async () => {
+  it('stops requesting the state after reaching the attempts limit', async () => {
     vi.useFakeTimers();
     const { host } = makeHost({
       resync: { checkIntervalMs: 20, attemptsLimit: 2 },
@@ -313,19 +313,13 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     const ws = createWsInstance();
 
     await connectHost(host, ws);
-    expect(
-      getSentPayloads(ws).filter((payload) => payload.data?.type === 'resync')
-    ).toHaveLength(1);
+    expect(getStateRequests(ws)).toHaveLength(1);
 
     await vi.advanceTimersByTimeAsync(20);
-    expect(
-      getSentPayloads(ws).filter((payload) => payload.data?.type === 'resync')
-    ).toHaveLength(2);
+    expect(getStateRequests(ws)).toHaveLength(2);
 
     await vi.advanceTimersByTimeAsync(40);
-    expect(
-      getSentPayloads(ws).filter((payload) => payload.data?.type === 'resync')
-    ).toHaveLength(2);
+    expect(getStateRequests(ws)).toHaveLength(2);
   });
 
   it('routes websocket messages by message data type and ignores unsupported ones', async () => {
@@ -503,6 +497,177 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     const callsAfterError = ws.send.mock.calls.length;
     await vi.advanceTimersByTimeAsync(40);
     expect(ws.send).toHaveBeenCalledTimes(callsAfterError);
+  });
+
+  it('reports a reconnection that fails to get a token', async () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { host, client } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    client.getClientAccessToken.mockRejectedValue(new Error('no token'));
+
+    ws.handlers.close({ type: 'close' });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(error).toHaveBeenCalledWith(
+      'Error reconnecting the sync host:',
+      expect.any(Error)
+    );
+  });
+
+  it('rejects and gives up when a new host closes before opening', async () => {
+    vi.useFakeTimers();
+    const { host, server } = makeHost();
+    const ws = createWsInstance(0);
+    MockWebSocket.mockImplementationOnce(function () {
+      return ws as never;
+    });
+
+    const started = host.start();
+    await waitForSocketSetup(ws);
+    ws.handlers.close({ code: 1006 });
+
+    await expect(started).rejects.toThrow(
+      'The sync host of room room-123 could not connect'
+    );
+    expect(host.isReconnecting()).toBe(false);
+    await vi.advanceTimersByTimeAsync(60000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(1);
+    expect(
+      server.emitEvent.mock.calls.map(([eventName]) => eventName)
+    ).not.toContain('onWsReconnect');
+  });
+
+  it('rejects but keeps reconnecting when a connected host fails to start again', async () => {
+    vi.useFakeTimers();
+    const { host } = makeHost();
+    await connectHost(host, createWsInstance());
+    const ws = createWsInstance(0);
+    MockWebSocket.mockImplementationOnce(function () {
+      return ws as never;
+    });
+
+    const started = host.start();
+    await waitForSocketSetup(ws);
+    ws.handlers.close({ code: 1006 });
+
+    await expect(started).rejects.toThrow('could not connect');
+    expect(host.isReconnecting()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(3);
+  });
+
+  function nextSocket(readyState = 0) {
+    const ws = createWsInstance(readyState);
+    MockWebSocket.mockImplementationOnce(function () {
+      return ws as never;
+    });
+    return ws;
+  }
+
+  it('retries a reconnection that fails to get a token', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { host, client } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    client.getClientAccessToken.mockRejectedValueOnce(new Error('no token'));
+    const reconnected = nextSocket();
+
+    ws.handlers.close({ code: 1006 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(MockWebSocket).toHaveBeenCalledTimes(2);
+
+    reconnected.handlers.open({ type: 'open' });
+    expect(host.isReconnecting()).toBe(false);
+  });
+
+  it('retries when a connected host fails to get a token on start', async () => {
+    vi.useFakeTimers();
+    const { host, client } = makeHost();
+    await connectHost(host, createWsInstance());
+    client.getClientAccessToken.mockRejectedValueOnce(new Error('no token'));
+
+    await expect(host.start()).rejects.toThrow('no token');
+
+    expect(host.isReconnecting()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits at most 30 seconds between reconnections', async () => {
+    vi.useFakeTimers();
+    const { host, server } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    getInternalHost(host)._reconnectAttempts = 40;
+
+    ws.handlers.close({ code: 1006 });
+
+    expect(server.emitEvent).toHaveBeenCalledWith('onWsReconnect', {
+      group: 'room-123.host',
+      connectionAttempt: 41,
+      timeoutMs: 30000,
+    });
+  });
+
+  it('closes a connecting socket on stop, and does not use it if it opens', async () => {
+    vi.useFakeTimers();
+    const { host } = makeHost();
+    const ws = nextSocket();
+    const started = host.start();
+    started.catch(() => undefined);
+    await waitForSocketSetup(ws);
+
+    await host.stop();
+    expect(ws.close).toHaveBeenCalled();
+
+    ws.handlers.open({ type: 'open' });
+
+    await expect(started).rejects.toThrow('could not connect');
+    expect(ws.send).not.toHaveBeenCalled();
+    expect(getInternalHost(host)._conn).toBeNull();
+    expect(getInternalHost(host)._heartbeatIntervalId).toBeNull();
+  });
+
+  it('opens no socket when stopped while getting a token', async () => {
+    const { host } = makeHost();
+
+    const started = host.start();
+    await host.stop();
+
+    await expect(started).rejects.toThrow('could not connect');
+    expect(MockWebSocket).not.toHaveBeenCalled();
+  });
+
+  it('keeps a single socket when a connected host is started again', async () => {
+    vi.useFakeTimers();
+    const { host, server } = makeHost();
+    const first = createWsInstance();
+    await connectHost(host, first);
+    const second = nextSocket(1);
+
+    const started = host.start();
+    await waitForSocketSetup(second);
+    second.handlers.open({ type: 'open' });
+    await started;
+    first.handlers.close({ code: 1000 });
+
+    expect(first.close).toHaveBeenCalled();
+    expect(host.isReconnecting()).toBe(false);
+    expect(
+      server.emitEvent.mock.calls.map(([eventName]) => eventName)
+    ).not.toContain('onWsReconnect');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(
+      getSentPayloads(second).filter(
+        (payload) => payload.data?.type === 'heartbeat'
+      )
+    ).toHaveLength(1);
   });
 
   it('start resets force close and reconnect attempts before creating the websocket', async () => {
@@ -795,6 +960,7 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
 
   it('_updateHandler catches broadcast errors gracefully', () => {
     const { host } = makeHost();
+    getInternalHost(host)._conn = createWsInstance();
     vi.spyOn(getInternalHost(host), 'broadcast').mockImplementation(() => {
       throw new Error('update broadcast error');
     });

@@ -25,25 +25,41 @@ import {
 import { WeaveStoreAzureWebPubSubSyncHost } from './azure-web-pubsub-host';
 import { WeaveAzureWebPubsubServer } from './azure-web-pubsub-server';
 import { getStateAsJson, hashJson } from './utils';
+import { applyServerInitialState } from '@inditextech/weave-sdk/server';
 import { WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS } from '@/constants';
 import type { DeepPartial } from '@inditextech/weave-types';
 
+// Nothing awaits the connection handlers, which call the app's own ones, so a
+// rejection is logged: left unhandled, it stops a Node process by default
+function logRejection(handlerName: string, result: unknown) {
+  Promise.resolve(result).catch((error) => {
+    console.error(`Error in ${handlerName}:`, error);
+  });
+}
+
 export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandler {
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  private _client: WebPubSubServiceClient;
+  private readonly _client: WebPubSubServiceClient;
   private readonly _rooms: Map<string, Y.Doc> = new Map();
   // eslint-disable-next-line @typescript-eslint/naming-convention
   private readonly _roomsSyncHost: Map<
     string,
     WeaveStoreAzureWebPubSubSyncHost
   > = new Map();
+  // The load or restart in progress of each room, shared by its callers
+  private readonly _pendingRooms: Map<string, Promise<Y.Doc>> = new Map();
+  // The unload in progress of each room
+  private readonly _unloadingRooms: Map<
+    string,
+    Promise<WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus>
+  > = new Map();
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  private _store_persistence: Map<string, NodeJS.Timeout> = new Map();
+  private readonly _store_persistence: Map<string, NodeJS.Timeout> = new Map();
   private readonly syncHostOptions:
     | DeepPartial<WeaveStoreAzureWebPubsubSyncHostOptions>
     | undefined;
   private readonly syncOptions?: WeaveAzureWebPubsubSyncHandlerOptions;
-  private initialState: FetchInitialState;
+  private readonly initialState: FetchInitialState;
   private readonly server: WeaveAzureWebPubsubServer;
   private readonly roomsLastState = new Map<
     string,
@@ -64,7 +80,10 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
       handleConnect: (req: ConnectRequest, res: ConnectResponseHandler) => {
         res.success();
 
-        this.syncOptions?.onConnect?.(req.context.connectionId, req.queries);
+        logRejection(
+          'onConnect',
+          this.syncOptions?.onConnect?.(req.context.connectionId, req.queries)
+        );
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnConnectEvent>(
           'onConnect',
@@ -75,7 +94,10 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
         );
       },
       onConnected: (req: ConnectedRequest) => {
-        this.syncOptions?.onConnected?.(req.context.connectionId);
+        logRejection(
+          'onConnected',
+          this.syncOptions?.onConnected?.(req.context.connectionId)
+        );
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnConnectedEvent>(
           'onConnected',
@@ -85,7 +107,10 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
         );
       },
       onDisconnected: (req: DisconnectedRequest) => {
-        this.handleConnectionDisconnection(req.context.connectionId);
+        logRejection(
+          'onDisconnected',
+          this.handleConnectionDisconnection(req.context.connectionId)
+        );
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnDisconnectedEvent>(
           'onDisconnected',
@@ -124,7 +149,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     if (documentData) {
       Y.applyUpdate(doc, documentData);
     } else {
-      this.initialState(doc);
+      applyServerInitialState(doc, this.initialState);
     }
 
     this._roomsSyncHost.set(
@@ -135,13 +160,20 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
         this._client,
         roomId,
         doc,
-        this.syncHostOptions
+        this.syncHostOptions,
+        Boolean(documentData)
       )
     );
 
     const connection = this._roomsSyncHost.get(roomId)!;
 
-    await connection.start();
+    try {
+      await connection.start();
+    } catch (err) {
+      this._roomsSyncHost.delete(roomId);
+      await connection.stop();
+      throw err;
+    }
 
     if (this.isPersistingOnInterval()) {
       this.setupRoomInstancePersistence(roomId);
@@ -154,7 +186,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     return this.syncOptions?.persistIntervalMs !== undefined;
   }
 
-  private async setupRoomInstancePersistence(roomId: string) {
+  private setupRoomInstancePersistence(roomId: string) {
     if (!this._store_persistence.has(roomId)) {
       const intervalId = setInterval(async () => {
         await this.persistRoomTask(roomId);
@@ -212,14 +244,39 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
       ? await this.syncOptions?.getRoomConnections?.(connectionRoom)
       : [];
 
-    if (connectionRoom && roomConnections?.length === 0) {
+    // A room that is loading has a client on its way
+    if (
+      connectionRoom &&
+      roomConnections?.length === 0 &&
+      !this._pendingRooms.has(connectionRoom)
+    ) {
       await this.destroyRoomInstance(connectionRoom);
     }
   }
 
-  async destroyRoomInstance(
+  destroyRoomInstance(
     roomId: string
   ): Promise<WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus> {
+    let unloading = this._unloadingRooms.get(roomId);
+    if (!unloading) {
+      unloading = this.unloadRoom(
+        roomId,
+        this._pendingRooms.get(roomId)
+      ).finally(() => {
+        this._unloadingRooms.delete(roomId);
+      });
+      this._unloadingRooms.set(roomId, unloading);
+    }
+    return unloading;
+  }
+
+  private async unloadRoom(
+    roomId: string,
+    loading: Promise<Y.Doc> | undefined
+  ): Promise<WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus> {
+    // Its failure is reported to whoever asked for the room
+    await loading?.catch(() => undefined);
+
     const syncHost = this._roomsSyncHost.get(roomId);
 
     if (!syncHost) {
@@ -241,10 +298,8 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
       this.roomsLastState.delete(roomId);
     }
 
-    // Only stop the transport if it is still live
-    if (syncHost?.isConnected()) {
-      await syncHost.stop();
-    }
+    // Also when it is not connected: it may be reconnecting
+    await syncHost.stop();
     // Always remove the host and room entries
     this._roomsSyncHost.delete(roomId);
 
@@ -254,7 +309,25 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     return WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS.DESTROYED;
   }
 
-  private async getHostConnection(roomId: string) {
+  private async getHostConnection(roomId: string): Promise<Y.Doc> {
+    // A room being unloaded is loaded again once it is gone
+    let unloading = this._unloadingRooms.get(roomId);
+    while (unloading) {
+      await unloading.catch(() => undefined);
+      unloading = this._unloadingRooms.get(roomId);
+    }
+
+    let pending = this._pendingRooms.get(roomId);
+    if (!pending) {
+      pending = this.connectRoom(roomId).finally(() => {
+        this._pendingRooms.delete(roomId);
+      });
+      this._pendingRooms.set(roomId, pending);
+    }
+    return pending;
+  }
+
+  private async connectRoom(roomId: string): Promise<Y.Doc> {
     if (!this._rooms.has(roomId)) {
       await this.setupRoomInstance(roomId);
     }
@@ -265,6 +338,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     ) {
       await this._roomsSyncHost.get(roomId)?.start();
     }
+    return this._rooms.get(roomId)!;
   }
 
   getRoomsLoaded(): string[] {
@@ -278,8 +352,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
   }
 
   async getRoomDocument(roomId: string): Promise<Y.Doc> {
-    await this.getHostConnection(roomId);
-    return this._rooms.get(roomId)!;
+    return await this.getHostConnection(roomId);
   }
 
   async clientConnect(
@@ -303,10 +376,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
   }
 
   async clientDisconnect(roomId: string): Promise<void> {
-    const roomSyncHost = this._roomsSyncHost.get(roomId);
-    if (roomSyncHost) {
-      await this.destroyRoomInstance(roomId);
-    }
+    await this.destroyRoomInstance(roomId);
   }
 
   async clientTransportConnect(roomId: string): Promise<void> {
@@ -319,7 +389,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
   clientTransportDisconnect(roomId: string): void {
     const roomSyncHost = this._roomsSyncHost.get(roomId);
     if (roomSyncHost) {
-      roomSyncHost.stop();
+      void roomSyncHost.stop();
     }
   }
 }
