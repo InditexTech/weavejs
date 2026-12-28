@@ -42,6 +42,35 @@ Each attempt of the sync host to connect SHALL succeed or fail; an opening hands
 - **THEN** the waiting calls reject
 - **AND** the host schedules another attempt
 
+### Requirement: A host keeps one connection and keeps trying
+A host that had connected SHALL retry after any failed reconnection, waiting at most 30 seconds between attempts, and SHALL hold at most one connection.
+
+#### Scenario: No token for a reconnection
+- **WHEN** a reconnection fails to get a token
+- **THEN** the host tries again
+
+#### Scenario: A connected host is started again
+- **WHEN** a host with an open connection is started again
+- **THEN** the previous connection is closed and schedules nothing
+
+### Requirement: An unloaded room leaves no host behind
+Unloading a room SHALL stop its host whatever the state of its connection.
+
+#### Scenario: Unloaded while reconnecting
+- **WHEN** a room is unloaded while its host waits to reconnect or is connecting
+- **THEN** no connection of that host is opened or used afterwards
+
+### Requirement: A room being unloaded is loaded again for new calls
+Calls that need a room while it is being unloaded SHALL wait for the unload to end and load the room again.
+
+#### Scenario: clientConnect during an unload
+- **WHEN** `clientConnect` is called while the room is persisted to be unloaded
+- **THEN** it resolves after the unload, with the room loaded and its host connected
+
+#### Scenario: Parallel unloads
+- **WHEN** a room is unloaded twice at once
+- **THEN** it is persisted and stopped once
+
 ### Requirement: Unloading a room that is loading
 Unloading asked for by the application SHALL wait for the load to end and then unload the room. Unloading triggered by the last client leaving SHALL NOT apply to a room that is loading.
 
