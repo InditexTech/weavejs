@@ -281,7 +281,7 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/nodes/image.adoc (loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | sdk:api-reference/nodes/image.adoc (`style.loading`, loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | main:build/nodes/image.adoc (loading effects demo) | `docs/demos/src/demos/image-loading/*`; behavior shown follows `code/packages/sdk/src/nodes/image/loading.ts` | docs site only, not tied to a release |
-| main:release-notes/5.16.0.adoc | hand-written from PRs #1370, #1409, #1411, #1412, #1413 and #1415; set the release date when 5.16.0 is cut | unreleased (5.16.0) |
+| main:release-notes/5.16.0.adoc | hand-written from PRs #1370, #1409, #1411, #1412, #1413 and #1415 | unreleased (5.16.0) |
 | main:release-notes/5.15.0.adoc | `code/CHANGELOG.md` (`[5.15.0]` section), hand-written from its PRs | released in 5.15.0 |
 | main:release-notes/5.14.0.adoc | `code/CHANGELOG.md` (the `[5.14.0]` section is generated at release time), hand-written from PRs #1336, #1352, #1353, #1354, #1355, #1361 and #1362 | released in 5.14.0 |
 | sdk:api-reference/nodes/image.adoc (image adjustments: `applyImageAdjustments`, `isNeutralImageAdjustments`, `WeaveImageAdjustments`, values and recolour) | `code/packages/sdk/src/nodes/image/adjustments/{kernel,types,constants}.ts`, `code/packages/sdk/src/index.common.ts` | released in 5.15.0 |

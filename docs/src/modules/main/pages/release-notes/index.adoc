@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 === xref:main:release-notes/5.16.0.adoc[v5.16.0]
 
-_Not released yet_ — Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
+_December 28, 2026_ — Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
 
 === xref:main:release-notes/5.15.0.adoc[v5.15.0]
 

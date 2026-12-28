@@ -3,7 +3,7 @@
 
 == ⏳ Loading images you can see, rooms you do not lose.
 
-*Release date:* TODO (set when the release is cut)
+*Release date:* December 28, 2026
 
 This release adds optional loading effects to images, unloads idle rooms of the WebSockets server, and fixes several ways in which the content of a room could be lost.
 
