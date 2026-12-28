@@ -560,7 +560,7 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
     status: WeaveStoreAzureWebPubSubSyncClientConnectionStatus
   ): void {
     this._status = status;
-    this.emit('status', this._status);
+    void this.emit('status', this._status);
   }
 
   private setupCheckHeartbeat() {
@@ -576,7 +576,7 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
         }
 
         await this.disconnect();
-        this.createWebSocket();
+        void this.createWebSocket();
       }
     }, this._synClientOptions.heartbeat.checkIntervalMs);
   }

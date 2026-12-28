@@ -498,6 +498,23 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     expect(ws.send).toHaveBeenCalledTimes(callsAfterError);
   });
 
+  it('reports a reconnection that fails to get a token', async () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { host, client } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    client.getClientAccessToken.mockRejectedValue(new Error('no token'));
+
+    ws.handlers.close({ type: 'close' });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(error).toHaveBeenCalledWith(
+      'Error reconnecting the sync host:',
+      expect.any(Error)
+    );
+  });
+
   it('start resets force close and reconnect attempts before creating the websocket', async () => {
     const { host } = makeHost();
     const createWebSocketSpy = vi

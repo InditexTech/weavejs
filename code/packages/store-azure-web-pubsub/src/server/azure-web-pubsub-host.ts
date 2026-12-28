@@ -159,7 +159,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
         }
 
         if (!this.syncHandler.isPersistingOnInterval()) {
-          this.syncHandler.persistRoomTask(this.topic);
+          void this.syncHandler.persistRoomTask(this.topic);
         }
       } catch (err) {
         console.error('Error in document update handler:', err);
@@ -288,7 +288,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
           switch (event.data.t) {
             case MessageDataType.Init:
-              this.onClientInit(group, event.data);
+              void this.onClientInit(group, event.data);
               this.onClientSync(
                 group,
                 event.data.f,
@@ -346,7 +346,10 @@ export class WeaveStoreAzureWebPubSubSyncHost {
           );
 
           this._reconnectionTimeoutId = setTimeout(() => {
-            this.createWebSocket(); // start fresh with a new token
+            // start fresh with a new token
+            this.createWebSocket().catch((error) => {
+              console.error('Error reconnecting the sync host:', error);
+            });
           }, timeoutMs);
         }
       });
