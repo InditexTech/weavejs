@@ -89,7 +89,9 @@ export class WeaveWebsocketsServer extends Emittery {
   }
 
   emitEvent<T>(event: string, payload?: T): void {
-    this.emit(event, payload);
+    this.emit(event, payload).catch((err: Error) => {
+      console.error(err);
+    });
   }
 
   addEventListener<T>(event: string, callback: (payload: T) => void): void {

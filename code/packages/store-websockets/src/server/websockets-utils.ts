@@ -212,7 +212,7 @@ const loadYDoc = async (
       initialState(doc);
     }
 
-    await setupRoomPersistence(docName, doc);
+    setupRoomPersistence(docName, doc);
   } catch (err) {
     doc.destroy();
     throw err;
@@ -271,7 +271,10 @@ const messageListener = (
         if (horizontalSyncHandler.isEnabledPubSub() && update.length > 0) {
           horizontalSyncHandler
             .getPubClient()
-            .publish(doc.topicAwarenessChannel, Buffer.from(update));
+            .publish(doc.topicAwarenessChannel, Buffer.from(update))
+            .catch((err: Error) => {
+              console.error(err);
+            });
         }
 
         awarenessProtocol.applyAwarenessUpdate(doc.awareness, update, conn);
@@ -419,7 +422,7 @@ export const setupWSConnection = (
   };
 };
 
-async function setupRoomPersistence(roomId: string, doc: Y.Doc): Promise<void> {
+function setupRoomPersistence(roomId: string, doc: Y.Doc): void {
   if (!persistenceMap.has(roomId)) {
     const persistHandler = async () => {
       const actualState = Y.encodeStateAsUpdate(doc);
@@ -432,7 +435,7 @@ async function setupRoomPersistence(roomId: string, doc: Y.Doc): Promise<void> {
       }
     };
 
-    persistHandler();
+    void persistHandler();
     const intervalId = setInterval(
       persistHandler,
       parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') *

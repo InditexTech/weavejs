@@ -1072,6 +1072,34 @@ describe('12 — a room that fails to load', () => {
     consoleError.mockRestore();
   });
 
+  it('12.10 logs an awareness publication that fails', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const handler = makeHandler(true);
+    const error = new Error('redis down');
+    handler.getPubClient().publish.mockRejectedValue(error);
+    const roomId = nextRoomId();
+    const conn = makeConn();
+    await setupWSConnection(() => roomId, vi.fn(), handler as never)(
+      conn,
+      {} as never
+    );
+
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, 1);
+    encoding.writeVarUint8Array(
+      encoder,
+      awarenessProtocol.encodeAwarenessUpdate(
+        new awarenessProtocol.Awareness(new Y.Doc()),
+        []
+      )
+    );
+    conn._handlers['message']?.[0]?.(encoding.toUint8Array(encoder).buffer);
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
+
   it('12.7 without fetchRoom the loaded document replaces the promise', async () => {
     const roomId = nextRoomId();
     const doc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);

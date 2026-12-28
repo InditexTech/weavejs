@@ -219,6 +219,21 @@ describe('4 — Event methods', () => {
     expect(cb).toHaveBeenCalledWith({ payload: 42 });
   });
 
+  it('4.3 logs a listener that throws', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('listener failed');
+    const server = makeServer();
+    server.addEventListener('test-event', () => {
+      throw error;
+    });
+
+    server.emitEvent('test-event', {});
+    await flush();
+
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
+
   it('4.2 removeEventListener stops listener from being called', () => {
     const server = makeServer();
     const cb = vi.fn();
