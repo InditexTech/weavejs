@@ -1627,6 +1627,7 @@ export class WeaveImageNode extends WeaveNode {
     const loadFallback = useFallback;
 
     if (useFallback) {
+      // next task, so the thumbnail is set up first; not a retry, so no delay
       this.imageTryoutIds[id] = setTimeout(() => {
         const node = this.instance.getStage().findOne(`#${id}`);
 
@@ -1637,12 +1638,9 @@ export class WeaveImageNode extends WeaveNode {
         }
 
         if (node) {
-          this.imageTryoutAttempts[id] =
-            (this.imageTryoutAttempts[id] ?? 0) + 1;
-
           this.loadImage(node.getAttrs(), node as Konva.Group, false, true);
         }
-      }, this.config.imageLoading.retryDelayMs);
+      }, 0);
     }
 
     if (useFallback && loadTryout && this.imageTryoutIds[id]) {

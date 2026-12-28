@@ -2525,6 +2525,53 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
     expect(preloadSpy.mock.calls[0][1]).toBe('http://example.com/uploaded.png');
   });
 
+  it('40.2b the real image starts loading right after the thumbnail', () => {
+    vi.useFakeTimers();
+    const { node, mock } = makeNode(fallbackConfig);
+    mockThumbnailLoads(node);
+    const preloadSpy = vi
+      .spyOn(node, 'preloadImage')
+      .mockImplementation(() => {});
+    const { group } = createRenderableGroup({ imageFallback: 'fallback-id' });
+    mock.getStage().findOne.mockReturnValue(group);
+
+    getPrivateNode(node).loadImage(
+      group.getAttrs() as ImageProps,
+      group,
+      true
+    );
+    vi.advanceTimersByTime(0);
+
+    expect(preloadSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('40.2c the first load of the real image is not counted as a retry', () => {
+    vi.useFakeTimers();
+    const { node, mock } = makeNode(fallbackConfig);
+    mockThumbnailLoads(node);
+    const preloadSpy = vi
+      .spyOn(node, 'preloadImage')
+      .mockImplementation((_id, _url, handlers) => {
+        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+      });
+    const { group } = createRenderableGroup({ imageFallback: 'fallback-id' });
+    mock.getStage().findOne.mockReturnValue(group);
+
+    getPrivateNode(node).loadImage(
+      group.getAttrs() as ImageProps,
+      group,
+      true
+    );
+    vi.advanceTimersByTime(0);
+    expect(preloadSpy).toHaveBeenCalledTimes(1);
+
+    // retries keep their delay: the first load plus maxRetryAttempts + 1
+    vi.advanceTimersByTime(1999);
+    expect(preloadSpy).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(20_000);
+    expect(preloadSpy).toHaveBeenCalledTimes(4);
+  });
+
   it('40.3 double-click calls onDblClick while the thumbnail is shown', () => {
     const onDblClick = vi.fn();
     const { node } = makeNode({ ...fallbackConfig, onDblClick });
