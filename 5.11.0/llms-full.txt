@@ -659,25 +659,6 @@ Explanation:
 
 ---
 
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.11.0/react/setup/
-
-## Dependencies
-
-This package is dependant on:
-
-- [Weave.js SDK](../../sdk/) package
-- [Weave.js types](../../types/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-react;
-```
-
----
-
 # About Weave.js
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/
@@ -914,6 +895,64 @@ Although not required, some basic knowledge of [Konva.js](https://konvajs.org/do
 
 ---
 
+# Setup
+
+Source: https://inditextech.github.io/weavejs/5.11.0/react/setup/
+
+## Dependencies
+
+This package is dependant on:
+
+- [Weave.js SDK](../../sdk/) package
+- [Weave.js types](../../types/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-react;
+```
+
+---
+
+# Setup
+
+Source: https://inditextech.github.io/weavejs/5.11.0/sdk/setup/
+
+## Dependencies
+
+This package is dependant on:
+
+- [Weave.js SDK](../) package
+- [Weave.js types](../../types/) package
+
+### Server-side rendering backends
+
+On the server, Konva renders through a native canvas implementation. The `@inditextech/weave-sdk/server` entry point offers two backends, and each one needs its own native package:
+
+| Backend setup | Required package |
+| --- | --- |
+| `setupCanvasBackend()` | `canvas` |
+| `setupSkiaBackend()` | `skia-canvas` |
+
+Both packages are optional peer dependencies of the SDK: npm doesn’t install them, and it doesn’t warn when they are missing. Install only the one for the backend you use, with the version that `@inditextech/weave-sdk` requires, for example:
+
+```shell
+npm install canvas
+```
+
+If the package is missing, the setup function throws an error that names the package to install. Browser applications don’t need either package.
+
+## Installation
+
+```shell
+npm install @inditextech/weave-sdk
+```
+
+> **Note**
+> All Weave.js packages are published as ES modules only. Use `import` to load them. Loading them with `require()` from CommonJS code needs Node.js 20.19+ or 22.12+, the versions that support `require()` of ES modules.
+
+---
+
 # Overview
 
 Source: https://inditextech.github.io/weavejs/5.11.0/sdk/
@@ -1065,45 +1104,6 @@ const instance = new Weave(
 ### Access the instantiated the Weave class methods
 
 Now you can call any of the methods of the Weave class.
-
----
-
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.11.0/sdk/setup/
-
-## Dependencies
-
-This package is dependant on:
-
-- [Weave.js SDK](../) package
-- [Weave.js types](../../types/) package
-
-### Server-side rendering backends
-
-On the server, Konva renders through a native canvas implementation. The `@inditextech/weave-sdk/server` entry point offers two backends, and each one needs its own native package:
-
-| Backend setup | Required package |
-| --- | --- |
-| `setupCanvasBackend()` | `canvas` |
-| `setupSkiaBackend()` | `skia-canvas` |
-
-Both packages are optional peer dependencies of the SDK: npm doesn’t install them, and it doesn’t warn when they are missing. Install only the one for the backend you use, with the version that `@inditextech/weave-sdk` requires, for example:
-
-```shell
-npm install canvas
-```
-
-If the package is missing, the setup function throws an error that names the package to install. Browser applications don’t need either package.
-
-## Installation
-
-```shell
-npm install @inditextech/weave-sdk
-```
-
-> **Note**
-> All Weave.js packages are published as ES modules only. Use `import` to load them. Loading them with `require()` from CommonJS code needs Node.js 20.19+ or 22.12+, the versions that support `require()` of ES modules.
 
 ---
 
@@ -4937,30 +4937,6 @@ Dive into [API reference](../../sdk/) to explore all available methods, utilitie
 
 ---
 
-# v1.3.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.0/
-
-## 🔷 Multi-selection feedback.
-
-**Release date:** October 23, 2025
-
-This release improves the feedback shown when several nodes are selected.
-
-## Changes
-
-### Improved Multi-Selection Feedback
-
-Multi-selection feedback was improved.
-
-[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
-
-## Migration Steps
-
-None.
-
----
-
 # v1.0.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.0.0/
@@ -5025,6 +5001,51 @@ The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
 This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
 
 We’re excited to see what you build with **Weave.js 1.0**.
+
+---
+
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
+
+---
+
+# v1.3.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.0/
+
+## 🔷 Multi-selection feedback.
+
+**Release date:** October 23, 2025
+
+This release improves the feedback shown when several nodes are selected.
+
+## Changes
+
+### Improved Multi-Selection Feedback
+
+Multi-selection feedback was improved.
+
+[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -5098,20 +5119,23 @@ This change gives applications **full control over room loading strategies** and
 
 ---
 
-# v1.3.1
+# v2.10.0
 
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.1/
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.10.0/
 
-## 🔧 Image preload and edge panning fixes.
+## ⚡ CSS upscaling.
 
-**Release date:** October 27, 2025
+**Release date:** December 11, 2025
 
-Two fixes.
+This release adds an option to improve performance.
 
-## Fixes
+## Changes
 
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+### Upscale via CSS Transforms
+
+Upscaling through CSS transforms is supported to improve performance.
+
+[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
 
 ## Migration Steps
 
@@ -5140,30 +5164,6 @@ A new measure node and its action.
 ## Fixes
 
 - The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
-
-## Migration Steps
-
-None.
-
----
-
-# v2.10.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.10.0/
-
-## ⚡ CSS upscaling.
-
-**Release date:** December 11, 2025
-
-This release adds an option to improve performance.
-
-## Changes
-
-### Upscale via CSS Transforms
-
-Upscaling through CSS transforms is supported to improve performance.
-
-[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
 
 ## Migration Steps
 
@@ -5338,6 +5338,30 @@ None.
 
 ---
 
+# v2.19.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.19.0/
+
+## 🚀 Image caching.
+
+**Release date:** February 11, 2026
+
+This release speeds up image nodes.
+
+## Changes
+
+### Image Node Caching
+
+The Image node can cache its rendering.
+
+[https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.2.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.2.0/
@@ -5361,30 +5385,6 @@ The Azure Web PubSub store splits big messages into chunks.
 State operations are more transactional.
 
 [https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.19.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.19.0/
-
-## 🚀 Image caching.
-
-**Release date:** February 11, 2026
-
-This release speeds up image nodes.
-
-## Changes
-
-### Image Node Caching
-
-The Image node can cache its rendering.
-
-[https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
 
 ## Migration Steps
 
@@ -5694,6 +5694,40 @@ The Azure Web PubSub store no longer depends on `Buffer` in the browser.
 
 - Text editing position now accounts for the canvas parent offset from the window ([#827](https://github.com/InditexTech/weavejs/issues/827))
 - Cropping failed to activate ([#829](https://github.com/InditexTech/weavejs/issues/829))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.2.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.2.0/
+
+## 🖼️ Multi-image upload.
+
+**Release date:** March 16, 2026
+
+This release adds a tool to upload several images in one go and improves the Image Tool.
+
+## Changes
+
+### Tool to Upload Multiple Images
+
+A new tool lets users upload multiple images at once.
+
+[https://github.com/InditexTech/weavejs/issues/969](https://github.com/InditexTech/weavejs/issues/969)
+
+### Improved Image Tool API and UX
+
+The Image Tool API and its user experience were improved.
+
+[https://github.com/InditexTech/weavejs/issues/968](https://github.com/InditexTech/weavejs/issues/968)
+
+## Fixes
+
+- Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
 
 ## Migration Steps
 
@@ -6038,40 +6072,6 @@ None.
 
 ---
 
-# v3.2.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.2.0/
-
-## 🖼️ Multi-image upload.
-
-**Release date:** March 16, 2026
-
-This release adds a tool to upload several images in one go and improves the Image Tool.
-
-## Changes
-
-### Tool to Upload Multiple Images
-
-A new tool lets users upload multiple images at once.
-
-[https://github.com/InditexTech/weavejs/issues/969](https://github.com/InditexTech/weavejs/issues/969)
-
-### Improved Image Tool API and UX
-
-The Image Tool API and its user experience were improved.
-
-[https://github.com/InditexTech/weavejs/issues/968](https://github.com/InditexTech/weavejs/issues/968)
-
-## Fixes
-
-- Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.3.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.3.0/
@@ -6189,40 +6189,6 @@ None.
 
 ---
 
-# v3.8.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.8.0/
-
-## ⌨️ Smoother keyboard interaction.
-
-**Release date:** April 24, 2026
-
-This release improves keyboard movement and exposes the room ID.
-
-## Changes
-
-### Stage Keyboard Move Without Shift
-
-The Stage Keyboard Move plugin supports moving nodes without holding Shift.
-
-[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
-
-### `roomId` Getter on the Store
-
-The room ID is exposed from the internal store instance.
-
-[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
-
-## Fixes
-
-- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.9.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.9.0/
@@ -6264,6 +6230,40 @@ One cleanup.
 ## Fixes
 
 - Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.8.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.8.0/
+
+## ⌨️ Smoother keyboard interaction.
+
+**Release date:** April 24, 2026
+
+This release improves keyboard movement and exposes the room ID.
+
+## Changes
+
+### Stage Keyboard Move Without Shift
+
+The Stage Keyboard Move plugin supports moving nodes without holding Shift.
+
+[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
+
+### `roomId` Getter on the Store
+
+The room ID is exposed from the internal store instance.
+
+[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
+
+## Fixes
+
+- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
 
 ## Migration Steps
 
@@ -6508,27 +6508,6 @@ None.
 
 ---
 
-# v5.1.5
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.1.5/
-
-## 🔧 Text selection and selection event fixes.
-
-**Release date:** July 14, 2026
-
-Two selection fixes.
-
-## Fixes
-
-- Text selection: the cursor had to be inside the text box to select from the first character; it now matches PowerPoint/Illustrator behavior ([#1130](https://github.com/InditexTech/weavejs/issues/1130))
-- `onNodesChange` was not emitted on single-click selection of a draggable node (regression) ([#1131](https://github.com/InditexTech/weavejs/issues/1131))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.10.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.10.0/
@@ -6546,6 +6525,27 @@ A maintenance release with no feature changes.
 ## Security
 
 - Fixed Dependabot vulnerabilities in the app template and dev tooling ([#1308](https://github.com/InditexTech/weavejs/issues/1308))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.1.5
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.1.5/
+
+## 🔧 Text selection and selection event fixes.
+
+**Release date:** July 14, 2026
+
+Two selection fixes.
+
+## Fixes
+
+- Text selection: the cursor had to be inside the text box to select from the first character; it now matches PowerPoint/Illustrator behavior ([#1130](https://github.com/InditexTech/weavejs/issues/1130))
+- `onNodesChange` was not emitted on single-click selection of a draggable node (regression) ([#1131](https://github.com/InditexTech/weavejs/issues/1131))
 
 ## Migration Steps
 
@@ -7154,196 +7154,6 @@ const yjsMap = yjsDoc.getMap('weave');
 
 ---
 
-# useWeaveEvents
-
-Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/hooks/use-weave-events/
-
-## Overview
-
-The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
-
-- `onZoomChange`
-- `onNodesChange`
-- `onConnectedUsersChange`
-
-Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
-
-## Import
-
-```shell
-import { useWeaveEvents } from "@inditextech/weave-react";
-```
-
-## Usage
-
-Usage is pretty straight-forward, we just instantiate the hook like this:
-
-```tsx
-import { useWeaveEvents } from "@inditextech/weave-react";
-
-const MyComponent = () => {
-  useWeaveEvents();
-
-  return <div>{`Events initialized`}</div>;
-};
-```
-
----
-
-# useWeave
-
-Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/hooks/use-weave/
-
-## Overview
-
-The useWeave hook is a core utility from the Weave.js React Helper library that gives you direct access to the Weave.js store context within your React components. It provides everything you access to Weave.js instance API.
-
-Remember that in order to use the useWeave hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
-
-## Import
-
-```shell
-import { useWeave } from "@inditextech/weave-react";
-```
-
-## Store schema
-
-The store is based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction) state state management solution.
-
-Its schema or structure is the following:
-
-```ts
-interface WeaveRuntimeState {
-  instance: Weave | null;
-  appState: WeaveState;
-  status: WeaveStatus;
-  connection: {
-    status: string;
-  };
-  room: {
-    loaded: boolean;
-  };
-  asyncElements: {
-    loaded: number;
-    total: number;
-    allLoaded: boolean;
-  };
-  users: WeaveConnectedUsersChanged;
-  undoRedo: {
-    canUndo: boolean;
-    canRedo: boolean;
-  };
-  zoom: {
-    value: number;
-    canZoomIn: boolean;
-    canZoomOut: boolean;
-  };
-  selection: {
-    active: boolean;
-    nodes: WeaveSelection[];
-    node: WeaveStateElement | undefined;
-  };
-  actions: {
-    active: boolean;
-    actual: string | undefined;
-  };
-  setInstance: (newInstance: Weave | null) => void;
-  setStatus: (newStatus: WeaveStatus) => void;
-  setAppState: (newAppState: WeaveState) => void;
-  setConnectionStatus: (newConnectionStatus: string) => void;
-  setRoomLoaded: (newStatus: boolean) => void;
-  setAsyncElements: (loaded: number, total: number) => void;
-  setAsyncElementsAllLoaded: (allLoaded: boolean) => void;
-  setUsers: (newUsers: WeaveConnectedUsersChanged) => void;
-  setCanUndo: (newCanUndo: boolean) => void;
-  setCanRedo: (newCanRedo: boolean) => void;
-  setZoom: (newZoom: number) => void;
-  setCanZoomIn: (newCanZoomIn: boolean) => void;
-  setCanZoomOut: (newCanZoomOut: boolean) => void;
-  setSelectionActive: (newSelectionActive: boolean) => void;
-  setSelectedNodes: (newSelectedNodes: WeaveSelection[]) => void;
-  setNode: (newNode: WeaveStateElement | undefined) => void;
-  setActualAction: (newActualAction: string | undefined) => void;
-}
-```
-
-## Usage
-
-Being the store based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction), usage is pretty straight-forward, we just instantiate the hook and we pass a function as parameter, that receives the state as parameter and from there we can reduce to the part of the state we need, like this:
-
-```tsx
-import { useWeave } from "@inditextech/weave-react";
-
-const MyComponent = () => {
-  const nodesSelected = useWeave((state) => state.selection.nodes);
-
-  return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
-};
-```
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
-
-```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
-};
-
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
-```
-
-## Props
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
-
----
-
 # Release notes
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/
@@ -7582,6 +7392,196 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ---
 
+# useWeaveEvents
+
+Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/hooks/use-weave-events/
+
+## Overview
+
+The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
+
+- `onZoomChange`
+- `onNodesChange`
+- `onConnectedUsersChange`
+
+Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
+
+## Import
+
+```shell
+import { useWeaveEvents } from "@inditextech/weave-react";
+```
+
+## Usage
+
+Usage is pretty straight-forward, we just instantiate the hook like this:
+
+```tsx
+import { useWeaveEvents } from "@inditextech/weave-react";
+
+const MyComponent = () => {
+  useWeaveEvents();
+
+  return <div>{`Events initialized`}</div>;
+};
+```
+
+---
+
+# WeaveProvider
+
+Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/providers/weave-provider/
+
+## Overview
+
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
+
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
+
+## Import
+
+```shell
+import { WeaveProvider } from "@inditextech/weave-react";
+```
+
+## types
+
+```ts
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
+```
+
+## Props
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+
+---
+
+# useWeave
+
+Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/hooks/use-weave/
+
+## Overview
+
+The useWeave hook is a core utility from the Weave.js React Helper library that gives you direct access to the Weave.js store context within your React components. It provides everything you access to Weave.js instance API.
+
+Remember that in order to use the useWeave hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
+
+## Import
+
+```shell
+import { useWeave } from "@inditextech/weave-react";
+```
+
+## Store schema
+
+The store is based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction) state state management solution.
+
+Its schema or structure is the following:
+
+```ts
+interface WeaveRuntimeState {
+  instance: Weave | null;
+  appState: WeaveState;
+  status: WeaveStatus;
+  connection: {
+    status: string;
+  };
+  room: {
+    loaded: boolean;
+  };
+  asyncElements: {
+    loaded: number;
+    total: number;
+    allLoaded: boolean;
+  };
+  users: WeaveConnectedUsersChanged;
+  undoRedo: {
+    canUndo: boolean;
+    canRedo: boolean;
+  };
+  zoom: {
+    value: number;
+    canZoomIn: boolean;
+    canZoomOut: boolean;
+  };
+  selection: {
+    active: boolean;
+    nodes: WeaveSelection[];
+    node: WeaveStateElement | undefined;
+  };
+  actions: {
+    active: boolean;
+    actual: string | undefined;
+  };
+  setInstance: (newInstance: Weave | null) => void;
+  setStatus: (newStatus: WeaveStatus) => void;
+  setAppState: (newAppState: WeaveState) => void;
+  setConnectionStatus: (newConnectionStatus: string) => void;
+  setRoomLoaded: (newStatus: boolean) => void;
+  setAsyncElements: (loaded: number, total: number) => void;
+  setAsyncElementsAllLoaded: (allLoaded: boolean) => void;
+  setUsers: (newUsers: WeaveConnectedUsersChanged) => void;
+  setCanUndo: (newCanUndo: boolean) => void;
+  setCanRedo: (newCanRedo: boolean) => void;
+  setZoom: (newZoom: number) => void;
+  setCanZoomIn: (newCanZoomIn: boolean) => void;
+  setCanZoomOut: (newCanZoomOut: boolean) => void;
+  setSelectionActive: (newSelectionActive: boolean) => void;
+  setSelectedNodes: (newSelectedNodes: WeaveSelection[]) => void;
+  setNode: (newNode: WeaveStateElement | undefined) => void;
+  setActualAction: (newActualAction: string | undefined) => void;
+}
+```
+
+## Usage
+
+Being the store based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction), usage is pretty straight-forward, we just instantiate the hook and we pass a function as parameter, that receives the state as parameter and from there we can reduce to the part of the state we need, like this:
+
+```tsx
+import { useWeave } from "@inditextech/weave-react";
+
+const MyComponent = () => {
+  const nodesSelected = useWeave((state) => state.selection.nodes);
+
+  return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
+};
+```
+
+---
+
 # WeaveStrokeEraserToolAction
 
 Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/stroke-eraser-tool/
@@ -7716,6 +7716,100 @@ An erase that leaves more than one stretch of a stroke visible cuts it into piec
 - **Slivers.** The erase is exact, so an eraser that does not cover the whole width of a stroke, such as one of 24 pixels dragged along a line 22 pixels wide a pixel off its middle, leaves a sliver of the part it did not cover. Use a larger eraser.
 - **Concurrent erases.** If two users erase the same stroke within the time it takes the mutex lock to reach the other, one of the two erases can be lost: the last write wins. The lock is the mitigation.
 - **Uneven scale.** A stroke scaled differently on each axis keeps the eraser round in screen space only on average: the radius of a circle follows the mean scale. A square follows the scale exactly.
+
+---
+
+# Events
+
+Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/weave/events/
+
+## Instance events
+
+### onRender
+
+```ts
+instance.addEventListener('onRender', () => void);
+```
+
+The `onRender` event is triggered each time the room is rendered, this means each time the nodes reconciler detects a change, being a change made by the actual instance user or a remote user of the room.
+
+### onInstanceStatus
+
+```ts
+const WEAVE_INSTANCE_STATUS = {
+  ['IDLE']: 'idle',
+  ['STARTING']: 'starting',
+  ['LOADING_FONTS']: 'loadingFonts',
+  ['CONNECTING_TO_ROOM']: 'connectingToRoom',
+  ['CONNECTING_ERROR']: 'connectingError',
+  ['LOADING_ROOM']: 'loadingRoom',
+  ['RUNNING']: 'running',
+} as const;
+
+type WeaveStatusKeys = keyof typeof WEAVE_INSTANCE_STATUS;
+type WeaveStatus = (typeof WEAVE_INSTANCE_STATUS)[WeaveStatusKeys];
+
+instance.addEventListener('onInstanceStatus', (status: WeaveStatus) => void);
+```
+
+The `onInstanceStatus` event is triggered each time the Weave.js instance change it’s internal status.
+
+### onRoomLoaded
+
+```ts
+type WeaveStoreOnRoomLoadedEvent = boolean;
+
+instance.addEventListener('onRoomLoaded', (roomLoaded: WeaveStoreOnRoomLoadedEvent) => void);
+```
+
+The `onRoomLoaded` event is triggered internally by Weave.js providing information about the room is loaded or not.
+
+### onUserChange
+
+```ts
+const WEAVE_NODE_CHANGE_TYPE = {
+  ['CREATE']: 'create',
+  ['UPDATE']: 'update',
+  ['DELETE']: 'delete',
+} as const;
+
+type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
+type WeaveNodeChangeType = (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
+
+type WeaveUserChangeEvent = {
+  user: WeaveUser;
+  changeType: WeaveNodeChangeType;
+  node: WeaveStateElement;
+  parent: WeaveStateElement;
+}
+
+instance.addEventListener('onUserChange', (e: WeaveUserChangeEvent) => void);
+```
+
+The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
+
+## Async Elements management
+
+### onAsyncElementsLoading
+
+```ts
+type WeaveAsyncElementsLoadingEvent = {
+  loaded: number;
+  total: number;
+};
+
+instance.addEventListener('onAsyncElementsLoading', ({ loaded: number; total: number; }) => void);
+```
+
+The `onAsyncElementsLoading` event is triggered internally by Weave.js providing information about the the async elements loading progress. An Async element are resources that are loaded asynchronously like images or videos for example.
+
+### onAsyncElementsLoaded
+
+```ts
+instance.addEventListener('onAsyncElementsLoaded', () => void);
+```
+
+The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
 
 ---
 
@@ -7903,100 +7997,6 @@ Computes the axis-aligned bounding box that contains all the provided nodes, bas
 #### Returns
 
 `BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
-
----
-
-# Events
-
-Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/weave/events/
-
-## Instance events
-
-### onRender
-
-```ts
-instance.addEventListener('onRender', () => void);
-```
-
-The `onRender` event is triggered each time the room is rendered, this means each time the nodes reconciler detects a change, being a change made by the actual instance user or a remote user of the room.
-
-### onInstanceStatus
-
-```ts
-const WEAVE_INSTANCE_STATUS = {
-  ['IDLE']: 'idle',
-  ['STARTING']: 'starting',
-  ['LOADING_FONTS']: 'loadingFonts',
-  ['CONNECTING_TO_ROOM']: 'connectingToRoom',
-  ['CONNECTING_ERROR']: 'connectingError',
-  ['LOADING_ROOM']: 'loadingRoom',
-  ['RUNNING']: 'running',
-} as const;
-
-type WeaveStatusKeys = keyof typeof WEAVE_INSTANCE_STATUS;
-type WeaveStatus = (typeof WEAVE_INSTANCE_STATUS)[WeaveStatusKeys];
-
-instance.addEventListener('onInstanceStatus', (status: WeaveStatus) => void);
-```
-
-The `onInstanceStatus` event is triggered each time the Weave.js instance change it’s internal status.
-
-### onRoomLoaded
-
-```ts
-type WeaveStoreOnRoomLoadedEvent = boolean;
-
-instance.addEventListener('onRoomLoaded', (roomLoaded: WeaveStoreOnRoomLoadedEvent) => void);
-```
-
-The `onRoomLoaded` event is triggered internally by Weave.js providing information about the room is loaded or not.
-
-### onUserChange
-
-```ts
-const WEAVE_NODE_CHANGE_TYPE = {
-  ['CREATE']: 'create',
-  ['UPDATE']: 'update',
-  ['DELETE']: 'delete',
-} as const;
-
-type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
-type WeaveNodeChangeType = (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
-
-type WeaveUserChangeEvent = {
-  user: WeaveUser;
-  changeType: WeaveNodeChangeType;
-  node: WeaveStateElement;
-  parent: WeaveStateElement;
-}
-
-instance.addEventListener('onUserChange', (e: WeaveUserChangeEvent) => void);
-```
-
-The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
-
-## Async Elements management
-
-### onAsyncElementsLoading
-
-```ts
-type WeaveAsyncElementsLoadingEvent = {
-  loaded: number;
-  total: number;
-};
-
-instance.addEventListener('onAsyncElementsLoading', ({ loaded: number; total: number; }) => void);
-```
-
-The `onAsyncElementsLoading` event is triggered internally by Weave.js providing information about the the async elements loading progress. An Async element are resources that are loaded asynchronously like images or videos for example.
-
-### onAsyncElementsLoaded
-
-```ts
-instance.addEventListener('onAsyncElementsLoaded', () => void);
-```
-
-The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
 
 ---
 
@@ -8335,6 +8335,119 @@ new WeaveArrowToolAction();
 
 ---
 
+# WeaveCommentToolAction
+
+Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/comment-tool/
+
+## Overview
+
+The [WeaveCommentToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/comment-tool/comment-tool.ts) class that allows users to create comments on a particular position (x,y) of the stage.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `commentTool`.
+
+## Import
+
+```shell
+import { WeaveCommentToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveCommentToolAction<T>(params: WeaveCommentToolActionParams<T>);
+```
+
+## TypeScript types
+
+```ts
+type WeaveCommentToolActionStateKeys = keyof typeof WEAVE_COMMENT_TOOL_STATE;
+type WeaveCommentToolActionState =
+  (typeof WEAVE_COMMENT_TOOL_STATE)[WeaveCommentToolActionStateKeys];
+
+type WeaveCommentToolStyle = {
+  cursor: {
+    add: string;
+    block: string;
+  };
+};
+
+type WeaveCommentToolModel<T> = {
+  getCreateModel: () => DeepPartial<T>;
+};
+
+type WeaveCommentToolActionConfig<T> = {
+  style: WeaveCommentToolStyle;
+  getUser: () => WeaveUser;
+  getUserBackgroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  getUserForegroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  model: WeaveCommentToolModel<T>;
+};
+
+type WeaveCommentToolActionParams<T> = {
+  config: Pick<
+    WeaveCommentToolActionConfig<T>,
+    "model" | "getUser" | "getUserBackgroundColor" | "getUserForegroundColor"
+  > &
+    DeepPartial<Pick<WeaveCommentToolActionConfig<T>, "style">>;
+};
+```
+
+## Constants
+
+```ts
+const WEAVE_COMMENT_TOOL_ACTION_NAME = "commentTool";
+const WEAVE_COMMENT_TOOL_LAYER_NAME = "commentsLayer";
+
+const WEAVE_COMMENT_TOOL_STATE = {
+  ["IDLE"]: "idle",
+  ["ADDING"]: "adding",
+  ["SELECTED_POSITION"]: "selectedPosition",
+  ["CREATING_COMMENT"]: "creatingComment",
+  ["ADDED"]: "added",
+} as const;
+```
+
+## Parameters
+
+For `WeaveBrushToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Pick<WeaveCommentToolActionConfig<T>` | Required | Config parameters for the tool. |
+
+For `Pick<WeaveCommentToolActionConfig<T>, 'model' | 'getUser' | 'getUserBackgroundColor' | 'getUserForegroundColor'> & DeepPartial<Pick<WeaveCommentToolActionConfig<T>, 'style'>>`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style` | `WeaveCommentToolStyle` |   | `check default values` | Defines the tool style properties. |
+| `model` | `WeaveCommentToolModel<T>` | Required |   | Setup the Entity model |
+| `getUser` | `() ⇒ WeaveUser` | Required |   | A function that return the actual user model |
+| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user background color base on its model. |
+| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user foreground color base on its model. |
+
+## Default values
+
+```ts
+const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
+  style: {
+    cursor: {
+      add: "crosshair",
+      block: "not-allowed",
+    },
+  },
+};
+```
+
+---
+
 # Brush tuning
 
 Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/brush-tuning/
@@ -8554,119 +8667,6 @@ brush.applyScenario(
 | `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
 | `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
 | `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
-
----
-
-# WeaveCommentToolAction
-
-Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/comment-tool/
-
-## Overview
-
-The [WeaveCommentToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/comment-tool/comment-tool.ts) class that allows users to create comments on a particular position (x,y) of the stage.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `commentTool`.
-
-## Import
-
-```shell
-import { WeaveCommentToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveCommentToolAction<T>(params: WeaveCommentToolActionParams<T>);
-```
-
-## TypeScript types
-
-```ts
-type WeaveCommentToolActionStateKeys = keyof typeof WEAVE_COMMENT_TOOL_STATE;
-type WeaveCommentToolActionState =
-  (typeof WEAVE_COMMENT_TOOL_STATE)[WeaveCommentToolActionStateKeys];
-
-type WeaveCommentToolStyle = {
-  cursor: {
-    add: string;
-    block: string;
-  };
-};
-
-type WeaveCommentToolModel<T> = {
-  getCreateModel: () => DeepPartial<T>;
-};
-
-type WeaveCommentToolActionConfig<T> = {
-  style: WeaveCommentToolStyle;
-  getUser: () => WeaveUser;
-  getUserBackgroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  getUserForegroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  model: WeaveCommentToolModel<T>;
-};
-
-type WeaveCommentToolActionParams<T> = {
-  config: Pick<
-    WeaveCommentToolActionConfig<T>,
-    "model" | "getUser" | "getUserBackgroundColor" | "getUserForegroundColor"
-  > &
-    DeepPartial<Pick<WeaveCommentToolActionConfig<T>, "style">>;
-};
-```
-
-## Constants
-
-```ts
-const WEAVE_COMMENT_TOOL_ACTION_NAME = "commentTool";
-const WEAVE_COMMENT_TOOL_LAYER_NAME = "commentsLayer";
-
-const WEAVE_COMMENT_TOOL_STATE = {
-  ["IDLE"]: "idle",
-  ["ADDING"]: "adding",
-  ["SELECTED_POSITION"]: "selectedPosition",
-  ["CREATING_COMMENT"]: "creatingComment",
-  ["ADDED"]: "added",
-} as const;
-```
-
-## Parameters
-
-For `WeaveBrushToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Pick<WeaveCommentToolActionConfig<T>` | Required | Config parameters for the tool. |
-
-For `Pick<WeaveCommentToolActionConfig<T>, 'model' | 'getUser' | 'getUserBackgroundColor' | 'getUserForegroundColor'> & DeepPartial<Pick<WeaveCommentToolActionConfig<T>, 'style'>>`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style` | `WeaveCommentToolStyle` |   | `check default values` | Defines the tool style properties. |
-| `model` | `WeaveCommentToolModel<T>` | Required |   | Setup the Entity model |
-| `getUser` | `() ⇒ WeaveUser` | Required |   | A function that return the actual user model |
-| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user background color base on its model. |
-| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user foreground color base on its model. |
-
-## Default values
-
-```ts
-const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
-  style: {
-    cursor: {
-      add: "crosshair",
-      block: "not-allowed",
-    },
-  },
-};
-```
 
 ---
 
@@ -19595,30 +19595,6 @@ This method set awareness information, for example if you want to inform the met
 
 ---
 
-# Standalone
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/build/stores/standalone-store/
-
-![Room data goes into the standalone store which renders it and an image comes out](../../../_images/stores/standalone-store-poster-light.png)
-
-## Introduction
-
-The Standalone Store is store for Weave.js that directly renders a room, just pass the room data and it will render it.
-
-This store is ideal for server-side export of images.
-
-## Usage
-
-Check the [Standalone store](../../../../store-standalone/) package API reference.
-
-## Use cases
-
-### Server-side image exporting
-
-The Standalone Store is the store behind server-side rendering. Follow the [Server-side rendering](../../server-side-rendering/) guide to render a room on the server and export it as an image.
-
----
-
 # WebSockets
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/build/stores/websockets-store/
@@ -20033,6 +20009,30 @@ Navigate to `http://localhost:3000` in a browser. You should see the following:
 ## Next steps
 
 Set up the [Room page](../room-page/) of the Next.js application.
+
+---
+
+# Standalone
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/build/stores/standalone-store/
+
+![Room data goes into the standalone store which renders it and an image comes out](../../../_images/stores/standalone-store-poster-light.png)
+
+## Introduction
+
+The Standalone Store is store for Weave.js that directly renders a room, just pass the room data and it will render it.
+
+This store is ideal for server-side export of images.
+
+## Usage
+
+Check the [Standalone store](../../../../store-standalone/) package API reference.
+
+## Use cases
+
+### Server-side image exporting
+
+The Standalone Store is the store behind server-side rendering. Follow the [Server-side rendering](../../server-side-rendering/) guide to render a room on the server and export it as an image.
 
 ---
 
@@ -20684,95 +20684,6 @@ const WEAVE_SHAPE_LABEL_DEFAULTS: WeaveShapeLabelProps = {
 
 ---
 
-# WeaveGroupNode
-
-Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/nodes/group/
-
-## Overview
-
-The [WeaveGroupNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/group/group.ts) class represents a container node in Weave.js that groups multiple child nodes together into a single, manageable entity. Built on top of Konva’s [Group](https://konvajs.org/api/Konva.Group.html) class, it allows developers and users to treat a collection of nodes as a single object—moving, scaling, rotating, or interacting with them as one.
-
-Groups are useful for:
-
-- Organizing multiple child nodes under one parent, allowing bulk transformations like dragging, resizing, scaling, and rotating.
-- Ensures that transformations applied to the group (like moving or rotating) cascade properly to the children, maintaining relative positions and sizes.
-- Allows nesting other groups or individual nodes, making it flexible for complex scene structures (e.g., a diagram block containing text, shapes, and connectors).
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `group`.
-
-## Import
-
-```shell
-import { WeaveGroupNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveGroupNode(params?: WeaveGroupNodeParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodeTransformerProperties = Konva.TransformerConfig;
-
-type WeaveGroupProperties = {
-  transform: WeaveNodeTransformerProperties;
-};
-
-type WeaveGroupNodeParams = {
-  config: Partial<WeaveGroupProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveGroupNodeParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveGroupProperties>` | Required | Config parameters for the node. |
-
-For `WeaveGroupProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `transform` | `object` |   | `check default values` | Setup the transform properties for the group (if can be resized, rotated, anchors, etc.). |
-
-## Default values
-
-```ts
-const WEAVE_TRANSFORMER_ANCHORS = {
-  ["TOP_LEFT"]: "top-left",
-  ["TOP_CENTER"]: "top-center",
-  ["TOP_RIGHT"]: "top-right",
-  ["MIDDLE_RIGHT"]: "middle-right",
-  ["MIDDLE_LEFT"]: "middle-left",
-  ["BOTTOM_LEFT"]: "bottom-left",
-  ["BOTTOM_CENTER"]: "bottom-center",
-  ["BOTTOM_RIGHT"]: "bottom-right",
-};
-
-const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
-  WEAVE_TRANSFORMER_ANCHORS
-);
-
-const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
-  rotateEnabled: true,
-  resizeEnabled: true,
-  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
-  borderStrokeWidth: 3,
-  padding: 0,
-};
-```
-
----
-
 # WeaveImageNode
 
 Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/nodes/image/
@@ -21170,6 +21081,95 @@ onImageCropEnd: WeaveImageOnCropEndEvent;
 ```
 
 The `onImageCropEnd` event is called when an image closes the cropping edition mode.
+
+---
+
+# WeaveGroupNode
+
+Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/nodes/group/
+
+## Overview
+
+The [WeaveGroupNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/group/group.ts) class represents a container node in Weave.js that groups multiple child nodes together into a single, manageable entity. Built on top of Konva’s [Group](https://konvajs.org/api/Konva.Group.html) class, it allows developers and users to treat a collection of nodes as a single object—moving, scaling, rotating, or interacting with them as one.
+
+Groups are useful for:
+
+- Organizing multiple child nodes under one parent, allowing bulk transformations like dragging, resizing, scaling, and rotating.
+- Ensures that transformations applied to the group (like moving or rotating) cascade properly to the children, maintaining relative positions and sizes.
+- Allows nesting other groups or individual nodes, making it flexible for complex scene structures (e.g., a diagram block containing text, shapes, and connectors).
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `group`.
+
+## Import
+
+```shell
+import { WeaveGroupNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveGroupNode(params?: WeaveGroupNodeParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodeTransformerProperties = Konva.TransformerConfig;
+
+type WeaveGroupProperties = {
+  transform: WeaveNodeTransformerProperties;
+};
+
+type WeaveGroupNodeParams = {
+  config: Partial<WeaveGroupProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveGroupNodeParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveGroupProperties>` | Required | Config parameters for the node. |
+
+For `WeaveGroupProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `transform` | `object` |   | `check default values` | Setup the transform properties for the group (if can be resized, rotated, anchors, etc.). |
+
+## Default values
+
+```ts
+const WEAVE_TRANSFORMER_ANCHORS = {
+  ["TOP_LEFT"]: "top-left",
+  ["TOP_CENTER"]: "top-center",
+  ["TOP_RIGHT"]: "top-right",
+  ["MIDDLE_RIGHT"]: "middle-right",
+  ["MIDDLE_LEFT"]: "middle-left",
+  ["BOTTOM_LEFT"]: "bottom-left",
+  ["BOTTOM_CENTER"]: "bottom-center",
+  ["BOTTOM_RIGHT"]: "bottom-right",
+};
+
+const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
+  WEAVE_TRANSFORMER_ANCHORS
+);
+
+const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
+  rotateEnabled: true,
+  resizeEnabled: true,
+  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
+  borderStrokeWidth: 3,
+  padding: 0,
+};
+```
 
 ---
 
@@ -23610,96 +23610,6 @@ Function that is called when a node updates its position, its useful when trying
 
 ---
 
-# WeaveRegularPolygonNode (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/nodes/regular-polygon/
-
-> **Warning**
-> Deprecated
->
-> This node is deprecated. Use the [WeavePolygonNode](../polygon/) instead.
-
-## Overview
-
-The [WeaveRegularPolygonNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/regular-polygon/regular-polygon.ts) class represents a basic regular polygon shape within the Weave.js canvas.
-
-Built on top of Konva’s [RegularPolygon](https://konvajs.org/api/Konva.RegularPolygon.html) class shape under the hood, the WeaveRegularPolygonNode offers a simple yet powerful primitive that supports full interaction, styling, and real-time synchronization.
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `regular-polygon`.
-
-## Import
-
-```shell
-import { WeaveRegularPolygonNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveRegularPolygonNode(params?: WeaveRegularPolygonNodeParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodeTransformerProperties = Konva.TransformerConfig;
-
-type WeaveRegularPolygonProperties = {
-  transform: WeaveNodeTransformerProperties;
-};
-
-type WeaveRegularPolygonNodeParams = {
-  config: Partial<WeaveRegularPolygonProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveRegularPolygonNodeParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveRegularPolygonProperties>` | Required | Config parameters for the node. |
-
-For `WeaveRegularPolygonProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `transform` | `object` |   | `check default values` | Setup the transform properties for the regular polygon (if can be resized, rotated, anchors, etc.). |
-
-## Default values
-
-```ts
-const WEAVE_TRANSFORMER_ANCHORS = {
-  ["TOP_LEFT"]: "top-left",
-  ["TOP_CENTER"]: "top-center",
-  ["TOP_RIGHT"]: "top-right",
-  ["MIDDLE_RIGHT"]: "middle-right",
-  ["MIDDLE_LEFT"]: "middle-left",
-  ["BOTTOM_LEFT"]: "bottom-left",
-  ["BOTTOM_CENTER"]: "bottom-center",
-  ["BOTTOM_RIGHT"]: "bottom-right",
-};
-
-const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
-  WEAVE_TRANSFORMER_ANCHORS
-);
-
-const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
-  rotateEnabled: true,
-  resizeEnabled: true,
-  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
-  borderStrokeWidth: 3,
-  padding: 0,
-};
-```
-
----
-
 # WeaveRectangleNode
 
 Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/nodes/rectangle/
@@ -23860,6 +23770,96 @@ const WEAVE_SHAPE_LABEL_DEFAULTS: WeaveShapeLabelProps = {
   labelLineHeight: 1,
   labelPaddingX: 8,
   labelPaddingY: 8,
+};
+```
+
+---
+
+# WeaveRegularPolygonNode (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/nodes/regular-polygon/
+
+> **Warning**
+> Deprecated
+>
+> This node is deprecated. Use the [WeavePolygonNode](../polygon/) instead.
+
+## Overview
+
+The [WeaveRegularPolygonNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/regular-polygon/regular-polygon.ts) class represents a basic regular polygon shape within the Weave.js canvas.
+
+Built on top of Konva’s [RegularPolygon](https://konvajs.org/api/Konva.RegularPolygon.html) class shape under the hood, the WeaveRegularPolygonNode offers a simple yet powerful primitive that supports full interaction, styling, and real-time synchronization.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `regular-polygon`.
+
+## Import
+
+```shell
+import { WeaveRegularPolygonNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveRegularPolygonNode(params?: WeaveRegularPolygonNodeParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodeTransformerProperties = Konva.TransformerConfig;
+
+type WeaveRegularPolygonProperties = {
+  transform: WeaveNodeTransformerProperties;
+};
+
+type WeaveRegularPolygonNodeParams = {
+  config: Partial<WeaveRegularPolygonProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveRegularPolygonNodeParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveRegularPolygonProperties>` | Required | Config parameters for the node. |
+
+For `WeaveRegularPolygonProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `transform` | `object` |   | `check default values` | Setup the transform properties for the regular polygon (if can be resized, rotated, anchors, etc.). |
+
+## Default values
+
+```ts
+const WEAVE_TRANSFORMER_ANCHORS = {
+  ["TOP_LEFT"]: "top-left",
+  ["TOP_CENTER"]: "top-center",
+  ["TOP_RIGHT"]: "top-right",
+  ["MIDDLE_RIGHT"]: "middle-right",
+  ["MIDDLE_LEFT"]: "middle-left",
+  ["BOTTOM_LEFT"]: "bottom-left",
+  ["BOTTOM_CENTER"]: "bottom-center",
+  ["BOTTOM_RIGHT"]: "bottom-right",
+};
+
+const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
+  WEAVE_TRANSFORMER_ANCHORS
+);
+
+const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
+  rotateEnabled: true,
+  resizeEnabled: true,
+  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
+  borderStrokeWidth: 3,
+  padding: 0,
 };
 ```
 

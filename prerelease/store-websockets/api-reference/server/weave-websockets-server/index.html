@@ -639,14 +639,14 @@ it across all connected clients.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">PersistRoom</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Weave.js Store to use to handle the real-time communication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A function that stores the state of a room. It&#8217;s called when the room is loaded and then on every sync interval. It must reject when the state could not be stored. See <a href="#roomUnloading">Persistence and room unloading</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">fetchRoom</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">FetchRoom</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A function that returns the stored state of a room, or <code>null</code> when there is none. It&#8217;s called once when the room is loaded. See <a href="#handleUpgrade">handleUpgrade</a>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A function that returns the stored state of a room, or <code>null</code> when there is none. It&#8217;s called every time the room is loaded, and must reject when the stored state could not be read. See <a href="#handleUpgrade">handleUpgrade</a> and <a href="#roomUnloading">Persistence and room unloading</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">horizontalSyncHandlerConfig</code></p></td>
@@ -661,6 +661,13 @@ it across all connected clients.</p>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">defaultInitialState</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Array of nodes to register and use by the instance</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">unloadIdleRooms</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether rooms nobody is using are removed from memory. See <a href="#roomUnloading">Persistence and room unloading</a>.</p></td>
 </tr>
 </tbody>
 </table></div></div>
@@ -747,6 +754,80 @@ own, waiting longer after each attempt.</p>
 <code>fetchRoom</code> after a timeout of your own.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="getroomdocument"><a class="anchor" href="#getroomdocument"></a>getRoomDocument</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getRoomDocument</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Promise</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">Y</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Doc</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">></span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This method returns the document of a room, loading it if needed. It rejects if the load
+fails.</p>
+</div>
+<div class="paragraph">
+<p>Changes made to the document are sent to the clients and persisted while the room is
+loaded. Don&#8217;t keep the document: once the room is unloaded, changes to it are lost and no
+error is raised. Call <code>getRoomDocument</code> again right before you change it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="roomUnloading"><a class="anchor" href="#roomUnloading"></a>Persistence and room unloading</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The server persists each loaded room every 10 seconds. Set the
+<code>WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG</code> environment variable to change the interval.</p>
+</div>
+<div class="paragraph">
+<p>When you set both <code>fetchRoom</code> and <code>persistRoom</code>, the server also unloads rooms that nobody
+is using. A room with no connections, that nothing has used for at least one interval, is
+persisted one last time and removed from memory. With the default interval, this happens
+between 10 and 20 seconds after the last client leaves. A call to <code>getRoomDocument</code> or a
+change made by your server code keeps the room loaded for at least one more interval. The
+next use loads it again with <code>fetchRoom</code>.</p>
+</div>
+<div class="paragraph">
+<p>If the last <code>persistRoom</code> call rejects, the room stays loaded and the server tries again.</p>
+</div>
+<div class="admonitionblock warning">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-warning" title="Warning"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Unloading relies on your functions reporting their errors:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>persistRoom</code> must reject when it can&#8217;t store the state. If it catches the error and
+resolves, the server unloads a room that was not saved.</p>
+</li>
+<li>
+<p><code>fetchRoom</code> must return <code>null</code> only when the room doesn&#8217;t exist. If it returns <code>null</code>
+when a read fails, the server starts an empty room and writes it over the stored one.</p>
+</li>
+</ul>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Set <code>unloadIdleRooms: false</code> to keep every loaded room in memory until the process ends.
+Rooms are never unloaded when <code>fetchRoom</code> or <code>persistRoom</code> is missing, because their
+content only lives in memory.</p>
+</div>
+<div class="paragraph">
+<p>With <code>horizontalSyncHandlerConfig</code>, storage can be behind the instances that already have a
+room. An instance that loads the room asks them over Redis for the changes it is missing,
+and its clients receive them as they arrive. All instances must run a version that answers,
+so update them together.</p>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -786,6 +867,7 @@ own, waiting longer after each attempt.</p>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  extractRoomId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">ExtractRoomId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  persistRoom</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">PersistRoom</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  fetchRoom</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">FetchRoom</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  unloadIdleRooms</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span></span></code></pre>
 </div>
 </div>
