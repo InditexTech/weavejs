@@ -13,7 +13,7 @@ import { WeaveStoreAzureWebPubSubSyncHost } from '../azure-web-pubsub-host';
 import { getStateAsJson, hashJson, sleep } from '../utils';
 
 type InternalHandler = {
-  setupRoomInstancePersistence: (roomId: string) => Promise<void>;
+  setupRoomInstancePersistence: (roomId: string) => void;
   _store_persistence: Map<string, unknown>;
 };
 
@@ -328,7 +328,7 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
 
       await handler.getRoomDocument('room-1');
       // Manually call setupRoomInstancePersistence a second time for the same room
-      await getInternalHandler(handler).setupRoomInstancePersistence('room-1');
+      getInternalHandler(handler).setupRoomInstancePersistence('room-1');
 
       const persistenceMap: Map<string, unknown> = getInternalHandler(handler)._store_persistence;
       expect(persistenceMap.has('room-1')).toBe(true);

@@ -40,7 +40,7 @@ export abstract class WeaveStore implements WeaveStoreBase {
 
   private logger!: Logger;
   private undoManager!: Y.UndoManager;
-  private isRoomLoaded: boolean;
+  private isRoomLoaded = false;
   private _pendingRender:
     | { kind: 'raf'; id: number }
     | { kind: 'timeout'; id: ReturnType<typeof setTimeout> }
@@ -48,7 +48,6 @@ export abstract class WeaveStore implements WeaveStoreBase {
 
   constructor(config: WeaveStoreOptions) {
     this.config = config;
-    this.isRoomLoaded = false;
     this.latestState = {
       weave: {},
       weaveMetadata: {},

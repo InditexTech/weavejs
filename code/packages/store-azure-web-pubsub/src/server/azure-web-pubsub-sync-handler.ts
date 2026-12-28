@@ -39,7 +39,7 @@ function logRejection(handlerName: string, result: unknown) {
 
 export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandler {
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  private _client: WebPubSubServiceClient;
+  private readonly _client: WebPubSubServiceClient;
   private readonly _rooms: Map<string, Y.Doc> = new Map();
   // eslint-disable-next-line @typescript-eslint/naming-convention
   private readonly _roomsSyncHost: Map<
@@ -49,12 +49,12 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
   // The load or restart in progress of each room, shared by its callers
   private readonly _pendingRooms: Map<string, Promise<void>> = new Map();
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  private _store_persistence: Map<string, NodeJS.Timeout> = new Map();
+  private readonly _store_persistence: Map<string, NodeJS.Timeout> = new Map();
   private readonly syncHostOptions:
     | DeepPartial<WeaveStoreAzureWebPubsubSyncHostOptions>
     | undefined;
   private readonly syncOptions?: WeaveAzureWebPubsubSyncHandlerOptions;
-  private initialState: FetchInitialState;
+  private readonly initialState: FetchInitialState;
   private readonly server: WeaveAzureWebPubsubServer;
   private readonly roomsLastState = new Map<
     string,
@@ -171,7 +171,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     }
 
     if (this.isPersistingOnInterval()) {
-      void this.setupRoomInstancePersistence(roomId);
+      this.setupRoomInstancePersistence(roomId);
     }
 
     this._rooms.set(roomId, doc);
@@ -181,7 +181,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     return this.syncOptions?.persistIntervalMs !== undefined;
   }
 
-  private async setupRoomInstancePersistence(roomId: string) {
+  private setupRoomInstancePersistence(roomId: string) {
     if (!this._store_persistence.has(roomId)) {
       const intervalId = setInterval(async () => {
         await this.persistRoomTask(roomId);
