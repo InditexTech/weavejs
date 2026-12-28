@@ -205,6 +205,19 @@ describe('WeaveStoreAzureWebPubSubSyncClient', () => {
       expect(client.synced).toBe(false);
     });
 
+    it('emits synced when it becomes true', async () => {
+      const { client } = makeClient();
+      const listener = vi.fn();
+      client.on('synced', listener);
+
+      client.synced = true;
+      client.synced = true;
+      client.synced = false;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
     it('updates synced only when the value changes', () => {
       const { client } = makeClient();
 

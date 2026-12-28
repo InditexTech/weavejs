@@ -12,6 +12,8 @@ import * as Y from 'yjs';
 import * as decoding from 'lib0/decoding';
 import { WeaveStoreAzureWebPubSubSyncClient } from '../client';
 import { WeaveStoreAzureWebPubSubSyncHost } from '../server/azure-web-pubsub-host';
+import { WeaveStoreAzureWebPubsub } from '../store-azure-web-pubsub';
+import { defaultInitialState } from '@inditextech/weave-sdk';
 
 type GroupData = { t?: string; f?: string; c?: string; type?: string };
 type Sent = { from: string; group: string; data: GroupData };
@@ -105,6 +107,18 @@ const { hub, FakeSocket } = vi.hoisted(() => {
 });
 
 vi.mock('ws', () => ({ WebSocket: FakeSocket }));
+// An empty IndexedDB cache, which Node does not provide
+vi.mock('y-indexeddb', () => ({
+  IndexeddbPersistence: class {
+    whenSynced = Promise.resolve();
+    on(_event: string, listener: () => void) {
+      queueMicrotask(listener);
+    }
+    destroy() {
+      return Promise.resolve();
+    }
+  },
+}));
 vi.mock('reconnecting-websocket', () => ({ default: FakeSocket }));
 
 const ROOM = 'room-1';
@@ -362,5 +376,116 @@ describe('room convergence around a sync host disconnect', () => {
     expect(host.awareness?.getStates().get(a.doc.clientID)).toMatchObject({
       name: 'alice',
     });
+  });
+});
+
+describe('a store joining a room', () => {
+  let host: WeaveStoreAzureWebPubSubSyncHost;
+  let store: WeaveStoreAzureWebPubsub;
+
+  const mainLayerNodes = (doc: Y.Doc): string[] =>
+    doc
+      .getMap('weave')
+      .toJSON()
+      .props.children.find(
+        (layer: { key: string }) => layer.key === 'mainLayer'
+      ).props.children;
+
+  type Layers = Y.Map<Y.Array<Y.Map<Y.Map<Y.Array<string>>>>>;
+
+  const addNode = (doc: Y.Doc, node: string) => {
+    const stage = doc.getMap('weave').get('props') as Layers;
+    const mainLayer = stage.get('children')!.get(1);
+    mainLayer.get('props')!.get('children')!.push([node]);
+  };
+
+  const startHost = async (doc: Y.Doc) => {
+    host = new WeaveStoreAzureWebPubSubSyncHost(
+      { emitEvent: vi.fn() } as never,
+      {
+        isPersistingOnInterval: () => false,
+        persistRoomTask: vi.fn(),
+      } as never,
+      {
+        getClientAccessToken: vi.fn().mockResolvedValue({ url: 'ws://host' }),
+      } as never,
+      ROOM,
+      doc
+    );
+    await host.start();
+    await settle();
+  };
+
+  const join = async (initialRoomData?: (doc: Y.Doc) => void) => {
+    store = new WeaveStoreAzureWebPubsub(
+      initialRoomData,
+      { getUser: () => ({ id: 'user-1', name: 'User', email: 'u@e.com' }) },
+      { roomId: ROOM, url: 'http://unused' }
+    );
+    store.register({
+      getChildLogger: () => ({ info: vi.fn(), debug: vi.fn() }),
+      getMainLogger: () => ({ info: vi.fn() }),
+      emitEvent: vi.fn(),
+      checkForAsyncElements: vi.fn(),
+      setupRenderer: vi.fn(),
+      render: vi.fn(),
+      getPlugin: () => null,
+      getNode: () => null,
+    } as never);
+    store.setup();
+    await store.connect();
+    await settle();
+    await settle();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('window', { addEventListener: vi.fn(), fetch: vi.fn() });
+    hub.groups.clear();
+    hub.sent.length = 0;
+  });
+
+  afterEach(async () => {
+    await store.disconnect();
+    await host.stop();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  const startHostWithContent = async () => {
+    const hostDoc = new Y.Doc();
+    hostDoc.clientID = 1; // so that anything written concurrently wins
+    defaultInitialState(hostDoc);
+    addNode(hostDoc, 'stored-node');
+    await startHost(hostDoc);
+    return hostDoc;
+  };
+
+  it('keeps the content of the room for a client without room data', async () => {
+    const hostDoc = await startHostWithContent();
+
+    await join();
+
+    expect(mainLayerNodes(hostDoc)).toEqual(['stored-node']);
+    expect(mainLayerNodes(store.getDocument())).toEqual(['stored-node']);
+  });
+
+  it('keeps the content of the room for a client with a function', async () => {
+    const hostDoc = await startHostWithContent();
+    const initialState = vi.fn(defaultInitialState);
+
+    await join(initialState);
+
+    expect(initialState).not.toHaveBeenCalled();
+    expect(mainLayerNodes(hostDoc)).toEqual(['stored-node']);
+  });
+
+  it('writes the default initial state into an empty room', async () => {
+    const hostDoc = new Y.Doc();
+    await startHost(hostDoc);
+
+    await join();
+
+    expect(mainLayerNodes(hostDoc)).toEqual([]);
   });
 });

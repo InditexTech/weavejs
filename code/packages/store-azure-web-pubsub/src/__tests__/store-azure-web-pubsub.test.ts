@@ -21,6 +21,8 @@ type MockAwareness = {
 type MockProvider = {
   awareness: MockAwareness;
   on: ReturnType<typeof vi.fn>;
+  once: ReturnType<typeof vi.fn>;
+  emitSynced: () => void;
   connect: ReturnType<typeof vi.fn>;
   disconnect: ReturnType<typeof vi.fn>;
   getClientId: ReturnType<typeof vi.fn>;
@@ -49,22 +51,31 @@ type TestStore = {
 const mockState = vi.hoisted(() => {
   const providers: MockProvider[] = [];
 
-  const createProvider = () => ({
-    awareness: {
+  const createProvider = () => {
+    let emitSynced = () => {};
+    const synced = new Promise<void>((resolve) => {
+      emitSynced = resolve;
+    });
+
+    return {
+      awareness: {
+        on: vi.fn(),
+        off: vi.fn(),
+        destroy: vi.fn(),
+        getStates: vi.fn().mockReturnValue(new Map()),
+        setLocalStateField: vi.fn(),
+        clientID: 0,
+      },
       on: vi.fn(),
-      off: vi.fn(),
-      destroy: vi.fn(),
-      getStates: vi.fn().mockReturnValue(new Map()),
-      setLocalStateField: vi.fn(),
-      clientID: 0,
-    },
-    on: vi.fn(),
-    connect: vi.fn().mockResolvedValue(undefined),
-    disconnect: vi.fn().mockResolvedValue(undefined),
-    getClientId: vi.fn().mockReturnValue('client-uuid'),
-    setFetchClient: vi.fn(),
-    simulateWebsocketError: vi.fn(),
-  });
+      once: vi.fn().mockReturnValue(synced),
+      emitSynced: () => emitSynced(),
+      connect: vi.fn().mockResolvedValue(undefined),
+      disconnect: vi.fn().mockResolvedValue(undefined),
+      getClientId: vi.fn().mockReturnValue('client-uuid'),
+      setFetchClient: vi.fn(),
+      simulateWebsocketError: vi.fn(),
+    };
+  };
 
   const WeaveStoreAzureWebPubSubSyncClient = vi
     .fn()
@@ -75,6 +86,7 @@ const mockState = vi.hoisted(() => {
     });
 
   const mockIndexedDbPersistence = {
+    whenSynced: Promise.resolve() as Promise<unknown>,
     destroy: vi.fn().mockResolvedValue(undefined),
   };
 
@@ -228,7 +240,7 @@ describe('WeaveStoreAzureWebPubsub', () => {
     mockState.WeaveStoreAzureWebPubSubSyncClient.mockClear();
     mockState.IndexeddbPersistence.mockClear();
     mockState.mockIndexedDbPersistence.destroy.mockClear();
-    vi.spyOn(WeaveStoreAzureWebPubsub, 'roomHasIndexedDbData').mockResolvedValue(false);
+    mockState.mockIndexedDbPersistence.whenSynced = Promise.resolve();
   });
 
   describe('constructor', () => {
@@ -275,54 +287,121 @@ describe('WeaveStoreAzureWebPubsub', () => {
     });
   });
 
-  describe('loadRoomInitialData', () => {
-    it('loads Uint8Array room data on first connected status', async () => {
+  describe('initial state of the room', () => {
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+    const open = (
+      initialRoomData?: Uint8Array | ((doc: Y.Doc) => void),
+      optionOverrides: Partial<StoreConstructorOptions> = {}
+    ) => {
+      const { store } = makeStore(initialRoomData, optionOverrides);
+      const provider = getLatestProvider();
+      getProviderHandler(
+        provider,
+        'status'
+      )(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
+      const weave = () => store.getDocument().getMap('weave');
+      const sync = async () => {
+        provider.emitSynced();
+        await settle();
+      };
+      return { store, testStore: asTestStore(store), weave, sync };
+    };
+
+    const roomData = () => {
       const sourceDoc = new Y.Doc();
       sourceDoc.getMap('weave').set('key', 'value');
-      const initialRoomData = Y.encodeStateAsUpdate(sourceDoc);
-      const { store } = makeStore(initialRoomData);
-      const testStore = asTestStore(store);
-      const provider = getLatestProvider();
-      const onStatusHandler = getProviderHandler(provider, 'status');
+      return Y.encodeStateAsUpdate(sourceDoc);
+    };
 
-      await onStatusHandler(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
+    it('applies Uint8Array room data when the connection opens', () => {
+      const data = roomData();
+      const { testStore, weave } = open(data);
 
-      expect(testStore._loadDocumentData).toBe(initialRoomData);
-      expect(store.getDocument().getMap('weave').get('key')).toBe('value');
-      expect(testStore.initialRoomData).toBeUndefined();
+      expect(testStore._loadDocumentData).toBe(data);
+      expect(weave().get('key')).toBe('value');
       expect(testStore.started).toBe(true);
     });
 
-    it('loads function room data on first connected status', async () => {
-      const initialRoomData = vi.fn((doc: Y.Doc) => {
-        doc.getMap('weave').set('from-fn', true);
-      });
-      const { store } = makeStore(initialRoomData);
-      const testStore = asTestStore(store);
-      const provider = getLatestProvider();
-      const onStatusHandler = getProviderHandler(provider, 'status');
+    it('writes no default initial state on top of Uint8Array room data', async () => {
+      const { weave, sync } = open(roomData());
 
-      await onStatusHandler(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
+      await sync();
 
-      expect(testStore._loadDefaultDocumentFn).toBe(initialRoomData);
-      expect(initialRoomData).toHaveBeenCalledWith(store.getDocument());
-      expect(store.getDocument().getMap('weave').get('from-fn')).toBe(true);
-      expect(testStore.initialRoomData).toBeUndefined();
-      expect(testStore.started).toBe(true);
+      expect(weave().toJSON()).toEqual({ key: 'value' });
     });
 
-    it('loads the default document when initial room data is undefined', async () => {
-      const { store } = makeStore(undefined);
-      const testStore = asTestStore(store);
-      const provider = getLatestProvider();
-      const onStatusHandler = getProviderHandler(provider, 'status');
+    it('writes nothing before the room arrives', async () => {
+      const initialState = vi.fn();
+      const { weave } = open(initialState);
 
-      await onStatusHandler(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
+      await settle();
+
+      expect(initialState).not.toHaveBeenCalled();
+      expect(weave().size).toBe(0);
+    });
+
+    it('writes the default initial state into an empty room', async () => {
+      const { testStore, weave, sync } = open();
+
+      await sync();
 
       expect(testStore._loadDefaultDocumentFn).toBeUndefined();
-      expect(store.getDocument().getMap('weave').get('default')).toBe(true);
-      expect(testStore.initialRoomData).toBeUndefined();
-      expect(testStore.started).toBe(true);
+      expect(weave().get('default')).toBe(true);
+    });
+
+    it('runs the function on an empty room', async () => {
+      const initialState = vi.fn();
+      const { store, sync } = open(initialState);
+
+      await sync();
+
+      expect(initialState).toHaveBeenCalledWith(store.getDocument());
+    });
+
+    it('writes nothing into a room with content', async () => {
+      const initialState = vi.fn();
+      const { weave, sync } = open(initialState);
+      weave().set('key', 'from-server');
+
+      await sync();
+
+      expect(initialState).not.toHaveBeenCalled();
+      expect(weave().toJSON()).toEqual({ key: 'from-server' });
+    });
+
+    it('waits for the IndexedDB cache, and keeps its content', async () => {
+      let loadCache = () => {};
+      mockState.mockIndexedDbPersistence.whenSynced = new Promise<void>(
+        (resolve) => {
+          loadCache = resolve;
+        }
+      );
+      const { weave, sync } = open(undefined, {
+        indexedDb: { enabled: true, dbName: 'custom-db' },
+      });
+
+      await sync();
+      expect(weave().size).toBe(0);
+
+      weave().set('key', 'cached');
+      loadCache();
+      await settle();
+
+      expect(weave().toJSON()).toEqual({ key: 'cached' });
+    });
+
+    it('writes nothing into the new room on behalf of the previous one', async () => {
+      const initialState = vi.fn();
+      const { store, sync } = open(initialState);
+      const nextInitialState = vi.fn();
+
+      await store.switchToRoom('room-2', nextInitialState);
+      await sync();
+
+      expect(initialState).not.toHaveBeenCalled();
+      expect(nextInitialState).not.toHaveBeenCalled();
+      expect(store.getDocument().getMap('weave').size).toBe(0);
     });
   });
 
@@ -670,41 +749,6 @@ describe('WeaveStoreAzureWebPubsub', () => {
       );
     });
 
-    it('skips loadRoomInitialData when IndexedDB is active and doc already has content', async () => {
-      vi.spyOn(WeaveStoreAzureWebPubsub, 'roomHasIndexedDbData').mockResolvedValue(true);
-
-      const { store } = makeStore(undefined, {
-        indexedDb: { enabled: true },
-      });
-      const testStore = asTestStore(store);
-      const provider = getLatestProvider();
-      const onStatusHandler = getProviderHandler(provider, 'status');
-
-      await onStatusHandler(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
-
-      // loadDefaultDocument and loadDocument should NOT have been called
-      expect(testStore._loadDocumentData).toBeUndefined();
-      expect(testStore._loadDefaultDocumentFn).toBeUndefined();
-      expect(store.getDocument().getMap('weave').get('default')).toBeUndefined();
-      expect(testStore.initialRoomData).toBeUndefined();
-      expect(testStore.started).toBe(true);
-    });
-
-    it('runs loadRoomInitialData normally when IndexedDB is active but doc is empty (first visit)', async () => {
-      const { store } = makeStore(undefined, {
-        indexedDb: { enabled: true },
-      });
-      const testStore = asTestStore(store);
-      const provider = getLatestProvider();
-      const onStatusHandler = getProviderHandler(provider, 'status');
-
-      // Doc is empty — IndexedDB had nothing for this room
-      await onStatusHandler(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
-
-      expect(store.getDocument().getMap('weave').get('default')).toBe(true);
-      expect(testStore.started).toBe(true);
-    });
-
     it('destroys the IndexedDB provider and creates a new one on switchToRoom', async () => {
       const { store } = makeStore(undefined, {
         indexedDb: { enabled: true },
@@ -754,11 +798,6 @@ describe('WeaveStoreAzureWebPubsub', () => {
   });
 
   describe('roomHasIndexedDbData', () => {
-    beforeEach(() => {
-      // Restore only the roomHasIndexedDbData spy so the real implementation runs
-      vi.mocked(WeaveStoreAzureWebPubsub.roomHasIndexedDbData).mockRestore();
-    });
-
     it('resolves false when the IndexedDB doc is empty', async () => {
       mockState.IndexeddbPersistence.mockImplementationOnce(function (
         _: string,
