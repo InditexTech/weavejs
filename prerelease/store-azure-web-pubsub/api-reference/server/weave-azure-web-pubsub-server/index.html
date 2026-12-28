@@ -657,22 +657,22 @@ and optional persistence of shared state.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">syncHostConfig.heartbeat.sendIntervalMs</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">2500</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">5000</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Interval to send sync room heartbeat to clients, in miliseconds</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">syncHostConfig.resync.checkIntervalMs</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">5000</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Sync host resync request check interval, used to request a resync event to clients when sync host disconnect / reconnect, in miliseconds</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">60000</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">syncHostConfig.resync.attemptsLimit</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">12</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Maximum limit of resync attempts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How many times the sync host asks for those changes on each connection</p></td>
 </tr>
 </tbody>
 </table></div></div>
