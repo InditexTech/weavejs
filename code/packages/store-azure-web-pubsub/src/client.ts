@@ -243,6 +243,9 @@ export class WeaveStoreAzureWebPubSubSyncClient extends Emittery {
   set synced(state: boolean) {
     if (this._synced !== state) {
       this._synced = state;
+      if (state) {
+        void this.emit('synced');
+      }
     }
   }
 

@@ -45,17 +45,24 @@ export class WeaveStoreWebsockets extends WeaveStore {
   }
 
   private loadRoomInitialData() {
-    if (this.initialRoomData && this.initialRoomData instanceof Uint8Array) {
+    if (this.initialRoomData instanceof Uint8Array) {
       this.loadDocument(this.initialRoomData);
+      this.initialRoomData = undefined;
     }
-    if (this.initialRoomData && typeof this.initialRoomData === 'function') {
-      this.loadDefaultDocument(this.initialRoomData);
-    }
-    if (!this.initialRoomData) {
-      this.loadDefaultDocument();
-    }
+  }
 
+  // Writing before the server sends the room would compete with its content,
+  // and could replace it
+  private initializeEmptyRoom() {
+    const initialState =
+      typeof this.initialRoomData === 'function'
+        ? this.initialRoomData
+        : undefined;
     this.initialRoomData = undefined;
+
+    if (this.getDocument().getMap('weave').size === 0) {
+      this.loadDefaultDocument(initialState);
+    }
   }
 
   private init() {
@@ -80,6 +87,10 @@ export class WeaveStoreWebsockets extends WeaveStore {
         this.loadRoomInitialData();
         this.started = true;
       }
+    });
+
+    this.provider.once('sync', () => {
+      this.initializeEmptyRoom();
     });
 
     this.provider.on('connection-close', () => {
