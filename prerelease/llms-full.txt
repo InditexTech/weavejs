@@ -1738,6 +1738,87 @@ npm install @inditextech/weave-store-azure-web-pubsub
 
 # Overview
 
+Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/
+
+The Standalone Store is a store for Weave.js with no network: it keeps a Room in memory and renders it. Use it as a local, single-user canvas in the browser, or on the server to render a saved room and export an image of it.
+
+## Usage in the browser
+
+Import it from the `client` entry and start with an empty room:
+
+```ts
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
+
+const store = new WeaveStoreStandalone(
+  { roomData: undefined },
+  { getUser: () => ({ id: "local-user", name: "Local user", email: "local@example.com" }) }
+);
+```
+
+See the [Standalone store guide](../main/build/stores/standalone-store/#browser) for the limits and for how to create it in React.
+
+## Usage on the server
+
+Use the store on a Weave instance on the server, to render a room.
+
+```ts
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/server";
+
+const roomData = "MyRoomBinaryData";
+
+const store = new WeaveStoreStandalone(
+  {
+    roomData,
+  },
+  {
+    getUser: () => {
+      return {
+        id: "user-dummy",
+        name: "User Dummy",
+        email: "user@mail.com",
+      };
+    },
+  }
+);
+```
+
+Explanation:
+
+- **`(1)`**: Import the Weave.js store dependencies.
+- **`(2)`**: Define the room data to load (normally a Yjs binary)
+- **`(3)`**: Instantiate the `WeaveStoreStandalone` class.
+
+---
+
+# Setup
+
+Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/setup/
+
+## Dependencies
+
+### External dependencies
+
+- [konva](https://www.npmjs.com/package/konva) package, pinned to one exact release by the Weave.js packages
+- [yjs](https://www.npmjs.com/package/yjs) package, pinned to one exact release by the Weave.js packages
+- [canvas](https://www.npmjs.com/package/canvas) or [skia-canvas](https://www.npmjs.com/package/skia-canvas) package, only to render on the server. The browser does not need them. See [Server-side rendering](../../main/build/server-side-rendering/).
+
+### Package dependencies
+
+This package is dependant on:
+
+- [Weave.js types](../../types/) package
+- [Weave.js SDK](../../sdk/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-store-standalone
+```
+
+---
+
+# Overview
+
 Source: https://inditextech.github.io/weavejs/prerelease/store-websockets/
 
 The WebSocket Store is a store for Weave.js that uses the [WebSockets API](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) as the transport layer to enable real-time collaboration over the internet. Built on top of Yjs’s y-websocket provider, it connects all clients to a central server that manages updates and syncs shared state almost instantly.
@@ -1943,87 +2024,6 @@ This package is dependant on:
 
 ```shell
 npm install @inditextech/weave-store-websockets
-```
-
----
-
-# Overview
-
-Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/
-
-The Standalone Store is a store for Weave.js with no network: it keeps a Room in memory and renders it. Use it as a local, single-user canvas in the browser, or on the server to render a saved room and export an image of it.
-
-## Usage in the browser
-
-Import it from the `client` entry and start with an empty room:
-
-```ts
-import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
-
-const store = new WeaveStoreStandalone(
-  { roomData: undefined },
-  { getUser: () => ({ id: "local-user", name: "Local user", email: "local@example.com" }) }
-);
-```
-
-See the [Standalone store guide](../main/build/stores/standalone-store/#browser) for the limits and for how to create it in React.
-
-## Usage on the server
-
-Use the store on a Weave instance on the server, to render a room.
-
-```ts
-import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/server";
-
-const roomData = "MyRoomBinaryData";
-
-const store = new WeaveStoreStandalone(
-  {
-    roomData,
-  },
-  {
-    getUser: () => {
-      return {
-        id: "user-dummy",
-        name: "User Dummy",
-        email: "user@mail.com",
-      };
-    },
-  }
-);
-```
-
-Explanation:
-
-- **`(1)`**: Import the Weave.js store dependencies.
-- **`(2)`**: Define the room data to load (normally a Yjs binary)
-- **`(3)`**: Instantiate the `WeaveStoreStandalone` class.
-
----
-
-# Setup
-
-Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/setup/
-
-## Dependencies
-
-### External dependencies
-
-- [konva](https://www.npmjs.com/package/konva) package, pinned to one exact release by the Weave.js packages
-- [yjs](https://www.npmjs.com/package/yjs) package, pinned to one exact release by the Weave.js packages
-- [canvas](https://www.npmjs.com/package/canvas) or [skia-canvas](https://www.npmjs.com/package/skia-canvas) package, only to render on the server. The browser does not need them. See [Server-side rendering](../../main/build/server-side-rendering/).
-
-### Package dependencies
-
-This package is dependant on:
-
-- [Weave.js types](../../types/) package
-- [Weave.js SDK](../../sdk/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-store-standalone
 ```
 
 ---
@@ -21634,193 +21634,6 @@ Function that when is called returns video source for the defined node.
 
 ---
 
-# Low-level State Manipulation
-
-Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/state-api/
-
-## Overview
-
-The [WeaveStateManipulation](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/state.manipulation.ts) class is a collection of **static helpers** for reading and writing the Yjs document that backs the collaborative canvas state.
-
-All canvas state in Weave.js is stored as two `Y.Map` roots inside a `Y.Doc`:
-
-- `weave` — the node tree (stage → layers → nodes)
-- `weaveMetadata` — metadata not directly rendered
-
-`WeaveStateManipulation` gives you direct access to that tree, letting you build, insert, update, delete, and query nodes at the Yjs level without going through the higher-level `Weave` instance methods.
-
-> **Warning**
-> Low-level API
->
-> Prefer the `Weave` instance methods (`addNode`, `updateNode`, `removeNode`, etc.) for everyday node management. Use `WeaveStateManipulation` only when you need precise, transactional control over the Yjs document — for example when writing a custom store, seeding initial state, or implementing a bulk-import operation.
-
-## Import
-
-```ts
-import { WeaveStateManipulation } from "@inditextech/weave-sdk";
-```
-
-## Static Methods
-
-### mapValueToYjs
-
-```ts
-static mapValueToYjs(value: unknown): unknown
-```
-
-Converts any JavaScript value to its Yjs-compatible equivalent, recursively:
-
-| Input type | Output type |
-| --- | --- |
-| `null` / `undefined` / primitive | returned as-is |
-| `Array` | `Y.Array` (elements mapped recursively) |
-| plain `object` | `Y.Map` (values mapped recursively) |
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `value` | `unknown` | Required | The JavaScript value to convert |
-
-#### Returns
-
-The Yjs-compatible representation of `value`.
-
-### mapPropsToYjs
-
-```ts
-static mapPropsToYjs(props: Record<string, unknown>): Y.Map<unknown>
-```
-
-Converts a flat or nested props object into a `Y.Map`, mapping each value through [`mapValueToYjs`](#mapvaluetoyjs).
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `props` | `Record<string` | Required | A record of node properties to convert |
-
-#### Returns
-
-`Y.Map<unknown>` — a Yjs map with all props converted to Yjs types.
-
-### mapNodeToYjs
-
-```ts
-static mapNodeToYjs(node: WeaveStateElement): {
-  nodeId: string;
-  element: Y.Map<WeaveStateElement>;
-}
-```
-
-Converts a `WeaveStateElement` JSON model into a Yjs `Y.Map` structure ready to be inserted into the document. Children are handled recursively as `Y.Array` elements.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `node` | `WeaveStateElement` | Required | The node JSON model to convert |
-
-#### Returns
-
-An object with:
-
-- `nodeId` — the `key` of the input node
-- `element` — the `Y.Map` representing the node, with `key`, `type`, and `props` fields
-
-### addElements
-
-```ts
-static addElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElements: Y.Map<unknown>[]
-): void
-```
-
-Appends one or more Yjs element maps to the `children` array of the given layer element.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer (or container) that will receive the new children |
-| `yjsElements` | `Y.Map<unknown>[]` | Required | An array of Y.Map elements to append as children |
-
-### updateElements
-
-```ts
-static updateElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElements: { nodeId: string; element: Y.Map<unknown> }[]
-): void
-```
-
-Replaces existing child elements inside a layer by matching on `nodeId`. For each entry, the old element at that position is deleted and the new one is inserted at the same index.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be updated |
-| `yjsElements` | `{ nodeId: string; element: Y.Map<unknown> }[]` | Required | An array of objects with the target nodeId and the replacement Y.Map element |
-
-### deleteElements
-
-```ts
-static deleteElements(
-  layerYjsElement: Y.Map<unknown>,
-  yjsElementsIds: string[]
-): void
-```
-
-Removes child elements from a layer by their node ids.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be modified |
-| `yjsElementsIds` | `string[]` | Required | An array of node ids to remove from the layer’s children |
-
-### getYjsElement
-
-```ts
-static getYjsElement(doc: Y.Doc, nodeId: string): Y.Map<unknown> | null
-```
-
-Searches the `weave` root of the document for a node by its `id` prop. Looks in both direct children of the stage and one level deeper (grandchildren / container children).
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `doc` | `Y.Doc` | Required | The Yjs document to search in |
-| `nodeId` | `string` | Required | The id of the node to find (matches `props.id`) |
-
-#### Returns
-
-The `Y.Map` for the matching node, or `null` if not found.
-
-### getNodesBoundingBox
-
-```ts
-static getNodesBoundingBox(nodes: WeaveStateElement[]): BoundingBox
-```
-
-Computes the axis-aligned bounding box that contains all the provided nodes, based on their `x`, `y`, `width`, and `height` props.
-
-#### Parameters
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `nodes` | `WeaveStateElement[]` | Required | An array of WeaveStateElement nodes to compute the bounding box for |
-
-#### Returns
-
-`BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
-
----
-
 # WeaveBrushLabPlugin
 
 Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/plugins/brush-lab/
@@ -24400,6 +24213,193 @@ For `WeaveUsersSelectionPluginConfig`:
 
 ---
 
+# Low-level State Manipulation
+
+Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/state-api/
+
+## Overview
+
+The [WeaveStateManipulation](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/state.manipulation.ts) class is a collection of **static helpers** for reading and writing the Yjs document that backs the collaborative canvas state.
+
+All canvas state in Weave.js is stored as two `Y.Map` roots inside a `Y.Doc`:
+
+- `weave` — the node tree (stage → layers → nodes)
+- `weaveMetadata` — metadata not directly rendered
+
+`WeaveStateManipulation` gives you direct access to that tree, letting you build, insert, update, delete, and query nodes at the Yjs level without going through the higher-level `Weave` instance methods.
+
+> **Warning**
+> Low-level API
+>
+> Prefer the `Weave` instance methods (`addNode`, `updateNode`, `removeNode`, etc.) for everyday node management. Use `WeaveStateManipulation` only when you need precise, transactional control over the Yjs document — for example when writing a custom store, seeding initial state, or implementing a bulk-import operation.
+
+## Import
+
+```ts
+import { WeaveStateManipulation } from "@inditextech/weave-sdk";
+```
+
+## Static Methods
+
+### mapValueToYjs
+
+```ts
+static mapValueToYjs(value: unknown): unknown
+```
+
+Converts any JavaScript value to its Yjs-compatible equivalent, recursively:
+
+| Input type | Output type |
+| --- | --- |
+| `null` / `undefined` / primitive | returned as-is |
+| `Array` | `Y.Array` (elements mapped recursively) |
+| plain `object` | `Y.Map` (values mapped recursively) |
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `value` | `unknown` | Required | The JavaScript value to convert |
+
+#### Returns
+
+The Yjs-compatible representation of `value`.
+
+### mapPropsToYjs
+
+```ts
+static mapPropsToYjs(props: Record<string, unknown>): Y.Map<unknown>
+```
+
+Converts a flat or nested props object into a `Y.Map`, mapping each value through [`mapValueToYjs`](#mapvaluetoyjs).
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `props` | `Record<string` | Required | A record of node properties to convert |
+
+#### Returns
+
+`Y.Map<unknown>` — a Yjs map with all props converted to Yjs types.
+
+### mapNodeToYjs
+
+```ts
+static mapNodeToYjs(node: WeaveStateElement): {
+  nodeId: string;
+  element: Y.Map<WeaveStateElement>;
+}
+```
+
+Converts a `WeaveStateElement` JSON model into a Yjs `Y.Map` structure ready to be inserted into the document. Children are handled recursively as `Y.Array` elements.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `node` | `WeaveStateElement` | Required | The node JSON model to convert |
+
+#### Returns
+
+An object with:
+
+- `nodeId` — the `key` of the input node
+- `element` — the `Y.Map` representing the node, with `key`, `type`, and `props` fields
+
+### addElements
+
+```ts
+static addElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElements: Y.Map<unknown>[]
+): void
+```
+
+Appends one or more Yjs element maps to the `children` array of the given layer element.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer (or container) that will receive the new children |
+| `yjsElements` | `Y.Map<unknown>[]` | Required | An array of Y.Map elements to append as children |
+
+### updateElements
+
+```ts
+static updateElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElements: { nodeId: string; element: Y.Map<unknown> }[]
+): void
+```
+
+Replaces existing child elements inside a layer by matching on `nodeId`. For each entry, the old element at that position is deleted and the new one is inserted at the same index.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be updated |
+| `yjsElements` | `{ nodeId: string; element: Y.Map<unknown> }[]` | Required | An array of objects with the target nodeId and the replacement Y.Map element |
+
+### deleteElements
+
+```ts
+static deleteElements(
+  layerYjsElement: Y.Map<unknown>,
+  yjsElementsIds: string[]
+): void
+```
+
+Removes child elements from a layer by their node ids.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layerYjsElement` | `Y.Map<unknown>` | Required | The Y.Map representing the layer whose children will be modified |
+| `yjsElementsIds` | `string[]` | Required | An array of node ids to remove from the layer’s children |
+
+### getYjsElement
+
+```ts
+static getYjsElement(doc: Y.Doc, nodeId: string): Y.Map<unknown> | null
+```
+
+Searches the `weave` root of the document for a node by its `id` prop. Looks in both direct children of the stage and one level deeper (grandchildren / container children).
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `doc` | `Y.Doc` | Required | The Yjs document to search in |
+| `nodeId` | `string` | Required | The id of the node to find (matches `props.id`) |
+
+#### Returns
+
+The `Y.Map` for the matching node, or `null` if not found.
+
+### getNodesBoundingBox
+
+```ts
+static getNodesBoundingBox(nodes: WeaveStateElement[]): BoundingBox
+```
+
+Computes the axis-aligned bounding box that contains all the provided nodes, based on their `x`, `y`, `width`, and `height` props.
+
+#### Parameters
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `nodes` | `WeaveStateElement[]` | Required | An array of WeaveStateElement nodes to compute the bounding box for |
+
+#### Returns
+
+`BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
+
+---
+
 # Events
 
 Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/weave/events/
@@ -25611,7 +25611,7 @@ const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchIn
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. A function builds the initial state instead: see [how initial states are merged](../../server/weave-azure-web-pubsub-server/#initial-state-merge). |
 | `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
 | `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
 | `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
@@ -26209,7 +26209,27 @@ A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../.
 - **usersPointersLayer**: is the layer used by [WeaveUsersPointersPlugin](../../../../main/build/plugins/users-pointers/) to render the users pointers overlay elements.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
-Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-azure-web-pubsub/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
+Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts) that defines the `defaultInitialState` function.
+
+### How initial states are merged
+
+Every server instance and client that opens a room with no stored data builds its initial state. Weave.js builds it so that the copies are merged, instead of one being kept and the content added under the others discarded:
+
+- The default initial state is identical on every server and client.
+- The copies of a server `initialState` function are merged when it produces the same result on every run: use fixed ids, and no dates, random values or data that differs between instances.
+- A state built by a client, from a function passed as `initialRoomData`, never replaces the content of the room.
+
+An `initialState` function:
+
+- Receives an empty document that is not the room document. Only write to it: don’t attach listeners to it, read its `guid` or expect it to have content.
+- Can run more than once, so it must not have side effects.
+- Must be synchronous. An asynchronous function runs on the room document, without these guarantees.
+- Must write the content itself to get them. A function that applies a stored update, with `Y.applyUpdate`, keeps the ids of that update, and can replace the content of a room built with another state. To load a stored room, return its snapshot from `fetchRoom`, or pass it as `initialRoomData`.
+
+> **Important**
+> When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.
+>
+> A server with no stored data for a room, that changes to another `initialState` function while clients of that room stay connected, replaces their content with the new state.
 
 ---
 
@@ -26239,7 +26259,7 @@ const store = new WeaveStoreWebsockets(initialRoomData: Uint8Array | FetchInitia
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. A function builds the initial state instead: see [how initial states are merged](../../server/weave-websockets-server/#initial-state-merge). |
 | `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
 | `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
 | `websocketOptions.roomId` | `string` | Required |   | Room id that we want to join |
@@ -26503,4 +26523,24 @@ A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../.
 - **usersPointersLayer**: is the layer used by [WeaveUsersPointersPlugin](../../../../main/build/plugins/users-pointers/) to render the users pointers overlay elements.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
-Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-websockets/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
+Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts) that defines the `defaultInitialState` function.
+
+### How initial states are merged
+
+Every server instance and client that opens a room with no stored data builds its initial state. Weave.js builds it so that the copies are merged, instead of one being kept and the content added under the others discarded:
+
+- The default initial state is identical on every server and client.
+- The copies of a server `initialState` function are merged when it produces the same result on every run: use fixed ids, and no dates, random values or data that differs between instances.
+- A state built by a client, from a function passed as `initialRoomData`, never replaces the content of the room.
+
+An `initialState` function:
+
+- Receives an empty document that is not the room document. Only write to it: don’t attach listeners to it, read its `guid` or expect it to have content.
+- Can run more than once, so it must not have side effects.
+- Must be synchronous. An asynchronous function runs on the room document, without these guarantees.
+- Must write the content itself to get them. A function that applies a stored update, with `Y.applyUpdate`, keeps the ids of that update, and can replace the content of a room built with another state. To load a stored room, return its snapshot from `fetchRoom`, or pass it as `initialRoomData`.
+
+> **Important**
+> When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.
+>
+> A server with no stored data for a room, that changes to another `initialState` function while clients of that room stay connected, replaces their content with the new state.

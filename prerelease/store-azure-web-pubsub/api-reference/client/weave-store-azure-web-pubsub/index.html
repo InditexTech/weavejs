@@ -607,7 +607,7 @@ reliability of Azure’s managed infrastructure.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">Uint8Array | FetchInitialState | undefined</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="dt-label dt-label--green"><span class="dt-label__content">Required</span></span></p></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">If the room is not new, the actual data (snapshot) of the room in binary form.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">If the room is not new, the actual data (snapshot) of the room in binary form. A function builds the initial state instead: see <a href="../../server/weave-azure-web-pubsub-server/#initial-state-merge" class="xref page">how initial states are merged</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">storeOptions.getUser</code></p></td>

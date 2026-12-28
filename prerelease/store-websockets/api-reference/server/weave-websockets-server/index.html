@@ -907,8 +907,73 @@ to render the users pointers overlay elements.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>Check out here the <a href="https://github.com/InditexTech/weavejs/blob/main/code/packages/store-websockets/src/server/default-initial-state.ts">code</a>
-hat defines the <code>defaultInitialState</code> function.</p>
+<p>Check out here the <a href="https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts">code</a>
+that defines the <code>defaultInitialState</code> function.</p>
+</div>
+<div class="sect2">
+<h3 id="initial-state-merge"><a class="anchor" href="#initial-state-merge"></a>How initial states are merged</h3>
+<div class="paragraph">
+<p>Every server instance and client that opens a room with no stored data builds its initial state.
+Weave.js builds it so that the copies are merged, instead of one being kept and the content added
+under the others discarded:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The default initial state is identical on every server and client.</p>
+</li>
+<li>
+<p>The copies of a server <code>initialState</code> function are merged when it produces the same result on every
+run: use fixed ids, and no dates, random values or data that differs between instances.</p>
+</li>
+<li>
+<p>A state built by a client, from a function passed as <code>initialRoomData</code>, never replaces the content
+of the room.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>An <code>initialState</code> function:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Receives an empty document that is not the room document. Only write to it: don&#8217;t attach listeners
+to it, read its <code>guid</code> or expect it to have content.</p>
+</li>
+<li>
+<p>Can run more than once, so it must not have side effects.</p>
+</li>
+<li>
+<p>Must be synchronous. An asynchronous function runs on the room document, without these guarantees.</p>
+</li>
+<li>
+<p>Must write the content itself to get them. A function that applies a stored update, with
+<code>Y.applyUpdate</code>, keeps the ids of that update, and can replace the content of a room built with
+another state. To load a stored room, return its snapshot from <code>fetchRoom</code>, or pass it as
+<code>initialRoomData</code>.</p>
+</li>
+</ul>
+</div>
+<div class="admonitionblock important">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-important" title="Important"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that
+is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.</p>
+</div>
+<div class="paragraph">
+<p>A server with no stored data for a room, that changes to another <code>initialState</code> function while
+clients of that room stay connected, replaces their content with the new state.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
 </div>
 </div>
 </div>

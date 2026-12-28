@@ -24,7 +24,7 @@ const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchIn
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. A function builds the initial state instead: see [how initial states are merged](../server/weave-azure-web-pubsub-server.md#initial-state-merge). |
 | `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
 | `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
 | `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |

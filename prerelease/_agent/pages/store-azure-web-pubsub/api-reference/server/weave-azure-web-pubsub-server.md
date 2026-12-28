@@ -315,4 +315,24 @@ A [Stage](../../../main/build/nodes/stage.md) node with 5 children [Layer](../..
 - **usersPointersLayer**: is the layer used by [WeaveUsersPointersPlugin](../../../main/build/plugins/users-pointers.md) to render the users pointers overlay elements.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
-Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-azure-web-pubsub/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
+Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts) that defines the `defaultInitialState` function.
+
+### How initial states are merged
+
+Every server instance and client that opens a room with no stored data builds its initial state. Weave.js builds it so that the copies are merged, instead of one being kept and the content added under the others discarded:
+
+- The default initial state is identical on every server and client.
+- The copies of a server `initialState` function are merged when it produces the same result on every run: use fixed ids, and no dates, random values or data that differs between instances.
+- A state built by a client, from a function passed as `initialRoomData`, never replaces the content of the room.
+
+An `initialState` function:
+
+- Receives an empty document that is not the room document. Only write to it: don’t attach listeners to it, read its `guid` or expect it to have content.
+- Can run more than once, so it must not have side effects.
+- Must be synchronous. An asynchronous function runs on the room document, without these guarantees.
+- Must write the content itself to get them. A function that applies a stored update, with `Y.applyUpdate`, keeps the ids of that update, and can replace the content of a room built with another state. To load a stored room, return its snapshot from `fetchRoom`, or pass it as `initialRoomData`.
+
+> **Important**
+> When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.
+>
+> A server with no stored data for a room, that changes to another `initialState` function while clients of that room stay connected, replaces their content with the new state.
