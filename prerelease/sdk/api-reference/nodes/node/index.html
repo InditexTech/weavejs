@@ -1533,6 +1533,17 @@ stage.</p>
 is reset, for example when switching rooms. Built-in nodes also call it from their constructor.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="prepareforcapture"><a class="anchor" href="#prepareforcapture"></a>prepareForCapture</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">prepareForCapture</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">node</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Node</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): (() </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> void</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) | </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">void</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Override it when something a node draws depends on the zoom of the user, such as a size kept constant on screen. Exports call it for the nodes of the type, and for their internal shapes that carry the same <code>nodeType</code>, before drawing them. Lay them out as at 100% zoom and return a function that undoes the changes. It runs synchronously, on the live node or on the node about to be drawn.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">

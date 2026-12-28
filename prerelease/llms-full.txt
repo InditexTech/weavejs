@@ -1,126 +1,3 @@
-# Home
-
-Source: https://inditextech.github.io/weavejs/prerelease/
-
-Created for developers, Weave.js is an open-source library that provides all the building blocks, plugins, and APIs to develop visual collaborative tools at the speed of light.
-
-Weave.js abstracts the complexity of building real-time, collaborative apps from scratch by handling the three core pillars of any collaborative visual tool:
-
-- **Shared state model that allows collaboration**. A structured data layer to model your applications' needs.
-- **Real-time shared state synchronization**. Built-in mechanisms for syncing shared-state across clients using atomic diffs and pluggable transport layers.
-- **Rendering and interactions (User Interface)**. A decoupled rendering and interaction layer with a simple API to handle shared state changes, user interactions, and custom behaviors. A headless solution (in terms of UI).
-
-## Get started
-
-![A room is created, a canvas node is added and a second collaborator connects](_images/card-quickstart-flat.png)
-
-Start here
-
-[Quickstart](main/quickstart/)
-
-Set up a room, render a canvas and invite a second participant.
-
-![The shared state model connects nodes, actions, plugins and canvas rendering primitives](_images/card-sdk-flat.png)
-
-Reference
-
-[SDK](sdk/)
-
-The headless library the canvas is built on.
-
-![React components connect into a Weave.js collaborative canvas](_images/card-react-flat.png)
-
-Integration
-
-[React Helper](react/)
-
-Components for integrating Weave.js into a React application.
-
-![Two clients synchronize the same room state through a central store transport](_images/card-stores-flat.png)
-
-Transport
-
-[Stores](main/build/stores/)
-
-How a room’s state reaches every participant, and which transport to pick.
-
-## Examples
-
-See Weave.js in a complete application. The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are working, CI-built examples you can read, run or point your coding agent at.
-
-## Build collaborative whiteboard applications
-
-- [UI-agnostic](#feature-tabs-panel-1)
-- [Powerful abstractions](#feature-tabs-panel-2)
-- [React Helper library](#feature-tabs-panel-3)
-- [Light & well-built](#feature-tabs-panel-4)
-
-![A Weave.js canvas rendered through several UI frameworks](_images/feature-1.png)![feature 1 dark](_images/feature-1-dark.png)
-
-Change the UI using our included primitives or build a new one. With Weave.js, you get a unified system that includes a high-performance, fully customizable whiteboard so you can focus on building the product.
-
-[Learn more](main/architecture/)
-
-![The store](_images/feature-2.png)![feature 2 dark](_images/feature-2-dark.png)
-
-Keep what you need, discard the rest, and build your own. Stores handle the real-time sync complexity while nodes, plugins, and actions allow for selection, drawing, erasing, creating geometric shapes, and perfect freehand drawing to smooth development.
-
-[Learn more](main/build/)
-
-![Weave.js components rendered inside a React application](_images/feature-3.png)![feature 3 dark](_images/feature-3-dark.png)
-
-Our React Helper library provides all the necessary components to easily integrate Weave.js on top of React projects.
-
-[Learn more](react/)
-
-![Atomic diffs travelling between two clients of a room](_images/feature-4.png)![feature 4 dark](_images/feature-4-dark.png)
-
-Weave.js only syncs minimal state changes — not the full tree. It uses a custom React Reconciler under the hood to detect and transmit mutations with maximum efficiency. Lower overhead, higher performance for live collaboration.
-
-[Learn more](react/)
-
-## Open source
-
-Weave.js is actively maintained and open for contributions.
-
-It comes with best-in-class documentation and developer experience.
-
-[Create a fork](https://github.com/InditexTech/weavejs-frontend/fork)
-
-## Frequently asked questions
-
-Have more questions? Contact us and we’ll respond as quickly as possible.
-
-What type of applications can I create with Weave.js?
-
-Weave.js is aimed at developers. It provides a framework with all the components, plugins, and tools to build custom whiteboards, canvas, and collaborative visual tools for your applications. It provides a set of nodes, actions, and plugins you can choose from and extend to your needs, so you can easily build the perfect whiteboard solution.
-
-Although we provide a default UI, you can customize it so the visual collaborative tool you build has the look & feel of your liking or matches your corporate identity.
-
-Can I use Weave.js in frontend frameworks other than React?
-
-Yes, you can use Weave.js with any UI framework, but we recommend using it with React.
-
-Weave.js is framework-agnostic at its core, meaning the rendering and collaboration logic can be integrated into different environments. However, we provide and maintain a React utility to make the integration with React more seamless.
-
-If you’re using another framework (like Vue or Svelte), integration is possible, but may require additional setup or custom wrappers not provided by Weave.js documentation.
-
-Is Weave.js free to use and open source?
-
-Yes, Weave.js is free to use and open source. It is distributed under the Apache 2.0 License, which means you can use, modify, and distribute the software. When using Weave.js, remember to comply with the license: simply provide a copy of the License, include the required notices, and indicate any modifications you make to the Weave.js code.
-
-Can I use Weave.js in a commercial application?
-
-Yes, you can use Weave.js in a commercial application. The Apache 2.0 License is a permissive license that allows its use in all types of applications.
-
-How do I request a feature for Weave.js?
-
-You can find us on [GitHub](https://github.com/InditexTech/weavejs-frontend), where you can request new features, contribute with your own, find support, and open discussions that will help us improve our product further.
-
-If you like it, don’t forget to give us a star ;-)
-
----
-
 # Add Weave.js to an existing app
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/add-to-existing-app/
@@ -1298,6 +1175,129 @@ This package is dependant on:
 ```shell
 npm install @inditextech/weave-react;
 ```
+
+---
+
+# Home
+
+Source: https://inditextech.github.io/weavejs/prerelease/
+
+Created for developers, Weave.js is an open-source library that provides all the building blocks, plugins, and APIs to develop visual collaborative tools at the speed of light.
+
+Weave.js abstracts the complexity of building real-time, collaborative apps from scratch by handling the three core pillars of any collaborative visual tool:
+
+- **Shared state model that allows collaboration**. A structured data layer to model your applications' needs.
+- **Real-time shared state synchronization**. Built-in mechanisms for syncing shared-state across clients using atomic diffs and pluggable transport layers.
+- **Rendering and interactions (User Interface)**. A decoupled rendering and interaction layer with a simple API to handle shared state changes, user interactions, and custom behaviors. A headless solution (in terms of UI).
+
+## Get started
+
+![A room is created, a canvas node is added and a second collaborator connects](_images/card-quickstart-flat.png)
+
+Start here
+
+[Quickstart](main/quickstart/)
+
+Set up a room, render a canvas and invite a second participant.
+
+![The shared state model connects nodes, actions, plugins and canvas rendering primitives](_images/card-sdk-flat.png)
+
+Reference
+
+[SDK](sdk/)
+
+The headless library the canvas is built on.
+
+![React components connect into a Weave.js collaborative canvas](_images/card-react-flat.png)
+
+Integration
+
+[React Helper](react/)
+
+Components for integrating Weave.js into a React application.
+
+![Two clients synchronize the same room state through a central store transport](_images/card-stores-flat.png)
+
+Transport
+
+[Stores](main/build/stores/)
+
+How a room’s state reaches every participant, and which transport to pick.
+
+## Examples
+
+See Weave.js in a complete application. The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are working, CI-built examples you can read, run or point your coding agent at.
+
+## Build collaborative whiteboard applications
+
+- [UI-agnostic](#feature-tabs-panel-1)
+- [Powerful abstractions](#feature-tabs-panel-2)
+- [React Helper library](#feature-tabs-panel-3)
+- [Light & well-built](#feature-tabs-panel-4)
+
+![A Weave.js canvas rendered through several UI frameworks](_images/feature-1.png)![feature 1 dark](_images/feature-1-dark.png)
+
+Change the UI using our included primitives or build a new one. With Weave.js, you get a unified system that includes a high-performance, fully customizable whiteboard so you can focus on building the product.
+
+[Learn more](main/architecture/)
+
+![The store](_images/feature-2.png)![feature 2 dark](_images/feature-2-dark.png)
+
+Keep what you need, discard the rest, and build your own. Stores handle the real-time sync complexity while nodes, plugins, and actions allow for selection, drawing, erasing, creating geometric shapes, and perfect freehand drawing to smooth development.
+
+[Learn more](main/build/)
+
+![Weave.js components rendered inside a React application](_images/feature-3.png)![feature 3 dark](_images/feature-3-dark.png)
+
+Our React Helper library provides all the necessary components to easily integrate Weave.js on top of React projects.
+
+[Learn more](react/)
+
+![Atomic diffs travelling between two clients of a room](_images/feature-4.png)![feature 4 dark](_images/feature-4-dark.png)
+
+Weave.js only syncs minimal state changes — not the full tree. It uses a custom React Reconciler under the hood to detect and transmit mutations with maximum efficiency. Lower overhead, higher performance for live collaboration.
+
+[Learn more](react/)
+
+## Open source
+
+Weave.js is actively maintained and open for contributions.
+
+It comes with best-in-class documentation and developer experience.
+
+[Create a fork](https://github.com/InditexTech/weavejs-frontend/fork)
+
+## Frequently asked questions
+
+Have more questions? Contact us and we’ll respond as quickly as possible.
+
+What type of applications can I create with Weave.js?
+
+Weave.js is aimed at developers. It provides a framework with all the components, plugins, and tools to build custom whiteboards, canvas, and collaborative visual tools for your applications. It provides a set of nodes, actions, and plugins you can choose from and extend to your needs, so you can easily build the perfect whiteboard solution.
+
+Although we provide a default UI, you can customize it so the visual collaborative tool you build has the look & feel of your liking or matches your corporate identity.
+
+Can I use Weave.js in frontend frameworks other than React?
+
+Yes, you can use Weave.js with any UI framework, but we recommend using it with React.
+
+Weave.js is framework-agnostic at its core, meaning the rendering and collaboration logic can be integrated into different environments. However, we provide and maintain a React utility to make the integration with React more seamless.
+
+If you’re using another framework (like Vue or Svelte), integration is possible, but may require additional setup or custom wrappers not provided by Weave.js documentation.
+
+Is Weave.js free to use and open source?
+
+Yes, Weave.js is free to use and open source. It is distributed under the Apache 2.0 License, which means you can use, modify, and distribute the software. When using Weave.js, remember to comply with the license: simply provide a copy of the License, include the required notices, and indicate any modifications you make to the Weave.js code.
+
+Can I use Weave.js in a commercial application?
+
+Yes, you can use Weave.js in a commercial application. The Apache 2.0 License is a permissive license that allows its use in all types of applications.
+
+How do I request a feature for Weave.js?
+
+You can find us on [GitHub](https://github.com/InditexTech/weavejs-frontend), where you can request new features, contribute with your own, find support, and open discussions that will help us improve our product further.
+
+If you like it, don’t forget to give us a star ;-)
 
 ---
 
@@ -18392,7 +18392,7 @@ For `WeaveFrameProperties`:
 | `fontSize` | `string` |   | `check default values` | The font size to use on the frame title. |
 | `fontColor` | `string` |   | `check default values` | The font color to use on the frame title. |
 | `titleMargin` | `number` |   | `check default values` | The margin of the title (px, at 100% zoom) with the frame contents. It does not depend on the zoom at which the frame is rendered. |
-| `titleSizing` | `legacy` |   | `legacy` | How the title is sized. `legacy` keeps a constant size in canvas units, so it gets smaller on screen when zooming out. `screen` divides the font size, `titleMargin` and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame. |
+| `titleSizing` | `legacy` |   | `legacy` | How the title is sized. `legacy` keeps a constant size in canvas units, so it gets smaller on screen when zooming out. `screen` divides the font size, `titleMargin` and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame. Exports draw the title at its 100% size, whatever the zoom of the user; a `stage.clone()` made by the application keeps the size on screen. |
 | `borderWidth` | `number` |   | `check default values` | The border width (px) of the frame. |
 | `borderColor` | `string` |   | `#000check default values0ff` | The border color (HEX with alpha) of the frame. |
 | `edgeHitWidth` | `number` |   | `6` | Minimum width (screen px) of the clickable band along each frame edge. The effective band, in canvas units, is the greater of `borderWidth` and `edgeHitWidth` divided by the current zoom, so edges stay selectable when zoomed out. |
@@ -18884,7 +18884,17 @@ The bitmap of an image is started as soon as the image loads, without waiting fo
 
 Renders that do not need the full quality, like the minimap, can set the stage attribute `weaveLowQualityRender` to `true` while they render, and the images are then drawn from the bitmaps that already exist instead of from the original images.
 
-Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
+Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image.
+
+An application that renders a clone of the stage for a picture that does not need the full quality, such as a page thumbnail, should ask for the bitmaps. Otherwise every large original is decoded on the main thread, which freezes the page on a board with many of them. The attribute has to be passed to `clone`, as the clone draws while it is being made:
+
+```ts
+const clonedStage = instance.getStage().clone({
+  [WEAVE_LOW_QUALITY_RENDER_ATTR]: true,
+});
+```
+
+A large image that has no bitmap is drawn in that clone as the placeholder: the original is never decoded for it. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
 
 ## Image adjustments
 
@@ -19879,6 +19889,14 @@ initialize?(): void
 ```
 
 This method resets the internal state of the node. It’s called each time the Weave instance is reset, for example when switching rooms. Built-in nodes also call it from their constructor.
+
+### prepareForCapture
+
+```ts
+prepareForCapture(node: Konva.Node): (() => void) | void;
+```
+
+Override it when something a node draws depends on the zoom of the user, such as a size kept constant on screen. Exports call it for the nodes of the type, and for their internal shapes that carry the same `nodeType`, before drawing them. Lay them out as at 100% zoom and return a function that undoes the changes. It runs synchronously, on the live node or on the node about to be drawn.
 
 ## Overridable Methods
 
@@ -25473,6 +25491,313 @@ export declare type WeaveConfig = {
 
 ---
 
+# WeaveStoreAzureWebPubsub
+
+Source: https://inditextech.github.io/weavejs/prerelease/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
+
+## Overview
+
+The WeaveStoreAzureWebPubsub class is a client-side store in the Weave.js Azure Web PubSub store that enables real-time collaboration via Azure Web PubSub. It connects to a backend powered by [WeaveAzureWebPubsubServer](../../../), using Yjs under the hood to handle conflict-free data syncing and user awareness.
+
+This store allows your Weave.js-based frontend application to join a collaborative session, share state with other users, and reflect live updates instantly—all while leveraging the scalability and reliability of Azure’s managed infrastructure.
+
+## Import
+
+```shell
+import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
+```
+
+## Instantiation
+
+```ts
+const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, azureWebPubsubOptions: WeaveStoreAzureWebPubsubOptions);
+```
+
+## Parameters
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
+| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
+| `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
+| `azureWebPubsubOptions.url` | `string` | Required |   | Azure Web PubSub get connection URL |
+| `azureWebPubsubOptions.fetchClient` | `FetchClient` |   | `fetch` | Fetch client |
+| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkWindowTimeMs` | `number` |   | `10000` | Check heartbeat for sync host window time, in miliseconds |
+| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
+| `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
+| `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
+
+## TypeScript types
+
+```ts
+type WeaveStoreAzureWebPubsubConfig = {
+  endpoint: string;
+  persistIntervalMs?: number;
+  hubName: string;
+  auth?: {
+    key?: string;
+    custom?: TokenCredential;
+  };
+  connectionHandlers?: DeepPartial<WeaveAzureWebPubsubSyncHandlerOptions>;
+};
+
+type WeaveAzureWebPubsubSyncHandlerOptions = {
+  onConnect?: (
+    connectionId: string,
+    queries: Record<string, string[]> | undefined,
+  ) => Promise<void>;
+  onConnected?: (connectionId: string) => Promise<void>;
+  removeConnection?: (connectionId: string) => Promise<void>;
+  getConnectionRoom?: (connectionId: string) => Promise<string | null>;
+  getRoomConnections?: (roomId: string) => Promise<string[]>;
+  persistIntervalMs?: number;
+};
+
+type WeaveStoreAzureWebPubsubOptions = {
+  roomId: string;
+  url: string;
+  fetchClient?: FetchClient;
+  syncClientOptions?: DeepPartial<WeaveStoreAzureWebPubSubSyncClientOptions>;
+  /** Optional IndexedDB persistence to pre-populate the Yjs doc before the WebSocket connects. */
+  indexedDb?: IndexedDbOptions;
+};
+
+type IndexedDbOptions = {
+  /** Enable IndexedDB offline persistence for faster initial load. Default: false. */
+  enabled: boolean;
+  /**
+   * IndexedDB database name. Defaults to the roomId when omitted.
+   * Override to namespace databases in multi-tenant applications.
+   */
+  dbName?: string;
+};
+
+type WeaveStoreAzureWebPubsubOnStoreFetchConnectionUrlEvent = {
+  loading: boolean;
+  error: Error | null;
+};
+
+type FetchClient = (
+  input: string | URL | globalThis.Request,
+  init?: RequestInit,
+) => Promise<Response>;
+
+type FetchInitialState = (doc: Doc) => void;
+type PersistRoom = (
+  roomId: string,
+  actualState: Uint8Array<ArrayBufferLike>,
+) => Promise<void>;
+type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
+
+type WeaveStoreAzureWebPubsubEvents = {
+  onConnect: WeaveStoreAzureWebPubsubOnConnectEvent;
+  onConnected: WeaveStoreAzureWebPubsubOnConnectedEvent;
+  onDisconnected: WeaveStoreAzureWebPubsubOnDisconnectedEvent;
+};
+
+type WeaveStoreAzureWebPubsubOnConnectEvent = {
+  context: ConnectionContext;
+  queries: Record<string, string[]> | undefined;
+};
+
+type WeaveStoreAzureWebPubsubOnConnectedEvent = {
+  context: ConnectionContext;
+  queries?: Record<string, string[]>;
+};
+
+type WeaveStoreAzureWebPubsubOnDisconnectedEvent = {
+  context: ConnectionContext;
+  queries?: Record<string, string[]>;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketOpenEvent = {
+  group: string;
+  event: WebSocket.Event;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketJoinGroupEvent = {
+  group: string;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketMessageEvent = {
+  group: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  event: WebSocket.MessageEvent;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketCloseEvent = {
+  group: string;
+  event: CloseEvent;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent = {
+  group: string;
+  connectionAttempt: number;
+  timeoutMs: number;
+};
+
+type WeaveStoreAzureWebPubsubOnWebsocketErrorEvent = {
+  group: string;
+  error: ErrorEvent;
+  connectionAttempt: number;
+};
+
+type WeaveStoreAzureWebPubSubSyncHostClientConnectOptions = {
+  expirationTimeInMinutes?: number;
+};
+
+// Client types
+
+type WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys =
+  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS;
+type WeaveStoreAzureWebPubSubSyncClientConnectionStatus =
+  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS)[WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys];
+
+enum MessageType {
+  System = "system",
+  JoinGroup = "joinGroup",
+  SendToGroup = "sendToGroup",
+}
+
+enum MessageDataType {
+  Init = "init",
+  Sync = "sync",
+  Awareness = "awareness",
+}
+
+interface MessageData {
+  payloadId?: string;
+  index?: number;
+  type?: "heartbeat" | "resync" | "chunk" | "end";
+  totalChunks?: number;
+  group: string;
+  t: string; // type / target uuid
+  f: string; // origin uuid
+  c: string; // base64 encoded binary data
+}
+
+interface Message {
+  type: string;
+  fromUserId: string;
+  from: string;
+  group: string;
+  data: MessageData;
+}
+
+type MessageHandler = (
+  encoder: Encoder,
+  decoder: Decoder,
+  client: WeaveStoreAzureWebPubSubSyncClient,
+  clientId: string,
+  emitSynced: boolean,
+  messageType: number,
+) => void;
+
+type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys =
+  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS;
+type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus =
+  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS)[WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys];
+
+type WeaveStoreAzureWebPubSubSyncClientOptions = {
+  heartbeat: {
+    checkWindowTimeMs: number;
+    checkIntervalMs: number;
+  };
+};
+
+type WeaveStoreAzureWebPubsubSyncHostOptions = {
+  heartbeat: {
+    sendIntervalMs: number;
+  };
+  resync: {
+    checkIntervalMs: number;
+    attemptsLimit: number;
+  };
+};
+```
+
+## Events
+
+### onStateChange
+
+```ts
+onStateChange: WeaveStoreOnStateChangeEvent;
+```
+
+The `onStateChange` event is called when the shared-state changes.
+
+### onRoomLoaded
+
+```ts
+onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
+```
+
+The `onRoomLoaded` event is called when the room shared-state is loaded.
+
+### onUndoManagerStatusChange
+
+```ts
+onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
+```
+
+The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
+
+### onNodeChange
+
+```ts
+onNodeChange: WeaveStoreOnNodeChangeEvent;
+```
+
+The `onNodeChange` event is called when there is a single node selected and the node changes.
+
+## Methods
+
+### connect
+
+```ts
+connect(): Promise<void>
+```
+
+The `connect` method is called when an user tries to join a room.
+
+### disconnect
+
+```ts
+disconnect(): Promise<void>
+```
+
+The `disconnect` method is called when an user leaves a room.
+
+### setAwarenessInfo
+
+```ts
+setAwarenessInfo(field: string, value: unknown): void
+```
+
+This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
+
+## Static Methods
+
+### roomHasIndexedDbData
+
+```ts
+static roomHasIndexedDbData(dbName: string): Promise<boolean>
+```
+
+Checks whether an IndexedDB database with the given name already contains Weave document data. Useful to decide whether to skip setting `initialRoomData` when local cached state exists.
+
+| Parameter | Type | Description |
+| --- | --- | --- |
+| `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
+
+Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
+
+---
+
 # WeaveAzureWebPubsubServer
 
 Source: https://inditextech.github.io/weavejs/prerelease/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/
@@ -25785,313 +26110,6 @@ A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
 Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-azure-web-pubsub/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
-
----
-
-# WeaveStoreAzureWebPubsub
-
-Source: https://inditextech.github.io/weavejs/prerelease/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
-
-## Overview
-
-The WeaveStoreAzureWebPubsub class is a client-side store in the Weave.js Azure Web PubSub store that enables real-time collaboration via Azure Web PubSub. It connects to a backend powered by [WeaveAzureWebPubsubServer](../../../), using Yjs under the hood to handle conflict-free data syncing and user awareness.
-
-This store allows your Weave.js-based frontend application to join a collaborative session, share state with other users, and reflect live updates instantly—all while leveraging the scalability and reliability of Azure’s managed infrastructure.
-
-## Import
-
-```shell
-import { WeaveStoreAzureWebPubsub } from "@inditextech/weave-store-azure-web-pubsub/client";
-```
-
-## Instantiation
-
-```ts
-const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, azureWebPubsubOptions: WeaveStoreAzureWebPubsubOptions);
-```
-
-## Parameters
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
-| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
-| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
-| `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
-| `azureWebPubsubOptions.url` | `string` | Required |   | Azure Web PubSub get connection URL |
-| `azureWebPubsubOptions.fetchClient` | `FetchClient` |   | `fetch` | Fetch client |
-| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkWindowTimeMs` | `number` |   | `10000` | Check heartbeat for sync host window time, in miliseconds |
-| `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
-| `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
-| `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
-
-## TypeScript types
-
-```ts
-type WeaveStoreAzureWebPubsubConfig = {
-  endpoint: string;
-  persistIntervalMs?: number;
-  hubName: string;
-  auth?: {
-    key?: string;
-    custom?: TokenCredential;
-  };
-  connectionHandlers?: DeepPartial<WeaveAzureWebPubsubSyncHandlerOptions>;
-};
-
-type WeaveAzureWebPubsubSyncHandlerOptions = {
-  onConnect?: (
-    connectionId: string,
-    queries: Record<string, string[]> | undefined,
-  ) => Promise<void>;
-  onConnected?: (connectionId: string) => Promise<void>;
-  removeConnection?: (connectionId: string) => Promise<void>;
-  getConnectionRoom?: (connectionId: string) => Promise<string | null>;
-  getRoomConnections?: (roomId: string) => Promise<string[]>;
-  persistIntervalMs?: number;
-};
-
-type WeaveStoreAzureWebPubsubOptions = {
-  roomId: string;
-  url: string;
-  fetchClient?: FetchClient;
-  syncClientOptions?: DeepPartial<WeaveStoreAzureWebPubSubSyncClientOptions>;
-  /** Optional IndexedDB persistence to pre-populate the Yjs doc before the WebSocket connects. */
-  indexedDb?: IndexedDbOptions;
-};
-
-type IndexedDbOptions = {
-  /** Enable IndexedDB offline persistence for faster initial load. Default: false. */
-  enabled: boolean;
-  /**
-   * IndexedDB database name. Defaults to the roomId when omitted.
-   * Override to namespace databases in multi-tenant applications.
-   */
-  dbName?: string;
-};
-
-type WeaveStoreAzureWebPubsubOnStoreFetchConnectionUrlEvent = {
-  loading: boolean;
-  error: Error | null;
-};
-
-type FetchClient = (
-  input: string | URL | globalThis.Request,
-  init?: RequestInit,
-) => Promise<Response>;
-
-type FetchInitialState = (doc: Doc) => void;
-type PersistRoom = (
-  roomId: string,
-  actualState: Uint8Array<ArrayBufferLike>,
-) => Promise<void>;
-type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
-
-type WeaveStoreAzureWebPubsubEvents = {
-  onConnect: WeaveStoreAzureWebPubsubOnConnectEvent;
-  onConnected: WeaveStoreAzureWebPubsubOnConnectedEvent;
-  onDisconnected: WeaveStoreAzureWebPubsubOnDisconnectedEvent;
-};
-
-type WeaveStoreAzureWebPubsubOnConnectEvent = {
-  context: ConnectionContext;
-  queries: Record<string, string[]> | undefined;
-};
-
-type WeaveStoreAzureWebPubsubOnConnectedEvent = {
-  context: ConnectionContext;
-  queries?: Record<string, string[]>;
-};
-
-type WeaveStoreAzureWebPubsubOnDisconnectedEvent = {
-  context: ConnectionContext;
-  queries?: Record<string, string[]>;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketOpenEvent = {
-  group: string;
-  event: WebSocket.Event;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketJoinGroupEvent = {
-  group: string;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketMessageEvent = {
-  group: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  event: WebSocket.MessageEvent;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketCloseEvent = {
-  group: string;
-  event: CloseEvent;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketReconnectEvent = {
-  group: string;
-  connectionAttempt: number;
-  timeoutMs: number;
-};
-
-type WeaveStoreAzureWebPubsubOnWebsocketErrorEvent = {
-  group: string;
-  error: ErrorEvent;
-  connectionAttempt: number;
-};
-
-type WeaveStoreAzureWebPubSubSyncHostClientConnectOptions = {
-  expirationTimeInMinutes?: number;
-};
-
-// Client types
-
-type WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys =
-  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS;
-type WeaveStoreAzureWebPubSubSyncClientConnectionStatus =
-  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_CONNECTION_STATUS)[WeaveStoreAzureWebPubSubSyncClientConnectionStatusKeys];
-
-enum MessageType {
-  System = "system",
-  JoinGroup = "joinGroup",
-  SendToGroup = "sendToGroup",
-}
-
-enum MessageDataType {
-  Init = "init",
-  Sync = "sync",
-  Awareness = "awareness",
-}
-
-interface MessageData {
-  payloadId?: string;
-  index?: number;
-  type?: "heartbeat" | "resync" | "chunk" | "end";
-  totalChunks?: number;
-  group: string;
-  t: string; // type / target uuid
-  f: string; // origin uuid
-  c: string; // base64 encoded binary data
-}
-
-interface Message {
-  type: string;
-  fromUserId: string;
-  from: string;
-  group: string;
-  data: MessageData;
-}
-
-type MessageHandler = (
-  encoder: Encoder,
-  decoder: Decoder,
-  client: WeaveStoreAzureWebPubSubSyncClient,
-  clientId: string,
-  emitSynced: boolean,
-  messageType: number,
-) => void;
-
-type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys =
-  keyof typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS;
-type WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatus =
-  (typeof WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS)[WeaveStoreAzureWebPubsubSyncHandlerDestroyRoomStatusKeys];
-
-type WeaveStoreAzureWebPubSubSyncClientOptions = {
-  heartbeat: {
-    checkWindowTimeMs: number;
-    checkIntervalMs: number;
-  };
-};
-
-type WeaveStoreAzureWebPubsubSyncHostOptions = {
-  heartbeat: {
-    sendIntervalMs: number;
-  };
-  resync: {
-    checkIntervalMs: number;
-    attemptsLimit: number;
-  };
-};
-```
-
-## Events
-
-### onStateChange
-
-```ts
-onStateChange: WeaveStoreOnStateChangeEvent;
-```
-
-The `onStateChange` event is called when the shared-state changes.
-
-### onRoomLoaded
-
-```ts
-onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
-```
-
-The `onRoomLoaded` event is called when the room shared-state is loaded.
-
-### onUndoManagerStatusChange
-
-```ts
-onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
-```
-
-The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
-
-### onNodeChange
-
-```ts
-onNodeChange: WeaveStoreOnNodeChangeEvent;
-```
-
-The `onNodeChange` event is called when there is a single node selected and the node changes.
-
-## Methods
-
-### connect
-
-```ts
-connect(): Promise<void>
-```
-
-The `connect` method is called when an user tries to join a room.
-
-### disconnect
-
-```ts
-disconnect(): Promise<void>
-```
-
-The `disconnect` method is called when an user leaves a room.
-
-### setAwarenessInfo
-
-```ts
-setAwarenessInfo(field: string, value: unknown): void
-```
-
-This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
-## Static Methods
-
-### roomHasIndexedDbData
-
-```ts
-static roomHasIndexedDbData(dbName: string): Promise<boolean>
-```
-
-Checks whether an IndexedDB database with the given name already contains Weave document data. Useful to decide whether to skip setting `initialRoomData` when local cached state exists.
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
-
-Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
 
 ---
 

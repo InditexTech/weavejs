@@ -1842,7 +1842,20 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 <p>Renders that do not need the full quality, like the minimap, can set the stage attribute <code>weaveLowQualityRender</code> to <code>true</code> while they render, and the images are then drawn from the bitmaps that already exist instead of from the original images.</p>
 </div>
 <div class="paragraph">
-<p>Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If <code>createImageBitmap</code> fails or is not available, the node draws from the original, as before.</p>
+<p>Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image.</p>
+</div>
+<div class="paragraph">
+<p>An application that renders a clone of the stage for a picture that does not need the full quality, such as a page thumbnail, should ask for the bitmaps. Otherwise every large original is decoded on the main thread, which freezes the page on a board with many of them. The attribute has to be passed to <code>clone</code>, as the clone draws while it is being made:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> clonedStage</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getStage</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">().</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">clone</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  [</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">WEAVE_LOW_QUALITY_RENDER_ATTR</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">]:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A large image that has no bitmap is drawn in that clone as the placeholder: the original is never decoded for it. If <code>createImageBitmap</code> fails or is not available, the node draws from the original, as before.</p>
 </div>
 </div>
 </div>

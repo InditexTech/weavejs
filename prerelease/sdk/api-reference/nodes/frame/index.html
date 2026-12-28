@@ -1474,7 +1474,7 @@ visual organization.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">legacy</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">legacy</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">How the title is sized. <code class="dt-mono">legacy</code> keeps a constant size in canvas units, so it gets smaller on screen when zooming out. <code class="dt-mono">screen</code> divides the font size, <code class="dt-mono">titleMargin</code> and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How the title is sized. <code class="dt-mono">legacy</code> keeps a constant size in canvas units, so it gets smaller on screen when zooming out. <code class="dt-mono">screen</code> divides the font size, <code class="dt-mono">titleMargin</code> and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame. Exports draw the title at its 100% size, whatever the zoom of the user; a <code>stage.clone()</code> made by the application keeps the size on screen.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">borderWidth</code></p></td>

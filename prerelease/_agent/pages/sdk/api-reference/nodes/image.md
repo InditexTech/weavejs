@@ -309,7 +309,17 @@ The bitmap of an image is started as soon as the image loads, without waiting fo
 
 Renders that do not need the full quality, like the minimap, can set the stage attribute `weaveLowQualityRender` to `true` while they render, and the images are then drawn from the bitmaps that already exist instead of from the original images.
 
-Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
+Bitmaps are only used for the nodes on the stage, drawn on the screen. Exports, clones of nodes (used for thumbnails and exports), cached nodes and server-side rendering use the original image.
+
+An application that renders a clone of the stage for a picture that does not need the full quality, such as a page thumbnail, should ask for the bitmaps. Otherwise every large original is decoded on the main thread, which freezes the page on a board with many of them. The attribute has to be passed to `clone`, as the clone draws while it is being made:
+
+```ts
+const clonedStage = instance.getStage().clone({
+  [WEAVE_LOW_QUALITY_RENDER_ATTR]: true,
+});
+```
+
+A large image that has no bitmap is drawn in that clone as the placeholder: the original is never decoded for it. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
 
 ## Image adjustments
 
