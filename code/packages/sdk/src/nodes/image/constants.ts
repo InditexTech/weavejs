@@ -54,6 +54,17 @@ export const WEAVE_IMAGE_DEFAULT_CONFIG: WeaveImageProperties = {
     cursor: {
       loading: 'wait',
     },
+    loading: {
+      enabled: false,
+      fadeMs: 350,
+      colors: {
+        background: '#e6e6ea',
+        highlight: 'rgba(255,255,255,0.75)',
+        icon: '#b4b4be',
+        errorBackground: '#f3e4e4',
+        errorIcon: '#b4453c',
+      },
+    },
   },
   imageLoading: {
     maxRetryAttempts: 3,

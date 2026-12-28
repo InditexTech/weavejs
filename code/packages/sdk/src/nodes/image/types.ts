@@ -78,6 +78,55 @@ export type WeaveImageCursors = {
   loading: string;
 };
 
+export type WeaveImageLoadingColors = {
+  /** Fill of the skeleton. */
+  background: string;
+  /** Light that sweeps across the skeleton. */
+  highlight: string;
+  /** Picture glyph of the skeleton. */
+  icon: string;
+  errorBackground: string;
+  errorIcon: string;
+};
+
+export type WeaveImageLoadingRenderInfo = {
+  /** The id of the image node. */
+  id: string;
+  /** Size of the image, in its own coordinates, from `0, 0`. */
+  width: number;
+  height: number;
+  /** `waiting` is an image with no URL yet, as while it is uploaded. */
+  state: 'waiting' | 'loading' | 'failed';
+  colors: WeaveImageLoadingColors;
+  /** Milliseconds, to compute the frame of an animation. */
+  time: number;
+  /** Size on screen of one unit of the image, to keep things a constant size. */
+  scale: { x: number; y: number };
+  /**
+   * False while the stage moves, with reduced motion and after 60 seconds:
+   * draw a still frame.
+   */
+  animate: boolean;
+};
+
+export type WeaveImageLoadingRender = (
+  ctx: Konva.Context,
+  info: WeaveImageLoadingRenderInfo
+) => void;
+
+export type WeaveImageLoadingConfig = {
+  enabled: boolean;
+  colors: WeaveImageLoadingColors;
+  /** Duration of the fade-in of a ready image. `0` swaps it at once. */
+  fadeMs: number;
+  /** Draws an image with nothing to show yet. */
+  renderLoading?: WeaveImageLoadingRender;
+  /** Draws over the thumbnail while the final image is pending. */
+  renderPending?: WeaveImageLoadingRender;
+  /** Draws an image that could not be loaded. */
+  renderError?: WeaveImageLoadingRender;
+};
+
 export type WeaveImageProperties = {
   cleanup: {
     intervalMs: number;
@@ -92,6 +141,7 @@ export type WeaveImageProperties = {
       fill: string;
     };
     cursor: WeaveImageCursors;
+    loading?: WeaveImageLoadingConfig;
   };
   imageLoading: {
     maxRetryAttempts: number;

@@ -6,6 +6,14 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
+=== xref:main:release-notes/5.16.0.adoc[v5.16.0]
+
+_December 28, 2026_ — Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
+
+=== xref:main:release-notes/5.15.0.adoc[v5.15.0]
+
+_December 28, 2026_ — Image adjustments and recolour, several node locks and busy nodes, duplicateNode, board thumbnails and a round of capture, clipboard and server fixes.
+
 === xref:main:release-notes/5.14.0.adoc[v5.14.0]
 
 _December 22, 2026_ — Rename a frame by double-clicking its title, fast panning and zooming on boards with many images, author photos on comment pins and a round of frame, image and paste fixes.

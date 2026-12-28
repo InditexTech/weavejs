@@ -43,6 +43,25 @@ xref:main:build/plugins/index.adoc[Plugins] or even other xref:main:build/nodes/
 We provide an action named xref:main:build/actions/image-tool.adoc[Image Tool] that allows
 users to add Image (one-by-one) nodes to the application.
 
+== Loading effects
+
+By default an image shows a flat placeholder until it loads. Enable the loading effects to show an animated skeleton, a spinner over the thumbnail, a fade-in and a broken-picture card when the image cannot be loaded:
+
+image::nodes/image-loading-poster-light.png[An image loads on two boards. By default a flat grey box swaps to the image and with loading effects an animated skeleton fades into it,width=960,height=540,role="weave-demo weave-demo--image-loading"]
+
+[source,ts]
+----
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: { enabled: true },
+    },
+  },
+});
+----
+
+See xref:sdk:api-reference/nodes/image.adoc#_loading_effects[Loading effects] for the states, the colors and how to draw your own.
+
 == Replace the image
 
 Changing `imageURL` of a loaded image node to a different URL (with `updateNode`, undo / redo, a remote user or a backend update) reloads the image once on every client:

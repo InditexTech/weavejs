@@ -100,6 +100,10 @@ const restoreEmptyDrawing = (layer: Konva.Layer) => {
   delete (layer as unknown as { drawScene?: unknown }).drawScene;
 };
 
+/** Whether the stage is being panned, zoomed or otherwise moved. */
+export const isStageMoving = (stage: Konva.Stage): boolean =>
+  (motions.get(stage)?.reasons.size ?? 0) > 0;
+
 /**
  * The pixel ratio a layer canvas has when the stage is not moving. While the
  * stage moves the canvases are drawn at a lower resolution, so code that sizes

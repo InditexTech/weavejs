@@ -39,6 +39,13 @@ function ctxFor(canvas: unknown) {
   } as unknown as Konva.Context;
 }
 
+function drawPlaceholder(ctx: Konva.Context, image: Konva.Image) {
+  ctx.save();
+  ctx.setAttr('fillStyle', '#aaaaaa');
+  ctx.fillRect(0, 0, image.width(), image.height());
+  ctx.restore();
+}
+
 function setup(
   options: {
     scale?: number;
@@ -85,7 +92,7 @@ function setup(
   lod.attach(
     shape,
     () => shape.image() as HTMLImageElement,
-    () => '#aaaaaa',
+    drawPlaceholder,
     options.liveStage ?? (() => shape.getStage()),
     options.preview
   );
@@ -359,7 +366,7 @@ describe('WeaveImageLod', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       return shape;
@@ -444,7 +451,7 @@ describe('WeaveImageLod', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       return { shape, layerCanvas };
@@ -903,7 +910,7 @@ describe('WeaveImageLod', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       shape.sceneFunc()(ctxFor(canvas), shape);
@@ -937,7 +944,7 @@ describe('WeaveImageLod', () => {
     lod.attach(
       shape,
       () => shape.image() as HTMLImageElement,
-      () => '#aaaaaa',
+      drawPlaceholder,
       () => shape.getStage()
     );
     lod.prepare('img-1', shape, original);
@@ -1041,8 +1048,7 @@ describe('WeaveImageLod - many images waiting for their bitmap', () => {
         ) =>
           new Promise((resolve) => {
             setTimeout(
-              () =>
-                resolve(makeBitmap(opts.resizeWidth, opts.resizeHeight)),
+              () => resolve(makeBitmap(opts.resizeWidth, opts.resizeHeight)),
               4000
             );
           })
@@ -1081,15 +1087,13 @@ describe('WeaveImageLod - many images waiting for their bitmap', () => {
       lod.attach(
         shape,
         () => shape.image() as HTMLImageElement,
-        () => '#aaaaaa',
+        drawPlaceholder,
         () => shape.getStage()
       );
       return shape;
     });
     const draw = () =>
-      shapes.forEach((shape) =>
-        shape.sceneFunc()(ctxFor(layerCanvas), shape)
-      );
+      shapes.forEach((shape) => shape.sceneFunc()(ctxFor(layerCanvas), shape));
 
     // 30 images, 6 at a time, 4 s each: the last ones wait 16 s
     for (let second = 0; second < 24; second++) {
