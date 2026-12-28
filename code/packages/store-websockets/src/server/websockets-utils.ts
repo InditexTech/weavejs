@@ -77,6 +77,7 @@ export class WSSharedDoc extends Y.Doc {
   conns: Map<any, any>;
   awareness: awarenessProtocol.Awareness;
   whenInitialized: Promise<void>;
+  private readonly stopHorizontalSync: (() => void) | undefined;
 
   constructor(
     name: string,
@@ -139,29 +140,44 @@ export class WSSharedDoc extends Y.Doc {
     this.whenInitialized = contentInitializor();
 
     if (horizontalSyncHandler.isEnabledPubSub()) {
-      horizontalSyncHandler.getSubClient().subscribe(this.topic);
-      horizontalSyncHandler
-        .getSubClient()
-        .subscribe(this.topicAwarenessChannel);
-      horizontalSyncHandler
-        .getSubClient()
-        .on('messageBuffer', (channel, update) => {
-          const channelId = channel.toString();
-
-          // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
-          // as an update directly
-
-          if (channelId === this.topic) {
-            Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
-          } else if (channelId === this.topicAwarenessChannel) {
-            awarenessProtocol.applyAwarenessUpdate(
-              this.awareness,
-              update,
-              horizontalSyncHandler.getPubClient()
-            );
-          }
-        });
+      this.stopHorizontalSync = this.startHorizontalSync(horizontalSyncHandler);
     }
+  }
+
+  private startHorizontalSync(
+    horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis
+  ): () => void {
+    const subClient = horizontalSyncHandler.getSubClient();
+    const logError = (err: Error) => {
+      console.error(err);
+    };
+    const onMessage = (channel: Buffer, update: Buffer) => {
+      const channelId = channel.toString();
+
+      // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
+      // as an update directly
+
+      if (channelId === this.topic) {
+        Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
+      } else if (channelId === this.topicAwarenessChannel) {
+        awarenessProtocol.applyAwarenessUpdate(
+          this.awareness,
+          update,
+          horizontalSyncHandler.getPubClient()
+        );
+      }
+    };
+
+    subClient.subscribe(this.topic).catch(logError);
+    subClient.subscribe(this.topicAwarenessChannel).catch(logError);
+    subClient.on('messageBuffer', onMessage);
+
+    return () => {
+      subClient.off('messageBuffer', onMessage);
+      subClient
+        .unsubscribe(this.topic, this.topicAwarenessChannel)
+        .catch(logError);
+    };
   }
 
   destroy(): void {
@@ -169,10 +185,41 @@ export class WSSharedDoc extends Y.Doc {
       conn.close();
     });
     this.conns.clear();
+    this.stopHorizontalSync?.();
     this.awareness.destroy();
     super.destroy();
   }
 }
+
+const loadYDoc = async (
+  docName: string,
+  initialState: FetchInitialState,
+  horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
+  gc: boolean
+): Promise<WSSharedDoc> => {
+  let documentData = undefined;
+  if (actualServer && actualServer.fetchRoom) {
+    documentData = await actualServer.fetchRoom(docName);
+  }
+  // const documentData = await getRoomStateFromFile(`${docName}.room`);
+  const doc = new WSSharedDoc(docName, horizontalSyncHandler);
+  doc.gc = gc;
+
+  try {
+    if (documentData) {
+      Y.applyUpdate(doc, documentData);
+    } else {
+      initialState(doc);
+    }
+
+    setupRoomPersistence(docName, doc);
+  } catch (err) {
+    doc.destroy();
+    throw err;
+  }
+
+  return doc;
+};
 
 export const getYDoc = (
   docName: string,
@@ -180,26 +227,20 @@ export const getYDoc = (
   horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
   gc = true
 ): Promise<WSSharedDoc | null> =>
-  map.setIfUndefined(docs, docName, async () => {
-    let documentData = undefined;
-    if (actualServer && actualServer.fetchRoom) {
-      documentData = await actualServer.fetchRoom(docName);
-    }
-    // const documentData = await getRoomStateFromFile(`${docName}.room`);
-    const doc = new WSSharedDoc(docName, horizontalSyncHandler);
-    doc.gc = gc;
-    docs.set(docName, doc);
-
-    if (documentData) {
-      Y.applyUpdate(doc, documentData);
-    } else {
-      initialState(doc);
-    }
-
-    await setupRoomPersistence(docName, doc);
-
-    return doc;
-  });
+  map.setIfUndefined(docs, docName, () =>
+    // Both callbacks run after the promise is cached, also when the load fails
+    // before its first await
+    loadYDoc(docName, initialState, horizontalSyncHandler, gc).then(
+      (doc) => {
+        docs.set(docName, doc);
+        return doc;
+      },
+      (err) => {
+        docs.delete(docName);
+        throw err;
+      }
+    )
+  );
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const messageListener = (
@@ -230,7 +271,10 @@ const messageListener = (
         if (horizontalSyncHandler.isEnabledPubSub() && update.length > 0) {
           horizontalSyncHandler
             .getPubClient()
-            .publish(doc.topicAwarenessChannel, Buffer.from(update));
+            .publish(doc.topicAwarenessChannel, Buffer.from(update))
+            .catch((err: Error) => {
+              console.error(err);
+            });
         }
 
         awarenessProtocol.applyAwarenessUpdate(doc.awareness, update, conn);
@@ -307,7 +351,14 @@ export const setupWSConnection = (
     }
     conn.binaryType = 'arraybuffer';
     // get doc, initialize if it does not exist yet
-    const doc = await getYDoc(docName, initialState, horizontalSyncHandler, gc);
+    let doc: WSSharedDoc | null;
+    try {
+      doc = await getYDoc(docName, initialState, horizontalSyncHandler, gc);
+    } catch (err) {
+      console.error(err);
+      conn.close(1011);
+      return;
+    }
 
     if (!doc) {
       conn.close();
@@ -371,7 +422,7 @@ export const setupWSConnection = (
   };
 };
 
-async function setupRoomPersistence(roomId: string, doc: Y.Doc): Promise<void> {
+function setupRoomPersistence(roomId: string, doc: Y.Doc): void {
   if (!persistenceMap.has(roomId)) {
     const persistHandler = async () => {
       const actualState = Y.encodeStateAsUpdate(doc);
@@ -384,7 +435,7 @@ async function setupRoomPersistence(roomId: string, doc: Y.Doc): Promise<void> {
       }
     };
 
-    persistHandler();
+    void persistHandler();
     const intervalId = setInterval(
       persistHandler,
       parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') *
