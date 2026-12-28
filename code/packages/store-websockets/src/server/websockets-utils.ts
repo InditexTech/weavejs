@@ -77,7 +77,7 @@ export class WSSharedDoc extends Y.Doc {
   conns: Map<any, any>;
   awareness: awarenessProtocol.Awareness;
   whenInitialized: Promise<void>;
-  private stopHorizontalSync: (() => void) | undefined;
+  private readonly stopHorizontalSync: (() => void) | undefined;
 
   constructor(
     name: string,
@@ -140,37 +140,44 @@ export class WSSharedDoc extends Y.Doc {
     this.whenInitialized = contentInitializor();
 
     if (horizontalSyncHandler.isEnabledPubSub()) {
-      const subClient = horizontalSyncHandler.getSubClient();
-      const onMessage = (channel: Buffer, update: Buffer) => {
-        const channelId = channel.toString();
-
-        // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
-        // as an update directly
-
-        if (channelId === this.topic) {
-          Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
-        } else if (channelId === this.topicAwarenessChannel) {
-          awarenessProtocol.applyAwarenessUpdate(
-            this.awareness,
-            update,
-            horizontalSyncHandler.getPubClient()
-          );
-        }
-      };
-
-      subClient.subscribe(this.topic);
-      subClient.subscribe(this.topicAwarenessChannel);
-      subClient.on('messageBuffer', onMessage);
-
-      this.stopHorizontalSync = () => {
-        subClient.off('messageBuffer', onMessage);
-        subClient
-          .unsubscribe(this.topic, this.topicAwarenessChannel)
-          .catch((err: Error) => {
-            console.error(err);
-          });
-      };
+      this.stopHorizontalSync = this.startHorizontalSync(horizontalSyncHandler);
     }
+  }
+
+  private startHorizontalSync(
+    horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis
+  ): () => void {
+    const subClient = horizontalSyncHandler.getSubClient();
+    const logError = (err: Error) => {
+      console.error(err);
+    };
+    const onMessage = (channel: Buffer, update: Buffer) => {
+      const channelId = channel.toString();
+
+      // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
+      // as an update directly
+
+      if (channelId === this.topic) {
+        Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
+      } else if (channelId === this.topicAwarenessChannel) {
+        awarenessProtocol.applyAwarenessUpdate(
+          this.awareness,
+          update,
+          horizontalSyncHandler.getPubClient()
+        );
+      }
+    };
+
+    subClient.subscribe(this.topic).catch(logError);
+    subClient.subscribe(this.topicAwarenessChannel).catch(logError);
+    subClient.on('messageBuffer', onMessage);
+
+    return () => {
+      subClient.off('messageBuffer', onMessage);
+      subClient
+        .unsubscribe(this.topic, this.topicAwarenessChannel)
+        .catch(logError);
+    };
   }
 
   destroy(): void {

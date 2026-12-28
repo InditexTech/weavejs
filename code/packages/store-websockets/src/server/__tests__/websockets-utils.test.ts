@@ -65,7 +65,7 @@ type MockSubClient = {
 function makeHandler(enabled = false) {
   const subEmitter = new EventEmitter();
   const sub: MockSubClient = {
-    subscribe: vi.fn(),
+    subscribe: vi.fn().mockResolvedValue(null),
     unsubscribe: vi.fn().mockResolvedValue(null),
     on: subEmitter.on.bind(subEmitter),
     off: subEmitter.off.bind(subEmitter),
@@ -1057,6 +1057,19 @@ describe('12 — a room that fails to load', () => {
       `${roomId}-awareness`
     );
     expect(handler._subEmitter.listenerCount('messageBuffer')).toBe(0);
+  });
+
+  it('12.9 logs a subscription that fails', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const handler = makeHandler(true);
+    const error = new Error('redis down');
+    handler._sub.subscribe.mockRejectedValue(error);
+
+    new WSSharedDoc(nextRoomId(), handler as never);
+    await new Promise((r) => setTimeout(r, 10));
+
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
   });
 
   it('12.7 without fetchRoom the loaded document replaces the promise', async () => {
