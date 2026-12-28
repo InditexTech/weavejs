@@ -81,6 +81,7 @@ type WeaveImageURL = {
   url: string;
   width: number;
   height: number;
+  thumbnail?: string;
 };
 
 type WeaveImageToolActionUploadFunction = (
@@ -179,7 +180,7 @@ When you implement drag & drop of an image loaded on a HTMLImageElement that is 
 on the `onDragStart` event you must call the `setDragAndDropProperties` method of the tool and define the following
 properties:
 
-* `imageURL`: the image `WeaveImageURL` metadata of the image to add.
+* `imageURL`: the image `WeaveImageURL` metadata of the image to add. Set its optional `thumbnail` (a small data URL) to show it on the new node until the image loads. With `imageFallback` enabled on the image node, it is persisted through `imageFallback.onPersist` when the image is dropped, unless a fallback is already stored. With `imageFallback` disabled it is ignored.
 * `imageId`: (optional) the image id (external resource id) associated to the image. Used for the image fallback maps normally.
 * `forceMainContainer`: (optional) defines if we should force to add the images on the main stage instead for example A
 frame.
