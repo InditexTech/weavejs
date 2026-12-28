@@ -36,18 +36,20 @@ import { WEAVE_STAGE_DEFAULT_MODE } from '../../stage/constants';
 
 vi.mock('@/weave', () => ({ Weave: class MockWeave {} }));
 vi.mock('@/utils/cursors', () => ({
-  doPreloadCursors: vi.fn().mockImplementation(
-    async (
-      cursors: Record<string, string>,
-      setCursor: (state: string, cursor: string) => void,
-      _getFallback: (state: string) => string,
-      _reset: () => void
-    ) => {
-      for (const key of Object.keys(cursors)) {
-        setCursor(key, cursors[key]);
+  doPreloadCursors: vi
+    .fn()
+    .mockImplementation(
+      async (
+        cursors: Record<string, string>,
+        setCursor: (state: string, cursor: string) => void,
+        _getFallback: (state: string) => string,
+        _reset: () => void
+      ) => {
+        for (const key of Object.keys(cursors)) {
+          setCursor(key, cursors[key]);
+        }
       }
-    }
-  ),
+    ),
 }));
 
 type MockImageElement = {
@@ -133,7 +135,11 @@ function makeMockImageElement(): MockImageElement {
 
 function createSelectionPluginMock(): SelectionPluginMock {
   const transformer = { show: vi.fn(), hide: vi.fn(), forceUpdate: vi.fn() };
-  const hoverTransformer = { forceUpdate: vi.fn(), nodes: vi.fn(), moveToTop: vi.fn() };
+  const hoverTransformer = {
+    forceUpdate: vi.fn(),
+    nodes: vi.fn(),
+    moveToTop: vi.fn(),
+  };
 
   return {
     getSelectedNodes: vi.fn().mockReturnValue([]),
@@ -246,7 +252,9 @@ function getSelectionPlugin(mock: MockInstance): SelectionPluginMock {
 }
 
 function getInstanceListener(mock: MockInstance, eventName: string) {
-  const call = mock.addEventListener.mock.calls.find(([ev]) => ev === eventName);
+  const call = mock.addEventListener.mock.calls.find(
+    ([ev]) => ev === eventName
+  );
   return call?.[1] as ((...args: unknown[]) => void) | undefined;
 }
 
@@ -255,9 +263,15 @@ function fireKonvaEvent(
   eventName: string,
   eventData: Record<string, unknown> = {}
 ) {
-  const listeners = (
-    node as unknown as { eventListeners?: Record<string, { handler: (...args: unknown[]) => void }[]> }
-  ).eventListeners?.[eventName] ?? [];
+  const listeners =
+    (
+      node as unknown as {
+        eventListeners?: Record<
+          string,
+          { handler: (...args: unknown[]) => void }[]
+        >;
+      }
+    ).eventListeners?.[eventName] ?? [];
   for (const { handler } of listeners) {
     handler.call(node, { target: node, cancelBubble: false, ...eventData });
   }
@@ -381,9 +395,15 @@ describe('WeaveImageNode', () => {
       const { node } = makeNode();
       const privateNode = getPrivateNode(node);
 
-      privateNode.imageSource = { x: makeMockImageElement() as unknown as HTMLImageElement };
-      privateNode.imageState = { x: { status: 'loaded', loaded: true, error: false } };
-      privateNode.imageFallback = { x: makeMockImageElement() as unknown as HTMLImageElement };
+      privateNode.imageSource = {
+        x: makeMockImageElement() as unknown as HTMLImageElement,
+      };
+      privateNode.imageState = {
+        x: { status: 'loaded', loaded: true, error: false },
+      };
+      privateNode.imageFallback = {
+        x: makeMockImageElement() as unknown as HTMLImageElement,
+      };
       privateNode.imageTryoutAttempts = { x: 1 };
       privateNode.imageCrop = {} as unknown as WeaveImageCrop;
 
@@ -435,12 +455,15 @@ describe('WeaveImageNode', () => {
 
   describe('5 — static addNodeState', () => {
     it('5.1 merges required props', () => {
-      const state = WeaveImageNode.addNodeState(WeaveImageNode.defaultState('img-1'), {
-        ...defaultProps(),
-        x: 10,
-        y: 20,
-        rotation: 15,
-      });
+      const state = WeaveImageNode.addNodeState(
+        WeaveImageNode.defaultState('img-1'),
+        {
+          ...defaultProps(),
+          x: 10,
+          y: 20,
+          rotation: 15,
+        }
+      );
 
       expect(state.props.x).toBe(10);
       expect(state.props.y).toBe(20);
@@ -483,11 +506,14 @@ describe('WeaveImageNode', () => {
     });
 
     it('6.2 imageInfo and uncroppedImage only included when present', () => {
-      const state = WeaveImageNode.updateNodeState(WeaveImageNode.defaultState('img-1'), {
-        ...defaultProps(),
-        imageInfo: undefined,
-        uncroppedImage: undefined,
-      });
+      const state = WeaveImageNode.updateNodeState(
+        WeaveImageNode.defaultState('img-1'),
+        {
+          ...defaultProps(),
+          imageInfo: undefined,
+          uncroppedImage: undefined,
+        }
+      );
 
       expect(state.props.imageInfo).toEqual({ width: 800, height: 600 });
       expect(state.props.uncroppedImage).toEqual({ width: 800, height: 600 });
@@ -496,7 +522,9 @@ describe('WeaveImageNode', () => {
 
   describe('7 — static getSchema', () => {
     it('7.1 valid state passes', () => {
-      const result = WeaveImageNode.getSchema().safeParse(WeaveImageNode.defaultState('img-1'));
+      const result = WeaveImageNode.getSchema().safeParse(
+        WeaveImageNode.defaultState('img-1')
+      );
       expect(result.success).toBe(true);
     });
 
@@ -516,7 +544,9 @@ describe('WeaveImageNode', () => {
 
       await node.preloadCursors();
 
-      expect(privateNode.cursors.loading).toBe(WEAVE_IMAGE_DEFAULT_CONFIG.style.cursor.loading);
+      expect(privateNode.cursors.loading).toBe(
+        WEAVE_IMAGE_DEFAULT_CONFIG.style.cursor.loading
+      );
       expect(doPreloadCursors).toHaveBeenCalled();
     });
 
@@ -564,7 +594,9 @@ describe('WeaveImageNode', () => {
     it('10.2 creates placeholder rect', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
-      expect(group.findOne('#test-image-placeholder')).toBeInstanceOf(Konva.Rect);
+      expect(group.findOne('#test-image-placeholder')).toBeInstanceOf(
+        Konva.Rect
+      );
     });
 
     it('10.3 creates hidden internal image', () => {
@@ -584,7 +616,9 @@ describe('WeaveImageNode', () => {
     });
 
     it('10.5 crop disabled keeps default crop helpers', () => {
-      const { node } = makeNode({ cropMode: { enabled: false } as WeaveImageProperties['cropMode'] });
+      const { node } = makeNode({
+        cropMode: { enabled: false } as WeaveImageProperties['cropMode'],
+      });
       const group = node.onRender(defaultProps()) as Konva.Group;
       expect(group.triggerCrop).toBe(Konva.Node.prototype.triggerCrop);
       expect(group.closeCrop).toBe(Konva.Node.prototype.closeCrop);
@@ -714,7 +748,9 @@ describe('WeaveImageNode', () => {
       const fallback = makeMockImageElement() as unknown as HTMLImageElement;
       privateNode.imageFallback = { 'test-image': fallback };
 
-      const group = node.onRender(defaultProps({ imageURL: undefined })) as Konva.Group;
+      const group = node.onRender(
+        defaultProps({ imageURL: undefined })
+      ) as Konva.Group;
       const internalImage = group.findOne('#test-image-image') as Konva.Image;
 
       // imageFallback.enabled=false → hasFallbackAndFinalImageNotLoaded is false → fallback not applied
@@ -780,7 +816,11 @@ describe('WeaveImageNode', () => {
 
   describe('13 — onRender: cache', () => {
     it('13.1 cache enabled calls cacheNode on transformend', () => {
-      const { node } = makeNode({ performance: { cache: { enabled: true, pixelRatio: 2 } } as WeaveImageProperties['performance'] });
+      const { node } = makeNode({
+        performance: {
+          cache: { enabled: true, pixelRatio: 2 },
+        } as WeaveImageProperties['performance'],
+      });
       const cacheSpy = vi.spyOn(node, 'cacheNode').mockImplementation(() => {});
       const group = node.onRender(defaultProps()) as Konva.Group;
 
@@ -869,7 +909,9 @@ describe('WeaveImageNode', () => {
 
     it('15.2 onCmdCtrlPressed hides transformer, clears utility layer, renders crop mode and synchronously draws', () => {
       const { node, mock } = makeNode();
-      const renderCropModeSpy = vi.spyOn(node, 'renderCropMode').mockImplementation(() => {});
+      const renderCropModeSpy = vi
+        .spyOn(node, 'renderCropMode')
+        .mockImplementation(() => {});
       const transformer = { show: vi.fn(), hide: vi.fn() };
       getSelectionPlugin(mock).getTransformer.mockReturnValue(transformer);
       const utilityLayer = mock.getUtilityLayer();
@@ -887,10 +929,10 @@ describe('WeaveImageNode', () => {
       // layer is shown, and the draw must be synchronous (not batched via
       // requestAnimationFrame) so it is already visible when drawn.
       expect(renderCropModeSpy.mock.invocationCallOrder[0]).toBeLessThan(
-        utilityLayer.show.mock.invocationCallOrder[0],
+        utilityLayer.show.mock.invocationCallOrder[0]
       );
       expect(utilityLayer.show.mock.invocationCallOrder[0]).toBeLessThan(
-        utilityLayer.draw.mock.invocationCallOrder[0],
+        utilityLayer.draw.mock.invocationCallOrder[0]
       );
     });
 
@@ -916,7 +958,9 @@ describe('WeaveImageNode', () => {
 
       expect(utilityLayer.draw).toHaveBeenCalled();
       expect(stage.getIntersection).toHaveBeenCalledWith({ x: 5, y: 5 });
-      expect(stationaryAnchor.getAttr).toHaveBeenCalledWith('cropAnchorPosition');
+      expect(stationaryAnchor.getAttr).toHaveBeenCalledWith(
+        'cropAnchorPosition'
+      );
       expect(stage.container().style.cursor).toBe('nwse-resize');
     });
 
@@ -964,7 +1008,9 @@ describe('WeaveImageNode', () => {
       const { node, mock } = makeNode();
       const privateNode = getPrivateNode(node);
       privateNode.imageCrop = {} as unknown as WeaveImageCrop;
-      const closeCropSpy = vi.spyOn(node, 'closeCrop').mockImplementation(() => {});
+      const closeCropSpy = vi
+        .spyOn(node, 'closeCrop')
+        .mockImplementation(() => {});
       const group = node.onRender(defaultProps()) as Konva.Group;
       const listener = getInstanceListener(mock, 'onNodeRenderedAdded');
       const otherParent = new Konva.Group({ id: 'parent-2' });
@@ -973,7 +1019,10 @@ describe('WeaveImageNode', () => {
 
       listener?.(duplicate);
 
-      expect(closeCropSpy).toHaveBeenCalledWith(group, WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
+      expect(closeCropSpy).toHaveBeenCalledWith(
+        group,
+        WEAVE_IMAGE_CROP_END_TYPE.CANCEL
+      );
     });
   });
 
@@ -985,13 +1034,21 @@ describe('WeaveImageNode', () => {
         'test-image': { status: 'loading', loaded: false, error: false },
       };
       const group = node.onRender(defaultProps()) as Konva.Group;
-      const placeholder = group.findOne('#test-image-placeholder') as Konva.Rect;
+      const placeholder = group.findOne(
+        '#test-image-placeholder'
+      ) as Konva.Rect;
       const placeholderSpy = vi.spyOn(placeholder, 'setAttrs');
 
       node.onUpdate(group, defaultProps({ x: 10, y: 20 }));
 
       expect(placeholderSpy).toHaveBeenCalledWith(
-        expect.objectContaining({ x: 0, y: 0, scaleX: 1, scaleY: 1, visible: true })
+        expect.objectContaining({
+          x: 0,
+          y: 0,
+          scaleX: 1,
+          scaleY: 1,
+          visible: true,
+        })
       );
     });
 
@@ -1014,7 +1071,9 @@ describe('WeaveImageNode', () => {
 
     it('16.3 loaded + no error shows image and updates crop', () => {
       const { node } = makeNode();
-      const updateImageCropSpy = vi.spyOn(node, 'updateImageCrop').mockImplementation(() => {});
+      const updateImageCropSpy = vi
+        .spyOn(node, 'updateImageCrop')
+        .mockImplementation(() => {});
       const privateNode = getPrivateNode(node);
       privateNode.imageState = {
         'test-image': { status: 'loaded', loaded: true, error: false },
@@ -1050,7 +1109,11 @@ describe('WeaveImageNode', () => {
 
       expect(() => node.updatePlaceholderSize(group)).not.toThrow();
 
-      privateNode.imageState['test-image'] = { status: 'loaded', loaded: true, error: false };
+      privateNode.imageState['test-image'] = {
+        status: 'loaded',
+        loaded: true,
+        error: false,
+      };
       expect(() => node.updatePlaceholderSize(group)).not.toThrow();
     });
   });
@@ -1084,12 +1147,21 @@ describe('WeaveImageNode', () => {
         'test-image': { status: 'loaded', loaded: true, error: false },
       };
       privateNode.imageSource = {
-        'test-image': { ...makeMockImageElement(), width: 300, height: 150 } as unknown as HTMLImageElement,
+        'test-image': {
+          ...makeMockImageElement(),
+          width: 300,
+          height: 150,
+        } as unknown as HTMLImageElement,
       };
 
       node.updateImageCrop(group);
 
-      expect(cropSpy).toHaveBeenCalledWith({ x: 15, y: 30, width: 45, height: 60 });
+      expect(cropSpy).toHaveBeenCalledWith({
+        x: 15,
+        y: 30,
+        width: 45,
+        height: 60,
+      });
       expect(internalImage.width()).toBe(30);
       expect(internalImage.height()).toBe(40);
     });
@@ -1148,15 +1220,28 @@ describe('WeaveImageNode', () => {
         'test-image': { status: 'loaded', loaded: true, error: false },
       };
       privateNode.imageSource = {
-        'test-image': { ...makeMockImageElement(), width: 0, height: 0 } as unknown as HTMLImageElement,
+        'test-image': {
+          ...makeMockImageElement(),
+          width: 0,
+          height: 0,
+        } as unknown as HTMLImageElement,
       };
       privateNode.imageFallback = {
-        'test-image': { ...makeMockImageElement(), width: 400, height: 200 } as unknown as HTMLImageElement,
+        'test-image': {
+          ...makeMockImageElement(),
+          width: 400,
+          height: 200,
+        } as unknown as HTMLImageElement,
       };
 
       node.updateImageCrop(group);
 
-      expect(cropSpy).toHaveBeenCalledWith({ x: 20, y: 40, width: 60, height: 80 });
+      expect(cropSpy).toHaveBeenCalledWith({
+        x: 20,
+        y: 40,
+        width: 60,
+        height: 80,
+      });
     });
   });
 
@@ -1164,7 +1249,9 @@ describe('WeaveImageNode', () => {
     it('19.1 empty URL sets error state and does not create image element', () => {
       const { node } = makeNode();
       const privateNode = getPrivateNode(node);
-      const setErrorStateSpy = vi.spyOn(privateNode, 'setErrorState').mockImplementation(() => {});
+      const setErrorStateSpy = vi
+        .spyOn(privateNode, 'setErrorState')
+        .mockImplementation(() => {});
 
       node.preloadImage('test-image', '', {
         onLoad: vi.fn(),
@@ -1216,7 +1303,9 @@ describe('WeaveImageNode', () => {
       const { node, mock } = makeNode();
       const onError = vi.fn();
       const imageNode = new Konva.Group({ id: 'test-image' });
-      const setErrorStateSpy = vi.spyOn(getPrivateNode(node), 'setErrorState').mockImplementation(() => {});
+      const setErrorStateSpy = vi
+        .spyOn(getPrivateNode(node), 'setErrorState')
+        .mockImplementation(() => {});
       mock.getStage().findOne.mockReturnValue(imageNode);
 
       node.preloadImage('test-image', 'http://example.com/image.jpg', {
@@ -1234,7 +1323,9 @@ describe('WeaveImageNode', () => {
     it('19.5 onerror with tryout only calls onError', () => {
       const { node } = makeNode();
       const onError = vi.fn();
-      const setErrorStateSpy = vi.spyOn(getPrivateNode(node), 'setErrorState').mockImplementation(() => {});
+      const setErrorStateSpy = vi
+        .spyOn(getPrivateNode(node), 'setErrorState')
+        .mockImplementation(() => {});
 
       node.preloadImage(
         'test-image',
@@ -1260,7 +1351,9 @@ describe('WeaveImageNode', () => {
         onError: vi.fn(),
       });
 
-      expect(getPrivateNode(node).imageSource['test-image'].crossOrigin).toBe('use-credentials');
+      expect(getPrivateNode(node).imageSource['test-image'].crossOrigin).toBe(
+        'use-credentials'
+      );
     });
   });
 
@@ -1314,7 +1407,9 @@ describe('WeaveImageNode', () => {
         onLoad: vi.fn(),
         onError,
       });
-      getPrivateNode(node).imageFallback['test-image'].onerror?.(new Event('error'));
+      getPrivateNode(node).imageFallback['test-image'].onerror?.(
+        new Event('error')
+      );
 
       expect(getPrivateNode(node).imageState['test-image']).toEqual({
         status: 'error-fallback',
@@ -1329,7 +1424,9 @@ describe('WeaveImageNode', () => {
     it('21.1 without fallback calls preloadImage with main URL', () => {
       const { node } = makeNode();
       const privateNode = getPrivateNode(node);
-      const preloadSpy = vi.spyOn(node, 'preloadImage').mockImplementation(() => {});
+      const preloadSpy = vi
+        .spyOn(node, 'preloadImage')
+        .mockImplementation(() => {});
       const { group } = createRenderableGroup();
 
       privateNode.loadImage(defaultProps(), group, false, false);
@@ -1343,10 +1440,14 @@ describe('WeaveImageNode', () => {
     });
 
     it('21.2 urlTransformer transforms URL', () => {
-      const urlTransformer = vi.fn().mockReturnValue('http://example.com/transformed.jpg');
+      const urlTransformer = vi
+        .fn()
+        .mockReturnValue('http://example.com/transformed.jpg');
       const { node } = makeNode({ urlTransformer });
       const privateNode = getPrivateNode(node);
-      const preloadSpy = vi.spyOn(node, 'preloadImage').mockImplementation(() => {});
+      const preloadSpy = vi
+        .spyOn(node, 'preloadImage')
+        .mockImplementation(() => {});
       const { group } = createRenderableGroup();
 
       privateNode.loadImage(defaultProps(), group, false, false);
@@ -1362,8 +1463,12 @@ describe('WeaveImageNode', () => {
     it('21.3 loadFallback=true with imageFallback.enabled=false calls preloadImage (not preloadFallbackImage)', () => {
       const { node } = makeNode();
       const privateNode = getPrivateNode(node);
-      const fallbackSpy = vi.spyOn(node, 'preloadFallbackImage').mockImplementation(() => {});
-      const preloadSpy = vi.spyOn(node, 'preloadImage').mockImplementation(() => {});
+      const fallbackSpy = vi
+        .spyOn(node, 'preloadFallbackImage')
+        .mockImplementation(() => {});
+      const preloadSpy = vi
+        .spyOn(node, 'preloadImage')
+        .mockImplementation(() => {});
       const { group } = createRenderableGroup();
 
       privateNode.loadImage(
@@ -1381,25 +1486,33 @@ describe('WeaveImageNode', () => {
     it('21.4 onLoad without fallback shows internal image', () => {
       const { node } = makeNode();
       const { group, internalImage } = createRenderableGroup();
-      const preloadSpy = vi.spyOn(node, 'preloadImage').mockImplementation((id, _url, handlers) => {
-        getPrivateNode(node).imageSource[id] = makeMockImageElement() as unknown as HTMLImageElement;
-        handlers.onLoad();
-      });
+      const preloadSpy = vi
+        .spyOn(node, 'preloadImage')
+        .mockImplementation((id, _url, handlers) => {
+          getPrivateNode(node).imageSource[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          handlers.onLoad();
+        });
 
       getPrivateNode(node).loadImage(defaultProps(), group, false, false);
 
       expect(preloadSpy).toHaveBeenCalled();
-      expect(internalImage.image()).toBe(getPrivateNode(node).imageSource['test-image']);
+      expect(internalImage.image()).toBe(
+        getPrivateNode(node).imageSource['test-image']
+      );
       expect(internalImage.isVisible()).toBe(true);
     });
 
     it('21.4b onLoad of the real image emits onImageDisplayReady when it is drawn from the original', () => {
       const { node, mock } = makeNode();
       const { group } = createRenderableGroup();
-      vi.spyOn(node, 'preloadImage').mockImplementation((id, _url, handlers) => {
-        getPrivateNode(node).imageSource[id] = makeMockImageElement() as unknown as HTMLImageElement;
-        handlers.onLoad();
-      });
+      vi.spyOn(node, 'preloadImage').mockImplementation(
+        (id, _url, handlers) => {
+          getPrivateNode(node).imageSource[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          handlers.onLoad();
+        }
+      );
 
       getPrivateNode(node).loadImage(defaultProps(), group, false, false);
 
@@ -1414,10 +1527,13 @@ describe('WeaveImageNode', () => {
       const { node, mock } = makeNode();
       const privateNode = getPrivateNode(node);
       const { group } = createRenderableGroup();
-      vi.spyOn(node, 'preloadImage').mockImplementation((id, _url, handlers) => {
-        privateNode.imageSource[id] = makeMockImageElement() as unknown as HTMLImageElement;
-        handlers.onLoad();
-      });
+      vi.spyOn(node, 'preloadImage').mockImplementation(
+        (id, _url, handlers) => {
+          privateNode.imageSource[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          handlers.onLoad();
+        }
+      );
       vi.spyOn(privateNode.imageLod, 'prepare').mockReturnValue({
         waits: true,
         hasBitmap: false,
@@ -1441,11 +1557,15 @@ describe('WeaveImageNode', () => {
         },
       });
       const { group } = createRenderableGroup();
-      vi.spyOn(node, 'preloadFallbackImage').mockImplementation((id, _url, handlers) => {
-        getPrivateNode(node).imageFallback[id] = makeMockImageElement() as unknown as HTMLImageElement;
-        getPrivateNode(node).imageSource[id] = makeMockImageElement() as unknown as HTMLImageElement;
-        handlers.onLoad();
-      });
+      vi.spyOn(node, 'preloadFallbackImage').mockImplementation(
+        (id, _url, handlers) => {
+          getPrivateNode(node).imageFallback[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          getPrivateNode(node).imageSource[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          handlers.onLoad();
+        }
+      );
       getPrivateNode(node).imageTryoutAttempts = {};
 
       getPrivateNode(node).loadImage(defaultProps(), group, true, false);
@@ -1470,15 +1590,24 @@ describe('WeaveImageNode', () => {
       const fallbackSpy = vi
         .spyOn(node, 'preloadFallbackImage')
         .mockImplementation((id, _url, handlers) => {
-          getPrivateNode(node).imageFallback[id] = makeMockImageElement() as unknown as HTMLImageElement;
-          getPrivateNode(node).imageSource[id] = makeMockImageElement() as unknown as HTMLImageElement;
+          getPrivateNode(node).imageFallback[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          getPrivateNode(node).imageSource[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
           handlers.onLoad();
         });
       const stageNode = new Konva.Group(defaultProps());
       getPrivateNode(node).imageTryoutAttempts = {};
-      (node as unknown as { instance: MockInstance }).instance.getStage().findOne.mockReturnValue(stageNode);
+      (node as unknown as { instance: MockInstance }).instance
+        .getStage()
+        .findOne.mockReturnValue(stageNode);
 
-      getPrivateNode(node).loadImage(defaultProps({ imageFallback: 'fallback-image' }), group, true, false);
+      getPrivateNode(node).loadImage(
+        defaultProps({ imageFallback: 'fallback-image' }),
+        group,
+        true,
+        false
+      );
 
       expect(fallbackSpy).toHaveBeenCalledWith(
         'test-image',
@@ -1500,11 +1629,16 @@ describe('WeaveImageNode', () => {
         },
       });
       const { group } = createRenderableGroup();
-      const fallbackSpy = vi.spyOn(node, 'preloadFallbackImage').mockImplementation(() => {});
-      const preloadSpy = vi.spyOn(node, 'preloadImage').mockImplementation((id, _url, handlers) => {
-        getPrivateNode(node).imageSource[id] = makeMockImageElement() as unknown as HTMLImageElement;
-        handlers.onLoad();
-      });
+      const fallbackSpy = vi
+        .spyOn(node, 'preloadFallbackImage')
+        .mockImplementation(() => {});
+      const preloadSpy = vi
+        .spyOn(node, 'preloadImage')
+        .mockImplementation((id, _url, handlers) => {
+          getPrivateNode(node).imageSource[id] =
+            makeMockImageElement() as unknown as HTMLImageElement;
+          handlers.onLoad();
+        });
       getPrivateNode(node).imageTryoutAttempts = {};
 
       getPrivateNode(node).loadImage(defaultProps(), group, true, false);
@@ -1517,10 +1651,14 @@ describe('WeaveImageNode', () => {
     it('21.6 onError without fallback and below retry max schedules tryout', () => {
       const { node } = makeNode({ useFallbackImage: false });
       const privateNode = getPrivateNode(node);
-      const loadImageTryoutSpy = vi.spyOn(privateNode, 'loadImageTryout').mockImplementation(() => {});
-      vi.spyOn(node, 'preloadImage').mockImplementation((_id, _url, handlers) => {
-        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
-      });
+      const loadImageTryoutSpy = vi
+        .spyOn(privateNode, 'loadImageTryout')
+        .mockImplementation(() => {});
+      vi.spyOn(node, 'preloadImage').mockImplementation(
+        (_id, _url, handlers) => {
+          handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+        }
+      );
       const { group } = createRenderableGroup();
       privateNode.imageTryoutAttempts['test-image'] = 0;
 
@@ -1530,12 +1668,19 @@ describe('WeaveImageNode', () => {
     });
 
     it('21.7 onError without fallback and max retries sets error state', () => {
-      const { node } = makeNode({ useFallbackImage: false, imageLoading: { maxRetryAttempts: 1, retryDelayMs: 100 } });
-      const privateNode = getPrivateNode(node);
-      const setErrorStateSpy = vi.spyOn(privateNode, 'setErrorState').mockImplementation(() => {});
-      vi.spyOn(node, 'preloadImage').mockImplementation((_id, _url, handlers) => {
-        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+      const { node } = makeNode({
+        useFallbackImage: false,
+        imageLoading: { maxRetryAttempts: 1, retryDelayMs: 100 },
       });
+      const privateNode = getPrivateNode(node);
+      const setErrorStateSpy = vi
+        .spyOn(privateNode, 'setErrorState')
+        .mockImplementation(() => {});
+      vi.spyOn(node, 'preloadImage').mockImplementation(
+        (_id, _url, handlers) => {
+          handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+        }
+      );
       const { group } = createRenderableGroup();
       privateNode.imageTryoutAttempts['test-image'] = 2;
 
@@ -1548,10 +1693,14 @@ describe('WeaveImageNode', () => {
       const { node } = makeNode();
       const privateNode = getPrivateNode(node);
       const loadImageSpy = vi.spyOn(privateNode, 'loadImage');
-      const setErrorStateSpy = vi.spyOn(privateNode, 'setErrorState').mockImplementation(() => {});
-      vi.spyOn(node, 'preloadImage').mockImplementation((_id, _url, handlers) => {
-        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
-      });
+      const setErrorStateSpy = vi
+        .spyOn(privateNode, 'setErrorState')
+        .mockImplementation(() => {});
+      vi.spyOn(node, 'preloadImage').mockImplementation(
+        (_id, _url, handlers) => {
+          handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+        }
+      );
       const { group } = createRenderableGroup();
       const props = defaultProps({ imageFallback: 'fallback-image' });
       privateNode.imageTryoutAttempts['test-image'] = 99; // exhaust retries
@@ -1564,12 +1713,18 @@ describe('WeaveImageNode', () => {
     });
 
     it('21.9 onError during tryout below max schedules another tryout', () => {
-      const { node } = makeNode({ imageLoading: { maxRetryAttempts: 3, retryDelayMs: 100 } });
-      const privateNode = getPrivateNode(node);
-      const loadImageTryoutSpy = vi.spyOn(privateNode, 'loadImageTryout').mockImplementation(() => {});
-      vi.spyOn(node, 'preloadImage').mockImplementation((_id, _url, handlers) => {
-        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+      const { node } = makeNode({
+        imageLoading: { maxRetryAttempts: 3, retryDelayMs: 100 },
       });
+      const privateNode = getPrivateNode(node);
+      const loadImageTryoutSpy = vi
+        .spyOn(privateNode, 'loadImageTryout')
+        .mockImplementation(() => {});
+      vi.spyOn(node, 'preloadImage').mockImplementation(
+        (_id, _url, handlers) => {
+          handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+        }
+      );
       const { group } = createRenderableGroup();
       privateNode.imageTryoutAttempts['test-image'] = 1;
 
@@ -1598,10 +1753,10 @@ describe('WeaveImageNode', () => {
         loaded: true,
         error: true,
       });
-      expect((node as unknown as { instance: MockInstance }).instance.resolveAsyncElement).toHaveBeenCalledWith(
-        'test-image',
-        'image'
-      );
+      expect(
+        (node as unknown as { instance: MockInstance }).instance
+          .resolveAsyncElement
+      ).toHaveBeenCalledWith('test-image', 'image');
     });
 
     it('22.2 with image argument caches node', () => {
@@ -1619,39 +1774,72 @@ describe('WeaveImageNode', () => {
   describe('23 — clearCache + cacheNode', () => {
     it('23.1 clearCache does nothing when cache disabled', () => {
       const { node } = makeNode();
-      const instance = { clearCache: vi.fn(), cache: vi.fn() } as unknown as Konva.Group;
+      const instance = {
+        clearCache: vi.fn(),
+        cache: vi.fn(),
+      } as unknown as Konva.Group;
 
       node.clearCache(instance);
 
-      expect((instance as unknown as { clearCache: ReturnType<typeof vi.fn> }).clearCache).not.toHaveBeenCalled();
+      expect(
+        (instance as unknown as { clearCache: ReturnType<typeof vi.fn> })
+          .clearCache
+      ).not.toHaveBeenCalled();
     });
 
     it('23.2 clearCache calls clearCache when enabled', () => {
-      const { node } = makeNode({ performance: { cache: { enabled: true, pixelRatio: 2 } } as WeaveImageProperties['performance'] });
-      const instance = { clearCache: vi.fn(), cache: vi.fn() } as unknown as Konva.Group;
+      const { node } = makeNode({
+        performance: {
+          cache: { enabled: true, pixelRatio: 2 },
+        } as WeaveImageProperties['performance'],
+      });
+      const instance = {
+        clearCache: vi.fn(),
+        cache: vi.fn(),
+      } as unknown as Konva.Group;
 
       node.clearCache(instance);
 
-      expect((instance as unknown as { clearCache: ReturnType<typeof vi.fn> }).clearCache).toHaveBeenCalled();
+      expect(
+        (instance as unknown as { clearCache: ReturnType<typeof vi.fn> })
+          .clearCache
+      ).toHaveBeenCalled();
     });
 
     it('23.3 cacheNode does nothing when cache disabled', () => {
       const { node } = makeNode();
-      const instance = { clearCache: vi.fn(), cache: vi.fn() } as unknown as Konva.Group;
+      const instance = {
+        clearCache: vi.fn(),
+        cache: vi.fn(),
+      } as unknown as Konva.Group;
 
       node.cacheNode(instance);
 
-      expect((instance as unknown as { cache: ReturnType<typeof vi.fn> }).cache).not.toHaveBeenCalled();
+      expect(
+        (instance as unknown as { cache: ReturnType<typeof vi.fn> }).cache
+      ).not.toHaveBeenCalled();
     });
 
     it('23.4 cacheNode clears then caches with pixelRatio', () => {
-      const { node } = makeNode({ performance: { cache: { enabled: true, pixelRatio: 2 } } as WeaveImageProperties['performance'] });
-      const instance = { clearCache: vi.fn(), cache: vi.fn() } as unknown as Konva.Group;
+      const { node } = makeNode({
+        performance: {
+          cache: { enabled: true, pixelRatio: 2 },
+        } as WeaveImageProperties['performance'],
+      });
+      const instance = {
+        clearCache: vi.fn(),
+        cache: vi.fn(),
+      } as unknown as Konva.Group;
 
       node.cacheNode(instance);
 
-      expect((instance as unknown as { clearCache: ReturnType<typeof vi.fn> }).clearCache).toHaveBeenCalled();
-      expect((instance as unknown as { cache: ReturnType<typeof vi.fn> }).cache).toHaveBeenCalledWith({ pixelRatio: 2 });
+      expect(
+        (instance as unknown as { clearCache: ReturnType<typeof vi.fn> })
+          .clearCache
+      ).toHaveBeenCalled();
+      expect(
+        (instance as unknown as { cache: ReturnType<typeof vi.fn> }).cache
+      ).toHaveBeenCalledWith({ pixelRatio: 2 });
     });
   });
 
@@ -1672,17 +1860,23 @@ describe('WeaveImageNode', () => {
 
     it('24.2 updates uncroppedImage using scale', () => {
       const { node } = makeNode();
-      const { group } = createRenderableGroup({ uncroppedImage: { width: 100, height: 50 } });
+      const { group } = createRenderableGroup({
+        uncroppedImage: { width: 100, height: 50 },
+      });
       group.scale({ x: 2, y: 2 });
 
       node.scaleReset(group);
 
-      expect(group.getAttrs().uncroppedImage).toEqual({ width: 200, height: 100 });
+      expect(group.getAttrs().uncroppedImage).toEqual({
+        width: 200,
+        height: 100,
+      });
     });
 
     it('24.3 resets child dimensions and scales', () => {
       const { node } = makeNode();
-      const { group, placeholder, internalImage, cropGroup } = createRenderableGroup();
+      const { group, placeholder, internalImage, cropGroup } =
+        createRenderableGroup();
       placeholder.width(20);
       placeholder.height(30);
       placeholder.scale({ x: 2, y: 2 });
@@ -1754,9 +1948,13 @@ describe('WeaveImageNode', () => {
       const timeoutId = setTimeout(() => {}, 1000);
       privateNode.imageTryoutIds.id = timeoutId;
       mock.getStage().findOne.mockReturnValue(group);
-      const loadImageSpy = vi.spyOn(privateNode, 'loadImage').mockImplementation(() => {});
+      const loadImageSpy = vi
+        .spyOn(privateNode, 'loadImage')
+        .mockImplementation(() => {});
 
-      node.forceLoadImage({ getAttrs: () => ({ id: 'id' }) } as unknown as Konva.Group);
+      node.forceLoadImage({
+        getAttrs: () => ({ id: 'id' }),
+      } as unknown as Konva.Group);
 
       expect(privateNode.imageTryoutIds.id).toBeUndefined();
       expect(loadImageSpy).toHaveBeenCalled();
@@ -1765,10 +1963,14 @@ describe('WeaveImageNode', () => {
     it('27.2 does nothing when node is missing', () => {
       const { node, mock } = makeNode();
       const privateNode = getPrivateNode(node);
-      const loadImageSpy = vi.spyOn(privateNode, 'loadImage').mockImplementation(() => {});
+      const loadImageSpy = vi
+        .spyOn(privateNode, 'loadImage')
+        .mockImplementation(() => {});
       mock.getStage().findOne.mockReturnValue(null);
 
-      node.forceLoadImage({ getAttrs: () => ({ id: 'id' }) } as unknown as Konva.Group);
+      node.forceLoadImage({
+        getAttrs: () => ({ id: 'id' }),
+      } as unknown as Konva.Group);
 
       expect(loadImageSpy).not.toHaveBeenCalled();
     });
@@ -1779,7 +1981,10 @@ describe('WeaveImageNode', () => {
       const { node, mock } = makeNode();
       const cropNode = { destroy: vi.fn() };
       mock.getUtilityLayer().find.mockReturnValue([cropNode]);
-      const nodeInstance = { getAttrs: () => ({ id: 'test-image' }), destroy: vi.fn() };
+      const nodeInstance = {
+        getAttrs: () => ({ id: 'test-image' }),
+        destroy: vi.fn(),
+      };
 
       node.onDestroy(nodeInstance as unknown as Konva.Group);
 
@@ -1791,7 +1996,10 @@ describe('WeaveImageNode', () => {
       const { node } = makeNode();
       const privateNode = getPrivateNode(node);
       privateNode.imageTryoutIds['test-image'] = setTimeout(() => {}, 1000);
-      const nodeInstance = { getAttrs: () => ({ id: 'test-image' }), destroy: vi.fn() };
+      const nodeInstance = {
+        getAttrs: () => ({ id: 'test-image' }),
+        destroy: vi.fn(),
+      };
 
       node.onDestroy(nodeInstance as unknown as Konva.Group);
 
@@ -1800,7 +2008,10 @@ describe('WeaveImageNode', () => {
 
     it('28.3 destroys node instance', () => {
       const { node } = makeNode();
-      const nodeInstance = { getAttrs: () => ({ id: 'test-image' }), destroy: vi.fn() };
+      const nodeInstance = {
+        getAttrs: () => ({ id: 'test-image' }),
+        destroy: vi.fn(),
+      };
 
       node.onDestroy(nodeInstance as unknown as Konva.Group);
 
@@ -1857,17 +2068,26 @@ describe('WeaveImageNode', () => {
   describe('29 — loadImageTryout', () => {
     it('29.1 schedules retry and loads image again after delay', () => {
       vi.useFakeTimers();
-      const { node, mock } = makeNode({ imageLoading: { maxRetryAttempts: 3, retryDelayMs: 100 } });
+      const { node, mock } = makeNode({
+        imageLoading: { maxRetryAttempts: 3, retryDelayMs: 100 },
+      });
       const privateNode = getPrivateNode(node);
       const { group } = createRenderableGroup();
       mock.getStage().findOne.mockReturnValue(group);
-      const loadImageSpy = vi.spyOn(privateNode, 'loadImage').mockImplementation(() => {});
+      const loadImageSpy = vi
+        .spyOn(privateNode, 'loadImage')
+        .mockImplementation(() => {});
 
       privateNode.loadImageTryout('test-image');
 
       expect(privateNode.imageTryoutIds['test-image']).toBeDefined();
       vi.advanceTimersByTime(100);
-      expect(loadImageSpy).toHaveBeenCalledWith(group.getAttrs(), group, false, true);
+      expect(loadImageSpy).toHaveBeenCalledWith(
+        group.getAttrs(),
+        group,
+        false,
+        true
+      );
     });
   });
 
@@ -1890,10 +2110,16 @@ describe('WeaveImageNode', () => {
       setupCleanupSpy.mockRestore();
       const { node, mock } = makeNode({ cleanup: { intervalMs: 100 } });
       const privateNode = getPrivateNode(node);
-      privateNode.imageSource.stale = makeMockImageElement() as unknown as HTMLImageElement;
-      privateNode.imageState.stale = { status: 'loaded', loaded: true, error: false };
+      privateNode.imageSource.stale =
+        makeMockImageElement() as unknown as HTMLImageElement;
+      privateNode.imageState.stale = {
+        status: 'loaded',
+        loaded: true,
+        error: false,
+      };
       privateNode.imageTryoutAttempts.stale = 1;
-      privateNode.imageFallback.stale = makeMockImageElement() as unknown as HTMLImageElement;
+      privateNode.imageFallback.stale =
+        makeMockImageElement() as unknown as HTMLImageElement;
       mock.getStage().findOne.mockReturnValue(null);
 
       privateNode.setupNotUsedImagesCleanup();
@@ -1910,10 +2136,16 @@ describe('WeaveImageNode', () => {
       setupCleanupSpy.mockRestore();
       const { node, mock } = makeNode({ cleanup: { intervalMs: 100 } });
       const privateNode = getPrivateNode(node);
-      privateNode.imageSource.live = makeMockImageElement() as unknown as HTMLImageElement;
-      privateNode.imageState.live = { status: 'loaded', loaded: true, error: false };
+      privateNode.imageSource.live =
+        makeMockImageElement() as unknown as HTMLImageElement;
+      privateNode.imageState.live = {
+        status: 'loaded',
+        loaded: true,
+        error: false,
+      };
       privateNode.imageTryoutAttempts.live = 1;
-      privateNode.imageFallback.live = makeMockImageElement() as unknown as HTMLImageElement;
+      privateNode.imageFallback.live =
+        makeMockImageElement() as unknown as HTMLImageElement;
       mock.getStage().findOne.mockReturnValue(new Konva.Group({ id: 'live' }));
 
       privateNode.setupNotUsedImagesCleanup();
@@ -1940,7 +2172,9 @@ describe('WeaveImageNode', () => {
 
   describe('31 — triggerCrop', () => {
     it('31.1 returns early when crop mode disabled', () => {
-      const { node, mock } = makeNode({ cropMode: { enabled: false } as WeaveImageProperties['cropMode'] });
+      const { node, mock } = makeNode({
+        cropMode: { enabled: false } as WeaveImageProperties['cropMode'],
+      });
       const imageNode = new Konva.Group({ id: 'test-image', cropping: false });
 
       node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } });
@@ -1983,7 +2217,9 @@ describe('WeaveImageNode', () => {
       const { node, mock } = makeNode();
       mock.getActiveAction.mockReturnValue(SELECTION_TOOL_ACTION_NAME);
       const imageNode = new Konva.Group({ id: 'test-image', cropping: false });
-      const internalImage = new Konva.Image({ id: 'test-image-image' } as Konva.ImageConfig);
+      const internalImage = new Konva.Image({
+        id: 'test-image-image',
+      } as Konva.ImageConfig);
       const cropGroup = new Konva.Group({ id: 'test-image-cropGroup' });
       imageNode.add(internalImage);
       imageNode.add(cropGroup);
@@ -1993,7 +2229,9 @@ describe('WeaveImageNode', () => {
 
       node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } });
 
-      expect(mock.getStage().mode).toHaveBeenCalledWith(WEAVE_STAGE_IMAGE_CROPPING_MODE);
+      expect(mock.getStage().mode).toHaveBeenCalledWith(
+        WEAVE_STAGE_IMAGE_CROPPING_MODE
+      );
       expect(getPrivateNode(node).imageCrop).toBeInstanceOf(WeaveImageCrop);
       expect(mock.emitEvent).toHaveBeenCalledWith('onImageCropStart', {
         instance: imageNode,
@@ -2004,14 +2242,22 @@ describe('WeaveImageNode', () => {
 
   describe('32 — closeCrop', () => {
     it('32.1 returns early when crop mode disabled', () => {
-      const { node, mock } = makeNode({ cropMode: { enabled: false } as WeaveImageProperties['cropMode'] });
-      node.closeCrop(new Konva.Group({ id: 'test-image' }), WEAVE_IMAGE_CROP_END_TYPE.ACCEPT);
+      const { node, mock } = makeNode({
+        cropMode: { enabled: false } as WeaveImageProperties['cropMode'],
+      });
+      node.closeCrop(
+        new Konva.Group({ id: 'test-image' }),
+        WEAVE_IMAGE_CROP_END_TYPE.ACCEPT
+      );
       expect(mock.getStage().mode).not.toHaveBeenCalled();
     });
 
     it('32.2 returns early when imageCrop is null', () => {
       const { node, mock } = makeNode();
-      node.closeCrop(new Konva.Group({ id: 'test-image' }), WEAVE_IMAGE_CROP_END_TYPE.ACCEPT);
+      node.closeCrop(
+        new Konva.Group({ id: 'test-image' }),
+        WEAVE_IMAGE_CROP_END_TYPE.ACCEPT
+      );
       expect(mock.getStage().mode).not.toHaveBeenCalled();
     });
 
@@ -2025,9 +2271,19 @@ describe('WeaveImageNode', () => {
 
       node.closeCrop(imageNode, WEAVE_IMAGE_CROP_END_TYPE.ACCEPT);
 
-      expect(mock.getStage().mode).toHaveBeenCalledWith(WEAVE_STAGE_DEFAULT_MODE);
-      expect((getPrivateNode(node).imageCrop as unknown as { accept: ReturnType<typeof vi.fn> }).accept).toHaveBeenCalled();
-      expect(mock.emitEvent).toHaveBeenCalledWith('onImageCropEnd', { instance: imageNode });
+      expect(mock.getStage().mode).toHaveBeenCalledWith(
+        WEAVE_STAGE_DEFAULT_MODE
+      );
+      expect(
+        (
+          getPrivateNode(node).imageCrop as unknown as {
+            accept: ReturnType<typeof vi.fn>;
+          }
+        ).accept
+      ).toHaveBeenCalled();
+      expect(mock.emitEvent).toHaveBeenCalledWith('onImageCropEnd', {
+        instance: imageNode,
+      });
     });
 
     it('32.4 cancel calls cancel and emits end event', () => {
@@ -2040,21 +2296,37 @@ describe('WeaveImageNode', () => {
 
       node.closeCrop(imageNode, WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
 
-      expect(mock.getStage().mode).toHaveBeenCalledWith(WEAVE_STAGE_DEFAULT_MODE);
-      expect((getPrivateNode(node).imageCrop as unknown as { cancel: ReturnType<typeof vi.fn> }).cancel).toHaveBeenCalled();
-      expect(mock.emitEvent).toHaveBeenCalledWith('onImageCropEnd', { instance: imageNode });
+      expect(mock.getStage().mode).toHaveBeenCalledWith(
+        WEAVE_STAGE_DEFAULT_MODE
+      );
+      expect(
+        (
+          getPrivateNode(node).imageCrop as unknown as {
+            cancel: ReturnType<typeof vi.fn>;
+          }
+        ).cancel
+      ).toHaveBeenCalled();
+      expect(mock.emitEvent).toHaveBeenCalledWith('onImageCropEnd', {
+        instance: imageNode,
+      });
     });
   });
 
   describe('33 — resetCrop', () => {
     it('33.1 returns early when crop mode disabled', () => {
-      const { node } = makeNode({ cropMode: { enabled: false } as WeaveImageProperties['cropMode'] });
-      expect(() => node.resetCrop(new Konva.Group({ id: 'test-image' }))).not.toThrow();
+      const { node } = makeNode({
+        cropMode: { enabled: false } as WeaveImageProperties['cropMode'],
+      });
+      expect(() =>
+        node.resetCrop(new Konva.Group({ id: 'test-image' }))
+      ).not.toThrow();
     });
 
     it('33.2 returns early when internal image is missing', () => {
       const { node } = makeNode();
-      expect(() => node.resetCrop(new Konva.Group({ id: 'test-image' }))).not.toThrow();
+      expect(() =>
+        node.resetCrop(new Konva.Group({ id: 'test-image' }))
+      ).not.toThrow();
     });
 
     it('33.3 creates crop instance and calls unCrop', () => {
@@ -2064,7 +2336,9 @@ describe('WeaveImageNode', () => {
         new Konva.Image({ id: 'test-image-image' } as Konva.ImageConfig)
       );
       imageNode.add(new Konva.Group({ id: 'test-image-cropGroup' }));
-      const unCropSpy = vi.spyOn(WeaveImageCrop.prototype, 'unCrop').mockImplementation(() => {});
+      const unCropSpy = vi
+        .spyOn(WeaveImageCrop.prototype, 'unCrop')
+        .mockImplementation(() => {});
 
       node.resetCrop(imageNode);
 
@@ -2078,9 +2352,9 @@ describe('WeaveImageNode', () => {
       const imageNode = new Konva.Group({ id: 'test-image' });
       const reference = new Konva.Rect({ id: 'ref-1', nodeType: 'rect' });
 
-      expect(() => node.cropImageWithReference(imageNode, reference)).toThrowError(
-        expect.objectContaining({ cause: 'InvalidImageNode' })
-      );
+      expect(() =>
+        node.cropImageWithReference(imageNode, reference)
+      ).toThrowError(expect.objectContaining({ cause: 'InvalidImageNode' }));
     });
 
     it('34.2 success runs stateTransactional once', () => {
@@ -2091,7 +2365,10 @@ describe('WeaveImageNode', () => {
       );
       imageNode.add(new Konva.Group({ id: 'test-image-cropGroup' }));
       const reference = new Konva.Rect({ id: 'ref-1', nodeType: 'rect' });
-      vi.spyOn(WeaveImageCrop.prototype, 'handleClipExternal').mockImplementation(() => {});
+      vi.spyOn(
+        WeaveImageCrop.prototype,
+        'handleClipExternal'
+      ).mockImplementation(() => {});
 
       node.cropImageWithReference(imageNode, reference);
 
@@ -2102,12 +2379,19 @@ describe('WeaveImageNode', () => {
     it('34.3 calls removeNodeNT when nodeHandler is found', () => {
       const { node, mock } = makeNode();
       const imageNode = new Konva.Group({ id: 'test-image' });
-      imageNode.add(new Konva.Image({ id: 'test-image-image' } as Konva.ImageConfig));
+      imageNode.add(
+        new Konva.Image({ id: 'test-image-image' } as Konva.ImageConfig)
+      );
       imageNode.add(new Konva.Group({ id: 'test-image-cropGroup' }));
       const reference = new Konva.Rect({ id: 'ref-1', nodeType: 'rect' });
       const fakeState = { id: 'ref-1' };
-      mock.getNodeHandler.mockReturnValue({ serialize: vi.fn().mockReturnValue(fakeState) });
-      vi.spyOn(WeaveImageCrop.prototype, 'handleClipExternal').mockImplementation(() => {});
+      mock.getNodeHandler.mockReturnValue({
+        serialize: vi.fn().mockReturnValue(fakeState),
+      });
+      vi.spyOn(
+        WeaveImageCrop.prototype,
+        'handleClipExternal'
+      ).mockImplementation(() => {});
 
       node.cropImageWithReference(imageNode, reference);
 
@@ -2120,7 +2404,12 @@ describe('WeaveImageNode', () => {
       return makeNode({
         imageFallback: {
           enabled: true,
-          getId: vi.fn().mockImplementation((params: Record<string, unknown>) => `fallback-${params['id'] ?? 'x'}`),
+          getId: vi
+            .fn()
+            .mockImplementation(
+              (params: Record<string, unknown>) =>
+                `fallback-${params['id'] ?? 'x'}`
+            ),
           getDataURL: vi.fn().mockReturnValue('data:image/png;base64,fetched'),
           onPersist: vi.fn(),
         } as WeaveImageProperties['imageFallback'],
@@ -2151,26 +2440,41 @@ describe('WeaveImageNode', () => {
 
     it('35.4 saveImageFallback does nothing when disabled', () => {
       const { node } = makeNode();
-      expect(() => node.saveImageFallback({ id: 'img-1' }, 'data:abc')).not.toThrow();
+      expect(() =>
+        node.saveImageFallback({ id: 'img-1' }, 'data:abc')
+      ).not.toThrow();
     });
 
     it('35.5 cacheImageFallbackURL stores provided dataURL', () => {
       const { node } = makeFallbackNode();
-      node.cacheImageFallbackURL({ id: 'img-1' }, 'data:image/png;base64,provided');
-      const priv = getPrivateNode(node) as unknown as { imageFallbackURL: Record<string, string> };
-      expect(priv.imageFallbackURL['fallback-img-1']).toBe('data:image/png;base64,provided');
+      node.cacheImageFallbackURL(
+        { id: 'img-1' },
+        'data:image/png;base64,provided'
+      );
+      const priv = getPrivateNode(node) as unknown as {
+        imageFallbackURL: Record<string, string>;
+      };
+      expect(priv.imageFallbackURL['fallback-img-1']).toBe(
+        'data:image/png;base64,provided'
+      );
     });
 
     it('35.6 cacheImageFallbackURL fetches via getDataURL when no dataURL given', () => {
       const { node } = makeFallbackNode();
       node.cacheImageFallbackURL({ id: 'img-1' });
-      const priv = getPrivateNode(node) as unknown as { imageFallbackURL: Record<string, string> };
-      expect(priv.imageFallbackURL['fallback-img-1']).toBe('data:image/png;base64,fetched');
+      const priv = getPrivateNode(node) as unknown as {
+        imageFallbackURL: Record<string, string>;
+      };
+      expect(priv.imageFallbackURL['fallback-img-1']).toBe(
+        'data:image/png;base64,fetched'
+      );
     });
 
     it('35.7 cacheImageFallbackURL does nothing when disabled', () => {
       const { node } = makeNode();
-      expect(() => node.cacheImageFallbackURL({ id: 'img-1' }, 'data:abc')).not.toThrow();
+      expect(() =>
+        node.cacheImageFallbackURL({ id: 'img-1' }, 'data:abc')
+      ).not.toThrow();
     });
   });
 
@@ -2202,9 +2506,13 @@ describe('WeaveImageNode', () => {
 
     it('36.4 getFallbackImageSourceURL returns stored fallback URL', () => {
       const { node } = makeNode();
-      const priv = getPrivateNode(node) as unknown as { imageFallbackURL: Record<string, string> };
+      const priv = getPrivateNode(node) as unknown as {
+        imageFallbackURL: Record<string, string>;
+      };
       priv.imageFallbackURL['abc'] = 'data:image/png;base64,xyz';
-      expect(node.getFallbackImageSourceURL('abc')).toBe('data:image/png;base64,xyz');
+      expect(node.getFallbackImageSourceURL('abc')).toBe(
+        'data:image/png;base64,xyz'
+      );
     });
 
     it('36.5 getImageSource returns stored image element', () => {
@@ -2226,11 +2534,7 @@ describe('WeaveImageNode', () => {
 
       node.forceLoadFallbackImage(imageNode, 'data:image/png;base64,fallback');
 
-      expect(loadSpy).toHaveBeenCalledWith(
-        expect.anything(),
-        imageNode,
-        true
-      );
+      expect(loadSpy).toHaveBeenCalledWith(expect.anything(), imageNode, true);
     });
 
     it('37.2 does not call loadImage when node not found', () => {
@@ -2252,21 +2556,30 @@ describe('WeaveImageNode', () => {
       mock.getActiveAction.mockReturnValue(SELECTION_TOOL_ACTION_NAME);
       const group = node.onRender(defaultProps()) as Konva.Group;
       getSelectionPlugin(mock).getSelectedNodes.mockReturnValue([group]);
-      const triggerCropSpy = vi.spyOn(node, 'triggerCrop').mockImplementation(() => {});
+      const triggerCropSpy = vi
+        .spyOn(node, 'triggerCrop')
+        .mockImplementation(() => {});
 
       group.triggerCrop?.();
 
-      expect(triggerCropSpy).toHaveBeenCalledWith(group, { cmdCtrl: { triggered: false } });
+      expect(triggerCropSpy).toHaveBeenCalledWith(group, {
+        cmdCtrl: { triggered: false },
+      });
     });
 
     it('38.2 group.closeCrop() calls node.closeCrop', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
-      const closeCropSpy = vi.spyOn(node, 'closeCrop').mockImplementation(() => {});
+      const closeCropSpy = vi
+        .spyOn(node, 'closeCrop')
+        .mockImplementation(() => {});
 
       group.closeCrop?.(WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
 
-      expect(closeCropSpy).toHaveBeenCalledWith(group, WEAVE_IMAGE_CROP_END_TYPE.CANCEL);
+      expect(closeCropSpy).toHaveBeenCalledWith(
+        group,
+        WEAVE_IMAGE_CROP_END_TYPE.CANCEL
+      );
     });
 
     it('38.3 group.resetCrop() returns early when stage.findOne returns null', () => {
@@ -2279,9 +2592,15 @@ describe('WeaveImageNode', () => {
 
     it('38.4 group.resetCrop() calls imageCrop.unCrop when image found', () => {
       const { node, mock } = makeNode();
-      const { group: imageGroup, internalImage, cropGroup } = createRenderableGroup();
+      const {
+        group: imageGroup,
+        internalImage,
+        cropGroup,
+      } = createRenderableGroup();
       mock.getStage().findOne.mockReturnValue(imageGroup);
-      const unCropSpy = vi.spyOn(WeaveImageCrop.prototype, 'unCrop').mockImplementation(() => {});
+      const unCropSpy = vi
+        .spyOn(WeaveImageCrop.prototype, 'unCrop')
+        .mockImplementation(() => {});
       const renderedGroup = node.onRender(defaultProps()) as Konva.Group;
 
       renderedGroup.resetCrop?.();
@@ -2393,14 +2712,19 @@ describe('WeaveImageNode', () => {
 
     it('40.3 empty actualImageURL triggers forceLoadImage', () => {
       const { node, mock } = makeNode();
-      const group = node.onRender(defaultProps({ imageURL: '' })) as Konva.Group;
+      const group = node.onRender(
+        defaultProps({ imageURL: '' })
+      ) as Konva.Group;
       group.setAttr('imageURL', '');
       const imageNode = new Konva.Group({ id: 'test-image' });
       mock.getStage().findOne.mockReturnValue(imageNode);
       const priv = getPrivateNode(node);
       const loadSpy = vi.spyOn(priv, 'loadImage').mockImplementation(() => {});
 
-      node.onUpdate(group, defaultProps({ imageURL: 'http://example.com/new.jpg' }));
+      node.onUpdate(
+        group,
+        defaultProps({ imageURL: 'http://example.com/new.jpg' })
+      );
 
       expect(loadSpy).toHaveBeenCalled();
     });
@@ -2414,7 +2738,9 @@ describe('WeaveImageNode', () => {
       getSelectionPlugin(mock).getSelectedNodes.mockReturnValue([imageNode]);
       mock.getStage().findOne.mockReturnValue(null);
 
-      expect(() => node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } })).not.toThrow();
+      expect(() =>
+        node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } })
+      ).not.toThrow();
       expect(mock.acquireNodesLock).not.toHaveBeenCalled();
       expect(mock.getStage().mode).not.toHaveBeenCalled();
     });
@@ -2423,31 +2749,47 @@ describe('WeaveImageNode', () => {
       const { node, mock } = makeNode();
       mock.getActiveAction.mockReturnValue(SELECTION_TOOL_ACTION_NAME);
       const imageNode = new Konva.Group({ id: 'test-image', cropping: false });
-      const internalImage = new Konva.Image({ id: 'test-image-image' } as Konva.ImageConfig);
+      const internalImage = new Konva.Image({
+        id: 'test-image-image',
+      } as Konva.ImageConfig);
       const cropGroup = new Konva.Group({ id: 'test-image-cropGroup' });
       imageNode.add(internalImage);
       imageNode.add(cropGroup);
       getSelectionPlugin(mock).getSelectedNodes.mockReturnValue([imageNode]);
       mock.getStage().findOne.mockReturnValue(imageNode);
-      vi.spyOn(WeaveImageCrop.prototype, 'show').mockImplementation((cb: () => void) => { cb(); });
+      vi.spyOn(WeaveImageCrop.prototype, 'show').mockImplementation(
+        (cb: () => void) => {
+          cb();
+        }
+      );
 
       node.triggerCrop(imageNode, { cmdCtrl: { triggered: false } });
 
-      expect(mock.emitEvent).toHaveBeenCalledWith('onImageCropEnd', expect.objectContaining({ instance: imageNode }));
+      expect(mock.emitEvent).toHaveBeenCalledWith(
+        'onImageCropEnd',
+        expect.objectContaining({ instance: imageNode })
+      );
     });
   });
 
   describe('42 — updateNodeState with imageId', () => {
     it('42.1 imageId is included when provided', () => {
       const base = WeaveImageNode.defaultState('test-image');
-      const result = WeaveImageNode.updateNodeState(base, defaultProps({ imageId: 'asset-42' }));
-      expect((result.props as Record<string, unknown>)['imageId']).toBe('asset-42');
+      const result = WeaveImageNode.updateNodeState(
+        base,
+        defaultProps({ imageId: 'asset-42' })
+      );
+      expect((result.props as Record<string, unknown>)['imageId']).toBe(
+        'asset-42'
+      );
     });
 
     it('42.2 imageId is omitted when not provided', () => {
       const base = WeaveImageNode.defaultState('test-image');
       const result = WeaveImageNode.updateNodeState(base, defaultProps());
-      expect((result.props as Record<string, unknown>)['imageId']).toBeUndefined();
+      expect(
+        (result.props as Record<string, unknown>)['imageId']
+      ).toBeUndefined();
     });
   });
 });
@@ -2513,11 +2855,7 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
     });
     mock.getStage().findOne.mockReturnValue(group);
 
-    getPrivateNode(node).loadImage(
-      group.getAttrs() as ImageProps,
-      group,
-      true
-    );
+    getPrivateNode(node).loadImage(group.getAttrs() as ImageProps, group, true);
     vi.advanceTimersByTime(2000);
     group.setAttr('imageURL', 'http://example.com/uploaded.png');
     node.forceLoadImage(group as unknown as WeaveElementInstance);
@@ -2593,11 +2931,9 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
     const tryoutSpy = vi
       .spyOn(privateNode, 'loadImageTryout')
       .mockImplementation(() => {});
-    vi.spyOn(node, 'preloadImage').mockImplementation(
-      (_id, _url, handlers) => {
-        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
-      }
-    );
+    vi.spyOn(node, 'preloadImage').mockImplementation((_id, _url, handlers) => {
+      handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+    });
     const { group } = createRenderableGroup({
       imageFallback: 'fallback-id',
     });
@@ -2619,11 +2955,9 @@ describe('WeaveImageNode upload in progress (fallback thumbnail)', () => {
     const tryoutSpy = vi
       .spyOn(privateNode, 'loadImageTryout')
       .mockImplementation(() => {});
-    vi.spyOn(node, 'preloadImage').mockImplementation(
-      (_id, _url, handlers) => {
-        handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
-      }
-    );
+    vi.spyOn(node, 'preloadImage').mockImplementation((_id, _url, handlers) => {
+      handlers.onError(new Error('fail', { cause: 'ErrorLoadingImage' }));
+    });
     const { group } = createRenderableGroup();
 
     privateNode.loadImage(defaultProps(), group, false, false);
@@ -2710,7 +3044,9 @@ describe('WeaveImageNode instance listeners lifecycle', () => {
     const events = ['onNodeRenderedAdded'];
     const counts = () => events.map((e) => emitter.listenerCount(e));
     const render = (i: number) =>
-      node.onRender(defaultProps({ id: `leak-${i}` })) as unknown as WeaveElementInstance;
+      node.onRender(
+        defaultProps({ id: `leak-${i}` })
+      ) as unknown as WeaveElementInstance;
 
     const first = render(0);
     const alive = counts();
@@ -2823,7 +3159,9 @@ describe('WeaveImageNode imageURL change reload', () => {
   it('42.7 A to B to C applies only C', () => {
     const { node, mock } = makeNode();
     const priv = getPrivateNode(node);
-    const group = node.onRender(defaultProps({ imageURL: URL_A })) as Konva.Group;
+    const group = node.onRender(
+      defaultProps({ imageURL: URL_A })
+    ) as Konva.Group;
     mock.getStage().findOne.mockReturnValue(group);
     priv.imageState['test-image'] = {
       status: 'loaded',
@@ -2853,7 +3191,9 @@ describe('WeaveImageNode imageURL change reload', () => {
   it('42.8 a failed reload keeps the previous bitmap and sets the error state', () => {
     const { node, mock } = makeNode();
     const priv = getPrivateNode(node);
-    const group = node.onRender(defaultProps({ imageURL: URL_A })) as Konva.Group;
+    const group = node.onRender(
+      defaultProps({ imageURL: URL_A })
+    ) as Konva.Group;
     mock.getStage().findOne.mockReturnValue(group);
     priv.imageState['test-image'] = {
       status: 'loaded',
@@ -2863,7 +3203,8 @@ describe('WeaveImageNode imageURL change reload', () => {
     const previous = makeMockImageElement() as unknown as HTMLImageElement;
     const internalImage = group.findOne('#test-image-image') as Konva.Image;
     internalImage.setAttrs({ image: previous, visible: true });
-    priv.imageFallback['test-image'] = makeMockImageElement() as unknown as HTMLImageElement;
+    priv.imageFallback['test-image'] =
+      makeMockImageElement() as unknown as HTMLImageElement;
     const elements: MockImageElement[] = [];
     vi.spyOn(Konva.Util, 'createImageElement').mockImplementation(() => {
       const el = makeMockImageElement();
@@ -3031,7 +3372,9 @@ describe('WeaveImageNode — loading effects', () => {
       style: { loading: { enabled: true, renderError } },
     } as unknown as Partial<WeaveImageProperties>);
 
-    expect(node.getConfiguration().style.loading?.renderError).toBe(renderError);
+    expect(node.getConfiguration().style.loading?.renderError).toBe(
+      renderError
+    );
   });
 
   it('is disabled by default', () => {
@@ -3166,6 +3509,37 @@ describe('WeaveImageNode — loading effects', () => {
     last().onload!();
 
     expect(container.style.cursor).toBe(after);
+  });
+
+  it('draws the stored thumbnail in a clone, and the placeholder without one', () => {
+    vi.stubGlobal('createImageBitmap', vi.fn());
+    const { node, mock, loading } = setup();
+    const group = node.onRender(defaultProps()) as unknown as Konva.Group;
+    const shape = group.findOne<Konva.Image>('#test-image-image')!;
+    mock.getStage.mockReturnValue({ findOne: vi.fn() } as never);
+    const thumbnail = vi
+      .spyOn(loading, 'drawThumbnail')
+      .mockReturnValueOnce(true)
+      .mockReturnValueOnce(false);
+    const ctx = {
+      // not the canvas of a layer, as the one of a clone
+      canvas: {},
+      save: vi.fn(),
+      restore: vi.fn(),
+      setAttr: vi.fn(),
+      fillRect: vi.fn(),
+    };
+    const lod = (node as unknown as { imageLod: { pickSource: () => null } })
+      .imageLod;
+    vi.spyOn(lod, 'pickSource').mockReturnValue(null);
+    shape.image(makeMockImageElement() as unknown as HTMLImageElement);
+
+    shape.sceneFunc()(ctx as never, shape);
+    expect(ctx.fillRect).not.toHaveBeenCalled();
+    shape.sceneFunc()(ctx as never, shape);
+    expect(ctx.fillRect).toHaveBeenCalledOnce();
+    expect(thumbnail).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
   });
 
   it('installs no effects on the server', () => {

@@ -1048,8 +1048,7 @@ describe('WeaveImageLod - many images waiting for their bitmap', () => {
         ) =>
           new Promise((resolve) => {
             setTimeout(
-              () =>
-                resolve(makeBitmap(opts.resizeWidth, opts.resizeHeight)),
+              () => resolve(makeBitmap(opts.resizeWidth, opts.resizeHeight)),
               4000
             );
           })
@@ -1094,9 +1093,7 @@ describe('WeaveImageLod - many images waiting for their bitmap', () => {
       return shape;
     });
     const draw = () =>
-      shapes.forEach((shape) =>
-        shape.sceneFunc()(ctxFor(layerCanvas), shape)
-      );
+      shapes.forEach((shape) => shape.sceneFunc()(ctxFor(layerCanvas), shape));
 
     // 30 images, 6 at a time, 4 s each: the last ones wait 16 s
     for (let second = 0; second < 24; second++) {

@@ -537,11 +537,11 @@ export class WeaveImageLoadingEffects {
     entry.shape?.getLayer()?.batchDraw();
   }
 
-  private drawUnderlay(ctx: Konva.Context, shape: Konva.Image, id: string) {
+  /** Draws the thumbnail of the image, cropped as the image. */
+  drawThumbnail(ctx: Konva.Context, shape: Konva.Image, id: string): boolean {
     const thumbnail = this.deps.getThumbnail(id);
     if (!thumbnail) {
-      this.drawSkeleton(ctx, shape, id);
-      return;
+      return false;
     }
 
     const width = shape.width();
@@ -549,7 +549,7 @@ export class WeaveImageLoadingEffects {
 
     if (!shape.cropWidth() || !shape.cropHeight()) {
       ctx.drawImage(thumbnail, 0, 0, width, height);
-      return;
+      return true;
     }
 
     // the crop is in pixels of the final image
@@ -568,6 +568,13 @@ export class WeaveImageLoadingEffects {
       width,
       height
     );
+    return true;
+  }
+
+  private drawUnderlay(ctx: Konva.Context, shape: Konva.Image, id: string) {
+    if (!this.drawThumbnail(ctx, shape, id)) {
+      this.drawSkeleton(ctx, shape, id);
+    }
   }
 
   private drawSkeleton(ctx: Konva.Context, shape: Konva.Shape, id: string) {

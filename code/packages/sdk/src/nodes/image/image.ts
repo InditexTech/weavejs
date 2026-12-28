@@ -778,6 +778,14 @@ export class WeaveImageNode extends WeaveNode {
           if (this.imageLoading.drawPending(ctx, shape, id)) {
             return;
           }
+          // a clone has no bitmap to draw: the stored thumbnail is better than
+          // a flat box
+          if (
+            shape.getStage() !== this.instance.getStage() &&
+            this.imageLoading.drawThumbnail(ctx, shape, id)
+          ) {
+            return;
+          }
           ctx.save();
           ctx.setAttr('fillStyle', this.config.style.placeholder.fill);
           ctx.fillRect(0, 0, shape.width(), shape.height());
