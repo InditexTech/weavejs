@@ -736,6 +736,162 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
     });
   });
 
+  describe('calls made while a room loads', () => {
+    function deferred() {
+      let resolve!: () => void;
+      let reject!: (error: Error) => void;
+      const promise = new Promise<void>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
+      return { promise, resolve, reject };
+    }
+
+    function holdHostStart() {
+      const start = deferred();
+      mockedState.mockHostInstance.start.mockReturnValue(start.promise);
+      return start;
+    }
+
+    it('loads the room once for parallel calls', async () => {
+      const { handler, server } = makeSyncHandler();
+      const start = holdHostStart();
+      const resolved = vi.fn();
+
+      const calls = [
+        handler.clientConnect('room-1'),
+        handler.clientConnect('room-1'),
+        handler.getRoomDocument('room-1'),
+      ].map((call) => call.then(resolved));
+      await flushPromises();
+
+      expect(resolved).not.toHaveBeenCalled();
+
+      start.resolve();
+      await Promise.all(calls);
+
+      expect(server.fetchRoom).toHaveBeenCalledTimes(1);
+      expect(WeaveStoreAzureWebPubSubSyncHost).toHaveBeenCalledTimes(1);
+      expect(mockedState.mockHostInstance.start).toHaveBeenCalledTimes(1);
+    });
+
+    it('starts a disconnected host once for parallel calls', async () => {
+      const { handler } = makeSyncHandler();
+      await handler.getRoomDocument('room-1');
+      mockedState.mockHostInstance.isConnected.mockReturnValue(false);
+      mockedState.mockHostInstance.start.mockClear();
+      const start = holdHostStart();
+
+      const calls = [
+        handler.clientConnect('room-1'),
+        handler.clientConnect('room-1'),
+      ];
+      start.resolve();
+      await Promise.all(calls);
+
+      expect(mockedState.mockHostInstance.start).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects every call, keeps nothing and loads again after a failure', async () => {
+      const { handler, server } = makeSyncHandler();
+      mockedState.mockHostInstance.start.mockRejectedValueOnce(
+        new Error('no connection')
+      );
+
+      const results = await Promise.allSettled([
+        handler.clientConnect('room-1'),
+        handler.getRoomDocument('room-1'),
+      ]);
+
+      expect(results.map((result) => result.status)).toEqual([
+        'rejected',
+        'rejected',
+      ]);
+      expect(mockedState.mockHostInstance.stop).toHaveBeenCalledTimes(1);
+      expect(handler.getRoomsLoaded()).toEqual([]);
+      expect(handler.getRoomSyncHost('room-1')).toBeUndefined();
+
+      await handler.getRoomDocument('room-1');
+
+      expect(server.fetchRoom).toHaveBeenCalledTimes(2);
+      expect(handler.getRoomsLoaded()).toEqual(['room-1']);
+    });
+
+    it('destroyRoomInstance waits for the load and unloads the room', async () => {
+      const { handler } = makeSyncHandler();
+      const start = holdHostStart();
+
+      const loading = handler.getRoomDocument('room-1');
+      await flushPromises();
+      const destroying = handler.destroyRoomInstance('room-1');
+      await flushPromises();
+
+      expect(mockedState.mockHostInstance.stop).not.toHaveBeenCalled();
+
+      start.resolve();
+      await loading;
+
+      await expect(destroying).resolves.toBe(
+        WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS.DESTROYED
+      );
+      expect(mockedState.mockHostInstance.stop).toHaveBeenCalledTimes(1);
+      expect(handler.getRoomsLoaded()).toEqual([]);
+      expect(handler.getRoomSyncHost('room-1')).toBeUndefined();
+    });
+
+    it('destroyRoomInstance reports not found when the load fails', async () => {
+      const { handler } = makeSyncHandler();
+      const start = holdHostStart();
+
+      const loading = handler.getRoomDocument('room-1');
+      await flushPromises();
+      const destroying = handler.destroyRoomInstance('room-1');
+      start.reject(new Error('no connection'));
+
+      await expect(loading).rejects.toThrow('no connection');
+      await expect(destroying).resolves.toBe(
+        WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS.NOT_FOUND
+      );
+    });
+
+    it('clientDisconnect unloads a room that is still being fetched', async () => {
+      const { handler, server } = makeSyncHandler();
+      const fetch = deferred();
+      server.fetchRoom.mockReturnValue(fetch.promise);
+
+      const loading = handler.getRoomDocument('room-1');
+      const disconnecting = handler.clientDisconnect('room-1');
+      fetch.resolve();
+      await Promise.all([loading, disconnecting]);
+
+      expect(handler.getRoomsLoaded()).toEqual([]);
+      expect(handler.getRoomSyncHost('room-1')).toBeUndefined();
+    });
+
+    it('keeps a loading room when the last connection leaves', async () => {
+      const { handler } = makeSyncHandler({
+        getConnectionRoom: vi.fn().mockResolvedValue('room-1'),
+        removeConnection: vi.fn().mockResolvedValue(undefined),
+        getRoomConnections: vi.fn().mockResolvedValue([]),
+      });
+      const start = holdHostStart();
+
+      const loading = handler.getRoomDocument('room-1');
+      await flushPromises();
+      (handler as never as { _onDisconnected: (req: unknown) => void })._onDisconnected({
+        context: { connectionId: 'conn-1' },
+      });
+      await flushPromises();
+      start.resolve();
+      await loading;
+      await flushPromises();
+
+      expect(mockedState.mockHostInstance.stop).not.toHaveBeenCalled();
+      expect(handler.getRoomsLoaded()).toEqual(['room-1']);
+      expect(handler.getRoomSyncHost('room-1')).toBeDefined();
+    });
+  });
+
   describe('event handler callbacks', () => {
     it('handleConnect calls success, onConnect and emits the event', () => {
       const options = {
