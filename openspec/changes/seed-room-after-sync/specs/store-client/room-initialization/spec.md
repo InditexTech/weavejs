@@ -30,7 +30,7 @@ When the room is still empty after the first sync, the client store SHALL write 
 
 #### Scenario: Empty room with a function
 - **WHEN** a client passes a function and the room is empty after the first sync
-- **THEN** the function runs once and the room holds what it wrote
+- **THEN** the room holds what the function wrote, written once
 
 #### Scenario: Reconnection
 - **WHEN** a client reconnects after the first sync

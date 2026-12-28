@@ -264,14 +264,17 @@ describe('5 — initial state of the room', () => {
     expect(weaveOf(store).get('key')).toBe('stage');
   });
 
-  it('5.6 empty room after the sync → function runs on the Y.Doc', () => {
-    const initialFn = vi.fn();
+  it('5.6 empty room after the sync → holds what the function writes', () => {
+    const initialFn = vi.fn((doc: Y.Doc) => {
+      doc.getMap('weave').set('custom', true);
+    });
     const { store } = makeStore(initialFn);
 
     connect();
     sync();
 
-    expect(initialFn).toHaveBeenCalledWith(store.getDocument());
+    expect(initialFn).toHaveBeenCalledTimes(1);
+    expect(weaveOf(store).toJSON()).toEqual({ custom: true });
   });
 
   it('5.7 room with content after the sync → nothing written', () => {
