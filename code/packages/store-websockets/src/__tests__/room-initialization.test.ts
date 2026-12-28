@@ -14,7 +14,7 @@ import * as Y from 'yjs';
 import type { WebsocketProvider } from 'y-websocket';
 import { defaultInitialState } from '@inditextech/weave-sdk/server';
 import { WeaveWebsocketsServer } from '../server/websockets-server';
-import { destroyWSConnection, docs } from '../server/websockets-utils';
+import { docs } from '../server/websockets-utils';
 import { WeaveStoreWebsockets } from '../store-websockets';
 
 const mainLayerNodes = (doc: Y.Doc): string[] =>
@@ -114,7 +114,8 @@ describe('joining a room', { timeout: 30000 }, () => {
 
   afterEach(async () => {
     for (const store of stores) providerOf(store).destroy();
-    for (const roomId of rooms) destroyWSConnection(roomId);
+    for (const roomId of rooms) docs.get(roomId)?.destroy();
+    docs.clear();
     httpServer.closeAllConnections();
     await new Promise((resolve) => httpServer.close(resolve));
   });

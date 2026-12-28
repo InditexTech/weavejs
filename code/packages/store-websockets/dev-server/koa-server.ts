@@ -2,20 +2,13 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { fileURLToPath } from 'url';
-import path from 'path';
-import fs from 'fs/promises';
 import Koa from 'koa';
 import { WeaveWebsocketsServer } from '../src/index.server';
+import { fetchRoom, persistRoom } from './storage';
 import {
   WeaveStoreOnPubSubClientStatusChange,
   WeaveStoreOnStoreConnectionStatusChangeEvent,
 } from '@inditextech/weave-types';
-
-// eslint-disable-next-line @typescript-eslint/naming-convention
-const __filename = fileURLToPath(import.meta.url);
-// eslint-disable-next-line @typescript-eslint/naming-convention
-const __dirname = path.dirname(__filename);
 
 const VALID_ROOM_WEBSOCKET_URL = /\/sync\/rooms\/(.*)/;
 
@@ -64,43 +57,8 @@ const wss = new WeaveWebsocketsServer({
     }
     return undefined;
   },
-  fetchRoom: async (docName: string) => {
-    try {
-      const roomsFolder = path.join(__dirname, 'rooms');
-      const roomsFile = path.join(roomsFolder, docName);
-      return await fs.readFile(roomsFile);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (ex) {
-      return null;
-    }
-  },
-  persistRoom: async (
-    docName: string,
-    actualState: Uint8Array<ArrayBufferLike>
-  ) => {
-    try {
-      const roomsFolder = path.join(__dirname, 'rooms');
-
-      let folderExists = false;
-      try {
-        await fs.access(roomsFolder);
-        folderExists = true;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (e) {
-        folderExists = false;
-      }
-
-      if (!folderExists) {
-        await fs.mkdir(roomsFolder, { recursive: true });
-      }
-
-      const roomsFile = path.join(roomsFolder, docName);
-      await fs.writeFile(roomsFile, actualState);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (ex) {
-      /* empty */
-    }
-  },
+  fetchRoom,
+  persistRoom,
 });
 
 wss.addEventListener<WeaveStoreOnStoreConnectionStatusChangeEvent>(
