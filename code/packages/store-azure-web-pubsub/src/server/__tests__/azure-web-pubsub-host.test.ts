@@ -136,6 +136,15 @@ function getSentPayloads(ws: WsInstance) {
   return ws.send.mock.calls.map(([payload]) => JSON.parse(payload as string));
 }
 
+/** Sync step 1 the host sends to the whole room: sync message type 0, step 0. */
+function getStateRequests(ws: WsInstance) {
+  return getSentPayloads(ws).filter((payload) => {
+    if (payload.group !== 'room-123' || !payload.data?.c) return false;
+    const [messageType, syncType] = Buffer.from(payload.data.c, 'base64');
+    return messageType === 0 && syncType === 0;
+  });
+}
+
 async function flushPromises() {
   await Promise.resolve();
   await Promise.resolve();
@@ -231,7 +240,7 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     });
   });
 
-  it('createWebSocket negotiates, opens the socket and starts heartbeat and resync', async () => {
+  it('createWebSocket negotiates, opens the socket and starts heartbeat and state requests', async () => {
     vi.useFakeTimers();
     const { host, client, server } = makeHost({
       heartbeat: { sendIntervalMs: 50 },
@@ -278,11 +287,7 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
       type: MessageType.JoinGroup,
       group: 'room-123.host',
     });
-    expect(initialPayloads[1]).toMatchObject({
-      type: MessageType.SendToGroup,
-      group: 'room-123',
-      data: { type: 'resync' },
-    });
+    expect(initialPayloads[1]).toEqual(getStateRequests(ws)[0]);
 
     await vi.advanceTimersByTimeAsync(50);
     await vi.advanceTimersByTimeAsync(100);
@@ -295,16 +300,10 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
           payload.data?.type === 'heartbeat'
       )
     ).toBe(true);
-    expect(
-      laterPayloads.filter(
-        (payload) =>
-          payload.type === MessageType.SendToGroup &&
-          payload.data?.type === 'resync'
-      )
-    ).toHaveLength(2);
+    expect(getStateRequests(ws)).toHaveLength(2);
   });
 
-  it('stops resync attempts after reaching the limit', async () => {
+  it('stops requesting the state after reaching the attempts limit', async () => {
     vi.useFakeTimers();
     const { host } = makeHost({
       resync: { checkIntervalMs: 20, attemptsLimit: 2 },
@@ -313,19 +312,13 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     const ws = createWsInstance();
 
     await connectHost(host, ws);
-    expect(
-      getSentPayloads(ws).filter((payload) => payload.data?.type === 'resync')
-    ).toHaveLength(1);
+    expect(getStateRequests(ws)).toHaveLength(1);
 
     await vi.advanceTimersByTimeAsync(20);
-    expect(
-      getSentPayloads(ws).filter((payload) => payload.data?.type === 'resync')
-    ).toHaveLength(2);
+    expect(getStateRequests(ws)).toHaveLength(2);
 
     await vi.advanceTimersByTimeAsync(40);
-    expect(
-      getSentPayloads(ws).filter((payload) => payload.data?.type === 'resync')
-    ).toHaveLength(2);
+    expect(getStateRequests(ws)).toHaveLength(2);
   });
 
   it('routes websocket messages by message data type and ignores unsupported ones', async () => {
@@ -503,6 +496,23 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     const callsAfterError = ws.send.mock.calls.length;
     await vi.advanceTimersByTimeAsync(40);
     expect(ws.send).toHaveBeenCalledTimes(callsAfterError);
+  });
+
+  it('reports a reconnection that fails to get a token', async () => {
+    vi.useFakeTimers();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { host, client } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    client.getClientAccessToken.mockRejectedValue(new Error('no token'));
+
+    ws.handlers.close({ type: 'close' });
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(error).toHaveBeenCalledWith(
+      'Error reconnecting the sync host:',
+      expect.any(Error)
+    );
   });
 
   it('start resets force close and reconnect attempts before creating the websocket', async () => {
@@ -795,6 +805,7 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
 
   it('_updateHandler catches broadcast errors gracefully', () => {
     const { host } = makeHost();
+    getInternalHost(host)._conn = createWsInstance();
     vi.spyOn(getInternalHost(host), 'broadcast').mockImplementation(() => {
       throw new Error('update broadcast error');
     });

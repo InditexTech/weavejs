@@ -63,6 +63,9 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
   private _chunkedMessages: Map<string, string[]>;
 
+  // Document updates made while the socket was not open, to send once it is
+  private _missedUpdates: Uint8Array[] = [];
+
   private readonly _syncHostOptions: WeaveStoreAzureWebPubsubSyncHostOptions;
 
   private _heartbeatIntervalId: NodeJS.Timeout | null;
@@ -149,15 +152,14 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this._updateHandler = (update: Uint8Array, origin: any) => {
       try {
-        const encoder = encoding.createEncoder();
-        encoding.writeVarUint(encoder, messageSync);
-        syncProtocol.writeUpdate(encoder, update);
-        const u8 = encoding.toUint8Array(encoder);
-
-        this.broadcast(this.topic, origin, u8);
+        if (this.isConnected()) {
+          this.broadcastUpdate(origin, update);
+        } else {
+          this._missedUpdates.push(update);
+        }
 
         if (!this.syncHandler.isPersistingOnInterval()) {
-          this.syncHandler.persistRoomTask(this.topic);
+          void this.syncHandler.persistRoomTask(this.topic);
         }
       } catch (err) {
         console.error('Error in document update handler:', err);
@@ -213,6 +215,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
       this._resyncIntervalId = null;
 
       ws.addEventListener('open', (event) => {
+        this._conn = ws;
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketOpenEvent>(
           'onWsOpen',
           {
@@ -235,15 +238,10 @@ export class WeaveStoreAzureWebPubSubSyncHost {
           }
         );
 
+        this.broadcastMissedUpdates();
+
         const handleResync = () => {
-          ws.send(
-            JSON.stringify({
-              type: MessageType.SendToGroup,
-              group,
-              noEcho: true,
-              data: { type: 'resync' },
-            })
-          );
+          this.broadcastSyncStep1();
           this._resyncAttempt++;
           if (
             this._resyncAttempt >= this._syncHostOptions.resync.attemptsLimit &&
@@ -263,7 +261,6 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
         this._reconnectAttempts = 0; // reset on successful connection
 
-        this._conn = ws;
         resolve();
       });
 
@@ -291,7 +288,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
           switch (event.data.t) {
             case MessageDataType.Init:
-              this.onClientInit(group, event.data);
+              void this.onClientInit(group, event.data);
               this.onClientSync(
                 group,
                 event.data.f,
@@ -349,7 +346,10 @@ export class WeaveStoreAzureWebPubSubSyncHost {
           );
 
           this._reconnectionTimeoutId = setTimeout(() => {
-            this.createWebSocket(); // start fresh with a new token
+            // start fresh with a new token
+            this.createWebSocket().catch((error) => {
+              console.error('Error reconnecting the sync host:', error);
+            });
           }, timeoutMs);
         }
       });
@@ -415,6 +415,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     this._awareness?.destroy();
     this.doc = undefined;
     this._awareness = undefined;
+    this._missedUpdates = [];
 
     this._reconnectAttempts = 0;
     this._forceClose = true;
@@ -508,6 +509,32 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     } catch (ex) {
       console.error('Error broadcasting message:', ex);
     }
+  }
+
+  private broadcastUpdate(from: string, update: Uint8Array) {
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, messageSync);
+    syncProtocol.writeUpdate(encoder, update);
+    this.broadcast(this.topic, from, encoding.toUint8Array(encoder));
+  }
+
+  private broadcastMissedUpdates() {
+    if (this._missedUpdates.length === 0) return;
+
+    const update = Y.mergeUpdates(this._missedUpdates);
+    this._missedUpdates = [];
+    this.broadcastUpdate(HostUserId, update);
+  }
+
+  // Asks every client for what the document lacks: each one answers with the
+  // missing content and its deletions
+  private broadcastSyncStep1() {
+    if (!this.doc) return;
+
+    const encoder = encoding.createEncoder();
+    encoding.writeVarUint(encoder, messageSync);
+    syncProtocol.writeSyncStep1(encoder, this.doc);
+    this.broadcast(this.topic, HostUserId, encoding.toUint8Array(encoder));
   }
 
   private chunkedSend(group: string, to: string, u8: Uint8Array) {

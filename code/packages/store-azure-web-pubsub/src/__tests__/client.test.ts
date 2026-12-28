@@ -675,7 +675,7 @@ describe('WeaveStoreAzureWebPubSubSyncClient', () => {
       expect(getInternalClient(client)._lastHeartbeatTime).toBeGreaterThan(0);
     });
 
-    it('onmessage resync sends sync to the control group', async () => {
+    it('onmessage ignores the resync message of older servers', async () => {
       const { client } = makeClient();
 
       await client.createWebSocket();
@@ -690,16 +690,7 @@ describe('WeaveStoreAzureWebPubSubSyncClient', () => {
         ),
       });
 
-      const payloads = mockWsInstance.send.mock.calls.map(([payload]) =>
-        JSON.parse(payload)
-      );
-
-      expect(payloads).toHaveLength(1);
-      expect(payloads[0]).toMatchObject({
-        type: MessageType.SendToGroup,
-        group: 'room-1.host',
-        data: { t: MessageDataType.Sync, f: client.id },
-      });
+      expect(mockWsInstance.send).not.toHaveBeenCalled();
     });
 
     it('onmessage skips messages for another client', async () => {
@@ -883,8 +874,10 @@ describe('WeaveStoreAzureWebPubSubSyncClient', () => {
       );
       expect(sendCalls.some((message) => message.type === MessageType.JoinGroup)).toBe(true);
       expect(
-        sendCalls.filter((message) => message.group === 'room-1.host').length
-      ).toBeGreaterThanOrEqual(3);
+        sendCalls
+          .filter((message) => message.group === 'room-1.host')
+          .map((message) => message.data.t)
+      ).toEqual([MessageDataType.Init, MessageDataType.Awareness]);
     });
 
     it('doc update handler chunks oversized payloads', async () => {
