@@ -72,7 +72,7 @@
 
 <title>Overview | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.15.0/store-websockets/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.16.0/store-websockets/">
     <link rel="prev" href="../react/api-reference/hooks/use-weave/">
     <link rel="next" href="setup/">
     <meta name="description" content="Getting started with Weave.js Websockets store">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.15.0</span>
+    <span class="dt-tag__label">5.16.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.15.0</span>
+      <span class="version__label">5.16.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../5.15.0/store-websockets/">
+      <span class="version__label">5.15.0</span>
+    </a>
     <a class="version" href="../../5.14.0/store-websockets/">
       <span class="version__label">5.14.0</span>
     </a>
@@ -198,7 +201,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.15.0.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.16.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -281,7 +284,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.15.0" data-module="store-websockets">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.16.0" data-module="store-websockets">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../_/product-logo.png" width="24" height="24" alt="">
@@ -444,7 +447,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.15.0</span>
+    <span class="dt-tag__label">5.16.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -453,9 +456,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.15.0</span>
+      <span class="version__label">5.16.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../5.15.0/store-websockets/">
+      <span class="version__label">5.15.0</span>
+    </a>
     <a class="version" href="../../5.14.0/store-websockets/">
       <span class="version__label">5.14.0</span>
     </a>
@@ -666,38 +672,24 @@ where we setup the <strong>WeaveWebsocketsServer</strong> class and the persiste
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  }, </span></span><i class="conum" data-value="5"></i><b>(5)</b>
 <span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">  fetchRoom</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> async</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">docName</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
 <span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">    try</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
-<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">      const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">__dirname</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"rooms"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
-<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">      const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> roomsFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">docName</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">      const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> roomsFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">__dirname</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"rooms"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">docName</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
 <span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      return</span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0"> await</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> fs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">readFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">catch</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">e</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      return</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">      // Only a missing file means a new room</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      if</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> ((</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">e</span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0"> as</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> NodeJS</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">ErrnoException</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">).</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">code</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> === </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"ENOENT"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">        return</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> null</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      }</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      throw</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> e</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  }, </span></span><i class="conum" data-value="6"></i><b>(6)</b>
 <span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">  persistRoom</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> async</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    docName</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    actualState</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Uint8Array</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">ArrayBufferLike</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">></span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">    try</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
-<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">      const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">__dirname</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"rooms"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">      let</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> folderExists</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">false</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      try</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">        await</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> fs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">access</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        folderExists</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
-<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">        // eslint-disable-next-line @typescript-eslint/no-unused-vars</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">catch</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">e</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        folderExists</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">false</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      }</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      if</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (!</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">folderExists</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">        await</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> fs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">mkdir</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">recursive:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      }</span></span>
-<span class="line"></span>
-<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">      const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> roomsFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">docName</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
-<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">      await</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> fs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">writeFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">actualState</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">catch</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">ex</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      console</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">error</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">ex</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }</span></span>
+<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">    // Errors must reach the server, so it keeps the room loaded and retries</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">__dirname</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"rooms"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">    await</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> fs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">mkdir</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">recursive:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">    await</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> fs</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">writeFile</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">path</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">join</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">roomsFolder</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">docName</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">), </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">actualState</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  }, </span></span><i class="conum" data-value="7"></i><b>(7)</b>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">})</span></span>
 <span class="line"></span>
@@ -886,7 +878,7 @@ the connection when the user tries to join a room. This is done:</p>
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.15.0/docs/src/modules/store-websockets/pages/index.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.16.0/docs/src/modules/store-websockets/pages/index.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../_/img/icons.svg#icon-external-link"></use></svg></span>

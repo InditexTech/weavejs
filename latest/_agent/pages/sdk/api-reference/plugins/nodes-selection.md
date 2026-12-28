@@ -1,6 +1,6 @@
 # WeaveNodesSelectionPlugin
 
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/nodes-selection/
+Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/plugins/nodes-selection/
 
 ## Overview
 

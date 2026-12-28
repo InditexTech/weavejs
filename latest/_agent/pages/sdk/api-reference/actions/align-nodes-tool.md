@@ -1,6 +1,6 @@
 # WeaveAlignNodesToolAction
 
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/actions/align-nodes-tool/
+Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/align-nodes-tool/
 
 ## Overview
 

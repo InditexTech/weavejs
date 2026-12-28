@@ -1,6 +1,6 @@
 # WeaveFitToScreenToolAction
 
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/actions/fit-to-screen-tool/
+Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/fit-to-screen-tool/
 
 ## Overview
 

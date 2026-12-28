@@ -15,6 +15,20 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
 
+## v5.16.0 — 2026-12-28
+
+### Added
+
+- [#1369](https://github.com/InditexTech/weavejs/issues/1369) Image node: optional animated loading, fade-in and error state
+
+### Fixed
+
+- [#1404](https://github.com/InditexTech/weavejs/issues/1404) A client without initial room data can overwrite stored content when it joins a room
+- [#1402](https://github.com/InditexTech/weavejs/issues/1402) Opening a new room on two servers at once can discard content added on one of them
+- [#1414](https://github.com/InditexTech/weavejs/issues/1414) Azure Web PubSub: an unloaded or disconnected room can be left with no sync host or an extra one
+- [#1399](https://github.com/InditexTech/weavejs/issues/1399) WebSockets server never unloads rooms and keeps persisting them until restart
+- [#1400](https://github.com/InditexTech/weavejs/issues/1400) Azure Web PubSub: concurrent connections can create two sync hosts for the same room
+
 ## v5.15.0 — 2026-12-28
 
 ### Added

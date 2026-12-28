@@ -1,8 +1,8 @@
 # Azure Web PubSub
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/build/stores/azure-web-pubsub-store/
+Source: https://inditextech.github.io/weavejs/5.16.0/main/build/stores/azure-web-pubsub-store/
 
-![A rectangle dragged in client A goes to Azure Web PubSub the queue then to the Express backend which persists it in the database and then the update is broadcast back through the queue to client B](https://inditextech.github.io/weavejs/5.15.0/main/_images/stores/azure-web-pubsub-store-poster-light.png)
+![A rectangle dragged in client A goes to Azure Web PubSub the queue then to the Express backend which persists it in the database and then the update is broadcast back through the queue to client B](https://inditextech.github.io/weavejs/5.16.0/main/_images/stores/azure-web-pubsub-store-poster-light.png)
 
 ## Introduction
 
@@ -265,7 +265,7 @@ We’ve prepared this simple diagram showcasing how the connectivity works on th
 
 ## Server disconnections
 
-The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own and the room catches up, with no action from you or your users:
+The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own, waiting longer after each failed attempt up to 30 seconds, and the room catches up, with no action from you or your users:
 
 - The clients send the server the edits it missed.
 - A client that connected while the server was away receives the room.

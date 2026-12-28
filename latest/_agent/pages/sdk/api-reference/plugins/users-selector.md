@@ -1,6 +1,6 @@
 # WeaveUsersSelectionPlugin
 
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/users-selector/
+Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/plugins/users-selector/
 
 ## Overview
 

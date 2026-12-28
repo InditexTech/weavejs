@@ -1,6 +1,6 @@
 # Changelog
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/changelog/
+Source: https://inditextech.github.io/weavejs/5.16.0/main/changelog/
 
 Weave.js’s own changelog is `code/CHANGELOG.md` in the [source repository](https://github.com/InditexTech/weavejs) — the unabridged, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-format record, grouped into Added/Changed/Fixed/Removed sections under an `## [Unreleased]` heading until a version is actually cut.
 
@@ -14,6 +14,20 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > `[Unreleased]` — what’s landed but not yet cut into a release — is never mirrored
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
+
+## v5.16.0 — 2026-12-28
+
+### Added
+
+- [#1369](https://github.com/InditexTech/weavejs/issues/1369) Image node: optional animated loading, fade-in and error state
+
+### Fixed
+
+- [#1404](https://github.com/InditexTech/weavejs/issues/1404) A client without initial room data can overwrite stored content when it joins a room
+- [#1402](https://github.com/InditexTech/weavejs/issues/1402) Opening a new room on two servers at once can discard content added on one of them
+- [#1414](https://github.com/InditexTech/weavejs/issues/1414) Azure Web PubSub: an unloaded or disconnected room can be left with no sync host or an extra one
+- [#1399](https://github.com/InditexTech/weavejs/issues/1399) WebSockets server never unloads rooms and keeps persisting them until restart
+- [#1400](https://github.com/InditexTech/weavejs/issues/1400) Azure Web PubSub: concurrent connections can create two sync hosts for the same room
 
 ## v5.15.0 — 2026-12-28
 

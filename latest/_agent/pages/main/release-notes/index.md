@@ -1,10 +1,18 @@
 # Release notes
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/
+Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/
 
 What changed for users in each release, and how to upgrade. Every release gets a page, whatever its type: major, minor, patch or hotfix. The current major lists all of its versions. Earlier majors list their `.0.0` release, their minors with user-facing changes and their last patch; every other release is in the [Changelog](../changelog/index.md).
 
 ## 5.x
+
+### [v5.16.0](5.16.0.md)
+
+*December 28, 2026* — Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
+
+### [v5.15.0](5.15.0.md)
+
+*December 28, 2026* — Image adjustments and recolour, several node locks and busy nodes, duplicateNode, board thumbnails and a round of capture, clipboard and server fixes.
 
 ### [v5.14.0](5.14.0.md)
 

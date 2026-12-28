@@ -1,6 +1,6 @@
 # Overview
 
-Source: https://inditextech.github.io/weavejs/5.15.0/store-websockets/
+Source: https://inditextech.github.io/weavejs/5.16.0/store-websockets/
 
 The WebSocket Store is a store for Weave.js that uses the [WebSockets API](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) as the transport layer to enable real-time collaboration over the internet. Built on top of Yjs’s y-websocket provider, it connects all clients to a central server that manages updates and syncs shared state almost instantly.
 
@@ -83,38 +83,24 @@ const wss = new WeaveWebsocketsServer({ (3)
   }, (5)
   fetchRoom: async (docName: string) => {
     try {
-      const roomsFolder = path.join(__dirname, "rooms");
-      const roomsFile = path.join(roomsFolder, docName);
+      const roomsFile = path.join(__dirname, "rooms", docName);
       return await fs.readFile(roomsFile);
     } catch (e) {
-      return null;
+      // Only a missing file means a new room
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") {
+        return null;
+      }
+      throw e;
     }
   }, (6)
   persistRoom: async (
     docName: string,
     actualState: Uint8Array<ArrayBufferLike>
   ) => {
-    try {
-      const roomsFolder = path.join(__dirname, "rooms");
-
-      let folderExists = false;
-      try {
-        await fs.access(roomsFolder);
-        folderExists = true;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (e) {
-        folderExists = false;
-      }
-
-      if (!folderExists) {
-        await fs.mkdir(roomsFolder, { recursive: true });
-      }
-
-      const roomsFile = path.join(roomsFolder, docName);
-      await fs.writeFile(roomsFile, actualState);
-    } catch (ex) {
-      console.error(ex);
-    }
+    // Errors must reach the server, so it keeps the room loaded and retries
+    const roomsFolder = path.join(__dirname, "rooms");
+    await fs.mkdir(roomsFolder, { recursive: true });
+    await fs.writeFile(path.join(roomsFolder, docName), actualState);
   }, (7)
 })
 

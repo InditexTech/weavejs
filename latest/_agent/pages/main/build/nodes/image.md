@@ -1,8 +1,8 @@
 # Image
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/build/nodes/image/
+Source: https://inditextech.github.io/weavejs/5.16.0/main/build/nodes/image/
 
-![An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally](https://inditextech.github.io/weavejs/5.15.0/main/_images/nodes/image-poster-light.png)
+![An image is resized keeping its proportions then cropped from its right edge with a Cropping label and flipped horizontally](https://inditextech.github.io/weavejs/5.16.0/main/_images/nodes/image-poster-light.png)
 
 The Image Node allows you to render images directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, it supports properties like position, scale, opacity, and filters.
 
@@ -40,6 +40,24 @@ const instance = new Weave({
 Once the node is registered you can use it on [Actions](../actions/index.md) or [Plugins](../plugins/index.md) or even other [Nodes](index.md).
 
 We provide an action named [Image Tool](../actions/image-tool.md) that allows users to add Image (one-by-one) nodes to the application.
+
+## Loading effects
+
+By default an image shows a flat placeholder until it loads. Enable the loading effects to show an animated skeleton, a spinner over the thumbnail, a fade-in and a broken-picture card when the image cannot be loaded:
+
+![An image loads on two boards. By default a flat grey box swaps to the image and with loading effects an animated skeleton fades into it](https://inditextech.github.io/weavejs/5.16.0/main/_images/nodes/image-loading-poster-light.png)
+
+```ts
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: { enabled: true },
+    },
+  },
+});
+```
+
+See [Loading effects](../../../sdk/api-reference/nodes/image.md#_loading_effects) for the states, the colors and how to draw your own.
 
 ## Replace the image
 

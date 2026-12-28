@@ -1,6 +1,6 @@
 # WeaveWebsocketsServer
 
-Source: https://inditextech.github.io/weavejs/5.15.0/store-websockets/api-reference/server/weave-websockets-server/
+Source: https://inditextech.github.io/weavejs/5.16.0/store-websockets/api-reference/server/weave-websockets-server/
 
 ## Overview
 
@@ -32,10 +32,11 @@ const websocketsServer = new WeaveWebsocketsServer(params: WeaveWebsocketsServer
 | --- | --- | --- | --- | --- |
 | `performUpgrade` | `PerformUpgrade` | Required |   | A function that receives as parameter the request and must return a boolean indicating if the request allows to perform the HTTP/1.1 protocol upgrade mechanism. When it returns false, the server replies with HTTP 401 Unauthorized and immediately destroys the socket. |
 | `extractRoomId` | `ExtractRoomId` | Required |   | A function that receives as parameter the request and must return the room id to connect to |
-| `persistRoom` | `PersistRoom` |   |   | Weave.js Store to use to handle the real-time communication |
-| `fetchRoom` | `FetchRoom` |   |   | A function that returns the stored state of a room, or `null` when there is none. It’s called once when the room is loaded. See [handleUpgrade](#handleUpgrade). |
+| `persistRoom` | `PersistRoom` |   |   | A function that stores the state of a room. It’s called when the room is loaded and then on every sync interval. It must reject when the state could not be stored. See [Persistence and room unloading](#roomUnloading). |
+| `fetchRoom` | `FetchRoom` |   |   | A function that returns the stored state of a room, or `null` when there is none. It’s called every time the room is loaded, and must reject when the stored state could not be read. See [handleUpgrade](#handleUpgrade) and [Persistence and room unloading](#roomUnloading). |
 | `horizontalSyncHandlerConfig` | `WeaveStoreHorizontalSyncConfig` |   |   | The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed. Requires the optional `ioredis` package to be installed. |
 | `initialState` | `initialState` |   | `defaultInitialState` | Array of nodes to register and use by the instance |
+| `unloadIdleRooms` | `boolean` |   | `true` | Whether rooms nobody is using are removed from memory. See [Persistence and room unloading](#roomUnloading). |
 
 > **Warning**
 > In production…​
@@ -70,6 +71,34 @@ If the room is not loaded yet, the server loads it before it accepts the connect
 If the load fails (`fetchRoom` rejects, or the stored data or `initialState` throws), the server logs the error, answers HTTP 503 Service Unavailable and doesn’t keep the room. The next connection loads it again. The `y-websocket` client used by the store retries on its own, waiting longer after each attempt.
 
 The server sets no time limit for `fetchRoom`. If your storage can hang, reject from `fetchRoom` after a timeout of your own.
+
+### getRoomDocument
+
+```ts
+getRoomDocument(roomId: string): Promise<Y.Doc>
+```
+
+This method returns the document of a room, loading it if needed. It rejects if the load fails.
+
+Changes made to the document are sent to the clients and persisted while the room is loaded. Don’t keep the document: once the room is unloaded, changes to it are lost and no error is raised. Call `getRoomDocument` again right before you change it.
+
+## Persistence and room unloading
+
+The server persists each loaded room every 10 seconds. Set the `WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG` environment variable to change the interval.
+
+When you set both `fetchRoom` and `persistRoom`, the server also unloads rooms that nobody is using. A room with no connections, that nothing has used for at least one interval, is persisted one last time and removed from memory. With the default interval, this happens between 10 and 20 seconds after the last client leaves. A call to `getRoomDocument` or a change made by your server code keeps the room loaded for at least one more interval. The next use loads it again with `fetchRoom`.
+
+If the last `persistRoom` call rejects, the room stays loaded and the server tries again.
+
+> **Warning**
+> Unloading relies on your functions reporting their errors:
+>
+> - `persistRoom` must reject when it can’t store the state. If it catches the error and resolves, the server unloads a room that was not saved.
+> - `fetchRoom` must return `null` only when the room doesn’t exist. If it returns `null` when a read fails, the server starts an empty room and writes it over the stored one.
+
+Set `unloadIdleRooms: false` to keep every loaded room in memory until the process ends. Rooms are never unloaded when `fetchRoom` or `persistRoom` is missing, because their content only lives in memory.
+
+With `horizontalSyncHandlerConfig`, storage can be behind the instances that already have a room. An instance that loads the room asks them over Redis for the changes it is missing, and its clients receive them as they arrive. All instances must run a version that answers, so update them together.
 
 ## TypeScript types
 
@@ -106,6 +135,7 @@ type WeaveWebsocketsServerParams = {
   extractRoomId: ExtractRoomId;
   persistRoom?: PersistRoom;
   fetchRoom?: FetchRoom;
+  unloadIdleRooms?: boolean;
 };
 ```
 
@@ -123,4 +153,24 @@ A [Stage](../../../main/build/nodes/stage.md) node with 5 children [Layer](../..
 - **usersPointersLayer**: is the layer used by [WeaveUsersPointersPlugin](../../../main/build/plugins/users-pointers.md) to render the users pointers overlay elements.
 - **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
 
-Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-websockets/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
+Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts) that defines the `defaultInitialState` function.
+
+### How initial states are merged
+
+Every server instance and client that opens a room with no stored data builds its initial state. Weave.js builds it so that the copies are merged, instead of one being kept and the content added under the others discarded:
+
+- The default initial state is identical on every server and client.
+- The copies of a server `initialState` function are merged when it produces the same result on every run: use fixed ids, and no dates, random values or data that differs between instances.
+- A state built by a client, from a function passed as `initialRoomData`, never replaces the content of the room.
+
+An `initialState` function:
+
+- Receives an empty document that is not the room document. Only write to it: don’t attach listeners to it, read its `guid` or expect it to have content.
+- Can run more than once, so it must not have side effects.
+- Must be synchronous. An asynchronous function runs on the room document, without these guarantees.
+- Must write the content itself to get them. A function that applies a stored update, with `Y.applyUpdate`, keeps the ids of that update, and can replace the content of a room built with another state. To load a stored room, return its snapshot from `fetchRoom`, or pass it as `initialRoomData`.
+
+> **Important**
+> When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server. With the WebSockets store, the server must already be on 5.15.0 or later when you upgrade the clients.
+>
+> A server with no stored data for a room, that changes to another `initialState` function while clients of that room stay connected, replaces their content with the new state.
