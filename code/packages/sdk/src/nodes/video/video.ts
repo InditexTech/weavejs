@@ -56,10 +56,7 @@ export class WeaveVideoNode extends WeaveNode {
     this.videoIconImage = undefined;
   }
 
-  private loadPlaceholder(
-    params: WeaveElementAttributes,
-    video: Konva.Group
-  ) {
+  private loadPlaceholder(params: WeaveElementAttributes, video: Konva.Group) {
     const videoProps = params as VideoProps;
     const { id } = videoProps;
 
@@ -880,6 +877,21 @@ export class WeaveVideoNode extends WeaveNode {
 
     // reset scale to 1
     node.scale({ x: 1, y: 1 });
+  }
+
+  prepareForCapture(node: Konva.Node): (() => void) | void {
+    if (!node.id().endsWith('-video-progress')) {
+      return;
+    }
+
+    const progress = node as Konva.Rect;
+    const group = progress.getParent();
+    const previous = { height: progress.height(), y: progress.y() };
+
+    progress.height(this.config.style.track.height);
+    progress.y((group?.getAttrs().height ?? 0) - progress.height());
+
+    return () => progress.setAttrs(previous);
   }
 
   getIsAsync(): boolean {

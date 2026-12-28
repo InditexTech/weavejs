@@ -192,6 +192,29 @@ describe('WeaveFrameNode title', () => {
     });
   });
 
+  describe('captures', () => {
+    it('G.20 screen sized titles are captured as at 100%, then restored', () => {
+      make({ titleSizing: 'screen' });
+      scale = 0.1;
+      const frame = render();
+      const title = titleOf(frame);
+      expect(title.fontSize()).toBe(200);
+
+      const restore = node.prepareForCapture(frame) as () => void;
+      expect([title.fontSize(), title.height(), title.y()]).toEqual([
+        20, 60, -60,
+      ]);
+
+      restore();
+      expect(title.fontSize()).toBe(200);
+      expect(title.height()).toBe(600);
+    });
+
+    it('G.21 legacy sized titles are left alone', () => {
+      expect(node.prepareForCapture(render())).toBeUndefined();
+    });
+  });
+
   describe('full single-line title', () => {
     function withLongTitle() {
       vi.spyOn(Konva.Text.prototype, 'measureSize').mockReturnValue({

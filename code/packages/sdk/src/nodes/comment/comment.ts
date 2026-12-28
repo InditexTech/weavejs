@@ -462,6 +462,24 @@ export class WeaveCommentNode<T> extends WeaveNode {
     return commentNode;
   }
 
+  // comments are sized for the screen: captured at the size they have at 100%
+  prepareForCapture(node: Konva.Node): (() => void) | void {
+    if (!node.hasName('comment')) {
+      return;
+    }
+
+    const restores: (() => void)[] = [];
+    const reset = (current: Konva.Node) => {
+      const scale = current.scale();
+      current.scale({ x: 1, y: 1 });
+      restores.push(() => current.scale(scale));
+      (current as Konva.Group).getChildren?.().forEach(reset);
+    };
+    reset(node);
+
+    return () => restores.forEach((restore) => restore());
+  }
+
   private loadAvatarImage(url: string): Promise<HTMLImageElement | null> {
     const { crossOrigin } = this.config;
     const key = `${crossOrigin}|${url}`;

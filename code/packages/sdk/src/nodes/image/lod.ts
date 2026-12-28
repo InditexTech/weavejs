@@ -18,6 +18,8 @@ type LodEntry = {
   timer?: ReturnType<typeof setTimeout>;
   awaitingReady?: boolean;
   waitingSince?: number;
+  /** When the job that makes the bitmap started, undefined while queued. */
+  jobStartedAt?: number;
   failed?: boolean;
   gaveUp?: boolean;
   destroyed: boolean;
@@ -53,6 +55,7 @@ export class WeaveImageLod {
     job: () => Promise<void>;
   }> = [];
   private inFlight = 0;
+  private lastJobDoneAt = 0;
   private failures = 0;
   private supported: boolean;
   private readonly blobs = new Map<string, Blob>();
@@ -240,7 +243,7 @@ export class WeaveImageLod {
 
   // A clone of the stage marked as low quality (a thumbnail) never decodes a
   // large original: it takes the bitmap of the node, or draws the placeholder
-  // while there is none yet.
+  // when there is none.
   private pickCloneSource(
     shape: Konva.Image,
     original: ImageSource
@@ -262,12 +265,9 @@ export class WeaveImageLod {
       return bitmap;
     }
 
-    const canHaveBitmap =
-      !entry?.failed &&
-      !entry?.gaveUp &&
-      this.sourceWidth(original) >= this.config().minSourceWidth;
-
-    return canHaveBitmap ? null : original;
+    return this.sourceWidth(original) >= this.config().minSourceWidth
+      ? null
+      : original;
   }
 
   private bitmapToDraw(
@@ -324,7 +324,11 @@ export class WeaveImageLod {
 
     entry.waitingSince ??= Date.now();
 
-    if (Date.now() - entry.waitingSince < MAX_WAIT_MS) {
+    // the time spent in the queue does not count, as long as the queue moves
+    const since =
+      entry.jobStartedAt ?? Math.max(entry.waitingSince, this.lastJobDoneAt);
+
+    if (Date.now() - since < MAX_WAIT_MS) {
       return true;
     }
 
@@ -405,6 +409,7 @@ export class WeaveImageLod {
       entry.pendingWidth = 0;
       entry.wantedWidth = 0;
       entry.waitingSince = undefined;
+      entry.jobStartedAt = undefined;
       entry.failed = false;
       entry.gaveUp = false;
       entry.key = key;
@@ -581,6 +586,7 @@ export class WeaveImageLod {
       }
 
       try {
+        entry.jobStartedAt = Date.now();
         const bitmap = await this.makeBitmap(original, target);
 
         if (
@@ -614,6 +620,8 @@ export class WeaveImageLod {
           }
         }
       } finally {
+        entry.jobStartedAt = undefined;
+        this.lastJobDoneAt = Date.now();
         if (entry.pendingWidth === target) {
           entry.pendingWidth = 0;
         }

@@ -1027,3 +1027,79 @@ describe('WeaveImageLod - low quality clones of the stage', () => {
     expect(second.drawn.at(-1)?.image).toBe(second.original);
   });
 });
+
+describe('WeaveImageLod - many images waiting for their bitmap', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    // every bitmap takes 4 s to be made
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(
+        (
+          _source: unknown,
+          opts: { resizeWidth: number; resizeHeight: number }
+        ) =>
+          new Promise((resolve) => {
+            setTimeout(
+              () =>
+                resolve(makeBitmap(opts.resizeWidth, opts.resizeHeight)),
+              4000
+            );
+          })
+      )
+    );
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('does not give up an image while its job waits in the queue', async () => {
+    const lod = new WeaveImageLod(() => CONFIG);
+    const layerCanvas = { getPixelRatio: () => 1 };
+    const layer = { getCanvas: () => layerCanvas, batchDraw: vi.fn() };
+    const drawnWidths: number[] = [];
+    vi.spyOn(Konva.Image.prototype, '_sceneFunc').mockImplementation(function (
+      this: Konva.Image
+    ) {
+      drawnWidths.push(this.attrs.image.width);
+    });
+
+    const shapes = Array.from({ length: 30 }, (_, index) => {
+      const shape = new Konva.Image({
+        image: makeOriginal(),
+        nodeId: `img-${index}`,
+        width: 400,
+        height: 300,
+      });
+      vi.spyOn(shape, 'getLayer').mockReturnValue(
+        layer as unknown as Konva.Layer
+      );
+      vi.spyOn(shape, 'getAbsoluteScale').mockReturnValue({ x: 1, y: 1 });
+      lod.attach(
+        shape,
+        () => shape.image() as HTMLImageElement,
+        () => '#aaaaaa',
+        () => shape.getStage()
+      );
+      return shape;
+    });
+    const draw = () =>
+      shapes.forEach((shape) =>
+        shape.sceneFunc()(ctxFor(layerCanvas), shape)
+      );
+
+    // 30 images, 6 at a time, 4 s each: the last ones wait 16 s
+    for (let second = 0; second < 24; second++) {
+      draw();
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    // the originals are never drawn, not even by the last images in the queue
+    expect(drawnWidths.filter((width) => width === 4000)).toEqual([]);
+    drawnWidths.length = 0;
+    draw();
+    expect(drawnWidths).toHaveLength(30);
+  });
+});

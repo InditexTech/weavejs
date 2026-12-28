@@ -15,6 +15,7 @@ import {
 } from '@inditextech/weave-types';
 import Konva from 'konva';
 import { getExportBoundingBox } from '@/utils/utils';
+import { prepareForCapture } from '@/utils/capture';
 import type { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selection';
 import {
   WEAVE_NODES_SELECTION_KEY,
@@ -274,7 +275,17 @@ export class WeaveExportManager {
     originalScale: { scaleX: number; scaleY: number };
   } {
     const originalStage = this.instance.getStage();
-    const stage = originalStage.clone();
+    const liveLayer = originalStage.findOne('#mainLayer');
+    const restore = prepareForCapture(
+      this.instance,
+      liveLayer ? [liveLayer] : []
+    );
+    let stage: Konva.Stage;
+    try {
+      stage = originalStage.clone();
+    } finally {
+      restore();
+    }
     const mainLayer = stage.findOne('#mainLayer') as Konva.Layer;
 
     if (!mainLayer) {
@@ -381,6 +392,31 @@ export class WeaveExportManager {
     };
   }
 
+  // bounds and clones are both taken from the live nodes laid out at 100%
+  private setupNodesForExport({
+    boundingNodes,
+    ...params
+  }: {
+    nodes: WeaveElementInstance[];
+    boundingNodes: (nodes: Konva.Node[]) => Konva.Node[];
+    stage: Konva.Stage;
+    mainLayer: Konva.Layer;
+    scaleX: number;
+    scaleY: number;
+    options: WeaveExportNodesOptions;
+  }) {
+    const restore = prepareForCapture(this.instance, params.nodes);
+    try {
+      return this.setupForExport({
+        ...params,
+        bounds: getExportBoundingBox(boundingNodes(params.nodes)),
+        exportArea: false,
+      });
+    } finally {
+      restore();
+    }
+  }
+
   exportNodesAsImage(
     nodes: WeaveElementInstance[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
@@ -400,15 +436,14 @@ export class WeaveExportManager {
           pixelRatio: finalPixelRatio,
           backgroundRect,
           exportGroup,
-        } = this.setupForExport({
+        } = this.setupNodesForExport({
           nodes,
-          bounds: getExportBoundingBox(boundingNodes(nodes)),
+          boundingNodes,
           stage,
           mainLayer,
           scaleX,
           scaleY,
           options,
-          exportArea: false,
         });
 
         void exportGroup.toImage({
@@ -450,15 +485,14 @@ export class WeaveExportManager {
           pixelRatio: finalPixelRatio,
           backgroundRect,
           exportGroup,
-        } = this.setupForExport({
+        } = this.setupNodesForExport({
           nodes,
-          bounds: getExportBoundingBox(boundingNodes(nodes)),
+          boundingNodes,
           stage,
           mainLayer,
           scaleX,
           scaleY,
           options,
-          exportArea: false,
         });
 
         void exportGroup.toBlob({
@@ -504,15 +538,14 @@ export class WeaveExportManager {
           pixelRatio: finalPixelRatio,
           backgroundRect,
           exportGroup,
-        } = this.setupForExport({
+        } = this.setupNodesForExport({
           nodes,
-          bounds: getExportBoundingBox(boundingNodes(nodes)),
+          boundingNodes,
           stage,
           mainLayer,
           scaleX,
           scaleY,
           options,
-          exportArea: false,
         });
 
         exportGroup.toCanvas({
@@ -703,6 +736,7 @@ export class WeaveExportManager {
       }
     }
 
+    const restoreLayout = prepareForCapture(this.instance, konvaNodes);
     const { exportGroup, backgroundRect } = this.buildNodesExportGroup(
       konvaNodes,
       boundingNodes,
@@ -711,6 +745,7 @@ export class WeaveExportManager {
       padding,
       backgroundColor
     );
+    restoreLayout();
 
     const { composites } = await this.renderTiles(
       exportGroup,
@@ -753,6 +788,7 @@ export class WeaveExportManager {
       throw new Error('Main layer not found');
     }
 
+    const restoreLayout = prepareForCapture(this.instance, [mainLayer]);
     const { background, backgroundRect } = this.buildAreaBackground(
       area,
       stage,
@@ -774,6 +810,7 @@ export class WeaveExportManager {
     const imageHeight = Math.round(backgroundRect.height);
 
     background.destroy();
+    restoreLayout();
     this.restoreStage(stage, originalPosition, originalScale);
     this.restorePlugins(nodesSelectionPluginPrev, nodesStageGridPluginPrev);
 

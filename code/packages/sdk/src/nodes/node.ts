@@ -1720,6 +1720,18 @@ export abstract class WeaveNode implements WeaveNodeBase {
   }
 
   /**
+   * Lays out what depends on the zoom as it is at 100%, before the node is
+   * captured by an export. It runs synchronously on the live node, or on the
+   * node about to be drawn.
+   *
+   * @param node - A node of this type, or one of its internal shapes.
+   * @returns A function that undoes the changes, or nothing.
+   */
+  prepareForCapture(node: Konva.Node): (() => void) | void {
+    void node;
+  }
+
+  /**
    * Tells whether nodes of this type load asynchronously (for example
    * images). Async nodes are tracked until loaded. `false` by default.
    *

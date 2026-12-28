@@ -241,7 +241,12 @@ export class WeaveImageNode extends WeaveNode {
       | Konva.Group
       | undefined;
 
-    if (!image || !internalImage || !cropGroup || isBusy(this.instance, image)) {
+    if (
+      !image ||
+      !internalImage ||
+      !cropGroup ||
+      isBusy(this.instance, image)
+    ) {
       return;
     }
 
