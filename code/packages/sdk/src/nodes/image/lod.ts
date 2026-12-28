@@ -18,6 +18,8 @@ type LodEntry = {
   timer?: ReturnType<typeof setTimeout>;
   awaitingReady?: boolean;
   waitingSince?: number;
+  /** When the job that makes the bitmap started, undefined while queued. */
+  jobStartedAt?: number;
   failed?: boolean;
   gaveUp?: boolean;
   destroyed: boolean;
@@ -53,6 +55,7 @@ export class WeaveImageLod {
     job: () => Promise<void>;
   }> = [];
   private inFlight = 0;
+  private lastJobDoneAt = 0;
   private failures = 0;
   private supported: boolean;
   private readonly blobs = new Map<string, Blob>();
@@ -187,10 +190,13 @@ export class WeaveImageLod {
     preview?: ImageBitmap
   ): ImageSource | null | undefined {
     // only what is drawn on the screen: clones (exports, thumbnails) and other
-    // canvases get the original
+    // canvases get the original, unless they ask for low quality
     const layer = shape.getLayer();
-    if (!original || !layer || shape.getStage() !== liveStage) {
+    if (!original || !layer) {
       return original;
+    }
+    if (shape.getStage() !== liveStage) {
+      return this.pickCloneSource(shape, original);
     }
 
     const id = shape.getAttr('nodeId') as string | undefined;
@@ -233,6 +239,35 @@ export class WeaveImageLod {
     }
 
     return original;
+  }
+
+  // A clone of the stage marked as low quality (a thumbnail) never decodes a
+  // large original: it takes the bitmap of the node, or draws the placeholder
+  // when there is none.
+  private pickCloneSource(
+    shape: Konva.Image,
+    original: ImageSource
+  ): ImageSource | null {
+    const id = shape.getAttr('nodeId') as string | undefined;
+
+    if (
+      !id ||
+      !this.isEnabled() ||
+      !shape.getStage()?.getAttr?.(WEAVE_LOW_QUALITY_RENDER_ATTR)
+    ) {
+      return original;
+    }
+
+    const entry = this.entries.get(id);
+    const bitmap =
+      entry?.bitmap ?? (shape.cropWidth() ? undefined : entry?.staleBitmap);
+    if (bitmap) {
+      return bitmap;
+    }
+
+    return this.sourceWidth(original) >= this.config().minSourceWidth
+      ? null
+      : original;
   }
 
   private bitmapToDraw(
@@ -289,7 +324,11 @@ export class WeaveImageLod {
 
     entry.waitingSince ??= Date.now();
 
-    if (Date.now() - entry.waitingSince < MAX_WAIT_MS) {
+    // the time spent in the queue does not count, as long as the queue moves
+    const since =
+      entry.jobStartedAt ?? Math.max(entry.waitingSince, this.lastJobDoneAt);
+
+    if (Date.now() - since < MAX_WAIT_MS) {
       return true;
     }
 
@@ -370,6 +409,7 @@ export class WeaveImageLod {
       entry.pendingWidth = 0;
       entry.wantedWidth = 0;
       entry.waitingSince = undefined;
+      entry.jobStartedAt = undefined;
       entry.failed = false;
       entry.gaveUp = false;
       entry.key = key;
@@ -546,6 +586,7 @@ export class WeaveImageLod {
       }
 
       try {
+        entry.jobStartedAt = Date.now();
         const bitmap = await this.makeBitmap(original, target);
 
         if (
@@ -579,6 +620,8 @@ export class WeaveImageLod {
           }
         }
       } finally {
+        entry.jobStartedAt = undefined;
+        this.lastJobDoneAt = Date.now();
         if (entry.pendingWidth === target) {
           entry.pendingWidth = 0;
         }

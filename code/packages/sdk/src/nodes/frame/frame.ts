@@ -630,6 +630,64 @@ export class WeaveFrameNode extends WeaveNode {
     // don't change anything
   }
 
+  prepareForCapture(node: Konva.Node): (() => void) | void {
+    if (this.config.titleSizing !== 'screen') {
+      return;
+    }
+
+    const frame = node as Konva.Group;
+    const title = frame.findOne?.(`#${frame.id()}-title`) as
+      | Konva.Text
+      | undefined;
+    if (!title) {
+      return;
+    }
+
+    const { fontSize, titleMargin, titleSizing, borderWidth, edgeHitWidth } =
+      this.config;
+    const previous = {
+      fontSize: title.fontSize(),
+      y: title.y(),
+      height: title.height(),
+    };
+    const previousClip = frame.getAttr('clip');
+
+    title.fontSize(fontSize);
+    const measures = title.measureSize(title.text());
+    const layout = getFrameTitleLayout({
+      sizing: titleSizing,
+      zoom: 1,
+      baseFontSize: fontSize,
+      titleMargin,
+      baseTextWidth: measures.width,
+      baseTextHeight: measures.height,
+    });
+    title.setAttrs({
+      fontSize: layout.fontSize,
+      y: -layout.stripHeight,
+      height: layout.stripHeight,
+    });
+
+    if (previousClip) {
+      const { outer } = getFrameEdgeBand(borderWidth, edgeHitWidth, 1);
+      const pad = Math.max(borderWidth, outer);
+      const top = Math.min(-layout.stripHeight, -pad);
+      frame.clip({
+        x: -pad,
+        y: top,
+        width: Math.max(frame.width(), layout.textWidth) + 2 * pad,
+        height: frame.height() + 2 * pad - top,
+      });
+    }
+
+    return () => {
+      title.setAttrs(previous);
+      if (previousClip) {
+        frame.setAttr('clip', previousClip);
+      }
+    };
+  }
+
   static defaultState(nodeId: string): WeaveStateElement {
     return {
       ...super.defaultState(nodeId),
