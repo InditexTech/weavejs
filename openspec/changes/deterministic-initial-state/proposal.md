@@ -23,7 +23,7 @@ Against a running WebSockets server, content was lost in 7 of 20 rooms joined by
 Out of scope:
 
 - Waiting for the first sync before a client builds the initial state. Without it, a node drawn before the first sync is still lost in a room stored by an earlier version.
-- Redis horizontal sync not fetching from its peers the changes made before an instance loaded the room.
+- Redis horizontal sync not fetching from its peers the changes made before an instance loaded the room (added separately in #1409).
 - The standalone store, which has a single document and no concurrent writer.
 
 ## Capabilities

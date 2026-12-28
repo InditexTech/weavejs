@@ -43,7 +43,15 @@ const messageAwareness = 1;
 const getUpdateHandler =
   (horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis) =>
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (update: any, _origin: any, doc: any) => {
+  (update: any, origin: any, doc: any) => {
+    // Changes from other instances don't keep a room loaded
+    if (
+      !horizontalSyncHandler.isEnabledPubSub() ||
+      origin !== horizontalSyncHandler.getPubClient()
+    ) {
+      doc.useCount++;
+    }
+
     const encoder = encoding.createEncoder();
     encoding.writeVarUint(encoder, messageSync);
     syncProtocol.writeUpdate(encoder, update);
@@ -78,6 +86,8 @@ export class WSSharedDoc extends Y.Doc {
   conns: Map<any, any>;
   awareness: awarenessProtocol.Awareness;
   whenInitialized: Promise<void>;
+  // Grows each time the room is asked for or changed on this instance
+  useCount = 0;
   private readonly stopHorizontalSync: (() => void) | undefined;
 
   constructor(
@@ -149,6 +159,7 @@ export class WSSharedDoc extends Y.Doc {
     horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis
   ): () => void {
     const subClient = horizontalSyncHandler.getSubClient();
+    const syncRequestChannel = `weave:sync-request:${this.name}`;
     const logError = (err: Error) => {
       console.error(err);
     };
@@ -166,17 +177,34 @@ export class WSSharedDoc extends Y.Doc {
           update,
           horizontalSyncHandler.getPubClient()
         );
+      } else if (channelId === syncRequestChannel) {
+        // Another instance loaded the room: send it what it is missing
+        horizontalSyncHandler
+          .getPubClient()
+          .publish(this.topic, Buffer.from(Y.encodeStateAsUpdate(this, update)))
+          .catch(logError);
       }
     };
 
-    subClient.subscribe(this.topic).catch(logError);
     subClient.subscribe(this.topicAwarenessChannel).catch(logError);
+    subClient.subscribe(syncRequestChannel).catch(logError);
     subClient.on('messageBuffer', onMessage);
+    // Storage can be behind the instances that already have the room. They are
+    // asked once their updates can be received, which is after the stored data
+    // has been applied
+    subClient
+      .subscribe(this.topic)
+      .then(() =>
+        horizontalSyncHandler
+          .getPubClient()
+          .publish(syncRequestChannel, Buffer.from(Y.encodeStateVector(this)))
+      )
+      .catch(logError);
 
     return () => {
       subClient.off('messageBuffer', onMessage);
       subClient
-        .unsubscribe(this.topic, this.topicAwarenessChannel)
+        .unsubscribe(this.topic, this.topicAwarenessChannel, syncRequestChannel)
         .catch(logError);
     };
   }
@@ -227,8 +255,8 @@ export const getYDoc = (
   initialState: FetchInitialState,
   horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
   gc = true
-): Promise<WSSharedDoc | null> =>
-  map.setIfUndefined(docs, docName, () =>
+): Promise<WSSharedDoc | null> => {
+  const room = map.setIfUndefined(docs, docName, () =>
     // Both callbacks run after the promise is cached, also when the load fails
     // before its first await
     loadYDoc(docName, initialState, horizontalSyncHandler, gc).then(
@@ -242,6 +270,14 @@ export const getYDoc = (
       }
     )
   );
+
+  // A loaded room is cached as the document itself
+  if (room instanceof WSSharedDoc) {
+    room.useCount++;
+  }
+
+  return room;
+};
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const messageListener = (
@@ -423,22 +459,76 @@ export const setupWSConnection = (
   };
 };
 
-function setupRoomPersistence(roomId: string, doc: Y.Doc): void {
+// Without both callbacks a room only lives in memory
+const canUnloadRooms = (): boolean =>
+  !!(
+    actualServer?.unloadIdleRooms &&
+    actualServer.fetchRoom &&
+    actualServer.persistRoom
+  );
+
+const releaseRoom = (roomId: string, doc: WSSharedDoc): void => {
+  clearInterval(persistenceMap.get(roomId));
+  persistenceMap.delete(roomId);
+  docs.delete(roomId);
+  doc.destroy();
+};
+
+function setupRoomPersistence(roomId: string, doc: WSSharedDoc): void {
   if (!persistenceMap.has(roomId)) {
-    const persistHandler = async () => {
-      const actualState = Y.encodeStateAsUpdate(doc);
-      if (actualServer && actualServer.persistRoom) {
-        try {
-          await actualServer.persistRoom(roomId, actualState);
-        } catch (ex) {
-          console.error(ex);
-        }
+    let pendingPersists = 0;
+    // Use count of the room when a tick last found it without connections
+    let idleUseCount: number | undefined;
+
+    const persist = async (): Promise<boolean> => {
+      if (!actualServer?.persistRoom) {
+        return false;
+      }
+
+      pendingPersists++;
+      try {
+        await actualServer.persistRoom(roomId, Y.encodeStateAsUpdate(doc));
+        return true;
+      } catch (ex) {
+        console.error(ex);
+        return false;
+      } finally {
+        pendingPersists--;
       }
     };
 
-    void persistHandler();
+    // A room is unloaded by the second tick that finds it idle and unused
+    const onSyncTick = async (): Promise<void> => {
+      if (!canUnloadRooms() || doc.conns.size > 0) {
+        idleUseCount = undefined;
+        await persist();
+        return;
+      }
+
+      const useCount = doc.useCount;
+
+      if (idleUseCount !== useCount) {
+        idleUseCount = useCount;
+        await persist();
+        return;
+      }
+
+      // An older state still being written could land after the last one
+      if (pendingPersists > 0) {
+        return;
+      }
+
+      const persisted = await persist();
+
+      // The room may have been used while it was being persisted
+      if (persisted && doc.useCount === useCount) {
+        releaseRoom(roomId, doc);
+      }
+    };
+
+    void persist();
     const intervalId = setInterval(
-      persistHandler,
+      onSyncTick,
       parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') *
         1000
     );
@@ -446,21 +536,3 @@ function setupRoomPersistence(roomId: string, doc: Y.Doc): void {
     persistenceMap.set(roomId, intervalId);
   }
 }
-
-export const destroyWSConnection = (roomId: string): void => {
-  if (persistenceMap.has(roomId)) {
-    clearInterval(persistenceMap.get(roomId));
-    persistenceMap.delete(roomId);
-  }
-  if (docs.has(roomId)) {
-    const doc = docs.get(roomId);
-    docs.delete(roomId);
-    if (actualServer?.persistRoom) {
-      const finalState = Y.encodeStateAsUpdate(doc);
-      actualServer.persistRoom(roomId, finalState).catch((ex: Error) => {
-        console.error(ex);
-      });
-    }
-    doc.destroy();
-  }
-};
