@@ -13,6 +13,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.16.0] - 2026-12-28
+
+### Added
+
+- [#1369](https://github.com/InditexTech/weavejs/issues/1369) Image node: optional animated loading, fade-in and error state
+
+### Fixed
+
+- [#1404](https://github.com/InditexTech/weavejs/issues/1404) A client without initial room data can overwrite stored content when it joins a room
+- [#1402](https://github.com/InditexTech/weavejs/issues/1402) Opening a new room on two servers at once can discard content added on one of them
+- [#1414](https://github.com/InditexTech/weavejs/issues/1414) Azure Web PubSub: an unloaded or disconnected room can be left with no sync host or an extra one
+- [#1399](https://github.com/InditexTech/weavejs/issues/1399) WebSockets server never unloads rooms and keeps persisting them until restart
+- [#1400](https://github.com/InditexTech/weavejs/issues/1400) Azure Web PubSub: concurrent connections can create two sync hosts for the same room
+
 ## [5.15.0] - 2026-12-28
 
 ### Added
@@ -2083,7 +2097,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.15.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.16.0...HEAD
+
+[5.16.0]: https://github.com/InditexTech/weavejs/compare/5.15.0...5.16.0
 
 [5.15.0]: https://github.com/InditexTech/weavejs/compare/5.14.0...5.15.0
 
