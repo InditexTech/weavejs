@@ -343,7 +343,7 @@ const clonedStage = instance.getStage().clone({
 });
 ----
 
-A large image that has no bitmap yet is drawn as the placeholder in that clone. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
+A large image that has no bitmap is drawn in that clone as the placeholder: the original is never decoded for it. If `createImageBitmap` fails or is not available, the node draws from the original, as before.
 
 == Image adjustments
 

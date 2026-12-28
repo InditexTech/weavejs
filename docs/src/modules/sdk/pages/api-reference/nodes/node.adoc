@@ -203,6 +203,15 @@ initialize?(): void
 This method resets the internal state of the node. It's called each time the Weave instance
 is reset, for example when switching rooms. Built-in nodes also call it from their constructor.
 
+=== prepareForCapture
+
+[source,ts]
+----
+prepareForCapture(node: Konva.Node): (() => void) | void;
+----
+
+Override it when something a node draws depends on the zoom of the user, such as a size kept constant on screen. Exports call it for the nodes of the type, and for their internal shapes that carry the same `nodeType`, before drawing them. Lay them out as at 100% zoom and return a function that undoes the changes. It runs synchronously, on the live node or on the node about to be drawn.
+
 == Overridable Methods
 
 === create
