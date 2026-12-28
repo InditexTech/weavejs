@@ -205,3 +205,13 @@ H --> I
 I --> |connecting| J
 J --> |connected| H
 ....
+
+== Server disconnections
+
+The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own and the room catches up, with no action from you or your users:
+
+* The clients send the server the edits it missed.
+* A client that connected while the server was away receives the room.
+* Changes your server code made to the room document meanwhile reach the clients.
+
+Updating the server is enough for the first and third points. The second one also needs updated clients.
