@@ -33,7 +33,7 @@ const websocketsServer = new WeaveWebsocketsServer(params: WeaveWebsocketsServer
 | `performUpgrade` | `PerformUpgrade` | Required |   | A function that receives as parameter the request and must return a boolean indicating if the request allows to perform the HTTP/1.1 protocol upgrade mechanism. When it returns false, the server replies with HTTP 401 Unauthorized and immediately destroys the socket. |
 | `extractRoomId` | `ExtractRoomId` | Required |   | A function that receives as parameter the request and must return the room id to connect to |
 | `persistRoom` | `PersistRoom` |   |   | Weave.js Store to use to handle the real-time communication |
-| `fetchRoom` | `FetchRoom` |   |   | Child nodes to render |
+| `fetchRoom` | `FetchRoom` |   |   | A function that returns the stored state of a room, or `null` when there is none. It’s called once when the room is loaded. See [handleUpgrade](#handleUpgrade). |
 | `horizontalSyncHandlerConfig` | `WeaveStoreHorizontalSyncConfig` |   |   | The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed. Requires the optional `ioredis` package to be installed. |
 | `initialState` | `initialState` |   | `defaultInitialState` | Array of nodes to register and use by the instance |
 
@@ -62,6 +62,12 @@ handleUpgrade(server: http.Server | https.Server)
 This method attaches the upgrade handler to the underlying HTTP/HTTPS server. It applies the HTTP/1.1 protocol upgrade mechanism to switch from HTTP to WebSocket protocol.
 
 If `performUpgrade` returns `false`, the server writes an HTTP 401 Unauthorized response and destroys the socket so denied connections do not remain open.
+
+If the room is not loaded yet, the server loads it before it accepts the connection, so the client stays connecting while `fetchRoom` runs. Connections that arrive during a load share it.
+
+If the load fails (`fetchRoom` rejects, or the stored data or `initialState` throws), the server logs the error, answers HTTP 503 Service Unavailable and doesn’t keep the room. The next connection loads it again. The `y-websocket` client used by the store retries on its own, waiting longer after each attempt.
+
+The server sets no time limit for `fetchRoom`. If your storage can hang, reject from `fetchRoom` after a timeout of your own.
 
 ## TypeScript types
 

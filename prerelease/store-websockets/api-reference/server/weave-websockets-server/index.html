@@ -640,7 +640,7 @@ it across all connected clients.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">FetchRoom</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Child nodes to render</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A function that returns the stored state of a room, or <code>null</code> when there is none. It&#8217;s called once when the room is loaded. See <a href="#handleUpgrade">handleUpgrade</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">horizontalSyncHandlerConfig</code></p></td>
@@ -706,7 +706,7 @@ server, keep <code>ioredis</code> external.</p>
 <h2 id="methods"><a class="anchor" href="#methods"></a>Methods</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="handleupgrade"><a class="anchor" href="#handleupgrade"></a>handleUpgrade</h3>
+<h3 id="handleUpgrade"><a class="anchor" href="#handleUpgrade"></a>handleUpgrade</h3>
 <div class="listingblock">
 <div class="content">
 <pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">handleUpgrade</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">server</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">http</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Server</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">https</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Server</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">)</span></span></span></code></pre>
@@ -719,6 +719,21 @@ the HTTP/1.1 protocol upgrade mechanism to switch from HTTP to WebSocket protoco
 <div class="paragraph">
 <p>If <code>performUpgrade</code> returns <code>false</code>, the server writes an HTTP 401 Unauthorized response
 and destroys the socket so denied connections do not remain open.</p>
+</div>
+<div class="paragraph">
+<p>If the room is not loaded yet, the server loads it before it accepts the connection, so
+the client stays connecting while <code>fetchRoom</code> runs. Connections that arrive during a load
+share it.</p>
+</div>
+<div class="paragraph">
+<p>If the load fails (<code>fetchRoom</code> rejects, or the stored data or <code>initialState</code> throws), the
+server logs the error, answers HTTP 503 Service Unavailable and doesn&#8217;t keep the room. The
+next connection loads it again. The <code>y-websocket</code> client used by the store retries on its
+own, waiting longer after each attempt.</p>
+</div>
+<div class="paragraph">
+<p>The server sets no time limit for <code>fetchRoom</code>. If your storage can hang, reject from
+<code>fetchRoom</code> after a timeout of your own.</p>
 </div>
 </div>
 </div>
