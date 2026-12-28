@@ -10,6 +10,7 @@
 - [x] 2.1 Load the room in the upgrade handler and answer 503 when it fails; verify with tests of the upgrade handler
 - [x] 2.2 Close the connection when loading fails in `setupWSConnection`; verify with a test that the handler resolves
 - [x] 2.3 Document the behavior in the server API reference and verify the docs build
+- [x] 2.4 Listen for socket errors from the start of the upgrade handler; verify with a test of an error while `performUpgrade` is pending
 
 ## 3. Integration
 

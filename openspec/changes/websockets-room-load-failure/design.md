@@ -23,7 +23,7 @@ Alternatives: close the accepted socket when the load fails, or buffer messages 
 
 `setupWSConnection` keeps a `try/catch` that closes with code `1011`, so a failure there cannot become an unhandled rejection.
 
-A socket `error` listener is added for the wait, because a client that resets the connection would otherwise throw. `ws` already destroys, instead of upgrading, a socket whose client left.
+A socket `error` listener is added for the whole wait, `performUpgrade` included, because a client that resets the connection would otherwise throw. It is removed before `wss.handleUpgrade`, where `ws` adds its own. `ws` already destroys, instead of upgrading, a socket whose client left.
 
 ### The cache entry is settled from outside the load
 `docs` holds the promise until the load settles. Success stores the document; failure deletes the entry. Both happen in handlers on the returned promise, which run after the entry has been set. A `try/catch` inside the loading function would not work without `fetchRoom`: it runs before the entry exists and the rejected promise would be cached anyway.

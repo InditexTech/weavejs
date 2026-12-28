@@ -23,6 +23,17 @@ The server SHALL accept a WebSocket connection for a room only once that room is
 - **WHEN** `performUpgrade` returns `false`
 - **THEN** the server answers `401 Unauthorized` without loading the room
 
+### Requirement: A client leaving before the connection is accepted does not stop the server
+The server SHALL keep running when a client resets its connection while the server is still deciding on it or loading its room.
+
+#### Scenario: Reset while performUpgrade is pending
+- **WHEN** a client resets the connection before `performUpgrade` resolves
+- **THEN** the server logs the socket error and keeps running
+
+#### Scenario: Reset while the room loads
+- **WHEN** a client resets the connection while its room is loading
+- **THEN** the server logs the socket error and keeps running
+
 ### Requirement: A failed load is reported to the client and not remembered
 When a room cannot be loaded, the server SHALL answer the connection with `503 Service Unavailable`, keep nothing of the failed load, and keep running. The next connection MUST load the room again.
 

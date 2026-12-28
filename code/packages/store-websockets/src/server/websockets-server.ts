@@ -112,6 +112,12 @@ export class WeaveWebsocketsServer extends Emittery {
 
   handleUpgrade(server: HttpServer | HttpsServer): void {
     server.on('upgrade', async (request, socket, head) => {
+      // A client that resets the connection before the upgrade must not throw
+      const onSocketError = (err: Error) => {
+        console.error(err);
+      };
+      socket.on('error', onSocketError);
+
       const continueToUpgrade = await this.performUpgrade(request);
 
       if (!continueToUpgrade) {
@@ -126,6 +132,9 @@ export class WeaveWebsocketsServer extends Emittery {
         return;
       }
 
+      // ws listens for socket errors from here on
+      socket.removeListener('error', onSocketError);
+
       this.wss.handleUpgrade(request, socket, head, (ws) => {
         this.wss.emit('connection', ws, request);
       });
@@ -136,12 +145,6 @@ export class WeaveWebsocketsServer extends Emittery {
     request: IncomingMessage,
     socket: Duplex
   ): Promise<boolean> {
-    // A client that resets the connection while the room loads must not throw
-    const onSocketError = (err: Error) => {
-      console.error(err);
-    };
-    socket.on('error', onSocketError);
-
     try {
       const roomId = this.extractRoomId(request);
       if (roomId) {
@@ -156,7 +159,6 @@ export class WeaveWebsocketsServer extends Emittery {
       return false;
     }
 
-    socket.removeListener('error', onSocketError);
     return true;
   }
 }

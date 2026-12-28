@@ -402,4 +402,22 @@ describe('6 — handleUpgrade()', () => {
     expect(socket.listenerCount('error')).toBe(0);
     consoleError.mockRestore();
   });
+
+  it('6.9 handles socket errors while performUpgrade is pending', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let allow: (value: boolean) => void = () => {};
+    const performUpgrade = vi.fn().mockReturnValue(
+      new Promise<boolean>((resolve) => {
+        allow = resolve;
+      })
+    );
+
+    const socket = upgrade(makeServer({ performUpgrade }));
+    expect(() => socket.emit('error', new Error('ECONNRESET'))).not.toThrow();
+
+    allow(true);
+    await flush();
+    expect(socket.listenerCount('error')).toBe(0);
+    consoleError.mockRestore();
+  });
 });
