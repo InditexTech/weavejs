@@ -135,7 +135,8 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
         this._client,
         roomId,
         doc,
-        this.syncHostOptions
+        this.syncHostOptions,
+        Boolean(documentData)
       )
     );
 

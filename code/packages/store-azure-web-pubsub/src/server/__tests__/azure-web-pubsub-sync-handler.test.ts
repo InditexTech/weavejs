@@ -244,6 +244,19 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
       expect(WeaveStoreAzureWebPubSubSyncHost).not.toHaveBeenCalled();
     });
 
+    it('tells the sync host when the room comes from stored state', async () => {
+      const { handler, server } = makeSyncHandler();
+      const stored = new Y.Doc();
+      stored.getMap('weave').set('a', 1);
+      server.fetchRoom.mockResolvedValue(Y.encodeStateAsUpdate(stored));
+
+      await handler.getRoomDocument('room-1');
+
+      expect(
+        vi.mocked(WeaveStoreAzureWebPubSubSyncHost).mock.calls.at(-1)?.[6]
+      ).toBe(true);
+    });
+
     it('creates a sync host and starts it', async () => {
       const { handler, server } = makeSyncHandler();
 
@@ -255,7 +268,8 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
         mockClient,
         'room-1',
         doc,
-        undefined
+        undefined,
+        false
       );
       expect(mockedState.mockHostInstance.start).toHaveBeenCalledTimes(1);
       expect(handler.getRoomSyncHost('room-1')).toBe(mockedState.mockHostInstance);
