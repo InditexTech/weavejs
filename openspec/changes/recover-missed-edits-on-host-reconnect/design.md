@@ -11,6 +11,14 @@ On connect and every `resync.checkIntervalMs`, up to `resync.attemptsLimit`, the
 
 Rejected: keeping `resync` and having clients send their full state (needs new clients, one full document per client per attempt), or adding the state vector to the `resync` message (needs new clients, same result as step 1).
 
+### A room built from the initial state is not asked at first
+The initial state is created with a new client id on each call, so it collides with the content of clients still connected from an earlier instance of the room, and can win. The sync handler tells the host whether its document came from storage; a host built from the initial state sends no step 1 on its first connection, and does from then on, since the clients that joined it share its document. Stored data shares its history with those clients, so it is asked at once.
+
+Rejected: never asking for a room built from the initial state. Every new room is one until it is unloaded, so #1398 would remain for it.
+
+### A failed reconnection is logged
+A reconnection that cannot get a token rejected without a handler, which stops a Node process by default. It is logged; retrying is not part of this change.
+
 ### A client that never synced asks again
 A client whose sync request was sent while the host was away is still not `synced`. When it sees a room-wide step 1 (no target), it sends its own step 1 as a `sync` message, and the host answers it alone. A targeted step 1 (the answer to a connecting client) does not trigger this, so there is no loop. A `sync` message, not `init`, keeps the host from answering with another step 1.
 
@@ -27,7 +35,8 @@ The three identical `init` messages made the host answer with three sync step 1 
 
 ## Risks / Trade-offs
 
-- [Clients push their content back into a room whose stored state was reset while they stayed connected] → A client reconnect already does this; the step 1 does it within one resync interval.
+- [A room built from the initial state that later reconnects asks clients still connected from an earlier instance, and their content collides] → Needs no stored data and then a disconnect. A client reconnect already collides in the same way. An initial state that is identical on every instance (#1402) removes the collision.
+- [Stored data replaced by another document while clients stay connected] → They collide as above; a client reconnect already does this.
 - [A message sent on a socket that is dying, before it closes, is not queued] → Clients that connected then are covered by the step 1; an already synced client misses a server-side change until it reconnects.
 - [A chunked message cut by the disconnect stays partial] → Unchanged by this design; the step 1 recovers the content.
 - [A client that joins an outage without `initialRoomData` delivers its default document to the room] → Normal joins already do this. Tracked separately with #1402.

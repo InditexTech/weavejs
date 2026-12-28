@@ -43,6 +43,21 @@ Changes made to the server document while the sync host is disconnected SHALL be
 - **WHEN** the document did not change while the host was disconnected
 - **THEN** the host sends no document content on reconnect
 
+### Requirement: A room built from the initial state leaves clients' content alone
+A sync host whose document was built from the initial state, because the room had no stored data, SHALL NOT request the content of connected clients until it reconnects.
+
+#### Scenario: Room rebuilt with no stored data
+- **WHEN** a server builds a room from the initial state while a client with content is connected
+- **THEN** the client keeps its content
+
+#### Scenario: Room rebuilt from stored data
+- **WHEN** a server builds a room from stored data while a connected client has edits the data lacks
+- **THEN** the server document receives those edits
+
+#### Scenario: Reconnection of a room built from the initial state
+- **WHEN** the host of such a room reconnects
+- **THEN** it recovers the edits its clients made while it was disconnected
+
 ### Requirement: One sync request and one awareness state on connect
 On connect, a client SHALL send the sync request once and SHALL send its local awareness state, if it has one, as a valid awareness message.
 
