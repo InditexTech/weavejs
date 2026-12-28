@@ -136,6 +136,11 @@ describe('2 — Constructor', () => {
     expect(server.fetchRoom).toBe(fetchRoom);
   });
 
+  it('2.9 unloads idle rooms unless told not to', () => {
+    expect(makeServer().unloadIdleRooms).toBe(true);
+    expect(makeServer({ unloadIdleRooms: false }).unloadIdleRooms).toBe(false);
+  });
+
   it('2.3 horizontalSyncHandlerConfig type="redis" → creates sync handler', () => {
     const server = makeServer({
       horizontalSyncHandlerConfig: { type: 'redis', config: { host: 'localhost', port: 6379, keyPrefix: 'weave:' } },

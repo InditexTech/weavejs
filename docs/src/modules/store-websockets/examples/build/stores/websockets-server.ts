@@ -42,38 +42,24 @@ const wss = new WeaveWebsocketsServer({ // <3>
   }, // <5>
   fetchRoom: async (docName: string) => {
     try {
-      const roomsFolder = path.join(__dirname, "rooms");
-      const roomsFile = path.join(roomsFolder, docName);
+      const roomsFile = path.join(__dirname, "rooms", docName);
       return await fs.readFile(roomsFile);
     } catch (e) {
-      return null;
+      // Only a missing file means a new room
+      if ((e as NodeJS.ErrnoException).code === "ENOENT") {
+        return null;
+      }
+      throw e;
     }
   }, // <6>
   persistRoom: async (
     docName: string,
     actualState: Uint8Array<ArrayBufferLike>
   ) => {
-    try {
-      const roomsFolder = path.join(__dirname, "rooms");
-
-      let folderExists = false;
-      try {
-        await fs.access(roomsFolder);
-        folderExists = true;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (e) {
-        folderExists = false;
-      }
-
-      if (!folderExists) {
-        await fs.mkdir(roomsFolder, { recursive: true });
-      }
-
-      const roomsFile = path.join(roomsFolder, docName);
-      await fs.writeFile(roomsFile, actualState);
-    } catch (ex) {
-      console.error(ex);
-    }
+    // Errors must reach the server, so it keeps the room loaded and retries
+    const roomsFolder = path.join(__dirname, "rooms");
+    await fs.mkdir(roomsFolder, { recursive: true });
+    await fs.writeFile(path.join(roomsFolder, docName), actualState);
   }, // <7>
 })
 
