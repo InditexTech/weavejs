@@ -122,7 +122,13 @@ export class WeaveWebsocketsServer extends Emittery {
       };
       socket.on('error', onSocketError);
 
-      const continueToUpgrade = await this.performUpgrade(request);
+      let continueToUpgrade: boolean;
+      try {
+        continueToUpgrade = await this.performUpgrade(request);
+      } catch (err) {
+        this.rejectUnavailable(socket, err);
+        return;
+      }
 
       if (!continueToUpgrade) {
         socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
@@ -155,14 +161,18 @@ export class WeaveWebsocketsServer extends Emittery {
         await this.getRoomDocument(roomId);
       }
     } catch (err) {
-      console.error(err);
-      socket.write(
-        'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
-      );
-      socket.destroy();
+      this.rejectUnavailable(socket, err);
       return false;
     }
 
     return true;
+  }
+
+  private rejectUnavailable(socket: Duplex, err: unknown): void {
+    console.error(err);
+    socket.write(
+      'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
+    );
+    socket.destroy();
   }
 }

@@ -85,6 +85,10 @@ the HTTP/1.1 protocol upgrade mechanism to switch from HTTP to WebSocket protoco
 If `performUpgrade` returns `false`, the server writes an HTTP 401 Unauthorized response
 and destroys the socket so denied connections do not remain open.
 
+If `performUpgrade` rejects, for example because your authentication service is down,
+the server logs the error and answers HTTP 503 Service Unavailable. The `y-websocket`
+client retries on its own. Return `false` to deny a connection.
+
 If the room is not loaded yet, the server loads it before it accepts the connection, so
 the client stays connecting while `fetchRoom` runs. Connections that arrive during a load
 share it.
