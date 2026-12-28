@@ -1227,11 +1227,23 @@ export class WeaveImageNode extends WeaveNode {
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes
   ): void {
-    const id = nodeInstance.getAttrs().id;
     const node = nodeInstance as Konva.Group;
 
     const actualImageURL = `${nodeInstance.getAttrs().imageURL ?? ''}`;
-    const nextImageURL = `${nextProps.imageURL ?? ''}`;
+
+    this.applyNextProps(nodeInstance, nextProps);
+    this.handleImageURLChange(nodeInstance, nextProps, actualImageURL);
+    this.updateImageShapes(node);
+
+    if (!node.getAttrs().cropping) {
+      this.cacheNode(nodeInstance);
+    }
+  }
+
+  private applyNextProps(
+    nodeInstance: WeaveElementInstance,
+    nextProps: WeaveElementAttributes
+  ): void {
     const isCropping = nodeInstance.getAttrs().cropping === true;
 
     nodeInstance.setAttrs({
@@ -1259,23 +1271,16 @@ export class WeaveImageNode extends WeaveNode {
       nodeInstance.setAttrs({ cropping: true });
       nodeInstance.listening(false);
     }
+  }
 
-    const imagePlaceholder = node.findOne(`#${id}-placeholder`) as
-      | Konva.Rect
-      | undefined;
-    const internalImage = node.findOne(`#${id}-image`) as
-      | Konva.Image
-      | undefined;
-
-    const nodeAttrs = node.getAttrs();
-
-    const internalImageProps = {
-      ...nodeAttrs,
-    };
-    delete internalImageProps.nodeType;
-    delete internalImageProps.imageProperties;
-    delete internalImageProps.imageURL;
-    delete internalImageProps.zIndex;
+  private handleImageURLChange(
+    nodeInstance: WeaveElementInstance,
+    nextProps: WeaveElementAttributes,
+    actualImageURL: string
+  ): void {
+    const id = nodeInstance.getAttrs().id;
+    const node = nodeInstance as Konva.Group;
+    const nextImageURL = `${nextProps.imageURL ?? ''}`;
 
     // the preview was made for the image that is being replaced
     if (actualImageURL !== nextImageURL && nextImageURL !== '') {
@@ -1297,6 +1302,28 @@ export class WeaveImageNode extends WeaveNode {
     ) {
       this.reloadChangedImage(node);
     }
+  }
+
+  private updateImageShapes(node: Konva.Group): void {
+    const nodeInstance = node as WeaveElementInstance;
+    const id = node.getAttrs().id;
+
+    const imagePlaceholder = node.findOne(`#${id}-placeholder`) as
+      | Konva.Rect
+      | undefined;
+    const internalImage = node.findOne(`#${id}-image`) as
+      | Konva.Image
+      | undefined;
+
+    const nodeAttrs = node.getAttrs();
+
+    const internalImageProps = {
+      ...nodeAttrs,
+    };
+    delete internalImageProps.nodeType;
+    delete internalImageProps.imageProperties;
+    delete internalImageProps.imageURL;
+    delete internalImageProps.zIndex;
 
     // Not loaded image
     if (!this.imageState[id ?? '']?.loaded) {
@@ -1380,10 +1407,6 @@ export class WeaveImageNode extends WeaveNode {
         zIndex: 0,
       });
       this.updateImageCrop(nodeInstance as Konva.Group);
-    }
-
-    if (!node.getAttrs().cropping) {
-      this.cacheNode(nodeInstance);
     }
   }
 
@@ -1624,25 +1647,8 @@ export class WeaveImageNode extends WeaveNode {
       | Konva.Image
       | undefined;
 
-    const loadFallback = useFallback;
-
     if (useFallback) {
-      this.imageTryoutIds[id] = setTimeout(() => {
-        const node = this.instance.getStage().findOne(`#${id}`);
-
-        // The upload is still in progress: saveImageUrl sets the URL
-        // and starts the load of the real image.
-        if (node && !node.getAttrs().imageURL) {
-          return;
-        }
-
-        if (node) {
-          this.imageTryoutAttempts[id] =
-            (this.imageTryoutAttempts[id] ?? 0) + 1;
-
-          this.loadImage(node.getAttrs(), node as Konva.Group, false, true);
-        }
-      }, this.config.imageLoading.retryDelayMs);
+      this.scheduleRealImageLoad(id);
     }
 
     if (useFallback && loadTryout && this.imageTryoutIds[id]) {
@@ -1651,80 +1657,97 @@ export class WeaveImageNode extends WeaveNode {
     }
 
     if (image && internalImage) {
-      image.setAttrs({
-        width: imageProps.width ? imageProps.width : this.imageSource[id].width,
-        height: imageProps.height
-          ? imageProps.height
-          : this.imageSource[id].height,
-      });
       imagePlaceholder?.destroy();
+      this.showLoadedImage(imageProps, image, internalImage, useFallback);
+      this.settleLoadedImage(id, image, internalImage, useFallback);
+    }
+  }
 
-      const imageSource: HTMLImageElement | ImageBitmap = loadFallback
-        ? this.imageFallback[id]
-        : this.imageSource[id];
+  private scheduleRealImageLoad(id: string): void {
+    // next task, so the thumbnail is set up first; not a retry, so no delay
+    this.imageTryoutIds[id] = setTimeout(() => {
+      const node = this.instance.getStage().findOne(`#${id}`);
 
-      internalImage.setAttrs({
-        width: imageProps.width ? imageProps.width : this.imageSource[id].width,
-        height: imageProps.height
-          ? imageProps.height
-          : this.imageSource[id].height,
-        image: imageSource,
-        visible: !image.getAttrs().cropping,
+      // The upload is still in progress: saveImageUrl sets the URL
+      // and starts the load of the real image.
+      if (node && !node.getAttrs().imageURL) {
+        return;
+      }
+
+      if (node) {
+        this.loadImage(node.getAttrs(), node as Konva.Group, false, true);
+      }
+    }, 0);
+  }
+
+  private showLoadedImage(
+    imageProps: ImageProps,
+    image: Konva.Group,
+    internalImage: Konva.Image,
+    useFallback: boolean
+  ): void {
+    const { id } = imageProps;
+    const width = imageProps.width
+      ? imageProps.width
+      : this.imageSource[id].width;
+    const height = imageProps.height
+      ? imageProps.height
+      : this.imageSource[id].height;
+
+    image.setAttrs({ width, height });
+    internalImage.setAttrs({
+      width,
+      height,
+      image: useFallback ? this.imageFallback[id] : this.imageSource[id],
+      visible: !image.getAttrs().cropping,
+    });
+
+    const info = image.getAttrs().imageInfo;
+    const imageInfo = {
+      width: info ? info.width : width,
+      height: info ? info.height : height,
+    };
+    internalImage.setAttr('imageInfo', { ...imageInfo });
+    internalImage.zIndex(0);
+    image.setAttr('imageInfo', { ...imageInfo });
+
+    const imageRect = image.getClientRect({
+      relativeTo: this.instance.getStage(),
+    });
+
+    if (!imageProps.cropInfo && !imageProps.uncroppedImage) {
+      image.setAttr('uncroppedImage', {
+        width: imageRect.width,
+        height: imageRect.height,
       });
+    }
+  }
 
-      let sourceImageWidth = imageProps.width
-        ? imageProps.width
-        : this.imageSource[id].width;
-      let sourceImageHeight = imageProps.height
-        ? imageProps.height
-        : this.imageSource[id].height;
-      if (image.getAttrs().imageInfo) {
-        sourceImageWidth = image.getAttrs().imageInfo.width;
-        sourceImageHeight = image.getAttrs().imageInfo.height;
-      }
+  private settleLoadedImage(
+    id: string,
+    image: Konva.Group,
+    internalImage: Konva.Image,
+    useFallback: boolean
+  ): void {
+    if (!useFallback) {
+      delete this.imageReloadKeepsPrevious[id];
+      this.imageState[id] = {
+        status: 'loaded',
+        loaded: true,
+        error: false,
+      };
+    }
 
-      internalImage.setAttr('imageInfo', {
-        width: sourceImageWidth,
-        height: sourceImageHeight,
-      });
-      internalImage.zIndex(0);
+    this.updateImageCrop(image);
 
-      image.setAttr('imageInfo', {
-        width: sourceImageWidth,
-        height: sourceImageHeight,
-      });
+    if (!useFallback) {
+      this.imagePreview.imageLoaded(id);
+      this.notifyDisplayReady(id, internalImage);
+      this.resolveAsyncElement(id);
+    }
 
-      const imageRect = image.getClientRect({
-        relativeTo: this.instance.getStage(),
-      });
-
-      if (!imageProps.cropInfo && !imageProps.uncroppedImage) {
-        image.setAttr('uncroppedImage', {
-          width: imageRect.width,
-          height: imageRect.height,
-        });
-      }
-
-      if (!loadFallback) {
-        delete this.imageReloadKeepsPrevious[id];
-        this.imageState[id] = {
-          status: 'loaded',
-          loaded: true,
-          error: false,
-        };
-      }
-
-      this.updateImageCrop(image);
-
-      if (!useFallback) {
-        this.imagePreview.imageLoaded(id);
-        this.notifyDisplayReady(id, internalImage);
-        this.resolveAsyncElement(id);
-      }
-
-      if (!image.getAttrs().cropping) {
-        this.cacheNode(image);
-      }
+    if (!image.getAttrs().cropping) {
+      this.cacheNode(image);
     }
   }
 
