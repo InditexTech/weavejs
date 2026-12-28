@@ -721,6 +721,11 @@ the HTTP/1.1 protocol upgrade mechanism to switch from HTTP to WebSocket protoco
 and destroys the socket so denied connections do not remain open.</p>
 </div>
 <div class="paragraph">
+<p>If <code>performUpgrade</code> rejects, for example because your authentication service is down,
+the server logs the error and answers HTTP 503 Service Unavailable. The <code>y-websocket</code>
+client retries on its own. Return <code>false</code> to deny a connection.</p>
+</div>
+<div class="paragraph">
 <p>If the room is not loaded yet, the server loads it before it accepts the connection, so
 the client stays connecting while <code>fetchRoom</code> runs. Connections that arrive during a load
 share it.</p>

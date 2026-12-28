@@ -63,6 +63,8 @@ This method attaches the upgrade handler to the underlying HTTP/HTTPS server. It
 
 If `performUpgrade` returns `false`, the server writes an HTTP 401 Unauthorized response and destroys the socket so denied connections do not remain open.
 
+If `performUpgrade` rejects, for example because your authentication service is down, the server logs the error and answers HTTP 503 Service Unavailable. The `y-websocket` client retries on its own. Return `false` to deny a connection.
+
 If the room is not loaded yet, the server loads it before it accepts the connection, so the client stays connecting while `fetchRoom` runs. Connections that arrive during a load share it.
 
 If the load fails (`fetchRoom` rejects, or the stored data or `initialState` throws), the server logs the error, answers HTTP 503 Service Unavailable and doesn’t keep the room. The next connection loads it again. The `y-websocket` client used by the store retries on its own, waiting longer after each attempt.
