@@ -558,6 +558,118 @@ describe('WeaveStoreAzureWebPubSubSyncHost', () => {
     expect(MockWebSocket).toHaveBeenCalledTimes(3);
   });
 
+  function nextSocket(readyState = 0) {
+    const ws = createWsInstance(readyState);
+    MockWebSocket.mockImplementationOnce(function () {
+      return ws as never;
+    });
+    return ws;
+  }
+
+  it('retries a reconnection that fails to get a token', async () => {
+    vi.useFakeTimers();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { host, client } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    client.getClientAccessToken.mockRejectedValueOnce(new Error('no token'));
+    const reconnected = nextSocket();
+
+    ws.handlers.close({ code: 1006 });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(1);
+
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(MockWebSocket).toHaveBeenCalledTimes(2);
+
+    reconnected.handlers.open({ type: 'open' });
+    expect(host.isReconnecting()).toBe(false);
+  });
+
+  it('retries when a connected host fails to get a token on start', async () => {
+    vi.useFakeTimers();
+    const { host, client } = makeHost();
+    await connectHost(host, createWsInstance());
+    client.getClientAccessToken.mockRejectedValueOnce(new Error('no token'));
+
+    await expect(host.start()).rejects.toThrow('no token');
+
+    expect(host.isReconnecting()).toBe(true);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(MockWebSocket).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits at most 30 seconds between reconnections', async () => {
+    vi.useFakeTimers();
+    const { host, server } = makeHost();
+    const ws = createWsInstance();
+    await connectHost(host, ws);
+    getInternalHost(host)._reconnectAttempts = 40;
+
+    ws.handlers.close({ code: 1006 });
+
+    expect(server.emitEvent).toHaveBeenCalledWith('onWsReconnect', {
+      group: 'room-123.host',
+      connectionAttempt: 41,
+      timeoutMs: 30000,
+    });
+  });
+
+  it('closes a connecting socket on stop, and does not use it if it opens', async () => {
+    vi.useFakeTimers();
+    const { host } = makeHost();
+    const ws = nextSocket();
+    const started = host.start();
+    started.catch(() => undefined);
+    await waitForSocketSetup(ws);
+
+    await host.stop();
+    expect(ws.close).toHaveBeenCalled();
+
+    ws.handlers.open({ type: 'open' });
+
+    await expect(started).rejects.toThrow('could not connect');
+    expect(ws.send).not.toHaveBeenCalled();
+    expect(getInternalHost(host)._conn).toBeNull();
+    expect(getInternalHost(host)._heartbeatIntervalId).toBeNull();
+  });
+
+  it('opens no socket when stopped while getting a token', async () => {
+    const { host } = makeHost();
+
+    const started = host.start();
+    await host.stop();
+
+    await expect(started).rejects.toThrow('could not connect');
+    expect(MockWebSocket).not.toHaveBeenCalled();
+  });
+
+  it('keeps a single socket when a connected host is started again', async () => {
+    vi.useFakeTimers();
+    const { host, server } = makeHost();
+    const first = createWsInstance();
+    await connectHost(host, first);
+    const second = nextSocket(1);
+
+    const started = host.start();
+    await waitForSocketSetup(second);
+    second.handlers.open({ type: 'open' });
+    await started;
+    first.handlers.close({ code: 1000 });
+
+    expect(first.close).toHaveBeenCalled();
+    expect(host.isReconnecting()).toBe(false);
+    expect(
+      server.emitEvent.mock.calls.map(([eventName]) => eventName)
+    ).not.toContain('onWsReconnect');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(
+      getSentPayloads(second).filter(
+        (payload) => payload.data?.type === 'heartbeat'
+      )
+    ).toHaveLength(1);
+  });
+
   it('start resets force close and reconnect attempts before creating the websocket', async () => {
     const { host } = makeHost();
     const createWebSocketSpy = vi
