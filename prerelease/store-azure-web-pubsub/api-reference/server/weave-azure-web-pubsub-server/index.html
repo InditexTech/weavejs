@@ -774,7 +774,17 @@ server in order to manage the Azure Web PubSub connectivity.</p>
 Web PubSub infrastructure.</p>
 </div>
 <div class="paragraph">
-<p>Used</p>
+<p>The first call for a room loads it: it calls <code>fetchRoom</code> and connects the sync host of the
+room. Calls made while the room loads share that load, so a server instance has one sync
+host per room.</p>
+</div>
+<div class="paragraph">
+<p>The call rejects when the room cannot be loaded, for example when <code>fetchRoom</code> rejects or
+the sync host cannot connect. Nothing is kept of a failed load, and the next call loads the
+room again. Answer your connection route with an error status: the client asks for a new URL.</p>
+</div>
+<div class="paragraph">
+<p><code>getRoomDocument</code> loads a room in the same way.</p>
 </div>
 </div>
 </div>
