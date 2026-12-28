@@ -138,10 +138,6 @@
 - [Text (native editing)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/nodes/text-v2.md): Text node with editing drawn natively on the canvas
 - [Text](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/nodes/text.md): Draw and edit text on the canvas
 - [Video](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/nodes/video.md): Render a video on the canvas
-- [Azure Web PubSub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/azure-web-pubsub-store.md): Store that uses Azure Web PubSub infrastructure as the transport layer
-- [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
-- [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
-- [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
 - [Comments Renderer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/comments-renderer.md): Render the comments of a room in a special layer
 - [Connected Users](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/connected-users.md): Get an structure with information about the connected users
 - [Context Menu](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/context-menu.md): Trigger a contextual menu on the canvas
@@ -160,6 +156,10 @@
 - [Users Pointers](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [Users Presence](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-presence.md): Showcase what the users are doing on the canvas
 - [Users Selector](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-selector.md): Showcase the selection of the users on the canvas
+- [Azure Web PubSub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/azure-web-pubsub-store.md): Store that uses Azure Web PubSub infrastructure as the transport layer
+- [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
+- [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
+- [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
 
 ## React Helper
 
@@ -230,7 +230,6 @@
 - [WeaveTextV2Node](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/nodes/text-v2.md): Text node with native on-canvas editing API Reference
 - [WeaveTextNode](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/nodes/text.md): Text node API Reference
 - [WeaveVideoNode](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/nodes/video.md): Video node API Reference
-- [Low-level State Manipulation](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/state-api/index.md): API reference for the WeaveStateManipulation class
 - [WeaveBrushLabPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/brush-lab.md): Opt-in plugin to measure and compare brush settings on real pen devices
 - [WeaveCommentsRendererPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/comments-renderer.md): Render comment nodes on a special layer to manage and interact with them
 - [WeaveConnectedUsersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/connected-users.md): Get an structure with information about the connected users
@@ -253,6 +252,7 @@
 - [WeaveUsersPointersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [WeaveUsersPresencePlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-presence.md): Showcase what users are doing in real-time on the canvas
 - [WeaveUsersSelectionPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-selector.md): Showcase what the users are selecting on the canvas
+- [Low-level State Manipulation](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/state-api/index.md): API reference for the WeaveStateManipulation class
 - [Events](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/weave/events.md): Weave instance emitted events
 - [Weave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/weave/index.md): API reference for Weave class
 
@@ -269,16 +269,16 @@
 - [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/setup.md): Standalone Store API setup
 - [WeaveStoreStandalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/api-reference/index.md): API reference for the WeaveStoreStandalone class
 
-## Websockets Store
-
-- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/index.md): Getting started with Weave.js Websockets store
-- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/setup.md): WebSockets Store API setup
-- [WeaveStoreWebsockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/client/weave-store-websockets.md): API reference for WeaveStoreWebsockets class
-- [WeaveWebsocketsServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/server/weave-websockets-server.md): API reference for the WeaveWebsocketsServer class
-
 ## TypeScript Types
 
 - [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/types/index.md): Getting started with Weave.js TypeScript types
 - [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/types/setup.md): Weave.js TypeScript types definitions setup
 - [Constants](https://inditextech.github.io/weavejs/prerelease/_agent/pages/types/api-reference/constants.md): Constants definitions for Weave.js
 - [Types](https://inditextech.github.io/weavejs/prerelease/_agent/pages/types/api-reference/types.md): TypeScript types definitions for Weave.js
+
+## Websockets Store
+
+- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/index.md): Getting started with Weave.js Websockets store
+- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/setup.md): WebSockets Store API setup
+- [WeaveStoreWebsockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/client/weave-store-websockets.md): API reference for WeaveStoreWebsockets class
+- [WeaveWebsocketsServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/server/weave-websockets-server.md): API reference for the WeaveWebsocketsServer class

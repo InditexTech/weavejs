@@ -1688,7 +1688,7 @@ The crop information (<code>cropInfo</code>) is always stored in the unflipped s
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if we use the image fallback mechanism to provide an image fallback to the node while the real image is loading. When there is no stored fallback for an image (<code>getDataURL</code> returns an empty value), the real image is loaded directly, instead of loading it once as its own fallback and again after the retry delay.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if we use the image fallback mechanism to provide an image fallback to the node while the real image is loading. When there is no stored fallback for an image (<code>getDataURL</code> returns an empty value), the real image is loaded directly, instead of loading it once as its own fallback and again as the real image. With a stored fallback, the real image starts loading as soon as the fallback is shown; <code>imageLoading.retryDelayMs</code> only applies to retries after a failed load.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">imageFallback.getId</code></p></td>
