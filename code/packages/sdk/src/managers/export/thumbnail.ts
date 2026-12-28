@@ -83,7 +83,7 @@ export class WeaveThumbnailExporter {
     if (this.instance.isServerSide()) {
       throw new Error('Thumbnails can only be exported in a browser');
     }
-    if (!(settings.maxWidth > 0)) {
+    if (Number.isNaN(Number(settings.maxWidth)) || settings.maxWidth <= 0) {
       throw new Error('maxWidth must be greater than 0');
     }
 
@@ -245,7 +245,7 @@ export class WeaveThumbnailExporter {
       let batchStart = performance.now();
       for (const node of nodes) {
         layer.add(node as Konva.Group);
-        node.drawScene(canvas, undefined);
+        node.drawScene(canvas);
         node.destroy();
 
         if (performance.now() - batchStart >= BATCH_MS) {

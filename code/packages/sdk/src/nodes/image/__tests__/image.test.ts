@@ -2833,3 +2833,48 @@ describe('WeaveImageNode imageURL change reload', () => {
     expect(internalImage.visible()).toBe(true);
   });
 });
+
+describe('WeaveImageNode capture status', () => {
+  function setupStatus(attrs: Record<string, unknown> = { imageURL: 'a.png' }) {
+    const { node } = makeNode();
+    const privateNode = node as unknown as {
+      imageFailed: Set<string>;
+      imageState: Record<string, { status: string }>;
+      imageSource: Record<string, unknown>;
+      imageLod: { ensure: () => string };
+    };
+    privateNode.imageFailed = new Set();
+    privateNode.imageState = {};
+    privateNode.imageSource = {};
+    const group = new Konva.Group({ id: 'img', ...attrs });
+    group.add(new Konva.Rect({ id: 'img-image' }));
+
+    return { node, privateNode, group };
+  }
+
+  it('is ready for a shape inside the image', () => {
+    const { node } = setupStatus();
+    expect(node.getCaptureStatus(new Konva.Rect({ id: 'inner' }))).toBe(
+      'ready'
+    );
+  });
+
+  it('is unavailable once the load failed', () => {
+    const { node, privateNode, group } = setupStatus();
+    privateNode.imageFailed.add('img');
+    expect(node.getCaptureStatus(group)).toBe('unavailable');
+  });
+
+  it('is pending while loading, then what the bitmap says', () => {
+    const { node, privateNode, group } = setupStatus();
+    expect(node.getCaptureStatus(group)).toBe('pending');
+
+    privateNode.imageState.img = { status: 'loaded' };
+    privateNode.imageSource.img = {};
+    const ensure = vi
+      .spyOn(privateNode.imageLod, 'ensure')
+      .mockReturnValue('ready');
+    expect(node.getCaptureStatus(group)).toBe('ready');
+    expect(ensure).toHaveBeenCalledOnce();
+  });
+});

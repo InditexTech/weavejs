@@ -1103,3 +1103,48 @@ describe('WeaveImageLod - many images waiting for their bitmap', () => {
     expect(drawnWidths).toHaveLength(30);
   });
 });
+
+describe('WeaveImageLod - ensure', () => {
+  beforeEach(() => vi.useFakeTimers());
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  const stubBitmaps = (result: () => Promise<ImageBitmap>) =>
+    vi.stubGlobal('createImageBitmap', vi.fn(result));
+
+  it('is ready for a small image, or when downscaling is off', () => {
+    stubBitmaps(async () => makeBitmap(1, 1));
+    const small = setup({ original: makeOriginal(400, 300) });
+    expect(small.lod.ensure('img-1', small.shape, small.original)).toBe(
+      'ready'
+    );
+
+    const off = setup({ configure: () => ({ ...CONFIG, enabled: false }) });
+    expect(off.lod.ensure('img-1', off.shape, off.original)).toBe('ready');
+  });
+
+  it('is pending until the bitmap is made', async () => {
+    stubBitmaps(async () => makeBitmap(256, 192));
+    const { lod, shape, original } = setup();
+
+    expect(lod.ensure('img-1', shape, original)).toBe('pending');
+    expect(lod.ensure('img-1', shape, original)).toBe('pending');
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(lod.ensure('img-1', shape, original)).toBe('ready');
+  });
+
+  it('is unavailable when the bitmap cannot be made', async () => {
+    stubBitmaps(async () => {
+      throw new Error('decode failed');
+    });
+    const { lod, shape, original } = setup();
+
+    lod.ensure('img-1', shape, original);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(lod.ensure('img-1', shape, original)).toBe('unavailable');
+  });
+});
