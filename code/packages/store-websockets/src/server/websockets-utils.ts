@@ -158,6 +158,7 @@ export class WSSharedDoc extends Y.Doc {
     horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis
   ): () => void {
     const subClient = horizontalSyncHandler.getSubClient();
+    const syncRequestChannel = `weave:sync-request:${this.name}`;
     const logError = (err: Error) => {
       console.error(err);
     };
@@ -175,17 +176,34 @@ export class WSSharedDoc extends Y.Doc {
           update,
           horizontalSyncHandler.getPubClient()
         );
+      } else if (channelId === syncRequestChannel) {
+        // Another instance loaded the room: send it what it is missing
+        horizontalSyncHandler
+          .getPubClient()
+          .publish(this.topic, Buffer.from(Y.encodeStateAsUpdate(this, update)))
+          .catch(logError);
       }
     };
 
-    subClient.subscribe(this.topic).catch(logError);
     subClient.subscribe(this.topicAwarenessChannel).catch(logError);
+    subClient.subscribe(syncRequestChannel).catch(logError);
     subClient.on('messageBuffer', onMessage);
+    // Storage can be behind the instances that already have the room. They are
+    // asked once their updates can be received, which is after the stored data
+    // has been applied
+    subClient
+      .subscribe(this.topic)
+      .then(() =>
+        horizontalSyncHandler
+          .getPubClient()
+          .publish(syncRequestChannel, Buffer.from(Y.encodeStateVector(this)))
+      )
+      .catch(logError);
 
     return () => {
       subClient.off('messageBuffer', onMessage);
       subClient
-        .unsubscribe(this.topic, this.topicAwarenessChannel)
+        .unsubscribe(this.topic, this.topicAwarenessChannel, syncRequestChannel)
         .catch(logError);
     };
   }

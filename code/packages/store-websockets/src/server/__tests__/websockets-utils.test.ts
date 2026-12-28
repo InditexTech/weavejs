@@ -926,7 +926,8 @@ describe('10 — unloading idle rooms', () => {
     expect(docs.has(roomId)).toBe(false);
     expect(handler._sub.unsubscribe).toHaveBeenCalledWith(
       roomId,
-      `${roomId}-awareness`
+      `${roomId}-awareness`,
+      `weave:sync-request:${roomId}`
     );
   });
 
@@ -1169,7 +1170,8 @@ describe('12 — a room that fails to load', () => {
 
     expect(handler._sub.unsubscribe).toHaveBeenCalledWith(
       roomId,
-      `${roomId}-awareness`
+      `${roomId}-awareness`,
+      `weave:sync-request:${roomId}`
     );
     expect(handler._subEmitter.listenerCount('messageBuffer')).toBe(0);
   });
@@ -1239,5 +1241,76 @@ describe('12 — a room that fails to load', () => {
     expect(conn.close).toHaveBeenCalledWith(1011);
     expect(conn.send).not.toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Suite 13 — a room loaded while other instances have it
+// ---------------------------------------------------------------------------
+
+describe('13 — horizontal sync on load', () => {
+  // Delivers to every subscriber, the publisher included, as Redis does
+  function makeBus() {
+    const channels = new Map<string, Set<EventEmitter>>();
+    return () => {
+      const sub = new EventEmitter();
+      const subClient = {
+        subscribe: (channel: string) => {
+          const subscribers = channels.get(channel) ?? new Set();
+          channels.set(channel, subscribers.add(sub));
+          return Promise.resolve();
+        },
+        unsubscribe: (...names: string[]) => {
+          names.forEach((name) => channels.get(name)?.delete(sub));
+          return Promise.resolve();
+        },
+        on: sub.on.bind(sub),
+        off: sub.off.bind(sub),
+      };
+      const deliver = (channel: string, message: Buffer) => {
+        channels
+          .get(channel)
+          ?.forEach((subscriber) =>
+            subscriber.emit('messageBuffer', Buffer.from(channel), message)
+          );
+      };
+      const pubClient = {
+        publish: (channel: string, message: Buffer) => {
+          queueMicrotask(() => deliver(channel, message));
+          return Promise.resolve(0);
+        },
+      };
+      return {
+        isEnabledPubSub: () => true,
+        getPubClient: () => pubClient,
+        getSubClient: () => subClient,
+      };
+    };
+  }
+
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+  it('13.1 receives what storage does not have, and the changes after it', async () => {
+    const instance = makeBus();
+    const loaded = new WSSharedDoc('shared-room', instance() as never);
+    loaded.getArray('t').push(['stored']);
+    const stored = Y.encodeStateAsUpdate(loaded);
+    loaded.getArray('t').push(['not stored yet']);
+    await settle();
+
+    const loading = new WSSharedDoc('shared-room', instance() as never);
+    Y.applyUpdate(loading, stored);
+    await settle();
+    loaded.getArray('t').push(['later']);
+    await settle();
+
+    expect(loading.getArray('t').toArray()).toEqual([
+      'stored',
+      'not stored yet',
+      'later',
+    ]);
+
+    loaded.destroy();
+    loading.destroy();
   });
 });

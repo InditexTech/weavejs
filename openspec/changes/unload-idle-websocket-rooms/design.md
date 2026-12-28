@@ -12,7 +12,6 @@ Each loaded room has one `setInterval` that persists it. `destroyWSConnection` w
 
 **Non-Goals:**
 - A configurable idle time.
-- Making horizontal sync ask other instances for the current state on load.
 - A close or shutdown method for the server.
 
 ## Decisions
@@ -33,13 +32,21 @@ Alternative: remove the room, then persist. A reconnection could load the old st
 ### No final persist while another is running
 An idle tick does nothing while a persist is unsettled, so an older snapshot cannot be written after the final one. Periodic persists of rooms in use are not serialised, so a `persistRoom` call that never settles does not stop them.
 
+### A loading instance asks the others over Redis
+Storage lags behind the instances that have the room by up to one interval. A change received afterwards depends on the missing ones, so Yjs keeps it pending, and every later change from that client with it, for as long as the room stays loaded. Unloading would turn this from a first-load problem into one on every reload.
+
+The instance publishes its state vector on `weave:sync-request:<room>`, and each instance that has the room answers on the room channel with what that vector lacks. The request is sent once the room channel is subscribed, so the answer cannot be missed, and after the stored data has been applied. Clients are not made to wait for the answer: it reaches them as any other update.
+
+Alternatives: not unloading rooms when horizontal sync is on would leave #1399 in the recommended production setup, and the first-load problem with it. Persisting more often only narrows the gap.
+
 ## Risks / Trade-offs
 
 - [`persistRoom` catches its errors, so the server unloads an unsaved room] → Documented; the example and development servers no longer do it. `unloadIdleRooms: false` restores the old lifetime.
 - [`fetchRoom` returns `null` on a read error and the empty board is written over the stored one] → Same.
 - [Server code keeps the document for longer than a sync interval and edits it after the unload] → Documented: get the document again before editing.
 - [`persistRoom` never settles for an idle room] → The room stays loaded, as today.
-- [With horizontal sync, a reload reads storage that can be up to one interval behind the other instances, and does not ask them for what is missing] → The same happens today the first time an instance loads a room; unloading makes it happen more often. Out of scope.
+- [During a rolling update, instances of the earlier version do not answer a sync request] → A room loaded then can miss changes, as before. It recovers once it is unloaded and loaded again with every instance updated.
+- [The loading instance also receives its own request] → It answers with deletions it already has, which changes nothing.
 
 ## Migration Plan
 

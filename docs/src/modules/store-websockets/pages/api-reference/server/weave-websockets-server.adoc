@@ -140,6 +140,11 @@ Set `unloadIdleRooms: false` to keep every loaded room in memory until the proce
 Rooms are never unloaded when `fetchRoom` or `persistRoom` is missing, because their
 content only lives in memory.
 
+With `horizontalSyncHandlerConfig`, storage can be behind the instances that already have a
+room. An instance that loads the room asks them over Redis for the changes it is missing,
+and its clients receive them as they arrive. All instances must run a version that answers,
+so update them together.
+
 == TypeScript types
 
 [source,ts]

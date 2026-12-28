@@ -11,6 +11,7 @@ The WebSockets server never unloads a room (#1399). Every room ever opened stays
 - Rooms are only unloaded when both `fetchRoom` and `persistRoom` are set.
 - A room whose last persist fails stays loaded and is retried.
 - The documented example and the development servers stop swallowing storage errors.
+- With horizontal sync, an instance that loads a room asks the other instances for what storage does not have. Without this, the instance could stop receiving changes to the room, and unloading would expose it on every reload.
 
 No signature or type is removed or changed, but behaviour changes for servers that set both callbacks:
 
@@ -23,6 +24,7 @@ No signature or type is removed or changed, but behaviour changes for servers th
 ### New Capabilities
 
 - `websockets-server/room-unloading`: when the WebSockets server releases a loaded room, and what it guarantees about its content.
+- `websockets-server/horizontal-sync`: how an instance that loads a room catches up with the others.
 
 ### Modified Capabilities
 
