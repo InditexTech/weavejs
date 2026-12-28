@@ -28,6 +28,7 @@ const mockProvider = {
   connect: vi.fn().mockResolvedValue(undefined),
   disconnect: vi.fn().mockResolvedValue(undefined),
   on: vi.fn(),
+  once: vi.fn(),
   awareness: mockAwareness,
 };
 
@@ -86,9 +87,22 @@ function makeStore(initialRoomData?: Uint8Array | ((doc: Y.Doc) => void)) {
 
 /** Get the callback registered on the provider for a given event name */
 function getProviderHandler(eventName: string) {
-  const calls = mockProvider.on.mock.calls;
+  const calls = [
+    ...mockProvider.on.mock.calls,
+    ...mockProvider.once.mock.calls,
+  ];
   const call = calls.find((c) => c[0] === eventName);
   return call ? call[1] : undefined;
+}
+
+function connect() {
+  getProviderHandler('status')?.({
+    status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED,
+  });
+}
+
+function sync() {
+  getProviderHandler('sync')?.(true);
 }
 
 // ---------------------------------------------------------------------------
@@ -192,61 +206,93 @@ describe('4 — setup()', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Suite 5 — loadRoomInitialData() (triggered via status event)
+// Suite 5 — initial state of the room
 // ---------------------------------------------------------------------------
 
-describe('5 — loadRoomInitialData()', () => {
+describe('5 — initial state of the room', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('5.1 Uint8Array → loadDocument() applied to document', () => {
-    // Build a real Yjs snapshot
+  const weaveOf = (store: WeaveStoreWebsockets) =>
+    store.getDocument().getMap('weave');
+
+  it('5.1 Uint8Array → applied when the connection opens', () => {
     const sourceDoc = new Y.Doc();
-    sourceDoc.transact(() => {
-      sourceDoc.getMap('weave').set('key1', 'val1');
-    });
-    const snapshot = Y.encodeStateAsUpdate(sourceDoc);
+    sourceDoc.getMap('weave').set('key1', 'val1');
+    const { store } = makeStore(Y.encodeStateAsUpdate(sourceDoc));
 
-    const { store } = makeStore(snapshot);
+    connect();
 
-    // Trigger status=connected
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED });
-
-    expect(store.getDocument().getMap('weave').get('key1')).toBe('val1');
+    expect(weaveOf(store).get('key1')).toBe('val1');
   });
 
-  it('5.2 function → loadDefaultDocument(fn) called with the Y.Doc', () => {
+  it('5.2 Uint8Array → no default initial state on top of it', () => {
+    const sourceDoc = new Y.Doc();
+    sourceDoc.getMap('weave').set('key1', 'val1');
+    const { store } = makeStore(Y.encodeStateAsUpdate(sourceDoc));
+
+    connect();
+    sync();
+
+    expect(weaveOf(store).toJSON()).toEqual({ key1: 'val1' });
+  });
+
+  it('5.3 without room data → nothing written when the connection opens', () => {
+    const { store } = makeStore(undefined);
+
+    connect();
+
+    expect(weaveOf(store).size).toBe(0);
+  });
+
+  it('5.4 function → not run when the connection opens', () => {
+    const initialFn = vi.fn();
+    makeStore(initialFn);
+
+    connect();
+
+    expect(initialFn).not.toHaveBeenCalled();
+  });
+
+  it('5.5 empty room after the sync → default initial state', () => {
+    const { store } = makeStore(undefined);
+
+    connect();
+    sync();
+
+    expect(weaveOf(store).get('key')).toBe('stage');
+  });
+
+  it('5.6 empty room after the sync → function runs on the Y.Doc', () => {
     const initialFn = vi.fn();
     const { store } = makeStore(initialFn);
 
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED });
+    connect();
+    sync();
 
     expect(initialFn).toHaveBeenCalledWith(store.getDocument());
   });
 
-  it('5.3 undefined → loadDefaultDocument() with no args (default initial state)', () => {
-    const { store } = makeStore(undefined);
+  it('5.7 room with content after the sync → nothing written', () => {
+    const initialFn = vi.fn();
+    const { store } = makeStore(initialFn);
 
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED });
+    connect();
+    weaveOf(store).set('key1', 'from-server');
+    sync();
 
-    // defaultInitialState populates weave map
-    expect(store.getDocument().getMap('weave').size).toBeGreaterThan(0);
+    expect(initialFn).not.toHaveBeenCalled();
+    expect(weaveOf(store).toJSON()).toEqual({ key1: 'from-server' });
   });
 
-  it('5.4 initialRoomData is cleared to undefined after first load', () => {
-    const initialFn = vi.fn();
-    makeStore(initialFn);
+  it('5.8 listens to the first sync only', () => {
+    makeStore();
 
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED });
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED }); // second time
-
-    // should only be called once
-    expect(initialFn).toHaveBeenCalledTimes(1);
+    expect(mockProvider.once).toHaveBeenCalledWith(
+      'sync',
+      expect.any(Function)
+    );
   });
 });
 
@@ -269,29 +315,27 @@ describe('6 — init() status event handler', () => {
     );
   });
 
-  it('6.2 status=CONNECTED + started=false → loadRoomInitialData called, started=true', () => {
-    const initialFn = vi.fn();
-    makeStore(initialFn);
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED });
-    expect(initialFn).toHaveBeenCalledTimes(1);
+  it('6.2 room data is loaded on the first connection only', () => {
+    const sourceDoc = new Y.Doc();
+    sourceDoc.getMap('weave').set('key1', 'val1');
+    const { store } = makeStore(Y.encodeStateAsUpdate(sourceDoc));
+    const loadDocument = vi.spyOn(store, 'loadDocument');
+
+    connect();
+    connect();
+
+    expect(loadDocument).toHaveBeenCalledTimes(1);
   });
 
-  it('6.3 status=CONNECTED + started=true → loadRoomInitialData NOT called again', () => {
-    const initialFn = vi.fn();
-    makeStore(initialFn);
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED }); // started=true now
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED }); // second trigger
-    expect(initialFn).toHaveBeenCalledTimes(1);
-  });
+  it('6.3 status != CONNECTED → room data not loaded', () => {
+    const { store } = makeStore(new Uint8Array([0, 0]));
+    const loadDocument = vi.spyOn(store, 'loadDocument');
 
-  it('6.4 status != CONNECTED → loadRoomInitialData NOT called', () => {
-    const initialFn = vi.fn();
-    makeStore(initialFn);
-    const statusHandler = getProviderHandler('status');
-    statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.DISCONNECTED });
-    expect(initialFn).not.toHaveBeenCalled();
+    getProviderHandler('status')?.({
+      status: WEAVE_STORE_CONNECTION_STATUS.DISCONNECTED,
+    });
+
+    expect(loadDocument).not.toHaveBeenCalled();
   });
 });
 
