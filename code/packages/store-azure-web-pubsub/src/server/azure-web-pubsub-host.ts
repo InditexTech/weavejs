@@ -40,6 +40,7 @@ const messageAwareness = 1;
 const AzureWebPubSubJsonProtocol = 'json.webpubsub.azure.v1';
 
 const HostUserId = 'host';
+const HandshakeTimeoutMs = 30000;
 
 export interface WebPubSubHostOptions {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -65,6 +66,8 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
   // Document updates made while the socket was not open, to send once it is
   private _missedUpdates: Uint8Array[] = [];
+
+  private _hasConnected: boolean = false;
 
   // Whether connecting should ask the clients for what the document lacks
   private _requestState: boolean;
@@ -231,15 +234,20 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
     const { url } = await this.negotiate(this.topic);
 
-    return new Promise((resolve) => {
-      const ws = new WebSocket(url, AzureWebPubSubJsonProtocol);
+    return new Promise((resolve, reject) => {
+      const ws = new WebSocket(url, AzureWebPubSubJsonProtocol, {
+        handshakeTimeout: HandshakeTimeoutMs,
+      });
 
       const connectionAttempt = this._reconnectAttempts;
+      let opened = false;
 
       this._resyncAttempt = 0;
       this._resyncIntervalId = null;
 
       ws.addEventListener('open', (event) => {
+        opened = true;
+        this._hasConnected = true;
         this._conn = ws;
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnWebsocketOpenEvent>(
           'onWsOpen',
@@ -342,7 +350,12 @@ export class WeaveStoreAzureWebPubSubSyncHost {
           }
         );
 
-        if (this._forceClose) {
+        if (!opened) {
+          reject(new Error(`The sync host of room ${group} could not connect`));
+        }
+
+        // A host that never connected is discarded, so it must not retry
+        if (this._forceClose || !this._hasConnected) {
           return;
         } else {
           this._reconnectAttempts++;
