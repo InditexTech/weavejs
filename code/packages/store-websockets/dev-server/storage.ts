@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { fileURLToPath } from 'url';
-import path from 'path';
-import fs from 'fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import fs from 'node:fs/promises';
 
 const roomsFolder = path.join(
   path.dirname(fileURLToPath(import.meta.url)),
