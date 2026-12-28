@@ -6,6 +6,14 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
+### [v5.16.0](5.16.0.md)
+
+*December 28, 2026* — Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
+
+### [v5.15.0](5.15.0.md)
+
+*December 28, 2026* — Image adjustments and recolour, several node locks and busy nodes, duplicateNode, board thumbnails and a round of capture, clipboard and server fixes.
+
 ### [v5.14.0](5.14.0.md)
 
 *December 22, 2026* — Rename a frame by double-clicking its title, fast panning and zooming on boards with many images, author photos on comment pins and a round of frame, image and paste fixes.

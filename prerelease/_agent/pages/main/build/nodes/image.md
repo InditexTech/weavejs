@@ -41,6 +41,24 @@ Once the node is registered you can use it on [Actions](../actions/index.md) or 
 
 We provide an action named [Image Tool](../actions/image-tool.md) that allows users to add Image (one-by-one) nodes to the application.
 
+## Loading effects
+
+By default an image shows a flat placeholder until it loads. Enable the loading effects to show an animated skeleton, a spinner over the thumbnail, a fade-in and a broken-picture card when the image cannot be loaded:
+
+![An image loads on two boards. By default a flat grey box swaps to the image and with loading effects an animated skeleton fades into it](https://inditextech.github.io/weavejs/prerelease/main/_images/nodes/image-loading-poster-light.png)
+
+```ts
+new WeaveImageNode({
+  config: {
+    style: {
+      loading: { enabled: true },
+    },
+  },
+});
+```
+
+See [Loading effects](../../../sdk/api-reference/nodes/image.md#_loading_effects) for the states, the colors and how to draw your own.
+
 ## Replace the image
 
 Changing `imageURL` of a loaded image node to a different URL (with `updateNode`, undo / redo, a remote user or a backend update) reloads the image once on every client:
