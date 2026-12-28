@@ -1,6 +1,6 @@
 # WeaveImagesToolAction
 
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/actions/images-tool/
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/actions/images-tool/
 
 ## Overview
 
@@ -81,6 +81,7 @@ type WeaveImagesURL = {
   height: number;
   options?: ImageOptions;
   imageId?: string;
+  thumbnail?: string;
 };
 
 type WeaveImagesToolActionTriggerParams = (
@@ -160,7 +161,7 @@ When triggering the tool nothing is returned.
 
 When you implement drag & drop of multiple images loaded on a HTMLImageElement that is located on the same application, on the `onDragStart` event you must call the `setDragAndDropProperties` method of the tool and define the following properties:
 
-- `imagesURL`: an array `WeaveImagesURL[]` of images metadata to add to the canvas.
+- `imagesURL`: an array `WeaveImagesURL[]` of images metadata to add to the canvas. Each image can set an optional `thumbnail` (a small data URL), shown on its new node until the image loads. With `imageFallback` enabled on the image node, it is persisted through `imageFallback.onPersist` when the image is dropped, unless a fallback is already stored; with `imageFallback` disabled it is ignored.
 - `forceMainContainer`: (optional) defines if we should force to add the images on the main stage instead for example A frame.
 
 ## Events

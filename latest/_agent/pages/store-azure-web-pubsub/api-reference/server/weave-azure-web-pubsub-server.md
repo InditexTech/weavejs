@@ -1,6 +1,6 @@
 # WeaveAzureWebPubsubServer
 
-Source: https://inditextech.github.io/weavejs/5.14.0/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/
+Source: https://inditextech.github.io/weavejs/5.15.0/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/
 
 ## Overview
 
@@ -37,9 +37,9 @@ const azureWebPubSubServer = new WeaveAzureWebPubsubServer(params: WeaveAzureWeb
 | `persistRoom` | `PersistRoom` |   |   | Weave.js Store to use to handle the real-time communication |
 | `fetchRoom` | `FetchRoom` |   |   | Child nodes to render |
 | `initialState` | `initialState` |   | `defaultInitialState` | Array of nodes to register and use by the instance |
-| `syncHostConfig.heartbeat.sendIntervalMs` | `number` |   | `2500` | Interval to send sync room heartbeat to clients, in miliseconds |
-| `syncHostConfig.resync.checkIntervalMs` | `number` |   | `5000` | Sync host resync request check interval, used to request a resync event to clients when sync host disconnect / reconnect, in miliseconds |
-| `syncHostConfig.resync.attemptsLimit` | `number` |   | `12` | Maximum limit of resync attempts |
+| `syncHostConfig.heartbeat.sendIntervalMs` | `number` |   | `5000` | Interval to send sync room heartbeat to clients, in miliseconds |
+| `syncHostConfig.resync.checkIntervalMs` | `number` |   | `60000` | How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds. A room built from the initial state is not asked until the sync host reconnects |
+| `syncHostConfig.resync.attemptsLimit` | `number` |   | `12` | How many times the sync host asks for those changes on each connection |
 
 ## Webhook authentication
 

@@ -1,6 +1,6 @@
 # Weave
 
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/weave/
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/weave/
 
 ## Overview
 
@@ -43,6 +43,8 @@ const instance = new Weave(weaveConfig: WeaveConfig, stageConfig: Konva.StageCon
 | `weaveConfig.logger` | `WeaveLoggerConfig` |   |   | Weave logger configuration |
 | `weaveConfig.performance` | `WeavePerformanceConfig` |   |   | Weave performance fine-tunning configuration for the instance |
 | `weaveConfig.behaviors.axisLockThreshold` | `number` |   | `5` | Threshold (in px) to activate locking to axis when dragging and shift key pressed |
+| `weaveConfig.documentSettled.debounceMs` | `number` |   | `1000` | Quiet time after the last change of the document before `onDocumentSettled` is emitted. |
+| `weaveConfig.documentSettled.maxWaitMs` | `number` |   | `10000` | Longest wait for `onDocumentSettled` since the first change, under constant changes or a load that does not end. |
 | `stageConfig` | `Konva.StageConfig` | Required |   | An object defining the properties of the stage for the underlying Konva instance |
 
 ## Methods
@@ -129,6 +131,14 @@ removeEventListener<T>(event: string, callback: (payload: T) => void): void
 ```
 
 This method remove an specific event listener previously instantiated on the Weave instance.
+
+#### onDocumentSettled
+
+```ts
+instance.addEventListener("onDocumentSettled", ({ local, remote }) => {});
+```
+
+Emitted once the shared document stopped changing and its async elements (images, videos) have loaded. Use it to react to changes of the content, for example to save a thumbnail: panning, zooming and selecting do not change the document, so they do not emit it. `local` is `true` when this instance changed the document (undo and redo included) and `remote` when someone else did; both can be `true`. It is not emitted for the first load of the room. The timing is set with `documentSettled` in the configuration.
 
 ### Logging
 
@@ -472,6 +482,38 @@ cloneNodes(
 
 This method clone the Konva nodes instances defined in the list to the target container defined on the point provided.
 
+#### duplicateNode
+
+```ts
+duplicateNode(
+  nodeId: string,
+  options?: WeaveDuplicateNodeOptions
+): string | undefined
+
+type WeaveDuplicateNodeOptions = {
+  offset?: { x: number; y: number };
+  props?: Record<string, unknown>;
+  select?: boolean;
+};
+```
+
+Adds a copy of a node, in the same container and on top of it, as one undo step, and returns the id of the copy (or `undefined` when there is no such node). The copy gets new ids, also for its children, and is not locked.
+
+- `offset` is the distance from the original, `{ x: 20, y: 20 }` by default.
+- `props` changes properties of the copy. A property set to `undefined` is left out. `id`, `nodeType` and `children` cannot be changed.
+- `select`, `true` by default, selects the copy once it is on the canvas.
+
+```ts
+// a copy of an adjusted image, without its adjustment history
+instance.duplicateNode(nodeId, {
+  props: {
+    adjustments: undefined,
+    originalImageId: undefined,
+    originalImageURL: undefined,
+  },
+});
+```
+
 ### Fonts management
 
 #### getFonts
@@ -506,6 +548,52 @@ exportArea(
 ```
 
 This method exports the specified stage area as an image. Take into account that the area is defined as stage coordinates. You can also define the exportation options.
+
+#### exportThumbnail
+
+```ts
+exportThumbnail(options?: {
+  area?: { x: number; y: number; width: number; height: number } | "content";
+  maxWidth?: number;
+  maxHeight?: number;
+  mimeType?: string;
+  quality?: number;
+  backgroundColor?: string;
+  hideFrameTitles?: boolean;
+  includeComments?: boolean;
+  timeoutMs?: number;
+}): Promise<{
+  blob: Blob;
+  width: number;
+  height: number;
+  incomplete: string[];
+} | null>
+```
+
+Renders a small picture of the board, in the browser. It draws copies of the nodes of the main layer off screen, in small batches so the page stays responsive, with the downscaled bitmaps of the images. The result does not depend on the zoom or the position of the user, and the live stage is not touched.
+
+- `area` is in document coordinates (those of the nodes), not screen ones. The default, `content`, fits every node.
+- `maxWidth` (default `480`) and `maxHeight` limit the size. The picture is never upscaled.
+- `mimeType` (default `image/png`), `quality` and `backgroundColor` (default `#ffffff`) set the format.
+- Comments are left out unless `includeComments` is `true`.
+- It waits for images that are still loading, up to `timeoutMs` (default `10000`). Then it resolves anyway, drawing their thumbnail or placeholder, and lists their ids in `incomplete`, as well as those that failed to load.
+- It resolves `null` when there is nothing to draw.
+
+```ts
+instance.addEventListener("onDocumentSettled", async ({ local }) => {
+  if (!local) {
+    return;
+  }
+  const thumbnail = await instance.exportThumbnail({
+    maxWidth: 480,
+    mimeType: "image/webp",
+    quality: 0.8,
+  });
+  if (thumbnail) {
+    await saveThumbnail(thumbnail.blob);
+  }
+});
+```
 
 #### exportNodesServerSide
 
@@ -734,7 +822,7 @@ setMutexLock<T>({
 }): boolean
 ```
 
-This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. An user can only have a single lock at one time.
+This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. A user has a single lock of this kind: use `acquireNodesLock` to hold several.
 
 If the lock is acquired then it returns `true` otherwise `false`.
 
@@ -746,7 +834,84 @@ The lock id is the user id.
 releaseMutexLock(): void
 ```
 
-This method un-locks a user lock, if the user that calls this method has a lock, then this lock is released.
+This method releases the lock taken with `setMutexLock` by the user that calls it, if any. Locks taken with `acquireNodesLock` stay.
+
+#### acquireNodesLock
+
+```ts
+acquireNodesLock<T>(
+  nodeIds: string[],
+  options: { operation: string; metadata?: T }
+): WeaveNodesLock | null
+
+type WeaveNodesLock = { release: () => void };
+```
+
+Locks the nodes until `release()` is called on the returned lock. A user can hold any number of these locks, and releasing one never releases another. It returns `null`, and locks nothing, when any of the nodes is already locked.
+
+```ts
+const lock = instance.acquireNodesLock([nodeId], { operation: 'export' });
+if (!lock) {
+  return;
+}
+
+try {
+  await exportImage();
+} finally {
+  lock.release();
+}
+```
+
+Other users see these locks, which are not saved with the document. A client on an earlier version of the SDK sees only one lock of each user, so it can change nodes held by the others. A lock stops other users, not its owner: use `setNodesBusy` for that.
+
+#### setNodesBusy
+
+```ts
+setNodesBusy<T>(
+  nodeIds: string[],
+  options: { operation: string; metadata?: T; keepSelected?: boolean }
+): WeaveNodesLock | null
+```
+
+Marks nodes as busy until `release()` is called, typically while the app processes them. A busy node is locked for collaborators and, unlike a plain lock, for its owner too: it cannot be hovered, selected, moved, resized, rotated, cropped, flipped, aligned, erased or deleted from the canvas, and the context menu does not open on it. A frame or group that holds a busy node cannot be moved or deleted. A crop or drag in progress on those nodes ends.
+
+`keepSelected: true` keeps an existing selection, without transformer handles, so panels and previews stay. Otherwise the nodes are deselected.
+
+It returns `null`, and marks nothing, when any of the nodes is already locked: release your own lock on them first.
+
+```ts
+const busy = instance.setNodesBusy([nodeId], {
+  operation: 'remove-background',
+  keepSelected: true,
+});
+if (!busy) {
+  return;
+}
+
+try {
+  const url = await removeBackground();
+  instance.updateNode(nodeWith(url));
+} finally {
+  busy.release();
+}
+```
+
+The API still changes busy nodes: check `isNodeBusy` before doing so from your own toolbar or layers list. Undo and redo are not blocked either. Busy state is not saved with the document and is dropped when the user disconnects. A client on an earlier version of the SDK treats it as a plain lock.
+
+#### isNodeBusy
+
+```ts
+isNodeBusy(nodeId: string): boolean
+getBusyNodeIds(): string[]
+```
+
+`isNodeBusy` tells whether a node, or a container of it, is busy for any user. Listen to `onNodesBusyChange`, which carries `nodeIds` and `busy`, to enable or disable your own controls:
+
+```ts
+instance.addEventListener('onNodesBusyChange', ({ nodeIds, busy }) => {
+  updateToolbar(nodeIds, busy);
+});
+```
 
 #### getLockDetails
 
@@ -754,7 +919,7 @@ This method un-locks a user lock, if the user that calls this method has a lock,
 getLockDetails<T>(lockId: string): WeaveUserMutexLock<T> | undefined
 ```
 
-This method returns the lock details if the lock specified exists.
+This method returns the lock details if the lock specified exists. When the user holds several locks, it returns the `setMutexLock` one, or else the oldest.
 
 #### getNodeMutexLock
 

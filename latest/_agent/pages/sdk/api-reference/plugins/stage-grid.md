@@ -1,6 +1,6 @@
 # WeaveStageGridPlugin
 
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/stage-grid/
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/stage-grid/
 
 ## Overview
 

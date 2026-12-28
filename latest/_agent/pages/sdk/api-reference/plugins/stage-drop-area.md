@@ -1,6 +1,6 @@
 # WeaveStageDropAreaPlugin
 
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/stage-drop-area/
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/stage-drop-area/
 
 ## Overview
 

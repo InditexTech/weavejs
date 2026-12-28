@@ -1,6 +1,6 @@
 # WeaveNode
 
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/nodes/node/
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/nodes/node/
 
 ## Overview
 
@@ -114,7 +114,7 @@ This method returns `true` if the provided node is visible.
 ### lock
 
 ```ts
-unlock(instance: Konva.Node): void
+lock(instance: Konva.Node): void
 ```
 
 This method locks a node. In this context locking a node means that the node is no longer interactable.
@@ -168,6 +168,22 @@ initialize?(): void
 
 This method resets the internal state of the node. It’s called each time the Weave instance is reset, for example when switching rooms. Built-in nodes also call it from their constructor.
 
+### prepareForCapture
+
+```ts
+prepareForCapture(node: Konva.Node): (() => void) | void;
+```
+
+Override it when something a node draws depends on the zoom of the user, such as a size kept constant on screen. Exports call it for the nodes of the type, and for their internal shapes that carry the same `nodeType`, before drawing them. Lay them out as at 100% zoom and return a function that undoes the changes. It runs synchronously, on the live node or on the node about to be drawn.
+
+### getCaptureStatus
+
+```ts
+getCaptureStatus(node: Konva.Node): "ready" | "pending" | "unavailable";
+```
+
+Override it for a node that loads something before it can be drawn. `exportThumbnail` waits for the `pending` nodes, and lists them in `incomplete`, with the `unavailable` ones, if it cannot draw them. `ready` by default.
+
 ## Overridable Methods
 
 ### create
@@ -217,6 +233,8 @@ serialize(instance: WeaveElementInstance): WeaveStateElement
 ```
 
 This method returns the JSON model representation of the provided Konva instance that is handled by this Node definition. It’s a serialization from Konva instance to JSON model.
+
+The `listening` attribute of a node is never saved to the shared state, whatever `serialize` returns. Whether a node listens to events comes from `locked`: an app can set `listening(false)` for a moment without that reaching the shared state, and a `listening` value saved by an older version is ignored. To keep a node from being interacted with, lock it.
 
 ## Protected Methods
 

@@ -1,6 +1,6 @@
 # Release notes
 
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/
 
 What changed for users in each release, and how to upgrade. Every release gets a page, whatever its type: major, minor, patch or hotfix. The current major lists all of its versions. Earlier majors list their `.0.0` release, their minors with user-facing changes and their last patch; every other release is in the [Changelog](../changelog/index.md).
 

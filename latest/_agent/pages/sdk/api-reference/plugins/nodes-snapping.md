@@ -1,6 +1,6 @@
 # WeaveNodesSnappingPlugin
 
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/nodes-snapping/
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/nodes-snapping/
 
 ## Overview
 

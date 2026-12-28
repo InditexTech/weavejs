@@ -72,7 +72,7 @@
 
 <title>WeaveFrameNode | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/nodes/frame/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/nodes/frame/">
     <link rel="prev" href="../ellipse/">
     <link rel="next" href="../group/">
     <meta name="description" content="Frame node API Reference">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.14.0</span>
+    <span class="dt-tag__label">5.15.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.14.0</span>
+      <span class="version__label">5.15.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.14.0/sdk/api-reference/nodes/frame/">
+      <span class="version__label">5.14.0</span>
+    </a>
     <a class="version" href="../../../../../5.13.1/sdk/api-reference/nodes/frame/">
       <span class="version__label">5.13.1</span>
     </a>
@@ -195,7 +198,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.14.0.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.15.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -278,7 +281,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.14.0" data-module="sdk">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.15.0" data-module="sdk">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
@@ -1162,7 +1165,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.14.0</span>
+    <span class="dt-tag__label">5.15.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -1171,9 +1174,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.14.0</span>
+      <span class="version__label">5.15.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.14.0/sdk/api-reference/nodes/frame/">
+      <span class="version__label">5.14.0</span>
+    </a>
     <a class="version" href="../../../../../5.13.1/sdk/api-reference/nodes/frame/">
       <span class="version__label">5.13.1</span>
     </a>
@@ -1474,7 +1480,7 @@ visual organization.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">legacy</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">legacy</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">How the title is sized. <code class="dt-mono">legacy</code> keeps a constant size in canvas units, so it gets smaller on screen when zooming out. <code class="dt-mono">screen</code> divides the font size, <code class="dt-mono">titleMargin</code> and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">How the title is sized. <code class="dt-mono">legacy</code> keeps a constant size in canvas units, so it gets smaller on screen when zooming out. <code class="dt-mono">screen</code> divides the font size, <code class="dt-mono">titleMargin</code> and the title strip by the current zoom, so the title keeps on screen the size it has at 100% zoom, at every zoom. In both modes the title is drawn fully on one line, also when it is wider than the frame. Exports draw the title at its 100% size, whatever the zoom of the user; a <code>stage.clone()</code> made by the application keeps the size on screen.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">borderWidth</code></p></td>
@@ -1701,7 +1707,7 @@ when the edit was cancelled with Escape or the text was empty, and <code class="
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.14.0/docs/src/modules/sdk/pages/api-reference/nodes/frame.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.15.0/docs/src/modules/sdk/pages/api-reference/nodes/frame.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-external-link"></use></svg></span>
