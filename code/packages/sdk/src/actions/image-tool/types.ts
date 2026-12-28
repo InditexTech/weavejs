@@ -51,6 +51,8 @@ export type WeaveImageURL = {
   url: string;
   width: number;
   height: number;
+  /** Small data URL of the image, shown on the new node until it loads. */
+  thumbnail?: string;
 };
 
 export type WeaveImageToolActionUploadFunction = (

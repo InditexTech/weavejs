@@ -808,6 +808,18 @@ describe('WeaveImagesToolAction', () => {
       expect(callArgs).not.toHaveProperty('options');
     });
 
+    it('12.6b uploadType=IMAGE_URL: the thumbnail of each image is passed on', async () => {
+      (action as unknown as R)['imagesURL'] = [
+        { url: 'https://x.com/a.png', width: 100, height: 100, thumbnail: 'data:a' },
+        { url: 'https://x.com/b.png', width: 100, height: 100 },
+      ];
+      (action as unknown as R)['uploadType'] = WEAVE_IMAGES_TOOL_UPLOAD_TYPE.IMAGE_URL;
+      await (action as unknown as R)['handleAdding']();
+      const calls = (mockWeave.triggerAction as ReturnType<typeof vi.fn>).mock.calls;
+      expect(calls[0][1].image.thumbnail).toBe('data:a');
+      expect(calls[1][1].image).not.toHaveProperty('thumbnail');
+    });
+
     it('12.7 uploadType=FILE → triggerAction called per file', async () => {
       const files = [makeImageFile('a.png'), makeImageFile('b.png')];
       const uploadFn = vi.fn().mockResolvedValue('url');

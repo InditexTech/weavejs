@@ -2925,3 +2925,44 @@ describe('WeaveImageNode capture status', () => {
     expect(ensure).toHaveBeenCalledOnce();
   });
 });
+
+describe('WeaveImageNode addImageThumbnail', () => {
+  function setup(stored = '', enabled = true) {
+    const onPersist = vi.fn();
+    const getDataURL = vi.fn().mockReturnValue(stored);
+    const { node } = makeNode({
+      imageFallback: enabled
+        ? { enabled, getId: () => 'fallback-id', getDataURL, onPersist }
+        : { enabled },
+    } as unknown as Partial<WeaveImageProperties>);
+    const privateNode = node as unknown as {
+      imageFallbackURL: Record<string, string>;
+    };
+    privateNode.imageFallbackURL = {};
+
+    return { node, privateNode, onPersist };
+  }
+
+  it('persists and uses the thumbnail when there is none stored', () => {
+    const { node, privateNode, onPersist } = setup();
+    node.addImageThumbnail({ id: 'a' }, 'data:new');
+
+    expect(onPersist).toHaveBeenCalledWith({ id: 'a' }, 'data:new');
+    expect(privateNode.imageFallbackURL['fallback-id']).toBe('data:new');
+  });
+
+  it('never overwrites a stored one', () => {
+    const { node, privateNode, onPersist } = setup('data:stored');
+    node.addImageThumbnail({ id: 'a' }, 'data:new');
+
+    expect(onPersist).not.toHaveBeenCalled();
+    expect(privateNode.imageFallbackURL['fallback-id']).toBe('data:stored');
+  });
+
+  it('does nothing when the fallback is disabled', () => {
+    const { node, privateNode } = setup('', false);
+    node.addImageThumbnail({ id: 'a' }, 'data:new');
+
+    expect(privateNode.imageFallbackURL).toEqual({});
+  });
+});

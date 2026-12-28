@@ -59,6 +59,8 @@ export type WeaveImagesURL = {
   height: number;
   options?: ImageOptions;
   imageId?: string;
+  /** Small data URL of the image, shown on the new node until it loads. */
+  thumbnail?: string;
 };
 
 export type WeaveImagesToolActionTriggerParams = (

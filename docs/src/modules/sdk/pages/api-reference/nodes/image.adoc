@@ -583,6 +583,15 @@ The call has no effect while the image is in crop mode.
 
 The same operation is available at Weave level through `weave.flipImage(imageNode, options)`.
 
+=== addImageThumbnail
+
+[source,ts]
+----
+addImageThumbnail(params: WeaveElementAttributes, dataURL: string): void;
+----
+
+Uses a small data URL as the image fallback of a node that is being added. It is persisted through `imageFallback.onPersist` only when there is no fallback stored for the image. Does nothing when `imageFallback` is disabled. The image tools call it for the `thumbnail` of an image.
+
 === forceLoadFallbackImage
 
 [source,ts]

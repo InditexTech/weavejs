@@ -560,6 +560,7 @@ export class WeaveImagesToolAction extends WeaveAction {
                 url: imageURL.url,
                 width: imageURL.width,
                 height: imageURL.height,
+                ...(imageURL.thumbnail && { thumbnail: imageURL.thumbnail }),
               },
               ...(imageId && { imageId }),
               ...(options && { options }),
