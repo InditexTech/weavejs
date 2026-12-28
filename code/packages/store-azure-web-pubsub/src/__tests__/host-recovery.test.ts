@@ -155,6 +155,33 @@ describe('room convergence around a sync host disconnect', () => {
     return client;
   };
 
+  const startHost = async (doc: Y.Doc, docFromStorage?: boolean) => {
+    host = new WeaveStoreAzureWebPubSubSyncHost(
+      { emitEvent: vi.fn() } as never,
+      {
+        isPersistingOnInterval: () => false,
+        persistRoomTask: vi.fn(),
+      } as never,
+      {
+        getClientAccessToken: vi.fn().mockResolvedValue({ url: 'ws://host' }),
+      } as never,
+      ROOM,
+      doc,
+      undefined,
+      docFromStorage
+    );
+    await host.start();
+    await settle();
+  };
+
+  /** A server that lost the room builds it again, with a history of its own. */
+  const rebuiltDoc = () => {
+    const doc = new Y.Doc();
+    doc.clientID = 2; // higher than the first one, so it wins any collision
+    doc.getMap('weave').set('rect', new Y.Map());
+    return doc;
+  };
+
   const dropHost = async () => {
     host.simulateWebsocketError();
     await settle();
@@ -167,24 +194,12 @@ describe('room convergence around a sync host disconnect', () => {
     clients = [];
 
     hostDoc = new Y.Doc();
+    hostDoc.clientID = 1;
     const node = new Y.Map<number>();
     node.set('x', 10);
     hostDoc.getMap('weave').set('rect', node);
 
-    host = new WeaveStoreAzureWebPubSubSyncHost(
-      { emitEvent: vi.fn() } as never,
-      {
-        isPersistingOnInterval: () => false,
-        persistRoomTask: vi.fn(),
-      } as never,
-      {
-        getClientAccessToken: vi.fn().mockResolvedValue({ url: 'ws://host' }),
-      } as never,
-      ROOM,
-      hostDoc
-    );
-    await host.start();
-    await settle();
+    await startHost(hostDoc);
   });
 
   afterEach(async () => {
@@ -268,6 +283,62 @@ describe('room convergence around a sync host disconnect', () => {
     await hostReconnects();
 
     expect(syncTypes('host', ROOM)).toEqual([0]);
+  });
+
+  it('recovers a deletion and content too big for one message', async () => {
+    const a = await connectClient();
+    const b = await connectClient();
+
+    await dropHost();
+    a.doc.getMap('weave').delete('rect');
+    a.doc.getMap('weave').set('fromClient', 'x'.repeat(900_000));
+    hostDoc.getMap('weave').set('fromServer', 'y'.repeat(900_000));
+    await hostReconnects();
+
+    const expected = {
+      fromClient: 'x'.repeat(900_000),
+      fromServer: 'y'.repeat(900_000),
+    };
+    expect(content(hostDoc)).toEqual(expected);
+    expect(content(a.doc)).toEqual(expected);
+    expect(content(b.doc)).toEqual(expected);
+  });
+
+  it('leaves connected clients alone when the room is built again from the initial state', async () => {
+    const a = await connectClient();
+    await host.stop();
+    hub.sent.length = 0;
+
+    await startHost(rebuiltDoc(), false);
+
+    expect(content(a.doc)).toEqual({ rect: { x: 10 } });
+    expect(syncTypes('host', ROOM)).not.toContain(0);
+  });
+
+  it('recovers edits after a reconnect of a room built from the initial state', async () => {
+    await host.stop();
+    const doc = rebuiltDoc();
+    await startHost(doc, false);
+    const a = await connectClient();
+
+    await dropHost();
+    a.doc.getMap('weave').set('missed', 1);
+    await hostReconnects();
+
+    expect(content(doc)).toEqual({ rect: {}, missed: 1 });
+  });
+
+  it('asks connected clients when the room is built again from stored state', async () => {
+    const a = await connectClient();
+    const stored = Y.encodeStateAsUpdate(hostDoc);
+    await host.stop();
+    a.doc.getMap('weave').set('missed', 1);
+
+    const doc = new Y.Doc();
+    Y.applyUpdate(doc, stored);
+    await startHost(doc, true);
+
+    expect(content(doc)).toEqual({ rect: { x: 10 }, missed: 1 });
   });
 
   it('sends one sync request on connect and causes no error on the room document', async () => {

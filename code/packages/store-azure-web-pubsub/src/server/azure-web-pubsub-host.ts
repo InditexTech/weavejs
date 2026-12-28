@@ -66,6 +66,9 @@ export class WeaveStoreAzureWebPubSubSyncHost {
   // Document updates made while the socket was not open, to send once it is
   private _missedUpdates: Uint8Array[] = [];
 
+  // Whether connecting should ask the clients for what the document lacks
+  private _requestState: boolean;
+
   private readonly _syncHostOptions: WeaveStoreAzureWebPubsubSyncHostOptions;
 
   private _heartbeatIntervalId: NodeJS.Timeout | null;
@@ -89,7 +92,8 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     client: WebPubSubServiceClient,
     topic: string,
     doc: Y.Doc,
-    syncHostOptions?: DeepPartial<WeaveStoreAzureWebPubsubSyncHostOptions>
+    syncHostOptions?: DeepPartial<WeaveStoreAzureWebPubsubSyncHostOptions>,
+    docFromStorage: boolean = true
   ) {
     this._syncHostOptions = mergeExceptArrays(
       WEAVE_STORE_AZURE_WEB_PUBSUB_SYNC_HOST_DEFAULT_OPTIONS,
@@ -100,6 +104,7 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     this.doc = doc;
     this.topic = topic;
     this.topicAwarenessChannel = `${topic}-awareness`;
+    this._requestState = docFromStorage;
     this._client = client;
     this._chunkedMessages = new Map();
 
@@ -201,6 +206,26 @@ export class WeaveStoreAzureWebPubSubSyncHost {
     }, this._syncHostOptions.heartbeat.sendIntervalMs);
   }
 
+  private scheduleStateRequests() {
+    const request = () => {
+      this.broadcastSyncStep1();
+      this._resyncAttempt++;
+      if (
+        this._resyncAttempt >= this._syncHostOptions.resync.attemptsLimit &&
+        this._resyncIntervalId
+      ) {
+        clearInterval(this._resyncIntervalId);
+      }
+    };
+
+    this._resyncIntervalId = setInterval(
+      request,
+      this._syncHostOptions.resync.checkIntervalMs
+    );
+
+    request();
+  }
+
   async createWebSocket(): Promise<void> {
     const group = this.topic;
 
@@ -240,22 +265,11 @@ export class WeaveStoreAzureWebPubSubSyncHost {
 
         this.broadcastMissedUpdates();
 
-        const handleResync = () => {
-          this.broadcastSyncStep1();
-          this._resyncAttempt++;
-          if (
-            this._resyncAttempt >= this._syncHostOptions.resync.attemptsLimit &&
-            this._resyncIntervalId
-          ) {
-            clearInterval(this._resyncIntervalId);
-          }
-        };
-
-        this._resyncIntervalId = setInterval(() => {
-          handleResync();
-        }, this._syncHostOptions.resync.checkIntervalMs);
-
-        handleResync();
+        // A document built from the initial state has a history of its own:
+        // the content of clients still connected would collide with it and
+        // could be lost. From the next connection on, they share it.
+        if (this._requestState) this.scheduleStateRequests();
+        this._requestState = true;
 
         this.setupHeartbeat();
 

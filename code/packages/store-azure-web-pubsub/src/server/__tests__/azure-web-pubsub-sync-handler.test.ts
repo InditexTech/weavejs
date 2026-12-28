@@ -244,6 +244,19 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
       expect(WeaveStoreAzureWebPubSubSyncHost).not.toHaveBeenCalled();
     });
 
+    it('tells the sync host when the room comes from stored state', async () => {
+      const { handler, server } = makeSyncHandler();
+      const stored = new Y.Doc();
+      stored.getMap('weave').set('a', 1);
+      server.fetchRoom.mockResolvedValue(Y.encodeStateAsUpdate(stored));
+
+      await handler.getRoomDocument('room-1');
+
+      expect(
+        vi.mocked(WeaveStoreAzureWebPubSubSyncHost).mock.calls.at(-1)?.[6]
+      ).toBe(true);
+    });
+
     it('creates a sync host and starts it', async () => {
       const { handler, server } = makeSyncHandler();
 
@@ -255,7 +268,8 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
         mockClient,
         'room-1',
         doc,
-        undefined
+        undefined,
+        false
       );
       expect(mockedState.mockHostInstance.start).toHaveBeenCalledTimes(1);
       expect(handler.getRoomSyncHost('room-1')).toBe(mockedState.mockHostInstance);
@@ -542,6 +556,36 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
 
       expect(handler.getRoomsLoaded()).toEqual([]);
       expect(handler.getRoomSyncHost('room-1')).toBeUndefined();
+    });
+  });
+
+  describe('rejections of the connection handlers', () => {
+    it('are logged instead of left unhandled', async () => {
+      const failure = new Error('handler down');
+      const reject = vi.fn().mockRejectedValue(failure);
+      const { handler } = makeSyncHandler({
+        onConnect: reject,
+        onConnected: reject,
+        getConnectionRoom: reject,
+      });
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const internal = handler as never as {
+        _handleConnect: (req: unknown, res: unknown) => void;
+        _onConnected: (req: unknown) => void;
+        _onDisconnected: (req: unknown) => void;
+      };
+      const request = { context: { connectionId: 'conn-1' }, queries: {} };
+
+      internal._handleConnect(request, { success: vi.fn() });
+      internal._onConnected(request);
+      internal._onDisconnected(request);
+      await flushPromises();
+
+      expect(error.mock.calls).toEqual([
+        ['Error in onConnect:', failure],
+        ['Error in onConnected:', failure],
+        ['Error in onDisconnected:', failure],
+      ]);
     });
   });
 

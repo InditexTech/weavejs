@@ -47,7 +47,7 @@ const azureWebPubSubServer = new WeaveAzureWebPubsubServer(params: WeaveAzureWeb
 | mono:[fetchRoom] | mono:[FetchRoom] |  |  | Child nodes to render
 | mono:[initialState] | mono:[initialState] |  | mono:[defaultInitialState] | Array of nodes to register and use by the instance
 | mono:[syncHostConfig.heartbeat.sendIntervalMs] | mono:[number] |  | mono:[5000] | Interval to send sync room heartbeat to clients, in miliseconds
-| mono:[syncHostConfig.resync.checkIntervalMs] | mono:[number] |  | mono:[60000] | How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds
+| mono:[syncHostConfig.resync.checkIntervalMs] | mono:[number] |  | mono:[60000] | How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds. A room built from the initial state is not asked until the sync host reconnects
 | mono:[syncHostConfig.resync.attemptsLimit] | mono:[number] |  | mono:[12] | How many times the sync host asks for those changes on each connection
 |===
 
