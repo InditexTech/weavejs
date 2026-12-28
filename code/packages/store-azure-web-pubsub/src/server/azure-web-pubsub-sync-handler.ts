@@ -28,6 +28,14 @@ import { getStateAsJson, hashJson } from './utils';
 import { WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS } from '@/constants';
 import type { DeepPartial } from '@inditextech/weave-types';
 
+// Nothing awaits the connection handlers, which call the app's own ones, so a
+// rejection is logged: left unhandled, it stops a Node process by default
+function logRejection(handlerName: string, result: unknown) {
+  Promise.resolve(result).catch((error) => {
+    console.error(`Error in ${handlerName}:`, error);
+  });
+}
+
 export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandler {
   // eslint-disable-next-line @typescript-eslint/naming-convention
   private _client: WebPubSubServiceClient;
@@ -64,7 +72,10 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
       handleConnect: (req: ConnectRequest, res: ConnectResponseHandler) => {
         res.success();
 
-        this.syncOptions?.onConnect?.(req.context.connectionId, req.queries);
+        logRejection(
+          'onConnect',
+          this.syncOptions?.onConnect?.(req.context.connectionId, req.queries)
+        );
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnConnectEvent>(
           'onConnect',
@@ -75,7 +86,10 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
         );
       },
       onConnected: (req: ConnectedRequest) => {
-        this.syncOptions?.onConnected?.(req.context.connectionId);
+        logRejection(
+          'onConnected',
+          this.syncOptions?.onConnected?.(req.context.connectionId)
+        );
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnConnectedEvent>(
           'onConnected',
@@ -85,7 +99,10 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
         );
       },
       onDisconnected: (req: DisconnectedRequest) => {
-        this.handleConnectionDisconnection(req.context.connectionId);
+        logRejection(
+          'onDisconnected',
+          this.handleConnectionDisconnection(req.context.connectionId)
+        );
 
         this.server.emitEvent<WeaveStoreAzureWebPubsubOnDisconnectedEvent>(
           'onDisconnected',
@@ -145,7 +162,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     await connection.start();
 
     if (this.isPersistingOnInterval()) {
-      this.setupRoomInstancePersistence(roomId);
+      void this.setupRoomInstancePersistence(roomId);
     }
 
     this._rooms.set(roomId, doc);
@@ -320,7 +337,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
   clientTransportDisconnect(roomId: string): void {
     const roomSyncHost = this._roomsSyncHost.get(roomId);
     if (roomSyncHost) {
-      roomSyncHost.stop();
+      void roomSyncHost.stop();
     }
   }
 }

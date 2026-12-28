@@ -26,3 +26,4 @@
 - [x] 5.1 Do not ask the clients on the first connection of a host built from the initial state
 - [x] 5.2 Cover that, a deletion and content too big for one message
 - [x] 5.3 Log a reconnection that fails, with a test
+- [x] 5.4 Log a connection handler that rejects, with a test

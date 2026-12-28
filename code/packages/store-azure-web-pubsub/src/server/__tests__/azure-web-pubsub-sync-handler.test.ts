@@ -559,6 +559,36 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
     });
   });
 
+  describe('rejections of the connection handlers', () => {
+    it('are logged instead of left unhandled', async () => {
+      const failure = new Error('handler down');
+      const reject = vi.fn().mockRejectedValue(failure);
+      const { handler } = makeSyncHandler({
+        onConnect: reject,
+        onConnected: reject,
+        getConnectionRoom: reject,
+      });
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const internal = handler as never as {
+        _handleConnect: (req: unknown, res: unknown) => void;
+        _onConnected: (req: unknown) => void;
+        _onDisconnected: (req: unknown) => void;
+      };
+      const request = { context: { connectionId: 'conn-1' }, queries: {} };
+
+      internal._handleConnect(request, { success: vi.fn() });
+      internal._onConnected(request);
+      internal._onDisconnected(request);
+      await flushPromises();
+
+      expect(error.mock.calls).toEqual([
+        ['Error in onConnect:', failure],
+        ['Error in onConnected:', failure],
+        ['Error in onDisconnected:', failure],
+      ]);
+    });
+  });
+
   describe('handleConnectionDisconnection via onDisconnected callback', () => {
     it('does nothing when there is no room associated with the connection', async () => {
       const options = {

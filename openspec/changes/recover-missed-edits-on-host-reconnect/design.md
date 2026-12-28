@@ -16,8 +16,8 @@ The initial state is created with a new client id on each call, so it collides w
 
 Rejected: never asking for a room built from the initial state. Every new room is one until it is unloaded, so #1398 would remain for it.
 
-### A failed reconnection is logged
-A reconnection that cannot get a token rejected without a handler, which stops a Node process by default. It is logged; retrying is not part of this change.
+### Failures nothing awaits are logged
+A reconnection that cannot get a token, and a connection handler of the app that rejects, had no handler for the rejection, which stops a Node process by default. Both are logged; retrying a reconnection is not part of this change.
 
 ### A client that never synced asks again
 A client whose sync request was sent while the host was away is still not `synced`. When it sees a room-wide step 1 (no target), it sends its own step 1 as a `sync` message, and the host answers it alone. A targeted step 1 (the answer to a connecting client) does not trigger this, so there is no loop. A `sync` message, not `init`, keeps the host from answering with another step 1.
