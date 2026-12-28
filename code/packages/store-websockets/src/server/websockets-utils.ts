@@ -10,6 +10,7 @@ import * as encoding from 'lib0/encoding';
 import * as decoding from 'lib0/decoding';
 import * as map from 'lib0/map';
 import debounce from 'lodash.debounce';
+import { applyServerInitialState } from '@inditextech/weave-sdk/server';
 
 import { isCallbackSet, callbackHandler } from './websockets-callbacks';
 import { type ExtractRoomId, type FetchInitialState } from '../types';
@@ -209,7 +210,7 @@ const loadYDoc = async (
     if (documentData) {
       Y.applyUpdate(doc, documentData);
     } else {
-      initialState(doc);
+      applyServerInitialState(doc, initialState);
     }
 
     setupRoomPersistence(docName, doc);

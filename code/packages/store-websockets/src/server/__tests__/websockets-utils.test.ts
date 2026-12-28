@@ -16,6 +16,7 @@ import EventEmitter from 'node:events';
 import * as encoding from 'lib0/encoding';
 import * as syncProtocol from 'y-protocols/sync';
 import * as awarenessProtocol from 'y-protocols/awareness';
+import { defaultInitialState } from '@inditextech/weave-sdk/server';
 
 // ---------------------------------------------------------------------------
 // Mock heavy dependencies before importing the module under test
@@ -444,10 +445,11 @@ describe('6 — getYDoc', () => {
     const initialState = vi.fn();
     const handler = makeHandler(false);
     const doc1 = await getYDoc(roomId, initialState, handler as never);
+    const runs = initialState.mock.calls.length;
     const doc2 = await getYDoc(roomId, initialState, handler as never);
 
     expect(doc1).toBe(doc2);
-    expect(initialState).toHaveBeenCalledTimes(1);
+    expect(initialState).toHaveBeenCalledTimes(runs);
   });
 
   it('6.5 calls persistRoom immediately (setupRoomPersistence)', async () => {
@@ -474,6 +476,37 @@ describe('6 — getYDoc', () => {
       getYDoc(roomId, vi.fn(), makeHandler(false) as never)
     ).resolves.toBeDefined();
     await new Promise((r) => setTimeout(r, 10));
+  });
+});
+
+describe('6b — the initial state of a new room', () => {
+  const mainNodes = (doc: Y.Doc) => {
+    const props = doc.getMap('weave').get('props') as Y.Map<unknown>;
+    const layers = props.get('children') as Y.Array<Y.Map<unknown>>;
+    const main = layers.get(1).get('props') as Y.Map<unknown>;
+    return main.get('children') as Y.Array<string>;
+  };
+
+  it('6b.1 two documents loaded for the same new room merge', async () => {
+    const roomId = nextRoomId();
+    const load = async (node: string) => {
+      docs.clear();
+      const doc = await getYDoc(
+        roomId,
+        defaultInitialState,
+        makeHandler(false) as never
+      );
+      mainNodes(doc!).push([node]);
+      return doc!;
+    };
+    const first = await load('first');
+    const second = await load('second');
+
+    Y.applyUpdate(first, Y.encodeStateAsUpdate(second));
+    Y.applyUpdate(second, Y.encodeStateAsUpdate(first));
+
+    expect(mainNodes(first).toArray().sort()).toEqual(['first', 'second']);
+    expect(mainNodes(second).toArray().sort()).toEqual(['first', 'second']);
   });
 });
 

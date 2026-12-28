@@ -161,5 +161,7 @@ to render the selection overlay elements.
 to render the users pointers overlay elements.
 * *utilityLayer*: is a wildcard layer defined that can be used by any plugin.
 
-Check out here the https://github.com/InditexTech/weavejs/blob/main/code/packages/store-websockets/src/server/default-initial-state.ts[code]
-hat defines the `defaultInitialState` function.
+Check out here the https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/stores/default-initial-state.ts[code]
+that defines the `defaultInitialState` function.
+
+include::main:partial$initial-state-merge.adoc[]

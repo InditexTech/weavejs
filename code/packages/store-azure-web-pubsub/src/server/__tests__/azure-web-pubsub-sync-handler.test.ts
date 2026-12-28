@@ -6,6 +6,7 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Y from './../../yjs';
+import { defaultInitialState } from '@inditextech/weave-sdk/server';
 import WeaveAzureWebPubsubSyncHandler from '../azure-web-pubsub-sync-handler';
 import { WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS } from './../../constants';
 import { WeaveStoreAzureWebPubSubSyncHost } from '../azure-web-pubsub-host';
@@ -228,6 +229,34 @@ describe('WeaveAzureWebPubsubSyncHandler', () => {
       const doc = await handler.getRoomDocument('room-1');
 
       expect(initialState).toHaveBeenCalledWith(doc);
+    });
+
+    it('builds a new room that merges with the one another instance built', async () => {
+      const mainNodes = (doc: Y.Doc) => {
+        const props = doc.getMap('weave').get('props') as Y.Map<unknown>;
+        const layers = props.get('children') as Y.Array<Y.Map<unknown>>;
+        const main = layers.get(1).get('props') as Y.Map<unknown>;
+        return main.get('children') as Y.Array<string>;
+      };
+      const load = async (node: string) => {
+        const handler = new WeaveAzureWebPubsubSyncHandler(
+          'myhub',
+          makeServer() as never,
+          mockClient as never,
+          defaultInitialState
+        );
+        const doc = await handler.getRoomDocument('room-1');
+        mainNodes(doc).push([node]);
+        return doc;
+      };
+      const first = await load('first');
+      const second = await load('second');
+
+      Y.applyUpdate(first, Y.encodeStateAsUpdate(second));
+      Y.applyUpdate(second, Y.encodeStateAsUpdate(first));
+
+      expect(mainNodes(first).toArray().sort()).toEqual(['first', 'second']);
+      expect(mainNodes(second).toArray().sort()).toEqual(['first', 'second']);
     });
 
     it('does not register the room when fetchRoom rejects', async () => {

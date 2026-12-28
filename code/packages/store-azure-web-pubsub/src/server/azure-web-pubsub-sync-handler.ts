@@ -25,6 +25,7 @@ import {
 import { WeaveStoreAzureWebPubSubSyncHost } from './azure-web-pubsub-host';
 import { WeaveAzureWebPubsubServer } from './azure-web-pubsub-server';
 import { getStateAsJson, hashJson } from './utils';
+import { applyServerInitialState } from '@inditextech/weave-sdk/server';
 import { WEAVE_STORE_AZURE_WEB_PUBSUB_DESTROY_ROOM_STATUS } from '@/constants';
 import type { DeepPartial } from '@inditextech/weave-types';
 
@@ -141,7 +142,7 @@ export default class WeaveAzureWebPubsubSyncHandler extends WebPubSubEventHandle
     if (documentData) {
       Y.applyUpdate(doc, documentData);
     } else {
-      this.initialState(doc);
+      applyServerInitialState(doc, this.initialState);
     }
 
     this._roomsSyncHost.set(

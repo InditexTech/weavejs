@@ -25,7 +25,7 @@ import type {
   WeaveStoreOnUndoChangeEvent,
   WeaveStoreOnUndoRedoChangeEvent,
 } from './types';
-import { defaultInitialState } from './default-initial-state';
+import { applyClientInitialState } from './initial-state';
 
 export abstract class WeaveStore implements WeaveStoreBase {
   protected instance!: Weave;
@@ -158,11 +158,7 @@ export abstract class WeaveStore implements WeaveStoreBase {
   }
 
   loadDefaultDocument(setupDefaultDocument?: (doc: Y.Doc) => void): void {
-    if (setupDefaultDocument) {
-      setupDefaultDocument(this.getDocument());
-    } else {
-      defaultInitialState(this.getDocument());
-    }
+    applyClientInitialState(this.getDocument(), setupDefaultDocument);
   }
 
   getState(): WeaveState {

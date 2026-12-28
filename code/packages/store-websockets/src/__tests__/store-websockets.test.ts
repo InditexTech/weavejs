@@ -238,7 +238,9 @@ describe('5 — loadRoomInitialData()', () => {
   });
 
   it('5.4 initialRoomData is cleared to undefined after first load', () => {
-    const initialFn = vi.fn();
+    const initialFn = vi.fn((doc: Y.Doc) => {
+      doc.getMap('weave').set('custom', true);
+    });
     makeStore(initialFn);
 
     const statusHandler = getProviderHandler('status');
@@ -270,7 +272,9 @@ describe('6 — init() status event handler', () => {
   });
 
   it('6.2 status=CONNECTED + started=false → loadRoomInitialData called, started=true', () => {
-    const initialFn = vi.fn();
+    const initialFn = vi.fn((doc: Y.Doc) => {
+      doc.getMap('weave').set('custom', true);
+    });
     makeStore(initialFn);
     const statusHandler = getProviderHandler('status');
     statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED });
@@ -278,7 +282,9 @@ describe('6 — init() status event handler', () => {
   });
 
   it('6.3 status=CONNECTED + started=true → loadRoomInitialData NOT called again', () => {
-    const initialFn = vi.fn();
+    const initialFn = vi.fn((doc: Y.Doc) => {
+      doc.getMap('weave').set('custom', true);
+    });
     makeStore(initialFn);
     const statusHandler = getProviderHandler('status');
     statusHandler?.({ status: WEAVE_STORE_CONNECTION_STATUS.CONNECTED }); // started=true now
