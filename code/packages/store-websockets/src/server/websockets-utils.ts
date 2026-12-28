@@ -77,6 +77,7 @@ export class WSSharedDoc extends Y.Doc {
   conns: Map<any, any>;
   awareness: awarenessProtocol.Awareness;
   whenInitialized: Promise<void>;
+  private stopHorizontalSync: (() => void) | undefined;
 
   constructor(
     name: string,
@@ -139,28 +140,36 @@ export class WSSharedDoc extends Y.Doc {
     this.whenInitialized = contentInitializor();
 
     if (horizontalSyncHandler.isEnabledPubSub()) {
-      horizontalSyncHandler.getSubClient().subscribe(this.topic);
-      horizontalSyncHandler
-        .getSubClient()
-        .subscribe(this.topicAwarenessChannel);
-      horizontalSyncHandler
-        .getSubClient()
-        .on('messageBuffer', (channel, update) => {
-          const channelId = channel.toString();
+      const subClient = horizontalSyncHandler.getSubClient();
+      const onMessage = (channel: Buffer, update: Buffer) => {
+        const channelId = channel.toString();
 
-          // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
-          // as an update directly
+        // update is a Buffer, Buffer is a subclass of Uint8Array, update can be applied
+        // as an update directly
 
-          if (channelId === this.topic) {
-            Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
-          } else if (channelId === this.topicAwarenessChannel) {
-            awarenessProtocol.applyAwarenessUpdate(
-              this.awareness,
-              update,
-              horizontalSyncHandler.getPubClient()
-            );
-          }
-        });
+        if (channelId === this.topic) {
+          Y.applyUpdate(this, update, horizontalSyncHandler.getPubClient());
+        } else if (channelId === this.topicAwarenessChannel) {
+          awarenessProtocol.applyAwarenessUpdate(
+            this.awareness,
+            update,
+            horizontalSyncHandler.getPubClient()
+          );
+        }
+      };
+
+      subClient.subscribe(this.topic);
+      subClient.subscribe(this.topicAwarenessChannel);
+      subClient.on('messageBuffer', onMessage);
+
+      this.stopHorizontalSync = () => {
+        subClient.off('messageBuffer', onMessage);
+        subClient
+          .unsubscribe(this.topic, this.topicAwarenessChannel)
+          .catch((err: Error) => {
+            console.error(err);
+          });
+      };
     }
   }
 
@@ -169,27 +178,27 @@ export class WSSharedDoc extends Y.Doc {
       conn.close();
     });
     this.conns.clear();
+    this.stopHorizontalSync?.();
     this.awareness.destroy();
     super.destroy();
   }
 }
 
-export const getYDoc = (
+const loadYDoc = async (
   docName: string,
   initialState: FetchInitialState,
   horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
-  gc = true
-): Promise<WSSharedDoc | null> =>
-  map.setIfUndefined(docs, docName, async () => {
-    let documentData = undefined;
-    if (actualServer && actualServer.fetchRoom) {
-      documentData = await actualServer.fetchRoom(docName);
-    }
-    // const documentData = await getRoomStateFromFile(`${docName}.room`);
-    const doc = new WSSharedDoc(docName, horizontalSyncHandler);
-    doc.gc = gc;
-    docs.set(docName, doc);
+  gc: boolean
+): Promise<WSSharedDoc> => {
+  let documentData = undefined;
+  if (actualServer && actualServer.fetchRoom) {
+    documentData = await actualServer.fetchRoom(docName);
+  }
+  // const documentData = await getRoomStateFromFile(`${docName}.room`);
+  const doc = new WSSharedDoc(docName, horizontalSyncHandler);
+  doc.gc = gc;
 
+  try {
     if (documentData) {
       Y.applyUpdate(doc, documentData);
     } else {
@@ -197,9 +206,34 @@ export const getYDoc = (
     }
 
     await setupRoomPersistence(docName, doc);
+  } catch (err) {
+    doc.destroy();
+    throw err;
+  }
 
-    return doc;
-  });
+  return doc;
+};
+
+export const getYDoc = (
+  docName: string,
+  initialState: FetchInitialState,
+  horizontalSyncHandler: WeaveHorizontalSyncHandlerRedis,
+  gc = true
+): Promise<WSSharedDoc | null> =>
+  map.setIfUndefined(docs, docName, () =>
+    // Both callbacks run after the promise is cached, also when the load fails
+    // before its first await
+    loadYDoc(docName, initialState, horizontalSyncHandler, gc).then(
+      (doc) => {
+        docs.set(docName, doc);
+        return doc;
+      },
+      (err) => {
+        docs.delete(docName);
+        throw err;
+      }
+    )
+  );
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const messageListener = (
@@ -307,7 +341,14 @@ export const setupWSConnection = (
     }
     conn.binaryType = 'arraybuffer';
     // get doc, initialize if it does not exist yet
-    const doc = await getYDoc(docName, initialState, horizontalSyncHandler, gc);
+    let doc: WSSharedDoc | null;
+    try {
+      doc = await getYDoc(docName, initialState, horizontalSyncHandler, gc);
+    } catch (err) {
+      console.error(err);
+      conn.close(1011);
+      return;
+    }
 
     if (!doc) {
       conn.close();

@@ -73,6 +73,28 @@ function makeServer(overrides: Partial<ConstructorParameters<typeof WeaveWebsock
   });
 }
 
+function makeSocket() {
+  return Object.assign(new EventEmitter(), {
+    destroy: vi.fn(),
+    write: vi.fn(),
+  });
+}
+
+function upgrade(server: WeaveWebsocketsServer) {
+  const httpServer = new http.Server();
+  server.handleUpgrade(httpServer);
+  const socket = makeSocket();
+  httpServer.emit(
+    'upgrade',
+    { headers: {}, url: '/room-1' },
+    socket,
+    Buffer.alloc(0)
+  );
+  return socket;
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 10));
+
 // ---------------------------------------------------------------------------
 // Suite 1 — Module re-exports (index.server.ts)
 // ---------------------------------------------------------------------------
@@ -236,7 +258,7 @@ describe('6 — handleUpgrade()', () => {
 
     // Simulate 'upgrade' event on the http server
     const req = { headers: {}, url: '/room-1' };
-    const socket = { destroy: vi.fn() };
+    const socket = makeSocket();
     const head = Buffer.alloc(0);
     httpServer.emit('upgrade', req, socket, head);
 
@@ -254,7 +276,7 @@ describe('6 — handleUpgrade()', () => {
     server.handleUpgrade(httpServer);
 
     const req = { headers: {}, url: '/room-1' };
-    const socket = { destroy: vi.fn(), write: vi.fn() };
+    const socket = makeSocket();
     const head = Buffer.alloc(0);
     httpServer.emit('upgrade', req, socket, head);
 
@@ -272,7 +294,7 @@ describe('6 — handleUpgrade()', () => {
     server.handleUpgrade(httpServer);
 
     const req = { headers: {}, url: '/room-1' };
-    const socket = { destroy: vi.fn(), write: vi.fn() };
+    const socket = makeSocket();
     const head = Buffer.alloc(0);
     httpServer.emit('upgrade', req, socket, head);
 
@@ -289,5 +311,80 @@ describe('6 — handleUpgrade()', () => {
     const destroyOrder = socket.destroy.mock.invocationCallOrder[0];
     expect(writeOrder).toBeLessThan(destroyOrder);
     httpServer.removeAllListeners();
+  });
+
+  it('6.4 upgrades only once the room is loaded', async () => {
+    mockHandleUpgrade.mockClear();
+    let loaded: (doc: never) => void = () => {};
+    vi.mocked(getYDoc).mockReturnValueOnce(
+      new Promise((resolve) => {
+        loaded = resolve;
+      })
+    );
+
+    upgrade(makeServer());
+    await flush();
+    expect(mockHandleUpgrade).not.toHaveBeenCalled();
+
+    loaded({} as never);
+    await flush();
+    expect(mockHandleUpgrade).toHaveBeenCalledTimes(1);
+  });
+
+  it('6.5 room fails to load → 503, socket destroyed, no upgrade', async () => {
+    mockHandleUpgrade.mockClear();
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const error = new Error('storage down');
+    vi.mocked(getYDoc).mockRejectedValueOnce(error);
+
+    const socket = upgrade(makeServer());
+    await flush();
+
+    expect(socket.write).toHaveBeenCalledWith(
+      'HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n'
+    );
+    expect(socket.destroy).toHaveBeenCalled();
+    expect(mockHandleUpgrade).not.toHaveBeenCalled();
+    expect(consoleError).toHaveBeenCalledWith(error);
+    consoleError.mockRestore();
+  });
+
+  it('6.6 denied connection → the room is not loaded', async () => {
+    vi.mocked(getYDoc).mockClear();
+
+    upgrade(makeServer({ performUpgrade: vi.fn().mockResolvedValue(false) }));
+    await flush();
+
+    expect(getYDoc).not.toHaveBeenCalled();
+  });
+
+  it('6.7 no room id → upgrades without loading', async () => {
+    mockHandleUpgrade.mockClear();
+    vi.mocked(getYDoc).mockClear();
+
+    upgrade(makeServer({ extractRoomId: vi.fn().mockReturnValue(undefined) }));
+    await flush();
+
+    expect(getYDoc).not.toHaveBeenCalled();
+    expect(mockHandleUpgrade).toHaveBeenCalledTimes(1);
+  });
+
+  it('6.8 handles socket errors while the room loads', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let loaded: (doc: never) => void = () => {};
+    vi.mocked(getYDoc).mockReturnValueOnce(
+      new Promise((resolve) => {
+        loaded = resolve;
+      })
+    );
+
+    const socket = upgrade(makeServer());
+    await flush();
+    expect(() => socket.emit('error', new Error('ECONNRESET'))).not.toThrow();
+
+    loaded({} as never);
+    await flush();
+    expect(socket.listenerCount('error')).toBe(0);
+    consoleError.mockRestore();
   });
 });

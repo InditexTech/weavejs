@@ -56,6 +56,8 @@ import {
 
 type MockSubClient = {
   subscribe: ReturnType<typeof vi.fn>;
+  unsubscribe: ReturnType<typeof vi.fn>;
+  off: (event: string, handler: (...args: unknown[]) => void) => void;
   on: (event: string, handler: (...args: unknown[]) => void) => void;
   emit: (event: string, ...args: unknown[]) => void;
 };
@@ -64,7 +66,9 @@ function makeHandler(enabled = false) {
   const subEmitter = new EventEmitter();
   const sub: MockSubClient = {
     subscribe: vi.fn(),
+    unsubscribe: vi.fn().mockResolvedValue(null),
     on: subEmitter.on.bind(subEmitter),
+    off: subEmitter.off.bind(subEmitter),
     emit: subEmitter.emit.bind(subEmitter),
   };
   return {
@@ -941,5 +945,143 @@ describe('11 — persistence lifecycle', () => {
     expect(persistRoom).toHaveBeenCalledWith(roomId, expect.any(Uint8Array));
 
     vi.useRealTimers();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Suite 12 — a room that fails to load
+// ---------------------------------------------------------------------------
+
+describe('12 — a room that fails to load', () => {
+  const failingOnce = () =>
+    vi.fn().mockImplementationOnce(() => {
+      throw new Error('initial state');
+    });
+
+  const snapshot = () => {
+    const doc = new Y.Doc();
+    doc.getMap('weave').set('stored', 'content');
+    return Y.encodeStateAsUpdate(doc);
+  };
+
+  it('12.1 fetchRoom rejects once → the next call loads the room', async () => {
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('storage down'))
+      .mockResolvedValue(snapshot());
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+    const handler = makeHandler(false);
+
+    await expect(
+      getYDoc(roomId, vi.fn(), handler as never)
+    ).rejects.toThrow('storage down');
+    expect(docs.has(roomId)).toBe(false);
+
+    const doc = await getYDoc(roomId, vi.fn(), handler as never);
+    expect(doc!.getMap('weave').get('stored')).toBe('content');
+    expect(mockServer.fetchRoom).toHaveBeenCalledTimes(2);
+  });
+
+  it('12.2 initialState throws without fetchRoom → not cached', async () => {
+    const roomId = nextRoomId();
+    const initialState = failingOnce();
+    const handler = makeHandler(false);
+
+    await expect(
+      getYDoc(roomId, initialState, handler as never)
+    ).rejects.toThrow('initial state');
+    expect(docs.has(roomId)).toBe(false);
+
+    await expect(
+      getYDoc(roomId, initialState, handler as never)
+    ).resolves.toBeInstanceOf(WSSharedDoc);
+  });
+
+  it('12.3 initialState throws after fetchRoom → not cached nor persisted', async () => {
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi.fn().mockResolvedValue(null);
+    mockServer.persistRoom = vi.fn().mockResolvedValue(undefined);
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+
+    await expect(
+      getYDoc(roomId, failingOnce(), makeHandler(false) as never)
+    ).rejects.toThrow('initial state');
+
+    expect(docs.has(roomId)).toBe(false);
+    expect(mockServer.persistRoom).not.toHaveBeenCalled();
+  });
+
+  it('12.4 stored data cannot be applied → not cached', async () => {
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi
+      .fn()
+      .mockResolvedValue(new Uint8Array([255, 255, 255]));
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+
+    await expect(
+      getYDoc(roomId, vi.fn(), makeHandler(false) as never)
+    ).rejects.toThrow();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('12.5 concurrent calls share the failing load', async () => {
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi.fn().mockRejectedValue(new Error('down'));
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+    const handler = makeHandler(false);
+
+    const results = await Promise.allSettled([
+      getYDoc(roomId, vi.fn(), handler as never),
+      getYDoc(roomId, vi.fn(), handler as never),
+    ]);
+
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    expect(mockServer.fetchRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('12.6 releases the horizontal sync of the failed room', async () => {
+    const roomId = nextRoomId();
+    const handler = makeHandler(true);
+
+    await expect(
+      getYDoc(roomId, failingOnce(), handler as never)
+    ).rejects.toThrow('initial state');
+
+    expect(handler._sub.unsubscribe).toHaveBeenCalledWith(
+      roomId,
+      `${roomId}-awareness`
+    );
+    expect(handler._subEmitter.listenerCount('messageBuffer')).toBe(0);
+  });
+
+  it('12.7 without fetchRoom the loaded document replaces the promise', async () => {
+    const roomId = nextRoomId();
+    const doc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
+    expect(docs.get(roomId)).toBe(doc);
+  });
+
+  it('12.8 connection to a failing room → closed with 1011', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const mockServer = makeMockServer();
+    mockServer.fetchRoom = vi.fn().mockRejectedValue(new Error('down'));
+    setServer(mockServer as never);
+    const roomId = nextRoomId();
+    const conn = makeConn();
+    const handler = setupWSConnection(
+      () => roomId,
+      vi.fn(),
+      makeHandler(false) as never
+    );
+
+    await expect(handler(conn, {} as never)).resolves.toBeUndefined();
+
+    expect(conn.close).toHaveBeenCalledWith(1011);
+    expect(conn.send).not.toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });
