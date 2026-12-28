@@ -45,7 +45,6 @@ import {
   setContentInitializor,
   setServer,
   setupWSConnection,
-  destroyWSConnection,
   getYDoc,
   WSSharedDoc,
 } from '../websockets-utils';
@@ -793,25 +792,232 @@ describe('9 — send', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Suite 10 — destroyWSConnection
+// Suite 10 — unloading idle rooms
 // ---------------------------------------------------------------------------
 
-describe('10 — destroyWSConnection', () => {
-  it('10.1 roomId in docs → doc removed and destroy() called', async () => {
+describe('10 — unloading idle rooms', () => {
+  const TICK =
+    parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') *
+    1000;
+  const ticks = (count = 1) => vi.advanceTimersByTimeAsync(TICK * count);
+
+  async function loadRoom(
+    overrides: Partial<ReturnType<typeof makeUnloadingServer>> = {},
+    handler = makeHandler(false)
+  ) {
+    vi.useFakeTimers();
+    const server = { ...makeUnloadingServer(), ...overrides };
+    setServer(server as never);
     const roomId = nextRoomId();
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc);  // override Promise with actual doc
+    const doc = (await getYDoc(roomId, vi.fn(), handler as never))!;
+    const connect = async () => {
+      const conn = makeConn();
+      await setupWSConnection(
+        () => roomId,
+        vi.fn(),
+        handler as never
+      )(conn, {} as never);
+      return conn;
+    };
+    const getRoom = () => getYDoc(roomId, vi.fn(), handler as never);
+    return { server, roomId, handler, doc, connect, getRoom };
+  }
 
-    const destroySpy = vi.spyOn(preDoc!, 'destroy');
+  function makeUnloadingServer() {
+    return {
+      unloadIdleRooms: true,
+      fetchRoom: vi.fn().mockResolvedValue(null) as Mock | undefined,
+      persistRoom: vi.fn().mockResolvedValue(undefined) as Mock | undefined,
+    };
+  }
 
-    destroyWSConnection(roomId);
+  it('10.1 an idle room is persisted and unloaded on the second tick', async () => {
+    const { server, roomId, doc } = await loadRoom();
+    const destroySpy = vi.spyOn(doc, 'destroy');
 
+    await ticks();
+    expect(docs.get(roomId)).toBe(doc);
+
+    server.persistRoom!.mockClear();
+    await ticks();
+
+    expect(server.persistRoom).toHaveBeenCalledExactlyOnceWith(
+      roomId,
+      expect.any(Uint8Array)
+    );
     expect(docs.has(roomId)).toBe(false);
     expect(destroySpy).toHaveBeenCalled();
+
+    server.persistRoom!.mockClear();
+    await ticks(3);
+    expect(server.persistRoom).not.toHaveBeenCalled();
   });
 
-  it('10.2 roomId NOT in docs → no error', () => {
-    expect(() => destroyWSConnection('nonexistent-room')).not.toThrow();
+  it('10.2 an unloaded room is fetched again on its next use', async () => {
+    const { server, doc, getRoom } = await loadRoom();
+
+    await ticks(2);
+    const reloaded = await getRoom();
+
+    expect(reloaded).not.toBe(doc);
+    expect(server.fetchRoom).toHaveBeenCalledTimes(2);
+
+    server.persistRoom!.mockClear();
+    await ticks();
+    expect(server.persistRoom).toHaveBeenCalled();
+  });
+
+  it('10.3 a room with a connection stays loaded until it closes', async () => {
+    const { roomId, connect } = await loadRoom();
+    const conn = await connect();
+
+    // Longer than the ping timeout would close a silent connection
+    await ticks(2);
+    expect(docs.has(roomId)).toBe(true);
+
+    conn._handlers['close']?.[0]?.();
+    await ticks();
+    expect(docs.has(roomId)).toBe(true);
+    await ticks();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.4 asking for a room keeps it loaded for one more tick', async () => {
+    const { roomId, getRoom } = await loadRoom();
+
+    await ticks();
+    await getRoom();
+    await ticks();
+    expect(docs.has(roomId)).toBe(true);
+    await ticks();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.5 a change made by the server is persisted before unloading', async () => {
+    const { server, roomId, doc } = await loadRoom();
+
+    await ticks();
+    doc.getMap('weave').set('edited', true);
+    await ticks();
+    expect(docs.has(roomId)).toBe(true);
+    await ticks();
+
+    const persisted = new Y.Doc();
+    Y.applyUpdate(persisted, server.persistRoom!.mock.lastCall![1]);
+    expect(persisted.getMap('weave').get('edited')).toBe(true);
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.6 a change from another instance does not keep a room loaded', async () => {
+    const handler = makeHandler(true);
+    const { roomId, doc } = await loadRoom({}, handler);
+    const remote = new Y.Doc();
+    remote.getMap('weave').set('remote', true);
+
+    await ticks();
+    handler._subEmitter.emit(
+      'messageBuffer',
+      Buffer.from(roomId),
+      Buffer.from(Y.encodeStateAsUpdate(remote))
+    );
+    expect(doc.getMap('weave').get('remote')).toBe(true);
+    await ticks();
+
+    expect(docs.has(roomId)).toBe(false);
+    expect(handler._sub.unsubscribe).toHaveBeenCalledWith(
+      roomId,
+      `${roomId}-awareness`
+    );
+  });
+
+  it('10.7 a client joining during the last persist keeps the room', async () => {
+    let finishPersist: () => void = () => {};
+    const { server, roomId, doc, connect } = await loadRoom();
+
+    await ticks();
+    server.persistRoom!.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishPersist = resolve))
+    );
+    await ticks();
+    const conn = await connect();
+    finishPersist();
+    await ticks();
+
+    expect(docs.get(roomId)).toBe(doc);
+    expect(doc.conns.has(conn)).toBe(true);
+    expect(server.fetchRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('10.8 a use during the last persist keeps the room even after a later tick', async () => {
+    let finishPersist: () => void = () => {};
+    const { server, roomId, doc, getRoom } = await loadRoom();
+
+    await ticks();
+    server.persistRoom!.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishPersist = resolve))
+    );
+    await ticks();
+    await getRoom();
+    await ticks();
+    finishPersist();
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(docs.get(roomId)).toBe(doc);
+  });
+
+  it('10.9 a room whose persist fails stays loaded until one succeeds', async () => {
+    const { server, roomId } = await loadRoom();
+    server.persistRoom!.mockRejectedValue(new Error('storage down'));
+
+    await ticks(4);
+    expect(docs.has(roomId)).toBe(true);
+
+    server.persistRoom!.mockResolvedValue(undefined);
+    await ticks();
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it('10.10 waits for a running persist before the last one', async () => {
+    let finishPersist: () => void = () => {};
+    const persistRoom = vi
+      .fn()
+      .mockImplementationOnce(
+        () => new Promise<void>((resolve) => (finishPersist = resolve))
+      );
+    persistRoom.mockResolvedValue(undefined);
+    const { roomId } = await loadRoom({ persistRoom });
+
+    await ticks(3);
+    // The load and the first idle tick
+    expect(persistRoom).toHaveBeenCalledTimes(2);
+    expect(docs.has(roomId)).toBe(true);
+
+    finishPersist();
+    await ticks();
+    expect(persistRoom).toHaveBeenCalledTimes(3);
+    expect(docs.has(roomId)).toBe(false);
+  });
+
+  it.each([
+    ['unloadIdleRooms is false', { unloadIdleRooms: false }],
+    ['fetchRoom is not set', { fetchRoom: undefined }],
+  ])('10.11 keeps and persists an idle room when %s', async (_, overrides) => {
+    const { server, roomId } = await loadRoom(overrides);
+
+    await ticks(3);
+    server.persistRoom!.mockClear();
+    await ticks();
+
+    expect(docs.has(roomId)).toBe(true);
+    expect(server.persistRoom).toHaveBeenCalled();
+  });
+
+  it('10.12 keeps an idle room when persistRoom is not set', async () => {
+    const { roomId } = await loadRoom({ persistRoom: undefined });
+
+    await ticks(3);
+
+    expect(docs.has(roomId)).toBe(true);
   });
 });
 
@@ -847,97 +1053,6 @@ describe('11 — persistence lifecycle', () => {
 
     // Advance timer — interval must still fire for connB's room
     persistRoom.mockClear();
-    await vi.advanceTimersByTimeAsync(
-      parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') * 1000 + 100
-    );
-
-    expect(persistRoom).toHaveBeenCalledWith(roomId, expect.any(Uint8Array));
-
-    vi.useRealTimers();
-  });
-
-  it('11.2 destroyWSConnection clears the interval and removes the persistenceMap entry', async () => {
-    vi.useFakeTimers();
-
-    const roomId = nextRoomId();
-    const mockServer = makeMockServer();
-    const persistRoom = vi.fn().mockResolvedValue(undefined);
-    mockServer.persistRoom = persistRoom;
-    setServer(mockServer as never);
-
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc); // explicitly place actual doc (pattern used across this suite)
-
-    const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
-
-    destroyWSConnection(roomId);
-
-    // clearInterval must have been called for the persistence interval
-    expect(clearIntervalSpy).toHaveBeenCalled();
-
-    // Drain the fire-and-forget flush microtask (flush + .catch = 2 ticks minimum)
-    await Promise.resolve();
-    await Promise.resolve();
-    persistRoom.mockClear();
-
-    // Advance 3× past the interval — no further ticks must fire (interval was cleared)
-    await vi.advanceTimersByTimeAsync(
-      parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') * 1000 * 3 + 100
-    );
-
-    expect(persistRoom).not.toHaveBeenCalled();
-
-    vi.useRealTimers();
-  });
-
-  it('11.3 destroyWSConnection flushes the final document state before destroying', async () => {
-    const roomId = nextRoomId();
-    const mockServer = makeMockServer();
-    const persistRoom = vi.fn().mockResolvedValue(undefined);
-    mockServer.persistRoom = persistRoom;
-    setServer(mockServer as never);
-
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc);
-
-    // Give the fire-and-forget initial persist a tick
-    await new Promise((r) => setTimeout(r, 10));
-    persistRoom.mockClear();
-
-    destroyWSConnection(roomId);
-
-    // Final flush is fire-and-forget async; give it a tick
-    await new Promise((r) => setTimeout(r, 10));
-
-    expect(persistRoom).toHaveBeenCalledWith(roomId, expect.any(Uint8Array));
-  });
-
-  it('11.4 new connection to the same roomId gets a fresh persistence interval after destroyWSConnection', async () => {
-    const roomId = nextRoomId();
-    const mockServer = makeMockServer();
-    const persistRoom = vi.fn().mockResolvedValue(undefined);
-    mockServer.persistRoom = persistRoom;
-    setServer(mockServer as never);
-
-    // First lifecycle — real timers so destroyWSConnection's clearInterval works on a real timer
-    const preDoc = await getYDoc(roomId, vi.fn(), makeHandler(false) as never);
-    docs.set(roomId, preDoc);
-    destroyWSConnection(roomId);
-
-    // Switch to fake timers BEFORE the second lifecycle so its setInterval is captured as a fake timer
-    vi.useFakeTimers();
-
-    // Second lifecycle — setInterval is registered as a fake timer
-    const myHandler = makeHandler(false);
-    const preDoc2 = await getYDoc(roomId, vi.fn(), myHandler as never);
-    docs.set(roomId, preDoc2);
-
-    // Drain the immediate persistHandler() fire-and-forget from setupRoomPersistence (2 microtask ticks)
-    await Promise.resolve();
-    await Promise.resolve();
-    persistRoom.mockClear();
-
-    // Advance past the interval — fake timer fires
     await vi.advanceTimersByTimeAsync(
       parseInt(process.env.WEAVE_WEBSOCKETS_STATE_SYNC_FREQUENCY_SEG ?? '10') * 1000 + 100
     );

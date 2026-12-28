@@ -27,6 +27,7 @@ type WeaveWebsocketsServerParams = {
   extractRoomId: ExtractRoomId;
   persistRoom?: PersistRoom;
   fetchRoom?: FetchRoom;
+  unloadIdleRooms?: boolean;
 };
 
 export class WeaveWebsocketsServer extends Emittery {
@@ -37,6 +38,7 @@ export class WeaveWebsocketsServer extends Emittery {
   private wss: WebSocketServer;
   persistRoom: PersistRoom | undefined = undefined;
   fetchRoom: FetchRoom | undefined = undefined;
+  readonly unloadIdleRooms: boolean;
 
   constructor({
     initialState = defaultInitialState,
@@ -45,6 +47,7 @@ export class WeaveWebsocketsServer extends Emittery {
     extractRoomId,
     persistRoom,
     fetchRoom,
+    unloadIdleRooms = true,
   }: WeaveWebsocketsServerParams) {
     super();
 
@@ -53,6 +56,7 @@ export class WeaveWebsocketsServer extends Emittery {
     this.extractRoomId = extractRoomId;
     this.persistRoom = persistRoom;
     this.fetchRoom = fetchRoom;
+    this.unloadIdleRooms = unloadIdleRooms;
 
     switch (horizontalSyncHandlerConfig?.type) {
       case 'redis':

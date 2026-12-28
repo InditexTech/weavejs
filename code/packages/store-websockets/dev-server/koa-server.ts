@@ -66,40 +66,24 @@ const wss = new WeaveWebsocketsServer({
   },
   fetchRoom: async (docName: string) => {
     try {
-      const roomsFolder = path.join(__dirname, 'rooms');
-      const roomsFile = path.join(roomsFolder, docName);
+      const roomsFile = path.join(__dirname, 'rooms', docName);
       return await fs.readFile(roomsFile);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (ex) {
-      return null;
+    } catch (e) {
+      // Only a missing file means a new room
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') {
+        return null;
+      }
+      throw e;
     }
   },
   persistRoom: async (
     docName: string,
     actualState: Uint8Array<ArrayBufferLike>
   ) => {
-    try {
-      const roomsFolder = path.join(__dirname, 'rooms');
-
-      let folderExists = false;
-      try {
-        await fs.access(roomsFolder);
-        folderExists = true;
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      } catch (e) {
-        folderExists = false;
-      }
-
-      if (!folderExists) {
-        await fs.mkdir(roomsFolder, { recursive: true });
-      }
-
-      const roomsFile = path.join(roomsFolder, docName);
-      await fs.writeFile(roomsFile, actualState);
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch (ex) {
-      /* empty */
-    }
+    // Errors must reach the server, so it keeps the room loaded and retries
+    const roomsFolder = path.join(__dirname, 'rooms');
+    await fs.mkdir(roomsFolder, { recursive: true });
+    await fs.writeFile(path.join(roomsFolder, docName), actualState);
   },
 });
 
