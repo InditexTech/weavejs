@@ -148,6 +148,27 @@ export class WeaveImageNode extends WeaveNode {
     }
   }
 
+  /**
+   * Uses a small data URL as the image fallback of a node that is being added.
+   * It is persisted only when there is no fallback stored for the image. Does
+   * nothing when `imageFallback` is disabled.
+   */
+  addImageThumbnail(params: WeaveElementAttributes, dataURL: string): void {
+    if (!this.config.imageFallback.enabled) {
+      return;
+    }
+
+    const imageFallbackId = this.config.imageFallback.getId(params);
+    const stored =
+      this.imageFallbackURL[imageFallbackId] ||
+      this.config.imageFallback.getDataURL(imageFallbackId);
+
+    if (!stored) {
+      this.saveImageFallback(params, dataURL);
+    }
+    this.cacheImageFallbackURL(params, stored || dataURL);
+  }
+
   private setupNotUsedImagesCleanup() {
     const cleanupHandler = () => {
       this.notUsedImagesCleanup = null;

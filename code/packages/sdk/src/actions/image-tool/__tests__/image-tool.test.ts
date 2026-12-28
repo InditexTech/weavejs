@@ -77,6 +77,7 @@ function makeImageNodeHandler() {
       getAttrs: vi.fn().mockReturnValue({ id: 'test-uuid' }),
     }),
     forceLoadImage: vi.fn(),
+    addImageThumbnail: vi.fn(),
     serialize: vi.fn().mockReturnValue({ id: 'test-uuid' }),
   };
 }
@@ -1050,6 +1051,36 @@ describe('WeaveImageToolAction', () => {
       await (action as unknown as R)['handleAdding']('test-uuid');
       const createCall = (handler.create as ReturnType<typeof vi.fn>).mock.calls[0];
       expect(createCall[1].imageURL).toBe(mockImageURL.url);
+    });
+
+    it('14.6b the thumbnail is handed to the node before it is added', async () => {
+      const handler = makeImageNodeHandler();
+      mockWeave.getNodeHandler.mockReturnValue(handler);
+      (action as unknown as R)['imageAction'] = {
+        'test-uuid': makeImageActionEntry({
+          imageURL: { ...mockImageURL, thumbnail: 'data:thumb' },
+        }),
+      };
+      await (action as unknown as R)['handleAdding']('test-uuid');
+
+      expect(handler.addImageThumbnail).toHaveBeenCalledWith(
+        undefined,
+        'data:thumb'
+      );
+      expect(handler.addImageThumbnail).toHaveBeenCalledBefore(
+        mockWeave.addNode as ReturnType<typeof vi.fn>
+      );
+    });
+
+    it('14.6c without a thumbnail nothing is stored', async () => {
+      const handler = makeImageNodeHandler();
+      mockWeave.getNodeHandler.mockReturnValue(handler);
+      (action as unknown as R)['imageAction'] = {
+        'test-uuid': makeImageActionEntry(),
+      };
+      await (action as unknown as R)['handleAdding']('test-uuid');
+
+      expect(handler.addImageThumbnail).not.toHaveBeenCalled();
     });
 
     it('14.7 IMAGE_URL + imageURL=null → realImageURL = undefined', async () => {

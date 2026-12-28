@@ -502,6 +502,13 @@ export class WeaveImageToolAction extends WeaveAction {
           }),
         });
 
+        if (
+          uploadType === WEAVE_IMAGE_TOOL_UPLOAD_TYPE.IMAGE_URL &&
+          imageURL?.thumbnail
+        ) {
+          nodeHandler.addImageThumbnail(node.props, imageURL.thumbnail);
+        }
+
         this.instance.addNode(
           node,
           forceMainContainer
