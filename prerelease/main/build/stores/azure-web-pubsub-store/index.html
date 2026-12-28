@@ -2383,7 +2383,7 @@ on the <code>onStoreConnectionStatusChange</code> event.</p>
 <h2 id="server-disconnections"><a class="anchor" href="#server-disconnections"></a>Server disconnections</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own and the room catches up, with no action from you or your users:</p>
+<p>The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own, waiting longer after each failed attempt up to 30 seconds, and the room catches up, with no action from you or your users:</p>
 </div>
 <div class="ulist">
 <ul>

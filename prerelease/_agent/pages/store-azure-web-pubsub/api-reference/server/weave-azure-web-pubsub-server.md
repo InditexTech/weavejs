@@ -90,7 +90,9 @@ The first call for a room loads it: it calls `fetchRoom` and connects the sync h
 
 The call rejects when the room cannot be loaded, for example when `fetchRoom` rejects or the sync host cannot connect. Nothing is kept of a failed load, and the next call loads the room again. Answer your connection route with an error status: the client asks for a new URL.
 
-`getRoomDocument` loads a room in the same way.
+A call made while the room is being unloaded waits for the unload to end and loads the room again.
+
+`getRoomDocument` loads a room in the same way. Do not call it, or `clientConnect`, from `fetchRoom` or `persistRoom` for the room they are handling: the call would wait for itself.
 
 ## TypeScript types
 

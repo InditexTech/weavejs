@@ -784,7 +784,12 @@ the sync host cannot connect. Nothing is kept of a failed load, and the next cal
 room again. Answer your connection route with an error status: the client asks for a new URL.</p>
 </div>
 <div class="paragraph">
-<p><code>getRoomDocument</code> loads a room in the same way.</p>
+<p>A call made while the room is being unloaded waits for the unload to end and loads the room
+again.</p>
+</div>
+<div class="paragraph">
+<p><code>getRoomDocument</code> loads a room in the same way. Do not call it, or <code>clientConnect</code>, from
+<code>fetchRoom</code> or <code>persistRoom</code> for the room they are handling: the call would wait for itself.</p>
 </div>
 </div>
 </div>

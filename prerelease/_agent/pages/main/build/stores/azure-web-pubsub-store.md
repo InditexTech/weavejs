@@ -265,7 +265,7 @@ We’ve prepared this simple diagram showcasing how the connectivity works on th
 
 ## Server disconnections
 
-The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own and the room catches up, with no action from you or your users:
+The server holds one connection to Azure Web PubSub per room. If it drops, the server reconnects on its own, waiting longer after each failed attempt up to 30 seconds, and the room catches up, with no action from you or your users:
 
 - The clients send the server the edits it missed.
 - A client that connected while the server was away receives the room.
