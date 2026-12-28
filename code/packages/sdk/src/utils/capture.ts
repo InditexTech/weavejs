@@ -4,7 +4,7 @@
 
 import type Konva from 'konva';
 import type { Weave } from '@/weave';
-import type { WeaveNode } from '@/nodes/node';
+import type { WeaveCaptureOptions, WeaveNode } from '@/nodes/node';
 
 /**
  * Lays out the given nodes and their descendants as at 100% zoom, so that what
@@ -13,14 +13,15 @@ import type { WeaveNode } from '@/nodes/node';
  */
 export const prepareForCapture = (
   instance: Weave,
-  roots: Konva.Node[]
+  roots: Konva.Node[],
+  options?: WeaveCaptureOptions
 ): (() => void) => {
   const restores: (() => void)[] = [];
 
   const visit = (node: Konva.Node) => {
     const nodeType = node.getAttrs?.().nodeType;
     const restore = nodeType
-      ? instance.getNodeHandler<WeaveNode>(nodeType)?.prepareForCapture?.(node)
+      ? instance.getNodeHandler<WeaveNode>(nodeType)?.prepareForCapture?.(node, options)
       : undefined;
     if (restore) {
       restores.push(restore);

@@ -272,3 +272,8 @@ export * from './plugins/stage-keyboard-move/constants';
 export { WeaveNodesSnappingPlugin } from './plugins/nodes-snapping/nodes-snapping';
 export * from './plugins/nodes-snapping/constants';
 export * from './plugins/nodes-snapping/types';
+export type {
+  WeaveExportThumbnailOptions,
+  WeaveExportThumbnailResult,
+} from './managers/export/types';
+export type { WeaveCaptureOptions, WeaveCaptureStatus } from './nodes/node';

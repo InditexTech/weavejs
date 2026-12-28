@@ -210,6 +210,26 @@ describe('WeaveFrameNode title', () => {
       expect(title.height()).toBe(600);
     });
 
+    it('G.22 hidden titles take no space until restored', () => {
+      make();
+      const frame = render();
+      const title = titleOf(frame);
+      const before = [title.text(), title.height(), title.y()];
+
+      const restore = node.prepareForCapture(frame, {
+        hideFrameTitles: true,
+      }) as () => void;
+      expect([title.visible(), title.text(), title.height()]).toEqual([
+        false,
+        '',
+        0,
+      ]);
+
+      restore();
+      expect(title.visible()).toBe(true);
+      expect([title.text(), title.height(), title.y()]).toEqual(before);
+    });
+
     it('G.21 legacy sized titles are left alone', () => {
       expect(node.prepareForCapture(render())).toBeUndefined();
     });

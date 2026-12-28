@@ -333,3 +333,43 @@ describe('9 — undoStateStep / redoStateStep', () => {
     expect(mock.emitEvent).toHaveBeenCalledWith('onRedoChange');
   });
 });
+
+// ---------------------------------------------------------------------------
+// Suite — changes of the document, for onDocumentSettled
+// ---------------------------------------------------------------------------
+
+describe('document changes are notified', () => {
+  function setup() {
+    const instance = {
+      ...makeMockInstance(),
+      notifyDocumentChange: vi.fn(),
+    };
+    const store = new TestStore(makeConfig());
+    store.register(instance as never);
+    store.setup();
+    const document = store.getDocument();
+    // the first content is the load of the room
+    document.getMap('weave').set('stage', 'loaded');
+
+    return { instance, document };
+  }
+
+  it('says whether the change was local or remote', () => {
+    const { instance, document } = setup();
+    expect(instance.notifyDocumentChange).not.toHaveBeenCalled();
+
+    document.getMap('weave').set('a', 1);
+    expect(instance.notifyDocumentChange).toHaveBeenLastCalledWith(true);
+
+    const other = new Y.Doc();
+    other.getMap('weave').set('b', 2);
+    Y.applyUpdate(document, Y.encodeStateAsUpdate(other));
+    expect(instance.notifyDocumentChange).toHaveBeenLastCalledWith(false);
+  });
+
+  it('ignores a transaction that changes nothing', () => {
+    const { instance, document } = setup();
+    document.transact(() => {});
+    expect(instance.notifyDocumentChange).not.toHaveBeenCalled();
+  });
+});

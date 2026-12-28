@@ -75,6 +75,12 @@ const removeListenersOfKonvaNode = (
  * is replaced when the same (node, key) is registered again and removed when
  * the node is destroyed.
  */
+export type WeaveCaptureOptions = {
+  hideFrameTitles?: boolean;
+};
+
+export type WeaveCaptureStatus = 'ready' | 'pending' | 'unavailable';
+
 export const addNodeInstanceListener = <T>(
   instance: Weave,
   node: Konva.Node,
@@ -1727,8 +1733,25 @@ export abstract class WeaveNode implements WeaveNodeBase {
    * @param node - A node of this type, or one of its internal shapes.
    * @returns A function that undoes the changes, or nothing.
    */
-  prepareForCapture(node: Konva.Node): (() => void) | void {
+  prepareForCapture(
+    node: Konva.Node,
+    options?: WeaveCaptureOptions
+  ): (() => void) | void {
     void node;
+    void options;
+  }
+
+  /**
+   * Tells whether a node can be captured as it should be. A thumbnail waits for
+   * the `pending` ones, and reports the ones it could not draw.
+   *
+   * @param node - A node of this type, or one of its internal shapes.
+   * @returns `ready` (the default), `pending` while something is still loading,
+   *   or `unavailable` when it failed to load.
+   */
+  getCaptureStatus(node: Konva.Node): WeaveCaptureStatus {
+    void node;
+    return 'ready';
   }
 
   /**

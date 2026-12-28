@@ -232,13 +232,17 @@ export abstract class WeaveStore implements WeaveStoreBase {
       }
     }
 
-    this.document.on('afterTransaction', () => {
+    this.document.on('afterTransaction', (transaction: Y.Transaction) => {
       const newState: WeaveState = {
         weave: this.document.getMap('weave').toJSON(),
         weaveMetadata: this.document.getMap('weaveMetadata').toJSON(),
       };
 
       this.state = newState;
+
+      if (this.isRoomLoaded && transaction?.changedParentTypes.size > 0) {
+        this.instance.notifyDocumentChange?.(transaction.local);
+      }
 
       // First-load must run synchronously so the renderer initialises before
       // any deferred callbacks fire.
