@@ -186,7 +186,8 @@ export class WeaveImageLoadingEffects {
     const entry = this.entry(id);
     entry.waiting = false;
 
-    if (error) {
+    // already fading: its last frame and its cache are taken care of
+    if (error || entry.fadeStart !== undefined) {
       return;
     }
 

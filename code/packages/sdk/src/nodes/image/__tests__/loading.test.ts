@@ -278,6 +278,17 @@ describe('WeaveImageLoadingEffects', () => {
       expect(draw(image)).toEqual([['base', 1]]);
     });
 
+    it('ends a fade that is reported ready twice', () => {
+      const { placeholder, draw, load, onSettled, effects } = setup();
+      draw(placeholder);
+      expect(effects.isBusy(ID)).toBe(true);
+      load();
+      effects.ready(ID, false);
+      vi.advanceTimersByTime(WEAVE_IMAGE_LOADING_FADE_MS + 20);
+      expect(effects.isBusy(ID)).toBe(false);
+      expect(onSettled).toHaveBeenCalledExactlyOnceWith(ID);
+    });
+
     it('tells when it can be cached, after the fade', () => {
       const { placeholder, draw, load, onSettled, effects } = setup();
       draw(placeholder);
