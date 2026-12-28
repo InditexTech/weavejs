@@ -467,6 +467,37 @@ export class WeaveImageLod {
     return { waits: true, hasBitmap: false };
   }
 
+  /**
+   * Tells whether an image can be drawn without decoding a large original,
+   * and starts a small bitmap for it when there is none.
+   */
+  ensure(
+    id: string,
+    shape: Konva.Image,
+    original: ImageSource
+  ): 'ready' | 'pending' | 'unavailable' {
+    if (
+      !this.isEnabled() ||
+      this.sourceWidth(original) < this.config().minSourceWidth
+    ) {
+      return 'ready';
+    }
+
+    const entry = this.syncEntry(id, original);
+    if (entry.bitmap) {
+      return 'ready';
+    }
+    if (entry.failed) {
+      return 'unavailable';
+    }
+    if (!entry.pendingWidth) {
+      entry.wantedWidth = MIN_BUCKET;
+      this.apply(id, shape, original, MIN_BUCKET);
+    }
+
+    return 'pending';
+  }
+
   private notifyReady(id: string, entry: LodEntry, hasBitmap: boolean) {
     if (!entry.awaitingReady) {
       return;

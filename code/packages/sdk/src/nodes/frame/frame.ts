@@ -630,8 +630,12 @@ export class WeaveFrameNode extends WeaveNode {
     // don't change anything
   }
 
-  prepareForCapture(node: Konva.Node): (() => void) | void {
-    if (this.config.titleSizing !== 'screen') {
+  prepareForCapture(
+    node: Konva.Node,
+    options?: { hideFrameTitles?: boolean }
+  ): (() => void) | void {
+    const hide = options?.hideFrameTitles === true;
+    if (!hide && this.config.titleSizing !== 'screen') {
       return;
     }
 
@@ -651,6 +655,13 @@ export class WeaveFrameNode extends WeaveNode {
       height: title.height(),
     };
     const previousClip = frame.getAttr('clip');
+
+    if (hide) {
+      const text = title.text();
+      const visible = title.visible();
+      title.setAttrs({ text: '', visible: false, y: 0, height: 0 });
+      return () => title.setAttrs({ ...previous, text, visible });
+    }
 
     title.fontSize(fontSize);
     const measures = title.measureSize(title.text());

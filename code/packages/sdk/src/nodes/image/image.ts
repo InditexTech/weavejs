@@ -64,6 +64,7 @@ export class WeaveImageNode extends WeaveNode {
   protected imageTryoutAttempts!: Record<string, number>;
   protected imageTryoutIds!: Record<string, NodeJS.Timeout>;
   protected imageReloadKeepsPrevious!: Record<string, boolean>;
+  protected imageFailed!: Set<string>;
   protected tapStart!: { x: number; y: number; time: number } | null;
   protected imageCrop!: WeaveImageCrop | null;
   protected nodeType: string = WEAVE_IMAGE_NODE_TYPE;
@@ -116,6 +117,7 @@ export class WeaveImageNode extends WeaveNode {
     this.imageTryoutIds = {};
     this.imageTryoutAttempts = {};
     this.imageReloadKeepsPrevious = {};
+    this.imageFailed = new Set();
     this.imageFallback = {};
     this.imageFallbackURL = {};
   }
@@ -1583,6 +1585,7 @@ export class WeaveImageNode extends WeaveNode {
     }
 
     this.loadAsyncElement(id);
+    this.imageFailed.delete(id);
 
     preloadFunction(
       id,
@@ -1745,6 +1748,7 @@ export class WeaveImageNode extends WeaveNode {
         return;
       }
 
+      this.imageFailed.add(id);
       this.setErrorState(id, image);
 
       if (loadTryout) {
@@ -1762,6 +1766,7 @@ export class WeaveImageNode extends WeaveNode {
       return;
     }
 
+    this.imageFailed.add(id);
     this.setErrorState(id, image);
 
     this.resolveAsyncElement(id);
@@ -1874,6 +1879,30 @@ export class WeaveImageNode extends WeaveNode {
 
   getFallbackImageSourceURL(imageId: string): string | undefined {
     return this.imageFallbackURL[imageId];
+  }
+
+  getCaptureStatus(node: Konva.Node): 'ready' | 'pending' | 'unavailable' {
+    // only the group of the image, not the shapes inside it
+    const group = node as Konva.Group;
+    const id = group.id();
+    const internalImage = group.findOne?.(`#${id}-image`) as
+      | Konva.Image
+      | undefined;
+    if (!internalImage) {
+      return 'ready';
+    }
+
+    if (this.imageFailed.has(id)) {
+      return 'unavailable';
+    }
+
+    const state = this.imageState[id];
+    const source = this.imageSource[id];
+    if (!group.getAttrs().imageURL || state?.status !== 'loaded' || !source) {
+      return 'pending';
+    }
+
+    return this.imageLod.ensure(id, internalImage, source);
   }
 
   getImageSource(imageId: string): HTMLImageElement | undefined {

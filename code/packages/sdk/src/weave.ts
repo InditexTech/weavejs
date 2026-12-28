@@ -54,6 +54,12 @@ import { WeaveStageManager } from './managers/stage';
 import { WeaveActionsManager } from './managers/actions';
 import { WeaveStoreManager } from './managers/store';
 import { WeaveExportManager } from './managers/export/export';
+import { WeaveDocumentSettledManager } from './managers/document-settled';
+import { WeaveThumbnailExporter } from './managers/export/thumbnail';
+import type {
+  WeaveExportThumbnailOptions,
+  WeaveExportThumbnailResult,
+} from './managers/export/types';
 import { WeavePluginsManager } from './managers/plugins';
 import { WeaveMutexManager } from './managers/mutex/mutex';
 import type { WeaveNodesLock } from './managers/mutex/types';
@@ -119,6 +125,7 @@ export class Weave {
   private readonly pluginsManager: WeavePluginsManager;
   private readonly actionsManager: WeaveActionsManager;
   private readonly exportManager: WeaveExportManager;
+  private readonly documentSettledManager: WeaveDocumentSettledManager;
   private readonly usersManager: WeaveUsersManager;
   private readonly mutexManager: WeaveMutexManager;
   private readonly asyncManager: WeaveAsyncManager;
@@ -186,6 +193,7 @@ export class Weave {
     this.fontsManager = new WeaveFontsManager(this);
     this.zIndexManager = new WeaveZIndexManager(this);
     this.exportManager = new WeaveExportManager(this);
+    this.documentSettledManager = new WeaveDocumentSettledManager(this);
     this.actionsManager = new WeaveActionsManager(this);
     this.pluginsManager = new WeavePluginsManager(this);
     this.usersManager = new WeaveUsersManager(this);
@@ -384,6 +392,7 @@ export class Weave {
     this.registerManager.reset();
 
     this.asyncManager.reset();
+    this.documentSettledManager.destroy();
 
     this.moduleLogger.info('Switching room instance');
 
@@ -446,6 +455,8 @@ export class Weave {
       this.eventsController.abort();
     }
 
+    this.documentSettledManager.destroy();
+
     // clear listeners
     this.emitter.clearListeners();
 
@@ -485,6 +496,17 @@ export class Weave {
    */
   getId(): string {
     return this.id;
+  }
+
+  /**
+   * Called by the store on every change of the shared document, so
+   * `onDocumentSettled` can be emitted.
+   *
+   * @internal
+   * @param local - Whether this instance made the change.
+   */
+  notifyDocumentChange(local: boolean): void {
+    this.documentSettledManager.changed(local);
   }
 
   // CONFIGURATION
@@ -1904,6 +1926,23 @@ export class Weave {
       boundingNodes,
       options
     );
+  }
+
+  /**
+   * Renders a small picture of the board, for example to show it in a list.
+   * It does not clone the stage nor block the main thread for long, uses the
+   * downscaled bitmaps of the images and does not depend on the zoom or the
+   * position of the user. Browser only.
+   *
+   * @param options - Area in document coordinates (all the content by
+   *   default), size limits, format and what to leave out.
+   * @returns The picture, its size and the ids of the nodes that are not drawn
+   *   as they should be, or `null` when there is nothing to draw.
+   */
+  public async exportThumbnail(
+    options?: WeaveExportThumbnailOptions
+  ): Promise<WeaveExportThumbnailResult | null> {
+    return await new WeaveThumbnailExporter(this).export(options);
   }
 
   /**

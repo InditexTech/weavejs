@@ -55,4 +55,18 @@ export type WeaveConfig = {
   behaviors: {
     axisLockThreshold: number;
   };
+  /** Timing of the `onDocumentSettled` event. */
+  documentSettled?: {
+    /** Quiet time after the last change. */
+    debounceMs?: number;
+    /** Longest wait since the first change. */
+    maxWaitMs?: number;
+  };
+};
+
+export type WeaveDocumentSettledEvent = {
+  /** The user of this instance changed the document. */
+  local: boolean;
+  /** Someone else changed it. */
+  remote: boolean;
 };
