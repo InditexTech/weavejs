@@ -6,6 +6,14 @@
 
 - [Home](https://inditextech.github.io/weavejs/prerelease/_agent/pages/ROOT/index.md): Weave.js — the framework for building visual collaborative applications.
 
+## React Helper
+
+- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
+- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/setup.md): React Helper library API setup
+- [useWeaveEvents](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
+- [useWeave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
+- [WeaveProvider](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
+
 ## Framework
 
 - [Add Weave.js to an existing app](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/add-to-existing-app.md): Add a Weave.js canvas to an existing React application, and where to go for real-time collaboration
@@ -160,14 +168,6 @@
 - [Stores](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
 - [Standalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/standalone-store.md): Store with no network: a local single-user canvas in the browser, or server-side image export
 - [WebSockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/stores/websockets-store.md): Store that uses the WebSockets API as the transport layer
-
-## React Helper
-
-- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
-- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/setup.md): React Helper library API setup
-- [useWeaveEvents](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
-- [useWeave](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
-- [WeaveProvider](https://inditextech.github.io/weavejs/prerelease/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
 
 ## SDK
 

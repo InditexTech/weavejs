@@ -27,9 +27,10 @@
 - [About Weave.js](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/index.md): Build collaborative canvas applications
 - [Quickstart](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/quickstart.md): Build a real-time collaborative canvas application in minutes
 - [Requirements](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/requirements.md): Required system dependencies and versions
-- [Changelog](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/changelog/index.md): Check out the latest changes to Weave.js.
 - [Weave instance](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/weave.md): Build your visual collaborative tool with Weave.js
+- [Changelog](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/changelog/index.md): Check out the latest changes to Weave.js.
 - [Overview](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/index.md): Build your visual collaborative tool with Weave.js
+- [Server-side rendering](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/server-side-rendering.md): Render a Weave.js room headless on Node.js and export it as an image
 - [Set up the backend](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/manual-installation/backend.md): Learn how to set up the backend of a Weave.js app on Next.js
 - [v1.0.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/1.0.0.md): Initial stable release of Weave.js
 - [v1.3.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/1.3.0.md): Better multi-selection feedback.
@@ -84,7 +85,6 @@
 - [v5.7.1](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.7.1.md): Text V2 fixes and dependency security updates.
 - [v5.8.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.8.0.md): Paragraph indentation, artboard edge selection, smoother handwriting strokes and lighter custom nodes.
 - [v5.9.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.9.0.md): The sticky note node and tool, and a server-side rendering fix.
-- [Server-side rendering](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/server-side-rendering.md): Render a Weave.js room headless on Node.js and export it as an image
 - [Manual installation](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/manual-installation/index.md): Integrate Weave.js into a new or existing Next.js project
 - [v5.0.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/5.0.0.md): Focus on diagramming capabilities, optimistic persistence, and a cleaner store architecture.
 - [Release notes](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/index.md): Discover what's new in Weave.js
@@ -138,8 +138,8 @@
 - [Regular Polygon Tool (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/regular-polygon-tool.md): Add a regular polygon to the canvas
 - [Sticky Note Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/sticky-note-tool.md): Add a sticky note to the canvas
 - [Video Tool](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/actions/video-tool.md): Add a video to the canvas
-- [Frame](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/frame.md): Canvas-in-canvas element
 - [Ellipse](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/ellipse.md): Draw an ellipse (or circle) on the canvas
+- [Frame](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/frame.md): Canvas-in-canvas element
 - [Nodes](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/index.md): Nodes maintained by Weave.js team
 - [Rectangle](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/rectangle.md): Draw a rectangle on the canvas
 - [Regular Polygon (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/nodes/regular-polygon.md): Draw a regular polygon on the canvas
@@ -190,8 +190,8 @@
 - [WeaveUsersPointersPlugin](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [WeaveAlignNodesToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/align-nodes-tool.md): Align selected nodes tool
 - [WeaveArrowToolAction (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/arrow-tool.md): Add line segments to the canvas
-- [Brush tuning](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/brush-tuning.md): Settings, presets and scenarios that tune how the brush tool captures and draws strokes
 - [WeaveCommentToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/comment-tool.md): Let users add comments to a (x,y) position of the stage.
+- [Brush tuning](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/brush-tuning.md): Settings, presets and scenarios that tune how the brush tool captures and draws strokes
 - [WeaveConnectorToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/connector-tool.md): Add connector nodes to the canvas
 - [WeaveExportNodesToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/export-nodes-tool.md): Export the selected nodes as an image
 - [WeaveExportStageToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/export-stage-tool.md): Tool to export the stage as an image
@@ -203,8 +203,8 @@
 - [WeavePenToolAction (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/pen-tool.md): Add line segments to the canvas
 - [WeaveSelectionToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/selection-tool.md): Activate the selection of canvas nodes
 - [WeaveStickyNoteToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/sticky-note-tool.md): Add a sticky note to the canvas
-- [WeaveZoomOutToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/zoom-out-tool.md): Tool to export the stage as an image
 - [WeaveArrowNode (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/arrow.md): Ellipse node API Reference
+- [WeaveZoomOutToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/zoom-out-tool.md): Tool to export the stage as an image
 - [WeaveConnectorNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/connector.md): Connector node API Reference
 - [WeaveLayerNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/layer.md): Layer node API Reference
 - [WeaveMeasureNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/measure.md): Measure node API Reference
@@ -231,13 +231,13 @@
 - [WeaveZoomInToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/zoom-in-tool.md): Increases one step the stage zoom level
 - [WeaveCommentNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/comment.md): Comment node API Reference
 - [WeaveEllipseNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/ellipse.md): Ellipse node API Reference
-- [WeaveImageNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/image.md): Image node API Reference
 - [WeaveGroupNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/group.md): Group node API Reference
+- [WeaveImageNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/image.md): Image node API Reference
+- [WeaveLineNode (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/line.md): Line node API Reference
 - [WeaveStarNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/star.md): Ellipse node API Reference
 - [WeaveStrokeNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/stroke.md): Stroke node API Reference
 - [WeaveTextNode](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/text.md): Text node API Reference
 - [Weave](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/weave/index.md): API reference for Weave class
-- [WeaveLineNode (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/nodes/line.md): Line node API Reference
 - [Actions](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/index.md): Actions API Reference
 - [WeaveMeasureToolAction](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/measure-tool.md): Add measure nodes to the canvas
 - [WeaveRegularPolygonToolAction (deprecated)](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/sdk/api-reference/actions/regular-polygon-tool.md): Add a regular polygon to the canvas

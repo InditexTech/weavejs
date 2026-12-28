@@ -1013,57 +1013,6 @@ npm install @inditextech/weave-store-websockets
 
 ---
 
-# Constants
-
-Source: https://inditextech.github.io/weavejs/5.2.1/types/api-reference/constants/
-
-## Constants definition
-
-```ts
-export const WEAVE_NODE_LAYER_ID = "mainLayer";
-
-export const WEAVE_UTILITY_LAYER_ID = "utilityLayer";
-
-export const WEAVE_INSTANCE_STATUS = {
-  ["IDLE"]: "idle",
-  ["STARTING"]: "starting",
-  ["LOADING_FONTS"]: "loadingFonts",
-  ["RUNNING"]: "running",
-} as const;
-
-export const WEAVE_NODE_POSITION = {
-  ["UP"]: "up",
-  ["DOWN"]: "down",
-  ["FRONT"]: "front",
-  ["BACK"]: "back",
-} as const;
-
-export const WEAVE_EXPORT_BACKGROUND_COLOR = "white";
-
-export const WEAVE_EXPORT_FORMATS = {
-  ["PNG"]: "image/png",
-  ["JPEG"]: "image/jpeg",
-} as const;
-
-export const WEAVE_EXPORT_FILE_FORMAT = {
-  ["image/png"]: ".png",
-  ["image/jpeg"]: ".jpg",
-} as const;
-
-export const STATE_ACTIONS = {
-  ["CREATE"]: "create",
-  ["UPDATE"]: "update",
-  ["DELETE"]: "delete",
-} as const;
-
-export const WEAVE_NODE_CUSTOM_EVENTS = {
-  onTargetEnter: "onTargetEnter",
-  onTargetLeave: "onTargetLeave",
-} as const;
-```
-
----
-
 # Types
 
 Source: https://inditextech.github.io/weavejs/5.2.1/types/api-reference/types/
@@ -1297,6 +1246,57 @@ export interface WeaveStoreBase {
 
   setAwarenessInfo(field: string, value: unknown): void;
 }
+```
+
+---
+
+# Constants
+
+Source: https://inditextech.github.io/weavejs/5.2.1/types/api-reference/constants/
+
+## Constants definition
+
+```ts
+export const WEAVE_NODE_LAYER_ID = "mainLayer";
+
+export const WEAVE_UTILITY_LAYER_ID = "utilityLayer";
+
+export const WEAVE_INSTANCE_STATUS = {
+  ["IDLE"]: "idle",
+  ["STARTING"]: "starting",
+  ["LOADING_FONTS"]: "loadingFonts",
+  ["RUNNING"]: "running",
+} as const;
+
+export const WEAVE_NODE_POSITION = {
+  ["UP"]: "up",
+  ["DOWN"]: "down",
+  ["FRONT"]: "front",
+  ["BACK"]: "back",
+} as const;
+
+export const WEAVE_EXPORT_BACKGROUND_COLOR = "white";
+
+export const WEAVE_EXPORT_FORMATS = {
+  ["PNG"]: "image/png",
+  ["JPEG"]: "image/jpeg",
+} as const;
+
+export const WEAVE_EXPORT_FILE_FORMAT = {
+  ["image/png"]: ".png",
+  ["image/jpeg"]: ".jpg",
+} as const;
+
+export const STATE_ACTIONS = {
+  ["CREATE"]: "create",
+  ["UPDATE"]: "update",
+  ["DELETE"]: "delete",
+} as const;
+
+export const WEAVE_NODE_CUSTOM_EVENTS = {
+  onTargetEnter: "onTargetEnter",
+  onTargetLeave: "onTargetLeave",
+} as const;
 ```
 
 ---
@@ -5021,73 +5021,6 @@ You should still see the Next.js default application running and the console sho
 
 ---
 
-# v1.0.0
-
-Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/1.0.0/
-
-## 🎉 Weave.js First Stable Release
-
-**Release date:** October 17, 2025
-
-We’re excited to announce **Weave.js 1.0.0**, the **first stable release** of the library. This milestone marks a major step forward in reliability, performance, and long-term API stability for building canvas-based collaborative experiences.
-
-### Highlights
-
-#### First Stable Release
-
-Version **1.0.0** represents the first **production-ready, stable API** for Weave.js. The core architecture has matured and is now ready to power real-world applications with confidence.
-
-#### Support for Konva 10
-
-Weave.js now fully supports **Konva v10**, bringing compatibility with the latest improvements in the Konva ecosystem.
-
-Benefits include:
-
-- Improved rendering performance
-- Better event handling
-- Alignment with the latest Konva APIs
-- Long-term compatibility with the Konva roadmap
-
-#### ESM-Only Distribution
-
-Starting with **v1.0.0**, Weave.js is distributed **exclusively as an ES Module (ESM)**.
-
-This modern approach provides:
-
-- Better **tree-shaking**
-- Smaller **bundle sizes**
-- Improved **build performance**
-- Native compatibility with modern JavaScript tooling
-
-Example usage:
-
-```ts
-import { Weave } from "@inditextech/weave";
-```
-
-CommonJS (`require`) is no longer supported.
-
-### Breaking Changes
-
-- **ESM only**: CommonJS environments must migrate to ESM imports.
-- **Konva 10 required**: Older versions of Konva are no longer supported.
-
-### Why This Matters
-
-The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
-
-- Stable APIs for production applications
-- Alignment with modern JavaScript module standards
-- Compatibility with the latest canvas rendering stack
-
-### 🙌 Thank You
-
-This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
-
-We’re excited to see what you build with **Weave.js 1.0**.
-
----
-
 # v2.0.0
 
 Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/2.0.0/
@@ -5155,6 +5088,174 @@ const store = new AzureWebPubSubStore(roomData,
 2. Pass the retrieved state using the `initialRoomData` constructor option.
 
 This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v1.0.0
+
+Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/1.0.0/
+
+## 🎉 Weave.js First Stable Release
+
+**Release date:** October 17, 2025
+
+We’re excited to announce **Weave.js 1.0.0**, the **first stable release** of the library. This milestone marks a major step forward in reliability, performance, and long-term API stability for building canvas-based collaborative experiences.
+
+### Highlights
+
+#### First Stable Release
+
+Version **1.0.0** represents the first **production-ready, stable API** for Weave.js. The core architecture has matured and is now ready to power real-world applications with confidence.
+
+#### Support for Konva 10
+
+Weave.js now fully supports **Konva v10**, bringing compatibility with the latest improvements in the Konva ecosystem.
+
+Benefits include:
+
+- Improved rendering performance
+- Better event handling
+- Alignment with the latest Konva APIs
+- Long-term compatibility with the Konva roadmap
+
+#### ESM-Only Distribution
+
+Starting with **v1.0.0**, Weave.js is distributed **exclusively as an ES Module (ESM)**.
+
+This modern approach provides:
+
+- Better **tree-shaking**
+- Smaller **bundle sizes**
+- Improved **build performance**
+- Native compatibility with modern JavaScript tooling
+
+Example usage:
+
+```ts
+import { Weave } from "@inditextech/weave";
+```
+
+CommonJS (`require`) is no longer supported.
+
+### Breaking Changes
+
+- **ESM only**: CommonJS environments must migrate to ESM imports.
+- **Konva 10 required**: Older versions of Konva are no longer supported.
+
+### Why This Matters
+
+The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
+
+- Stable APIs for production applications
+- Alignment with modern JavaScript module standards
+- Compatibility with the latest canvas rendering stack
+
+### 🙌 Thank You
+
+This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
+
+We’re excited to see what you build with **Weave.js 1.0**.
+
+---
+
+# v4.0.0
+
+Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/4.0.0/
+
+## 🧲 Unified snapping and custom guides.
+
+**Release date:** May 15, 2026
+
+This release focuses on **architectural unification of the snapping system** and the introduction of **custom canvas guides**.
+
+The two separate snapping plugins from previous versions have been merged into a single, coherent plugin that handles edge snapping, distance indicators, and custom guide lines from one place. This reduces configuration overhead and makes snapping behaviour easier to reason about and extend.
+
+## Changes
+
+### Unified Snapping Plugin
+
+The `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` have been **merged into a single `WeaveNodesSnappingPlugin`**.
+
+- One plugin replaces two, simplifying registration and configuration
+- Edge snapping and distance guide rendering now share the same internal state and coordinate system
+- Consistent snapping behaviour across all node types
+- Reduced risk of the two plugins disagreeing about snapping targets
+
+[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
+
+### Custom Guides Support
+
+A new `WeaveGuideToolAction` lets users draw **persistent ruler guides** directly on the canvas — horizontal or vertical lines that act as snapping targets for other nodes.
+
+- Place guides precisely anywhere on the canvas
+- Guides participate in the unified snapping system
+- Guides are stored in the shared Yjs document and synced to all collaborators in real time
+
+[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
+
+## Breaking Changes
+
+### `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` removed
+
+Both plugins have been removed and replaced by the new `WeaveNodesSnappingPlugin`.
+
+#### Before (v3.x)
+
+```ts
+import {
+  WeaveNodesEdgeSnappingPlugin,
+  WeaveNodesDistanceSnappingPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  plugins: [
+    new WeaveNodesEdgeSnappingPlugin(),
+    new WeaveNodesDistanceSnappingPlugin(),
+  ],
+});
+```
+
+#### After (v4.0.0)
+
+```ts
+import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  plugins: [new WeaveNodesSnappingPlugin()],
+});
+```
+
+### Snapping metadata stored as plain objects
+
+Snapping guide metadata is now stored in the Yjs document as plain objects instead of serialized JSON strings. If your application reads snapping metadata directly from the Yjs document (e.g. to render custom overlays), update your reading logic accordingly.
+
+### `WeaveGuideToolAction` must be registered to use guides
+
+If your application does not register `WeaveGuideToolAction`, users will not be able to create custom guides. Register it alongside your other action handlers:
+
+```ts
+import {
+  WeaveGuideToolAction,
+  WeaveNodesSnappingPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  actions: [
+    // ... other actions
+    new WeaveGuideToolAction(),
+  ],
+  plugins: [new WeaveNodesSnappingPlugin()],
+});
+```
+
+## Migration Steps
+
+1. **Replace both snapping plugin imports** — remove `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` from your imports and plugin list. Add `WeaveNodesSnappingPlugin` in their place.
+2. **Register `WeaveGuideToolAction`** — if you want users to be able to create custom ruler guides, register the new action.
+3. **Update any direct Yjs snapping metadata reads** — if your code reads raw snapping/guide metadata from the Yjs document, update it to handle plain objects instead of JSON strings.
 
 ---
 
@@ -5466,107 +5567,6 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v4.0.0
-
-Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/4.0.0/
-
-## 🧲 Unified snapping and custom guides.
-
-**Release date:** May 15, 2026
-
-This release focuses on **architectural unification of the snapping system** and the introduction of **custom canvas guides**.
-
-The two separate snapping plugins from previous versions have been merged into a single, coherent plugin that handles edge snapping, distance indicators, and custom guide lines from one place. This reduces configuration overhead and makes snapping behaviour easier to reason about and extend.
-
-## Changes
-
-### Unified Snapping Plugin
-
-The `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` have been **merged into a single `WeaveNodesSnappingPlugin`**.
-
-- One plugin replaces two, simplifying registration and configuration
-- Edge snapping and distance guide rendering now share the same internal state and coordinate system
-- Consistent snapping behaviour across all node types
-- Reduced risk of the two plugins disagreeing about snapping targets
-
-[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
-
-### Custom Guides Support
-
-A new `WeaveGuideToolAction` lets users draw **persistent ruler guides** directly on the canvas — horizontal or vertical lines that act as snapping targets for other nodes.
-
-- Place guides precisely anywhere on the canvas
-- Guides participate in the unified snapping system
-- Guides are stored in the shared Yjs document and synced to all collaborators in real time
-
-[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
-
-## Breaking Changes
-
-### `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` removed
-
-Both plugins have been removed and replaced by the new `WeaveNodesSnappingPlugin`.
-
-#### Before (v3.x)
-
-```ts
-import {
-  WeaveNodesEdgeSnappingPlugin,
-  WeaveNodesDistanceSnappingPlugin,
-} from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  plugins: [
-    new WeaveNodesEdgeSnappingPlugin(),
-    new WeaveNodesDistanceSnappingPlugin(),
-  ],
-});
-```
-
-#### After (v4.0.0)
-
-```ts
-import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  plugins: [new WeaveNodesSnappingPlugin()],
-});
-```
-
-### Snapping metadata stored as plain objects
-
-Snapping guide metadata is now stored in the Yjs document as plain objects instead of serialized JSON strings. If your application reads snapping metadata directly from the Yjs document (e.g. to render custom overlays), update your reading logic accordingly.
-
-### `WeaveGuideToolAction` must be registered to use guides
-
-If your application does not register `WeaveGuideToolAction`, users will not be able to create custom guides. Register it alongside your other action handlers:
-
-```ts
-import {
-  WeaveGuideToolAction,
-  WeaveNodesSnappingPlugin,
-} from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  actions: [
-    // ... other actions
-    new WeaveGuideToolAction(),
-  ],
-  plugins: [new WeaveNodesSnappingPlugin()],
-});
-```
-
-## Migration Steps
-
-1. **Replace both snapping plugin imports** — remove `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` from your imports and plugin list. Add `WeaveNodesSnappingPlugin` in their place.
-2. **Register `WeaveGuideToolAction`** — if you want users to be able to create custom ruler guides, register the new action.
-3. **Update any direct Yjs snapping metadata reads** — if your code reads raw snapping/guide metadata from the Yjs document, update it to handle plain objects instead of JSON strings.
-
----
-
 # v5.0.0
 
 Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/5.0.0/
@@ -5778,6 +5778,73 @@ const yjsMap = yjsDoc.getMap('weave');
 
 ---
 
+# WeaveAlignNodesToolAction
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/align-nodes-tool/
+
+## Overview
+
+The [WeaveAlignNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts) class that allows users to align selected nodes vertically or horizontally.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `alignNodesTool`.
+
+## Import
+
+```shell
+import { WeaveAlignNodesToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveAlignNodesToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveAlignNodesToolActionAlignToKeys = keyof typeof ALIGN_NODES_ALIGN_TO;
+type WeaveAlignNodesToolActionAlignTo =
+  (typeof ALIGN_NODES_ALIGN_TO)[WeaveAlignNodesToolActionAlignToKeys];
+
+type WeaveAlignNodesToolActionTriggerParams = {
+  alignTo: WeaveAlignNodesToolActionAlignTo;
+  triggerSelectionTool?: boolean;
+};
+```
+
+## Constants
+
+```ts
+const ALIGN_NODES_ALIGN_TO = {
+  ["LEFT_HORIZONTAL"]: "left-horizontal",
+  ["CENTER_HORIZONTAL"]: "center-horizontal",
+  ["RIGHT_HORIZONTAL"]: "right-horizontal",
+  ["TOP_VERTICAL"]: "top-vertical",
+  ["CENTER_VERTICAL"]: "center-vertical",
+  ["BOTTOM_VERTICAL"]: "bottom-vertical",
+} as const;
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveAlignNodesToolActionTriggerParams): void;
+```
+
+For `WeaveAlignNodesToolActionTriggerParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
+| `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
+
+---
+
 # WeaveAction
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/action/
@@ -5937,103 +6004,6 @@ This method is called when the action finishes or is cancelled, allowing develop
 
 ---
 
-# WeaveAlignNodesToolAction
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/align-nodes-tool/
-
-## Overview
-
-The [WeaveAlignNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts) class that allows users to align selected nodes vertically or horizontally.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `alignNodesTool`.
-
-## Import
-
-```shell
-import { WeaveAlignNodesToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveAlignNodesToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveAlignNodesToolActionAlignToKeys = keyof typeof ALIGN_NODES_ALIGN_TO;
-type WeaveAlignNodesToolActionAlignTo =
-  (typeof ALIGN_NODES_ALIGN_TO)[WeaveAlignNodesToolActionAlignToKeys];
-
-type WeaveAlignNodesToolActionTriggerParams = {
-  alignTo: WeaveAlignNodesToolActionAlignTo;
-  triggerSelectionTool?: boolean;
-};
-```
-
-## Constants
-
-```ts
-const ALIGN_NODES_ALIGN_TO = {
-  ["LEFT_HORIZONTAL"]: "left-horizontal",
-  ["CENTER_HORIZONTAL"]: "center-horizontal",
-  ["RIGHT_HORIZONTAL"]: "right-horizontal",
-  ["TOP_VERTICAL"]: "top-vertical",
-  ["CENTER_VERTICAL"]: "center-vertical",
-  ["BOTTOM_VERTICAL"]: "bottom-vertical",
-} as const;
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveAlignNodesToolActionTriggerParams): void;
-```
-
-For `WeaveAlignNodesToolActionTriggerParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
-| `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
-
----
-
-# WeaveArrowToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/arrow-tool/
-
-## Overview
-
-The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
-
-Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `arrowTool`.
-
-## Import
-
-```shell
-import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveArrowToolAction();
-```
-
----
-
 # WeaveCommentToolAction
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/comment-tool/
@@ -6143,6 +6113,36 @@ const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
     },
   },
 };
+```
+
+---
+
+# WeaveArrowToolAction (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/arrow-tool/
+
+## Overview
+
+The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
+
+Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `arrowTool`.
+
+## Import
+
+```shell
+import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveArrowToolAction();
 ```
 
 ---
@@ -6258,6 +6258,36 @@ const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
 
 ---
 
+# WeaveEllipseToolAction
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/ellipse-tool/
+
+## Overview
+
+The [WeaveEllipseToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/ellipse-tool/ellipse-tool.ts) class that allows users to create ellipse shapes on the canvas by clicking and dragging. It provides a smooth, intuitive way to add structured, resizable rectangular elements that can serve as building blocks for diagrams, layouts, mockups, and more.
+
+Each interaction results in the creation of a [WeaveEllipseNode](../../nodes/ellipse/), added to the shared state and synchronized across all users.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `ellipseTool`.
+
+## Import
+
+```shell
+import { WeaveEllipseToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveEllipseToolAction();
+```
+
+---
+
 # WeaveExportNodesToolAction
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/export-nodes-tool/
@@ -6337,138 +6367,6 @@ For `WeaveExportNodeOptions`:
 
 ---
 
-# WeaveEllipseToolAction
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/ellipse-tool/
-
-## Overview
-
-The [WeaveEllipseToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/ellipse-tool/ellipse-tool.ts) class that allows users to create ellipse shapes on the canvas by clicking and dragging. It provides a smooth, intuitive way to add structured, resizable rectangular elements that can serve as building blocks for diagrams, layouts, mockups, and more.
-
-Each interaction results in the creation of a [WeaveEllipseNode](../../nodes/ellipse/), added to the shared state and synchronized across all users.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `ellipseTool`.
-
-## Import
-
-```shell
-import { WeaveEllipseToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveEllipseToolAction();
-```
-
----
-
-# WeaveFitToScreenToolAction
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/fit-to-screen-tool/
-
-## Overview
-
-The [WeaveFitToScreenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts) class that automatically adjusts the canvas viewport so that all visible content (nodes) is centered and scaled to fit within the current view. It provides users with a convenient way to reorient the canvas, especially after zooming or panning extensively.
-
-This action is commonly used as a “reset view” or “zoom to fit” feature in collaborative or design tools.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `fitToScreenTool`.
-
-## Import
-
-```shell
-import { WeaveFitToScreenToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveFitToScreenToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveFitToScreenToolActionParams = {
-  previousAction: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveFitToScreenToolActionParams): void;
-```
-
-For `WeaveFitToScreenToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the fit-to-screen action is completed. |
-
----
-
-# WeaveFitToSelectionToolAction
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/fit-to-selection-tool/
-
-## Overview
-
-The [WeaveFitToSelectionToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-selection-tool/fit-to-selection-tool.ts) class that automatically zooms and pans the canvas to fit the currently selected nodes within the visible viewport. It helps users focus on specific elements of their work quickly, especially in large or complex canvases.
-
-This action is the “fit to selection” counterpart of the broader WeaveFitToScreenToolAction, offering precise control and workflow efficiency.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `fitToSelectionTool`.
-
-## Import
-
-```shell
-import { WeaveFitToSelectionToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveFitToSelectionToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveFitToScreenToolActionParams = {
-  previousAction: string;
-  smartZoom?: boolean;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveFitToSelectionToolActionParams): void;
-```
-
-For `WeaveFitToSelectionToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the fit-to-selection action is completed. |
-| `smartZoom` | `boolean` |   | If true, when fit-zooming we will only tri to zoom if nodes bounding box is overflowing stage bounding box, if not, we just center the stage on the nodes selected. |
-
----
-
 # WeaveExportStageToolAction
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/export-stage-tool/
@@ -6541,6 +6439,58 @@ For `WeaveExportNodeOptions`:
 | `pixelRatio` | `number` |   | `1` | The pixel ratio to use on the image to export. For example 2 on a image of 400x400 generates a image of 800x800 pixels. |
 | `backgroundColor` | `string` |   | `#FFFFFF` | The background color to use on the image to export. Is a CCS color value. |
 | `quality` | `number` |   | `1` | The quality of the image to export. From 0 to 1. |
+
+---
+
+# WeaveFitToSelectionToolAction
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/fit-to-selection-tool/
+
+## Overview
+
+The [WeaveFitToSelectionToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-selection-tool/fit-to-selection-tool.ts) class that automatically zooms and pans the canvas to fit the currently selected nodes within the visible viewport. It helps users focus on specific elements of their work quickly, especially in large or complex canvases.
+
+This action is the “fit to selection” counterpart of the broader WeaveFitToScreenToolAction, offering precise control and workflow efficiency.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `fitToSelectionTool`.
+
+## Import
+
+```shell
+import { WeaveFitToSelectionToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveFitToSelectionToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveFitToScreenToolActionParams = {
+  previousAction: string;
+  smartZoom?: boolean;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveFitToSelectionToolActionParams): void;
+```
+
+For `WeaveFitToSelectionToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the fit-to-selection action is completed. |
+| `smartZoom` | `boolean` |   | If true, when fit-zooming we will only tri to zoom if nodes bounding box is overflowing stage bounding box, if not, we just center the stage on the nodes selected. |
 
 ---
 
@@ -6739,6 +6689,86 @@ The `setDragAndDropProperties` method set the necessary properties when drag & d
 
 ---
 
+# WeaveFitToScreenToolAction
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/fit-to-screen-tool/
+
+## Overview
+
+The [WeaveFitToScreenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts) class that automatically adjusts the canvas viewport so that all visible content (nodes) is centered and scaled to fit within the current view. It provides users with a convenient way to reorient the canvas, especially after zooming or panning extensively.
+
+This action is commonly used as a “reset view” or “zoom to fit” feature in collaborative or design tools.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `fitToScreenTool`.
+
+## Import
+
+```shell
+import { WeaveFitToScreenToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveFitToScreenToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveFitToScreenToolActionParams = {
+  previousAction: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveFitToScreenToolActionParams): void;
+```
+
+For `WeaveFitToScreenToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the fit-to-screen action is completed. |
+
+---
+
+# WeaveMoveToolAction
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/move-tool/
+
+## Overview
+
+The [WeaveMoveToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/move-tool/move-tool.ts) class that enables users to pan (move) the entire canvas by dragging the background. It is specifically designed to allow easy navigation across large or zoomed-in canvases without altering the position of nodes or layers.
+
+This tool acts as a navigation aid, switching the canvas into a mode where dragging translates the viewport rather than interacting with individual elements.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `moveTool`.
+
+## Import
+
+```shell
+import { WeaveMoveToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveMoveToolAction();
+```
+
+---
+
 # WeaveLineToolAction (deprecated)
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/line-tool/
@@ -6813,32 +6843,32 @@ const LINE_TOOL_DEFAULT_CONFIG = {
 
 ---
 
-# WeaveMoveToolAction
+# WeavePenToolAction (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/move-tool/
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/pen-tool/
 
 ## Overview
 
-The [WeaveMoveToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/move-tool/move-tool.ts) class that enables users to pan (move) the entire canvas by dragging the background. It is specifically designed to allow easy navigation across large or zoomed-in canvases without altering the position of nodes or layers.
+The [WeavePenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/pen-tool/pen-tool.ts) class that allows users to draw precise, vector-based paths by clicking to place points and optionally closing or smoothing the resulting shape. Unlike the brush tool (which captures freehand strokes), the pen tool emphasizes structured line creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
 
-This tool acts as a navigation aid, switching the canvas into a mode where dragging translates the viewport rather than interacting with individual elements.
+Each completed path becomes a [WeaveLineNode](../../nodes/line/), synced in real time across all collaborators.
 
 The class extends the [WeaveAction](../action/) class.
 
 ## Name
 
-This action `name` property value is `moveTool`.
+This action `name` property value is `penTool`.
 
 ## Import
 
 ```shell
-import { WeaveMoveToolAction } from "@inditextech/weave-sdk";
+import { WeavePenToolAction } from "@inditextech/weave-sdk";
 ```
 
 ## Instantiation
 
 ```ts
-new WeaveMoveToolAction();
+new WeavePenToolAction();
 ```
 
 ---
@@ -7123,36 +7153,6 @@ setPolygonPreset(preset: string): void
 ```
 
 Sets the active preset ID. Takes effect on the next `trigger` call (unless `presetId` is supplied via trigger params, which takes precedence).
-
----
-
-# WeavePenToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/pen-tool/
-
-## Overview
-
-The [WeavePenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/pen-tool/pen-tool.ts) class that allows users to draw precise, vector-based paths by clicking to place points and optionally closing or smoothing the resulting shape. Unlike the brush tool (which captures freehand strokes), the pen tool emphasizes structured line creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
-
-Each completed path becomes a [WeaveLineNode](../../nodes/line/), synced in real time across all collaborators.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `penTool`.
-
-## Import
-
-```shell
-import { WeavePenToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeavePenToolAction();
-```
 
 ---
 
@@ -9117,6 +9117,118 @@ Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/
 
 ---
 
+# WeaveWebsocketsServer
+
+Source: https://inditextech.github.io/weavejs/5.2.1/store-websockets/api-reference/server/weave-websockets-server/
+
+## Overview
+
+The WeaveWebsocketsServer is a server-side class in Weave.js WebSockets store that provides a real-time backend for collaborative applications using WebSockets as the transport layer and and Express as the server framework. Built on top of the Yjs ecosystem, it acts as a store provider that manages the shared-document state and synchronizes it across all connected clients.
+
+This class enables seamless collaboration by handling server-side:
+
+- Connection management via WebSocket clients
+- Document synchronization using CRDTs (through Yjs)
+- Broadcasting updates between users in real time
+- Support for awareness events
+- Support for persistence of the shared-state
+
+## Import
+
+```shell
+import { WeaveWebsocketsServer } from "@inditextech/weave-store-websockets/server";
+```
+
+## Instantiation
+
+```ts
+const websocketsServer = new WeaveWebsocketsServer(params: WeaveWebsocketsServerParams);
+```
+
+## Parameters
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `performUpgrade` | `PerformUpgrade` | Required |   | A function that receives as parameter the request and must return a boolean indicating if the request allows to perform the HTTP/1.1 protocol upgrade mechanism. When it returns false, the server replies with HTTP 401 Unauthorized and immediately destroys the socket. |
+| `extractRoomId` | `ExtractRoomId` | Required |   | A function that receives as parameter the request and must return the room id to connect to |
+| `persistRoom` | `PersistRoom` |   |   | Weave.js Store to use to handle the real-time communication |
+| `fetchRoom` | `FetchRoom` |   |   | Child nodes to render |
+| `horizontalSyncHandlerConfig` | `WeaveStoreHorizontalSyncConfig` |   |   | The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed. |
+| `initialState` | `initialState` |   | `defaultInitialState` | Array of nodes to register and use by the instance |
+
+> **Warning**
+> In production…​
+>
+> For production, we recommend deploying using the `horizontalSyncHandlerConfig` setup.
+
+## Methods
+
+### handleUpgrade
+
+```ts
+handleUpgrade(server: http.Server | https.Server)
+```
+
+This method attaches the upgrade handler to the underlying HTTP/HTTPS server. It applies the HTTP/1.1 protocol upgrade mechanism to switch from HTTP to WebSocket protocol.
+
+If `performUpgrade` returns `false`, the server writes an HTTP 401 Unauthorized response and destroys the socket so denied connections do not remain open.
+
+## TypeScript types
+
+```ts
+type PerformUpgrade = (req: IncomingMessage) => Promise<boolean>;
+
+type ExtractRoomId = (req: IncomingMessage) => string | undefined;
+
+type FetchInitialState = (doc: Y.Doc) => void;
+
+type PersistRoom = (
+  roomId: string,
+  actualState: Uint8Array<ArrayBufferLike>
+) => Promise<void>;
+
+type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
+
+type WeaveStoreHorizontalSyncRedisConfig = {
+  host: string;
+  port: number;
+  keyPrefix: string;
+  password?: string;
+};
+
+type WeaveStoreHorizontalSyncConfig = {
+  type: "redis";
+  config: WeaveStoreHorizontalSyncRedisConfig;
+};
+
+type WeaveWebsocketsServerParams = {
+  initialState?: FetchInitialState;
+  horizontalSyncHandlerConfig?: WeaveStoreHorizontalSyncConfig;
+  performUpgrade: PerformUpgrade;
+  extractRoomId: ExtractRoomId;
+  persistRoom?: PersistRoom;
+  fetchRoom?: FetchRoom;
+};
+```
+
+## Shared-state initial value
+
+If not defined the `defaultInitialState` is used, which is nothing more than:
+
+![](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA9cAAACuCAYAAAA8sv69AAAQAElEQVR4nOzdB5hU5dnG8RsbGA0ialRERcWCvXcFu2JXoibG3ktiSaKkKX4qlhgxtiS2qLFGJRoLUVFBRMWGWCmiqFhBRCyrgPKd+7xz2LPDzOzszpYp/991PdfszO7OLssp7/OW551PAAAAAACgJPMJAAAAAACUhOQaAAAAAIASkVwDAAAAAFAikmsAAAAAAEpEcg0AAAAAQIlIrgEAAAAAKNECAgCgdP2j6CSUi8lRXCcAANBmOggAgBJ17Nix7tRTT+0UEdrXBx98oMGDB4+dNm1aLwEAgDZDcg0AKJmT648//rhTly5dhPY1atQo9e3bl+QaAIA2xpprAAAAAABKRHINAAAAAECJSK4BAAAAACgRyTUAAAAAACUiuQYAAAAAoEQk1wAAAAAAlIjkGgAAAACAEpFcAwAAAABQIpJrAAAAAABKRHINAAAAAECJSK4BAAAAACgRyTUAAAAAACUiuQYAAAAAoEQk1wAAAAAAlIjkGgAAAACAEpFcAwAAAABQIpJrAAAAAABKRHINAAAAAECJSK4BABVv7NixOvLII9WtWzd1795dO+20k0aOHNngayZPnqypU6cKAACgNZBcAwAq2iuvvKLNN99c48eP13nnnaeBAwdq2WWX1UEHHaSvv/46/pq33npLyy+/vB577DEBAAC0hgUEAEAFu/HGGzVz5kwNHTpUnTp1il879NBDNX36dC2yyCJqaT/88IPuvvtuzZo1SwcffLAAAACMkWsAQEVzsjv//PPru+++a/B6ly5d4sfjjz9eq666avyxR7M7dOigRx99NH7+n//8R/vtt59WX311de3aVXvttZdGjx7d4H2efvpp9evXT507d46/t1evXrr22ms1ceLE+POffvqpjjrqKC233HJaYYUVdPLJJ2v27NkCAAC1heQaAFDR9t57b3311VfaY4899OSTT+r7779v8PnTTjtNt956a/zxgAED9MQTT2iLLbaIn/fo0UM777yzBg0apKuuukrffPNNPBrthN38fn369ImT87fffls33XSTPvvsM5177rk666yz4q9x4j148OA4qe7fv388qn3GGWcIAADUlg4CAKBEHTt2rPv44487JaPFbc0j0cccc4zeffddLbHEEjrwwAN10UUXadFFF40/7zXXTpDvuOOO+HP5PPTQQ9p99901btw4rbbaajrssMP0+OOPa9KkSfHouDkxd9G0u+66K06+e/furWuuuSb++eZE29/nAmqLLbaY2tqoUaPUt2/fsdOmTeslAADQZhi5BgBUPFcHd0J85ZVXaq211tLVV1+t7bbbLl53XYinkp999tlae+21teCCC8aJtc2YMSN+9Ai2120nibV5enjyvsOGDYsfPfqd2HTTTeOR9JdeekkAAKB2kFwDAKpCNHquk046ScOHD9d1112nF154QbfffnvB7znkkEN02223xdO8Pd3bRdHSDjjggDhpv+eee+Lnzz77bPw1e+65Z/z8iy++iB89vdzrsR2uSm4euQYAALWDauEAgKrjwmVHH310PJ07H08V99TuCy+8UPvuu2/Or3ESfeyxx8brqhNeW+0k3lzEzIYMGTK3UnnChc8AAEDtILkGAFQ0rzFeY401GqxvTkaNV1lllfjRU74tXezsk08+iR9XWmmlua+9/PLLDd576tSpuvnmm+O11dtss808P3urrbaKHz1q7sJnAACgdpFcAwAq2oknnqgvv/wyrt7tQmNeL+2q3R45Tvah9gjzMsssowceeEDdunWL11Kvt9568frp66+/XksttZTeeOMNXXrppfHXe/utjTfeON5m69tvv41HuL2vtZN0J+x+D9tss83i7btOOOEEXXLJJfH6bP+M8ePH6/777xcAAKgdrLkGAFQ0V/Pecsstdf7558fTuAcOHDh3Wy4nu7bAAgvEa6u9ftqFzlxJ3FXF77vvvnj7rX322Ue33HJLnBA7SfbaanOC7uT9iiuu0A477KBtt902TtSPOOIIzZkzJ/4ar+v2CLa/bv/999eYMWPiqeQAAKC2sBUXAKBk7b0VV1txFXAn006e77333niP7XLjafK77rrrZ9OnT/9P9PT9KN7LevxWAACgxTFyDQBoqo5RrBmFS2afEsXlUcyvKlNXVxdv8fX888/Pfc37ZifFz6ZMmaJy1aFDhy+jh1EK/y+9o/hdFA9G8XkUn0bxYhROvv1/95sovPn3FlF0FwAAaBbWXAMAclkiilUysXLqY8eSUUzMxNtRTIjiB1WZhRdeON6ey9PMTznllPg1F0S74YYb4uJp5VzALEquPTp9XZ5PLxWF9wtbIfW4ceq5S6DnGvFOP04TAABogOQaAGrXisqdPDtmq2ECPSKKGzPPP8jxXherCrmQ2XHHHRevt55//vnVs2fPuIjZiBEj4o8r1JRMvJTn814ylp18e1+xXVLPve9YoeTbj3UCAKCGkFwDQPVyApRv9Nnh/aqS5NmPd6k+of5CiCuDDx06VDXGldrey0Q+P1LD5NuP22Q9/1qFk+/3BQBAFSG5BoDK5ina+RLormo4+jwuiodSr30vVKU5c+Z4Xbw3956l1vFNFGMzkY+PzewR8A1Tzx2NTT//TAAAVAiSawAofz2Uf/R5phom0MOjuCHz/EOhJkXJ9WIKI8djongmiqczj++q7UzNxOgCX5OdfK8exU6p5x4hb2z6+TcCAKAMkFwDQPtbWIWnbzuJSE/fvlP1CfUMta+FothB7D5RVuabbz5XBHdROhcqcxVw7xl2ocJodjrZfkbtq7Hp4T43sqefb5X1vE6Nj4ADANDqSK4BoG24QrMLiHlkLjuB9ubQ6dHnN6N4IPVauVXi9tZO2ysk1ZtE8ZhQrl7IxBWZ590Uku0to/hL5uN0su3Hj1Q+nDiPy0Q+7kTIHgFfP/XcHQou0FcoAZ8qAABKRHINAC2nh+YddU7CWyM9rtDIdwL9hMJWSU6eyymZycWjn06kk4T6KYV/y5lRjMx8DZWhK4OXCtyTiUSSbP9MIQn3UoN0sv2iyttnmXi5wNcka7yThNudXDumni+ihsn2KwqzQpLXHBzjAICCSK4BoHjp6dtJuCL3tgqj0cn07SSeS338pSrHmmqYTHvU0KPTHunsKwqhVZvs6eGeYeFk20n3YVGsq4bJth8rbaQ3mX7+dJ7P+9xOJ9+d1XD6ucNru99LxftZzz8QAKCmkVwDQEOusL2qco8+p6dvO15XqJZ8gcJodLlN3y5WD9Un0g6PAjqZvimKQ1VZHQMo3buZuD3z3NOqk2T7GIWCeZ+rYbL9iiqbR6XHZyIfTz9fIRVOvDdKPfeU+/cy7zFF8ybhfvxcAICqRXINoBZ1j6Kn6pPmnqnHdxSmcCcJdCVN3y7WT1SfTPvRxcg8zfvBKE6P4hMB9byd1/BMJNwBlUwnP1Hh/HGS7WNobObjatsrPZl+nq/6eQeFJNvXlxUzH6+jMNsjvf47PeKdvf7bMVMAgIpEcg2gGrmRm1TeTkah0wm0Kym/pfoE+q7Mo19r7+rbrcFTXr29UZJMO7l2Mu3R6WTUHWiKCZm4OfPca5adbPeK4pQo7lBY352Mbnud/jhVtzmqH/UfmedrFlXDqeb+eLvUa/Nlvua9AkHnFwCUKZJrAJUqWf/cM+vRsZLqp21PVv0IdJJAV/vIkDsX0mumpyuMxjuZvjaK1wS0LO+pPTQTSWVyJ9rJ6LY7d3ZVSLTT8a1qy1cKuwG8WeBr3Pm1QlZslfp4cRVOvidF8Z0AAG2O5BpAOXMj0kmzG5RuqKencSfrn5MR6DFRDFb9dla1xgmMk2n/rY5WSKQ9Ov1LhcJqQFtLksgbMs8XUzhOHX/IPPrzD0fxqkKyPUn4NBMv5Pm895bPTr7diXFg5mOPbPt66UT73TyPUwQAaHEk1wDa29KqT5iTSJ57BNbJs9c4urHpNZ83ZF6rlvXPzbWBwnRSbyfkpNrbJTmZ9jTdYwWUH6/BHpKJhI/jDaPYPYrzo+iohiPbzwrZPPPmrUzks5RCor1i6nGb1PMfK3/inTyyKwAANBHJNYC24AI/PaJYQw2TZ4enkyYj0I77U8+nCQmvH98xE57q7QbwIwpTcPcV00BRmUZn4vrM82VVP7o9SCHB81rmkangutC4KZnIt0e5txBMJ95+3CHruZfSeC19OulOf1yN9SkAoCQk1wBaihtkPbNi1cyjG3me+ulGspPmO1WfTH8l5LKkQmPXybS3+/GUWq9ndfG140WCgerkGSn3ZCKxtcKaY28DdqPCLBYn2Z7JMkqFt89Cbl7rPk6Fi8y5o6OH6pPttVRf+dyvpQu4ZY98O2p9dhGAGkRyDaAp3KBaXbkT6A9UnzA73PidkPmYUdXGza9Q9CkZnV5OYd20E+rzFBqrQC16KhMJz4Bxsu3R7T8q7D+djGo/nXmcI5Tqo0w8k+fz7vBbUQ1HwDdKveap6b5uebnKgqpPutMxWwBQRUiuAWRzpe0kaU4ieX6vwjYxSQLtaYNJAk0jqek2U0iknVS7QJsbsk6mD1Mo0AZgXmMzkUwld3K9VSYuyDx6rbY7pzwteoTC/tRoWV5D/0omcnEb00m2R8B7qn7d9y9Un4B7FsK7BYKZTQAqSgcBqEU9lD+B9rQ+J8sTUpE8/0Eohf/GblzuoZBQv6GQTD+qMMW1YnXs2LHutNNO6xQR2tfkyZM1ePDgsdOmTeul2uXq2ZsoFP3zOeelKU+lYqJQDrqpPtHOFS7eNkn1yfY7Ubyfeo3lMQDKCsk1UL3caHGyvFrq0eEE2UVq8iXQVIhtOZ42uVMmdlYY3b87iucVEuovVT36KxRJqmTeO91bl12syjc5iuuEhKeSb52KHykk2R7d9lZ1o4Vy1FX1674dLo65cuo1TzefpJBo53pkyzEAbYrkGqhsXtOWTp5XTX38uUKyPD71mAQJdOvZVmHE7ACF9emPZsKVvScJ5czTi13gaUmh2nmqspNsbwW2q8I1c0RWoPx5S7EeCol2rkcvY5qk+mQ7+didya4TQtE1AC2K5Boof53VcOTZjYltMx97ylw6eZ6Q+rhOaAveVmyXTHh02qNgd2UenxMqCcl17fJsnm2ywiPbrjPh5RtPKmwbiMri2Sg9VJ9sJx97PbjX5vucn1QgSL4BNAnJNVAePLUtnUCnw42D9Mizi8e8n/n4C6GtdVQY6fKI1yEKVYkfzoRHp78VKhXJNdI8sr2uQo0Ed2j62HCSPSLzOFWodAupPunOFSTfAJqE5BpoWz0Upgq753wd1SfQ3nYpe+p2Ep8I7W19hZFpJ9UulPQ/hX14veXP20K1WFxh26ANBMxrQ4Uke5vMo9fzOskeppBwfyBUm2KS7/sUZphNUii4loSfs+YbqDEk10DL85ZKq6ditdTHHyqMfrh4jhtiSQI9SSgnbijtppBkHa4wOuGRaSfVw4Rq5eTae/quIaBxrsbuJNsdbt5Sz7NWhqeCvemrj/Sj3QAAEABJREFUn5Pv5RV2guihsJVlEn7uwnnZCXf6+QwBqCok10DzrZ4jnEj7ZjsuFeNTH88UypVHpXbLhGcVDFEYnfbIFLMHagPTwlEK11/onQpzkv2QQv2Fd4Ra47X82Ql3+rmLi6aTbV9/3PH+duY5bQagwpBcA4W5se2keY1MJB/7hud10uM0byL9qVAJPKKwexQbKYxOu0EzJBMjhVrkbX9cvGoZAaXz8h8n2e50/XkU80XxhMLsFz++J9Q6z5ZJJ9tLR7GWwnZjfu51/Uminf04WQDKDsk1ELiYWDp5Th59jjhpHpuJ5OPxQiVaUyGh7hvFplE8qDA6PUyMToORa7QuJ9vbRdEn8+h974dFMVRhhPtDAQ11U32inf3oRDxJtiepYfLtrcaYcg60A5Jr1BKPVPZKhXuM+ygk0hPVMHlOHqkGW/lchGzzKA6L4huFhNrTNIcJaIjkGm3JSVKfKLZUWI7ypUJBvSSmCcjPs+eSZLuHGibfX0WxtkKiPTHHI7MmgFZCco1q5IZxrxzh199MxRiFG40b0z8I1cJTe/eMYq/M42NR3K6wdnqSgPzc4Xanwn7lQFtzR+/2qXAClCTaj4r1t2ga3wudaK+S49E7lExU7sTbj98IQLOQXKOSdVeY5uubhas6J0m0vZkj6KmtXm6UeprlLxSOgfuj+G/mcZaA4jByjXLiLQCTRNsJkWdSOcn2NPKnBTTf/ArHVK7E24+eUv6CwuwJJ9xvqT4ZZ0YfUADJNSrBCgoFPtbMRPLxFwrFh0YpFPZIkmgu/LXB29/sHcU+mefXKzQ4KUaG5vLI9YsKjUug3GwdxU4K23458X5U9cn2OAEtx0UdXSPAHddOuHuqPhn3dPR0wp1+ZK931DySa5QTX8i9RiidQDs+i+J1hUT6jdTHXwq1Zpco9ldIqn0zvy+Ke0XDEi2DkWtUCtcQ2Un1ybZHGl+O4uFMfCWgdSymhgl3+tHXznTC7eV3LtQ3QSzLQo0guUZ7WFYhic4OV0v12ud0Au34Wqhl+yok1PspjNI8oJBUs+UZWhrJNSqVl0m5KNoumXhF9Yn2KAFto6MaJtxdFGaZeUcWH6MTUjE+9THbiqFqkFyjNXmKZa4k+rsoXssRFNCAeS9Yj0wfrJBQe2Ta22UNjqJOQOvxNevfCqOBQCVzBfIk0faWX++rfqcEqpCjPSygkGQnsVrqY3do5kq83dlJRzoqCsk1Wso6UawbxXqZxx8rFJbKlURzY0cu/aI4UCGhvkxh/bQT6jkC2gYj16hGvh/vnom+CklLkmi/KKD9dVLuxHt6FL0Vrsu54jsBZYbkGk3lIhfrqmEi7XhVYRramNTjxwIK8x7Uhyok1U6kvQ3S3QLaB8k1asFmqk+0PY3X08aT3RXozES56axQWC1XuJ2ZK+l+X0A7IblGIS4mtkEmfBHzDfl7heQ5nUi/IqB4WylsmeVp37cq7D/tpJq9xtHePC38FoXEA6gF7kjyMpy9othTYUQ7SbTpIEe5SyqaZ4eP6ycURr5duye9LSvQqkiuYd7vcINUbJh5dLXH0Zl4SWFK9xQBTefiJi5KdrzCVh1OYJxYU/Ed5YSRa9S6PVSfaD+iUFzUNS8mCqgcCytMK092oOmVijezIkm+vxXQAkiua4/3J9w4ik0ULjqbK1x4RqthIu3HmQJKc3gURypUiL9Socr3JAHlieQaqOdO9oMUOkbdEXp3Jtj6EJWsV1YkybdnanjmhneoSdcJmiWgCUiuq5/XRW+WefR0XF9EXoji+SieU5jS/aqAlrORwhrq30RxUxQ3RDFCQPnztHDPqOgrAGnrKxSddLjz3W0HnyvvCagOPRS2D3MbJr3DzdsKxf++UP1SSGZyIC+S6+riPQQ9Eu2pMN7v0km1p7q4WMmzCiPSYwS0jkOiOElhu41BUdwmiuOgsjByDTTOo3y+3rtuhpPrW8UyH1Qvr+H20jbP+EyK+Ho2ngemhkfxrkLb2vGVUPNIrivbpgrJ9DaZR3MS/ajqk2qmdqM1uYqnE+rfKexHfZXCcQdUIpJroGm2Vkiy+yisXb02iv8JqG4/UtiCNin2u14mPlEoBjhVYUDrpcxrqCEk15XD22VsqzBdxdsXeYq3T9rHFfapdFI9WUDbcC/ubxXW452j0KBi1AKVztPC/x3FTgLQVPtFcYxC0uF7wjVRfCSgdnhauRPuLRWKAzu8y463Gv1MYVmmg0r8VYzkuny58Nh2UfSOYgeF9U7essjrPrzeaWQUswW0rdWiOFth1sSfFRpPQLVg5Boo3XIKSbbbLU4sLleYPgvUom5RrKWQcG+cCW896lmmvt+MysTXQlUguS4vnl61YxQrKOwD7D36hiok1Uy1RXtaPooLFNYc/TGKuwRUH5JroGV5NPtXCrNCfA+5QwCccLvzye3+zTLxQBQzongmE2OFikRy3b6cRLsqrYuPuUCI12U4mR6iUMkbKAeXKkx18nTZWwVULycAXmqzgQC0JBeBOkBhRHtgFH8VgLQ1FGoobZEJF0pz3aSnMvG0UBFIrtuep9PuG8WeUdQprL1wMu0CIBQfQzk5XGEbrV8rVP8Gqh0j10Dr+kkUv4/iaIVZUJcJQC6LKdRa2joTrnXjbcA8q/URhfwBZYjkum14zbR7bJ1UPxzF6wrVBF8XUH56KIxQD1No/LCdFmqFR649HW8NAWhNi0TxpyiOUCiOebMAFDJfFNsr1GPytPIDo3hMYacW12FiGnmZILluPS5E5oqzv4ziboU10/+JYoqA8nViFLtEcZGYgoTaw8g10LY8kn2+wlKMIxVG5gA0bmGFwTsvuTgk8/wmhd2DhgjthuS6ZXkN9VEKayUWiuLvCtW9Zwgof1dlHk8SUJtIroH24W1GvQzpToU12QCaZkWFaeQ/yzx6uek9CgVo2V2oDZFctwxP0zhdYfrs8wo3CPacRqXwVKMJUZwsejtR2zwt/JYodheA9uABCk8T3zmK9wSgOdyu81LU/RWW+n0QxT8VBvzQykiuS+PeIW8x8bJCCf0HBVQeV6E8NIq3BdQ2Rq6B9rd6FBdGca1IBoCW0E+hEvnhCjvAuBN5otAqSK6bZ9coTlDY8N1rhShMhkrkns0RUWwlANZVYc1ndwFoby7S5LWkdPwCLaOzQiG04xS2/3Un1gihRZFcN82iUVyssGXW5eKCj8rmbRwOiuItATBGroHy8jeFxv9tAtCS+ipMHe+ksO88W3u1EJLr4rnyt9dVX6JQ+h6oZFcoJBFXCkCC5BooP166dKbCSDaAlrWZwvk1IfOIEs0nFMNVLPeJYjeRWKPyeduGtURiDWT7QewVCpQbFze7RQBag7cK3k9hSZQrjHcVSsLIdeO8WfuxCsXLgGrgLbcejeJeAUhj5BooT6cq7ON7gQC0Fq/Jvj2Kn0bxjdAsjFwX5nUIp4jEGtVlS4Xq9gAa8sj1mwJQbm4WW+QBrW2Gwig2NQ5KQHJd2OFRDBVQPdZRqBA5WwCy+Z7YSwDKzTSF+9ZqAtCavlOY3XiS0Cwk14WtIrbZQnVZKooPBSCXOaLjCShXk6LoJgCtbXQUqwrNwprrec0p8LlJUawkoLK8G8UKBT7PdQC1zNv8bF3g85wfQPsp1CZ7X4XvbQCK53ojhWaGcC8sEiPX83olz+tfK+xxDVQa78k+M8/nRguobX+I4qM8n2PmEtC+xuR53VNXLxWAlnJeFNPzfG6MUDSS63kNUu4Kee9EcY2AyvO3KN7K8XpdFJcJqG1PRvF8jtc9PXyIALSnPyvcq7K5TfZ3AWgp/4pifI7XvxL5T5OQXM/rxigmZr3mZNvbF30voPL4+P2n5h29dlXkmwXAnarZtQjcyGAveKB93ap5G/y+l10bxbcC0JI80/GLrNc8OHOdUDSS69zc0Er3lL6tcCEHKtXVUUxIPfd2C4MEwIap4ei1O1IfVKhXAKB9XaJ522SMWgMtz51ZY1PPvST2euVfWogcSK5z8yhfMo3WF3RPq2XUGpXMo9c3qv4C6ZGAWwQg4SUSyei1G++MWgPlwfeqpMHvtdZu7H8jAK3B975k9Nr3QqaENxHJdX7J6LWTEHpIUQ28tMFLHnzRvEQA0oZF8ZJCdWKPWr8nAOXCa6997/LABx1fQOtxZ5ZnOnrU2vkPo9ZNtEAjn++TiVrl5NojGWepdl2oyl/X1D+KToJ9EMVPougVxQDB7o7iNVW2flGsLZRqisKSCRsglGpYJipZH9V2O6iczFJok/UXyoGrtc9QZTs9is5CNncu94xiaXEvzGVoFE/l+2Rje5YN6N2799l9+vQRas/AgQO/nzVr1pLKX5q/InTs2LHu1FNP7RQRkHb77bd/N378+MOjD+9QBevateuD2223Xd+11ya/RnkYPny4hg0bdo4qv2FGOwjIcvHFF8+qq6tbOfpwsirYIossMu3YY49dvHNn8msUZ+jQoXNGjhz5e4XBx5waG7mWbygDBgwQak908ZwdJdeqBv3791eXLl0EpL388sszo+Ra1aBfv3466KCDBJSDc845x8m1qgHtIKChK664YmaUXKsanH766erevbuAYkTH/Q9Rcl3wa1hzDQAAAABAiUiuAQAAAAAoEck1AAAAAAAlIrkGAAAAAKBEJNcAAAAAAJSI5BoAAAAAgBKRXAMAAAAAUCKSawAAAAAASkRyDQAAAABAiUiuAQAAAAAoEck1AAAAAAAlIrkGAAAAAKBEJNcAAAAAAJSI5BoAAAAAgBKRXAMAAAAAUCKSawAAAAAASlSVyfV3332na6+9Vq+88oqAajV69Ghdd911mjVrlgAU57777tOQIUMEoDxwLwOarph7GedW+6jK5PqZZ57Rscceq9/+9rcFv+7FF1/UnXfeqe+//15ApTnjjDN0zDHHxMc7UMnuv//++Jrd2n744Qftt99+6tu3rwCUB+5lQNPkupe9+eabOvzww/Xee+/NfY1zq31UZXK9xRZb6JJLLtHZZ59d8OtGjRqlgw46SHV1dXNfW3755XX00UcLKHc+vv/yl7/Ex3tTHHLIIVpttdUElIthw4a1+GiyGx/jxo3TzJkz574233zz6eabb9Ztt92m1nDNNdeoQ4cOmjRpkoBqlxzvjoUWWki9evWK208ffvhhk96nufeyXOd4a6J9iPZQ7L1s/Pjxuummm/TNN9/MfS3XufXFF1/o3XffVVNwb2uaBVSFOnbsqF//+tcCqtnWW28dB4B53XjjjTrqqKP00UcfaZlllpn7+sEHHywALeeOO+7Q4osvHg9Y/PWvf9X//ve/eFle165di/r+5t7L8p3jQDUp5V6W69zaYIMN4hHvK6+8UmgdFTdy7ekOTpzbqqcSAAAAuW222Wbaeeed9ac//SlOrD/44ANddtllAoBaVNbJtQuTnXvuuVpvvfXmTj1y781rr72m999/X0899VT8mqdCHHHEEVpkkUXiz5mnKF1wwQUN3u/WW2/Vtv+IckgAABAASURBVNtuG/ew9uvXr8lTlzx9/LjjjlOfPn202GKLaa211op/P0/Z8LrtZZddNv790l544YX4d/zvf/8bP/fX/fGPf9RGG20U/x577rmnPv300wbf49/97rvvjqdz+D2vvvpqoXL5//Nf//pX3MvonvxVV101ns7z+OOPa5NNNlGXLl3iqdozZsyY+z2vvvpq/Nqmm26qzp07a6uttoqPiTQf337v7J/laUG/+MUvtPTSS2vNNdeMp/M0xYUXXqhdd901/v4VVlghXgs7ZcqU+HNXXHFFfDy78ZS27777xg2shP+922+/ffy7b7755nr66acbfP1uu+2m008/PT4n11577fjvgcrlY8a94T/+8Y/j/8+TTz45nnqW8HovHyM+/n1M/uMf/2j0PYu5Vo4ZM0YHHnhg3Jvfs2fPeG3Z559/Hv+M5Frsa6iP2W+//TZ+7mPPkeb7xs9//vN42udyyy2nn/3sZ/H7pPl7TjvtNP3f//1ffA4vtdRSOvXUU+P7VFP+Tm19bjGLq7L5/8/HZdpPf/pTbbnllnOfT5gwIR6J8rH7k5/8RDvttFNc7CjR3HaHj+3DDjssXkaUHG9//vOf4zZPPhtvvHH8+yZtsTlz5sTL9LbZZpu43eTrhGvdpDXnXlboHPe/zZ/z38Pnma9Hs2fPnvu9+dqOjf0dCynUPrQDDjhAK6+8coPv8f+LryO/+c1v5j6nfVg7pk+fHh+H6eP65Zdfjl978MEH4+dNvZdlS59bvif4+9955x1dddVV8cfuECvm2GxMe9zbmtq2bUtlnVx7sf4///nPuNKdL3y77LJL/B/38MMPa5VVVpn7dW4U/ehHP4q/bo011sj5XiNHjowv0ksssUT8nk5q/v73v6spFl544fjG4Abcv//9bx166KFxQ+v222/X/PPPrz322CPutfXNJPHII4/EDU4fdHbOOefEB/uGG24YNzA/+eST+HPp7zEfqD6wfAL4Ao/KdtJJJ8UNlJdeekkrrrhiXGTCDXMfDz5mBg8eHP+fJ3xzdyPFX+cLiW/UTs59UWyMGxJu3LhjZ//9949v+P65xfLP8sXWF7qzzjpLQ4cOjS/A5k4pSzqLzA0wH+duCNijjz4anxteE+RzskePHvExPnny5AY/58knn4zf//e//33ceYDK5MT5d7/7Xdyo9PRQN8Z9vZ06dWr8ed9g99prL73++utxI9s3VB+j9957b8H3bexa6eTdDeGJEydq0KBBcRLiqajupPI1/swzz4y/zufWiBEj1KlTp5w/x1/vm7Yb1j4HfUz69/d7Z1+XfTy7EKYb3L6xu2H7t7/9TcVqj3PLHQWobu708aw+J3M+Jrt16xYfK4nmtjs8+uzz54QTTojXdnpwwsUH04lqLgsssEDcmDaf874++BrvTlTf11zrJkkeCil0Lyt0jvtc8mv+/v79+8fJqO+l2bLbjo39HQsp1D40tw99//Z1MOG/ta+TyflN+xDZmnIva8yOO+6oJ554Ik7SnV/5Y59TxRybjWmPe5vbHOWqbNdcu6Hz0EMPxQmwE2HzhdL/Ee5JWX/99ed+bffu3eOLTCGXX355/J/li6wTYfMNwr2ETXH88cfP/djJvg8WJ/tOfNyA9EHhG0HyO/uAccPNPUfu2fR6JF/QvVWYuTfXv5cPMr9fwmsrhg8fHveoovK5YycpsOcL0GOPPRbfgN1YMffepbeO8wjfKaecMve5e/N8zPj7Giuo4hHvZNaGe/nOO++8eDsG37CLkX0xfeutt+KkyXxR9u/qY94NLvPF3gU0fPybG1NuEPniah5lcYPKScj5558/932dpDz33HNzzxVUJh9b5mPN/++77757g50anIT6Ju3RotVXXz1+zcfLpZdeqn322SfnexZzrfT7fvzxx/Ex5M4oS45Jd2AlDQUXcim0HtONWI8O+X18fJsb2r5xOwFwwyPhTt177rknTh48ouBZVcm/vxicW2gN/v/2MXLkkUfGz5PGrJXS7vAomhNMJ52WPhfycULohro72dyAvuiii3TiiSfO7Tzee++942JKvi/5WlFIoXuZz5Vc57gb3z5vfH1womv+nH8f34M9qpzIbjsW+jsWo1D70Ne6BRdcMO5MdyJibh/6d3M7gPYhcsl3nDeHBycdTs59v0mS08aOzWJwb2uobEeuk+2xFl100bmveaqAeSpFmns7GuMLkRf1J4m1edpNU/k/1Rc5Txlyz6x7d7788sv4c37do9Q+QM0jK77QJzekZ599Nh4lSfc0+qBzg82FQNKcgHHhrB7paX3Jzd1TZ9KvpSs82i233BJfkHxMJedBeup4MT/Lven29ddfq1i+cXs7h5VWWik+xt04Sp9zvoj6Zp/UPfAF09Nk11133bjDytPd0w0Bv4cvhD530txAovFf+TzC695mN159M80+1lwJ3FO2k8TafNP0iHe+vTeLuVb6JuypYUli3VzJ+ySJtblRax7BTvPXOLFO+PzKPm8L4dxCa3DC6pHlAQMGNOiktVLaHW67eOq0k02fJ4Wmg/uY9fHphrqXOjnR9Pt/9tln6t27d4OvdYPdv1dj96Xm3Mt8vTGvAU94edVXX301zwyu7LZjob9jMQq1D91+3W677ea2Dy0ZufPX0j5Ee2ns2CwG97aGyja59siBEwuPXLvx4mTbvXruxfOFMs0Xssa4NzXdY9kcvjD7JuERC99oPFXHB2TCo9MepfZBY350Mu8LtiWJkRuhyRpyh/emy576UMy/CdXLvenutfco9dixY/MmIS3NDQH3Zvp88XQkXwg9BSfNF0n3snsU3XzBTI5xN2B8ofQMjvQx7tFB10lI4xivDr4m+8boR0//dIPY0xvT07fdi50+HjyTw8eJb8i5FHOt9JroYqsRF+L3yb43uLPAx2f2dbkUnFtoLR718TRJdwZ5va7bJcmMilLaHR5FdaVin8MexXW7LLv2h7lB7V1adthhh/g499d4hCypW5B9fjn5tpY8vxJJrQdfj5J/a5KkN/bvLfR3bExj7UPz+e2BHrdpvVzGSXMy4kf7EO2p0LHZGO5t8yrrrbi81tQXqqSHzhdwj4x4jUxTeZpgMaN+hXhquUcQPb3JN5JcfAD54uiD0wdPsjjfkhEWf396Eb+lR00A70voKXPJtLbG1ri1lLvuuiseqXCDKt+eo+5pdI+jO4/WWWeduIc/2dLBjSY3pDzikT19PRl5QPVxo9Lhka3rr78+Lmbi652PAT/6puqiJtncAM+lmGulp6s2da/OfD8r+33875g2bZqWXHJJtRTOLbQWt0vcseXwmmFPQ/aaStcjKKXd4Qau2zMON4C93MMFBF0Dx3taJ9wu889xQuvHZLQr+dnZsw2T5y6Y1NKSnzlkyJB51qamf+dcCv0d3eFWSDHtQ68b/+Uvfxn/bv57elZaMlpH+xDtqdCx2RjubfMq6+Tac+2zpyo0l6cRuAJzWlOqvJrX5blBl1w43VvjAyo9RcHrBzxa7d/ZB+kf/vCHuZ9zR4F7Xfxzy3khPtqXe7xdVTG9Hq0p6zpL4Z5HS1eOzPWzXZTKF1Qf016Xk95H0R+7Ej/HeO1xA9QdQm6cJseNq356qqangqeX+RRSzLXSN3FfYz36navxmUzfTpYY5ePfz/U93CGaNPa9HswdWu4cbSmcW2gONy6zZy651kA+Xm7kacO/+tWv4mOupdodPnc91duzCV2lP52oOhl0Yp3NP9vnlEeC3XhPeLmcv6fUmSe5zvGkOKbbaaX8e7P/jo0luMW0D/0evm45wfAIoZfUJJWcaR/WnqTzJ31+J/eJtGLvZcXy+urs9yp0bDaGe9u8yjq5dqPJ0wldQMZVvt274Qt6vl7BQryI3lOWXAHSWy/45uAKs7m4R8XVItNcXMqVIN2YczU897J4hMbrf9544414+pPXcHuU2mtm/N4+UJJpD+YRd/f8uoKkC2n4QPTv4QqaPqBbcpQElcu9/m54uCqre/JcDMrrV3z8e6qOR9Ua60VvjI/X7GPcx6qnwpmnx/k49uwLJxpuKHjaW1IUzV978cUXxw0tXzDT63LcoeQLpRMs93y6Ieiqs+6Rp9FQfVxsxMmzR3g8bdRTy7zOMlk76GJG7qF2hWBX9Hbj0T3cLpySVBN1o9LHuY83f18x18rkfX0suuCSR5r9vp6S6plK7ik3f4+Pazd8vbY6myv5+318rrmCv0fVXETJWx0VU8ApF4/SJ1NfzQU4ObfQHB7lceN13Lhx8XniEVKfC8mx7E4hdwK5M9aJpRvOLublpC5JCJvT7nAnr9/T7+FBDo+s+jxxOyff6FQ2n8eu0u2p1u4k8H3NRb5cLOmBBx5QqXKd4/4ZHuRwm8/nmmc++mc50fU9NZ9i/o5WSvvQ/Lu5HertlLzUMf23on1YW5xc+/x2/REfrz620sVAE8Xey5Ip0z5e/HG+ziu/n+89rhbu+53vM5bv2Ezj3lacsk6uXR3S/xnpio3uBfUog0dBmsIXTf+H+j/fjSk3mgYOHBiva832/PPPx5FwIuP/cFcW98XSWzv4wuueWO/56CrmvoAmPaa+OPtn+AaUXWzHlc6dHPn38DoaN0ZdBCCZOg6YL6I+VryNjm/sbqC4p8/rWLyepblbMSScyGSvifEInovA+DzxBdSNAxee8RRAV1n1utrkIplUrXTvZHZDI+n99DnjxpgbCr5YurcS1cfXaY9quUfax4OvzUnHkHl6mW+0niruCqBuRPoYSXc8eg22jxUfJ64G6uOssWul39dJvUfTnGi78eliSkmDwjd9H8fumPL3O2HO1SDx7+7fz40bj1L53PAWID4Hiy3mks2V0NN87/B5wrmFpvLoqat2e9mF1xP7WPc55wasuU3kdY5en+hj2Mmk2yBOaBPNaXf42PcaSDeyfTx7sMADFO48c+dVsfyznai748sNayeZPv4bqxRejHznuLe/8hRX/608xdXnVnr3jVyK+Ttaqe1DXxf99f6a7L8B7cPa473cfd/x8eDBQz/PritV7L3MbTh3hLmT2PId8z6ffd/0vcM5io9NJ+OFjs3096Zxb8utsZbDgOiPc7YrJ7Y3X5w9iu3qjp7OkF1Brpw4+XEBDR90vsBXqqgR/F1dXZ3r/k9XBevYsWNd1AvWKd3bhtK50eWLvder+mJciaJk7Mv77rvv2OjDO1TBooTywauuuqqvR4dR+arh3HJRu6jtcE704QBVtrJpB6E6eMDISbm346xUSyyxxNfTpk1bI/qw5avStaGoE2Xa2LFjF3cyh9Y/Nqvh3nbmmWd+H3UUeh/nC/N9TdlWC3fvYbrXxb2oXgzvKT9e21LOkh4ZF8MAqpErOCazQCr1AgmUI84toHp5xoGXOvr8BspJax+btXRvK9tp4Z6i4ylJXu+S9Ci5eqMriLtaZTnydHVP3/X6KK/7a4ltYoBy46nq0WhvvGbGU3gAtAzOLaA6uUipZxZ572uvm89h3YRrAAAB2UlEQVTe+xtoL21xbNbava1sk2sXx5kwYUK8BsXJqguaeeG/R4WzS7WXCxegOPPMM+N1AuxDiGrltTjHHXccBZSAFsa5BVQnD7a4toSLpDW2JRjQltri2Ky1e1tZFzRzouqoFC4+4QCqmS/CAFoe5xZQnVwt3ckFUG7a4tistXtb2a65BgAAAACgUpBcAwAAAABQIpJrAAAAAABKRHINAAAAAECJSK4BAAAAACgRyTUAAAAAACUiuQYAAAAAoEQk1wAAAAAAlIjkGgAAAACAEpFcAwAAAABQIpJrAAAAAABKRHINAAAAAECJSK4BAAAAACgRyTUAAAAAACUiuQYAAAAAoEQk1wAAAAAAlGiBxr5g+PDhOuecc4TaM3v27EaPj0px0UUXqVOnTgLS3nzzzYVUJe655x6NGzdOQDkYNmyYqgXtIKChurq6qrl3Dho0SJ07dxZQjJEjRzY6MN2hkc/3yQRq14VRfKvK1j8KMmvkc3cUr6my9YtibQHlZVgmKlkf0Q4Ccrk0ihmqbKdHQWaNphoaxVP5PtlYcg0AAAAAABrBmmsAAAAAAEpEcg0AAAAAQIlIrgEAAAAAKBHJNQAAAAAAJSK5BgAAAACgRCTXAAAAAACU6P8BAAD//7QAvKwAAAAGSURBVAMALoO/csiqtN0AAAAASUVORK5CYII=)
+
+A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../../../../main/build/nodes/layer/) nodes, in the specified order (bottom-to-top):
+
+- **gridLayer**: is the layer used by [WeaveStageGridPlugin](../../../../main/build/plugins/stage-grid/) to render the reference grid elements.
+- **mainLayer**: is the main layer where all the nodes added by the users live.
+- **selectionLayer**: is the layer used by [WeaveNodesSelectionPlugin](../../../../main/build/plugins/nodes-selection/) to render the selection overlay elements.
+- **usersPointersLayer**: is the layer used by [WeaveUsersPointersPlugin](../../../../main/build/plugins/users-pointers/) to render the users pointers overlay elements.
+- **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
+
+Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-websockets/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
+
+---
+
 # WeaveStoreWebsockets
 
 Source: https://inditextech.github.io/weavejs/5.2.1/store-websockets/api-reference/client/weave-store-websockets/
@@ -9249,118 +9361,6 @@ setAwarenessInfo(field: string, value: unknown): void
 ```
 
 This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
----
-
-# WeaveWebsocketsServer
-
-Source: https://inditextech.github.io/weavejs/5.2.1/store-websockets/api-reference/server/weave-websockets-server/
-
-## Overview
-
-The WeaveWebsocketsServer is a server-side class in Weave.js WebSockets store that provides a real-time backend for collaborative applications using WebSockets as the transport layer and and Express as the server framework. Built on top of the Yjs ecosystem, it acts as a store provider that manages the shared-document state and synchronizes it across all connected clients.
-
-This class enables seamless collaboration by handling server-side:
-
-- Connection management via WebSocket clients
-- Document synchronization using CRDTs (through Yjs)
-- Broadcasting updates between users in real time
-- Support for awareness events
-- Support for persistence of the shared-state
-
-## Import
-
-```shell
-import { WeaveWebsocketsServer } from "@inditextech/weave-store-websockets/server";
-```
-
-## Instantiation
-
-```ts
-const websocketsServer = new WeaveWebsocketsServer(params: WeaveWebsocketsServerParams);
-```
-
-## Parameters
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `performUpgrade` | `PerformUpgrade` | Required |   | A function that receives as parameter the request and must return a boolean indicating if the request allows to perform the HTTP/1.1 protocol upgrade mechanism. When it returns false, the server replies with HTTP 401 Unauthorized and immediately destroys the socket. |
-| `extractRoomId` | `ExtractRoomId` | Required |   | A function that receives as parameter the request and must return the room id to connect to |
-| `persistRoom` | `PersistRoom` |   |   | Weave.js Store to use to handle the real-time communication |
-| `fetchRoom` | `FetchRoom` |   |   | Child nodes to render |
-| `horizontalSyncHandlerConfig` | `WeaveStoreHorizontalSyncConfig` |   |   | The configuration for a Redis instance that syncs horizontally several instances of the server. A must-be when scaling horizontally. If not defined no horizontal sync is performed. |
-| `initialState` | `initialState` |   | `defaultInitialState` | Array of nodes to register and use by the instance |
-
-> **Warning**
-> In production…​
->
-> For production, we recommend deploying using the `horizontalSyncHandlerConfig` setup.
-
-## Methods
-
-### handleUpgrade
-
-```ts
-handleUpgrade(server: http.Server | https.Server)
-```
-
-This method attaches the upgrade handler to the underlying HTTP/HTTPS server. It applies the HTTP/1.1 protocol upgrade mechanism to switch from HTTP to WebSocket protocol.
-
-If `performUpgrade` returns `false`, the server writes an HTTP 401 Unauthorized response and destroys the socket so denied connections do not remain open.
-
-## TypeScript types
-
-```ts
-type PerformUpgrade = (req: IncomingMessage) => Promise<boolean>;
-
-type ExtractRoomId = (req: IncomingMessage) => string | undefined;
-
-type FetchInitialState = (doc: Y.Doc) => void;
-
-type PersistRoom = (
-  roomId: string,
-  actualState: Uint8Array<ArrayBufferLike>
-) => Promise<void>;
-
-type FetchRoom = (roomId: string) => Promise<Uint8Array | null>;
-
-type WeaveStoreHorizontalSyncRedisConfig = {
-  host: string;
-  port: number;
-  keyPrefix: string;
-  password?: string;
-};
-
-type WeaveStoreHorizontalSyncConfig = {
-  type: "redis";
-  config: WeaveStoreHorizontalSyncRedisConfig;
-};
-
-type WeaveWebsocketsServerParams = {
-  initialState?: FetchInitialState;
-  horizontalSyncHandlerConfig?: WeaveStoreHorizontalSyncConfig;
-  performUpgrade: PerformUpgrade;
-  extractRoomId: ExtractRoomId;
-  persistRoom?: PersistRoom;
-  fetchRoom?: FetchRoom;
-};
-```
-
-## Shared-state initial value
-
-If not defined the `defaultInitialState` is used, which is nothing more than:
-
-![](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAA9cAAACuCAYAAAA8sv69AAAQAElEQVR4nOzdB5hU5dnG8RsbGA0ialRERcWCvXcFu2JXoibG3ktiSaKkKX4qlhgxtiS2qLFGJRoLUVFBRMWGWCmiqFhBRCyrgPKd+7xz2LPDzOzszpYp/991PdfszO7OLssp7/OW551PAAAAAACgJPMJAAAAAACUhOQaAAAAAIASkVwDAAAAAFAikmsAAAAAAEpEcg0AAAAAQIlIrgEAAAAAKNECAgCgdP2j6CSUi8lRXCcAANBmOggAgBJ17Nix7tRTT+0UEdrXBx98oMGDB4+dNm1aLwEAgDZDcg0AKJmT648//rhTly5dhPY1atQo9e3bl+QaAIA2xpprAAAAAABKRHINAAAAAECJSK4BAAAAACgRyTUAAAAAACUiuQYAAAAAoEQk1wAAAAAAlIjkGgAAAACAEpFcAwAAAABQIpJrAAAAAABKRHINAAAAAECJSK4BAAAAACgRyTUAAAAAACUiuQYAAAAAoEQk1wAAAAAAlIjkGgAAAACAEpFcAwAAAABQIpJrAAAAAABKRHINAAAAAECJSK4BABVv7NixOvLII9WtWzd1795dO+20k0aOHNngayZPnqypU6cKAACgNZBcAwAq2iuvvKLNN99c48eP13nnnaeBAwdq2WWX1UEHHaSvv/46/pq33npLyy+/vB577DEBAAC0hgUEAEAFu/HGGzVz5kwNHTpUnTp1il879NBDNX36dC2yyCJqaT/88IPuvvtuzZo1SwcffLAAAACMkWsAQEVzsjv//PPru+++a/B6ly5d4sfjjz9eq666avyxR7M7dOigRx99NH7+n//8R/vtt59WX311de3aVXvttZdGjx7d4H2efvpp9evXT507d46/t1evXrr22ms1ceLE+POffvqpjjrqKC233HJaYYUVdPLJJ2v27NkCAAC1heQaAFDR9t57b3311VfaY4899OSTT+r7779v8PnTTjtNt956a/zxgAED9MQTT2iLLbaIn/fo0UM777yzBg0apKuuukrffPNNPBrthN38fn369ImT87fffls33XSTPvvsM5177rk666yz4q9x4j148OA4qe7fv388qn3GGWcIAADUlg4CAKBEHTt2rPv44487JaPFbc0j0cccc4zeffddLbHEEjrwwAN10UUXadFFF40/7zXXTpDvuOOO+HP5PPTQQ9p99901btw4rbbaajrssMP0+OOPa9KkSfHouDkxd9G0u+66K06+e/furWuuuSb++eZE29/nAmqLLbaY2tqoUaPUt2/fsdOmTeslAADQZhi5BgBUPFcHd0J85ZVXaq211tLVV1+t7bbbLl53XYinkp999tlae+21teCCC8aJtc2YMSN+9Ai2120nibV5enjyvsOGDYsfPfqd2HTTTeOR9JdeekkAAKB2kFwDAKpCNHquk046ScOHD9d1112nF154QbfffnvB7znkkEN02223xdO8Pd3bRdHSDjjggDhpv+eee+Lnzz77bPw1e+65Z/z8iy++iB89vdzrsR2uSm4euQYAALWDauEAgKrjwmVHH310PJ07H08V99TuCy+8UPvuu2/Or3ESfeyxx8brqhNeW+0k3lzEzIYMGTK3UnnChc8AAEDtILkGAFQ0rzFeY401GqxvTkaNV1lllfjRU74tXezsk08+iR9XWmmlua+9/PLLDd576tSpuvnmm+O11dtss808P3urrbaKHz1q7sJnAACgdpFcAwAq2oknnqgvv/wyrt7tQmNeL+2q3R45Tvah9gjzMsssowceeEDdunWL11Kvt9568frp66+/XksttZTeeOMNXXrppfHXe/utjTfeON5m69tvv41HuL2vtZN0J+x+D9tss83i7btOOOEEXXLJJfH6bP+M8ePH6/777xcAAKgdrLkGAFQ0V/Pecsstdf7558fTuAcOHDh3Wy4nu7bAAgvEa6u9ftqFzlxJ3FXF77vvvnj7rX322Ue33HJLnBA7SfbaanOC7uT9iiuu0A477KBtt902TtSPOOIIzZkzJ/4ar+v2CLa/bv/999eYMWPiqeQAAKC2sBUXAKBk7b0VV1txFXAn006e77333niP7XLjafK77rrrZ9OnT/9P9PT9KN7LevxWAACgxTFyDQBoqo5RrBmFS2afEsXlUcyvKlNXVxdv8fX888/Pfc37ZifFz6ZMmaJy1aFDhy+jh1EK/y+9o/hdFA9G8XkUn0bxYhROvv1/95sovPn3FlF0FwAAaBbWXAMAclkiilUysXLqY8eSUUzMxNtRTIjiB1WZhRdeON6ey9PMTznllPg1F0S74YYb4uJp5VzALEquPTp9XZ5PLxWF9wtbIfW4ceq5S6DnGvFOP04TAABogOQaAGrXisqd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)
-
-A [Stage](../../../../main/build/nodes/stage/) node with 5 children [Layer](../../../../main/build/nodes/layer/) nodes, in the specified order (bottom-to-top):
-
-- **gridLayer**: is the layer used by [WeaveStageGridPlugin](../../../../main/build/plugins/stage-grid/) to render the reference grid elements.
-- **mainLayer**: is the main layer where all the nodes added by the users live.
-- **selectionLayer**: is the layer used by [WeaveNodesSelectionPlugin](../../../../main/build/plugins/nodes-selection/) to render the selection overlay elements.
-- **usersPointersLayer**: is the layer used by [WeaveUsersPointersPlugin](../../../../main/build/plugins/users-pointers/) to render the users pointers overlay elements.
-- **utilityLayer**: is a wildcard layer defined that can be used by any plugin.
-
-Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/packages/store-websockets/src/server/default-initial-state.ts) hat defines the `defaultInitialState` function.
 
 ---
 
@@ -9791,6 +9791,34 @@ Source: https://inditextech.github.io/weavejs/5.2.1/main/release-notes/
 
 ---
 
+# WeaveEraserToolAction
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/eraser-tool/
+
+## Overview
+
+The [WeaveEraserToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/eraser-tool/eraser-tool.ts) class that enables users to erase (delete or hide) elements (e.g. shapes, paths, annotations) the collaborative canvas.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `eraserTool`.
+
+## Import
+
+```shell
+import { WeaveEraserToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveEraserToolAction();
+```
+
+---
+
 # WeaveBrushToolAction
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/brush-tool/
@@ -9855,34 +9883,6 @@ For `WeaveBrushToolActionParams`:
 const BRUSH_TOOL_DEFAULT_CONFIG = {
   interpolationSteps: 10,
 };
-```
-
----
-
-# WeaveEraserToolAction
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/actions/eraser-tool/
-
-## Overview
-
-The [WeaveEraserToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/eraser-tool/eraser-tool.ts) class that enables users to erase (delete or hide) elements (e.g. shapes, paths, annotations) the collaborative canvas.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `eraserTool`.
-
-## Import
-
-```shell
-import { WeaveEraserToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveEraserToolAction();
 ```
 
 ---
@@ -10476,6 +10476,778 @@ For `WeaveZoomInToolActionParams`:
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
 | `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
+
+---
+
+# WeaveNodesEdgeSnappingPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/nodes-edge-snapping/
+
+## Overview
+
+The [WeaveNodesEdgeSnappingPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-edge-snapping/nodes-edge-snapping.ts) class that enables smart snapping behavior when users move or resize nodes. It helps align nodes with each other, grids, or guides automatically, improving layout precision and visual consistency across the canvas.
+
+Snapping provides users with subtle, intuitive assistance when organizing elements, making building clean and aligned interfaces much easier—especially in collaborative environments.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesEdgeSnapping`.
+
+## Import
+
+```shell
+import { WeaveNodesEdgeSnappingPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesEdgeSnappingPlugin(params?: WeaveNodesEdgeSnappingPluginParams);
+```
+
+## TypeScript types
+
+```ts
+const GUIDE_LINE_DEFAULT_CONFIG: Required<
+  Pick<Konva.LineConfig, "stroke" | "strokeWidth" | "dash">
+> = {
+  stroke: "#ff0000",
+  strokeWidth: 1,
+  dash: [],
+};
+const GUIDE_LINE_DRAG_SNAPPING_THRESHOLD = 3;
+const GUIDE_LINE_TRANSFORM_SNAPPING_THRESHOLD = 3;
+
+type NodeSnapKeys = keyof typeof NODE_SNAP;
+type NodeSnap = (typeof NODE_SNAP)[NodeSnapKeys];
+
+type NodeSnappingEdge = {
+  nodeId: string;
+  guide: number;
+  offset: number;
+  snap: NodeSnap;
+};
+
+type NodeSnappingEdges = {
+  vertical: NodeSnappingEdge[];
+  horizontal: NodeSnappingEdge[];
+};
+
+type LineGuideStop = {
+  vertical: number[];
+  horizontal: number[];
+};
+
+type LineGuide = {
+  nodeId: string;
+  lineGuide: number;
+  diff: number;
+  snap: NodeSnap;
+  offset: number;
+};
+
+type GuideOrientationKeys = keyof typeof GUIDE_ORIENTATION;
+type GuideOrientation = (typeof GUIDE_ORIENTATION)[GuideOrientationKeys];
+
+type Guide = {
+  lineGuide: number;
+  offset: number;
+  orientation: GuideOrientation;
+  snap: NodeSnap;
+};
+
+type WeaveNodesEdgeSnappingPluginConfig = {
+  guideLine: Konva.LineConfig;
+  dragSnappingThreshold: number;
+  transformSnappingThreshold: number;
+};
+
+type WeaveNodesEdgeSnappingPluginParams = {
+  config?: WeaveNodesEdgeSnappingPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesEdgeSnappingPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesEdgeSnappingPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesEdgeSnappingPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `guideLine` | `Konva.LineConfig` |   | `{ stroke: "rgb(0` | Guide lines configuration, extend from Konva.Line |
+| `dragSnappingThreshold` | `number` |   | `10` | Drag snapping threshold (in px) to the guides. |
+| `transformSnappingThreshold` | `number` |   | `10` | Transform (resize) snapping threshold (in px) to the guides. |
+
+---
+
+# WeaveNodesMultiSelectionFeedbackPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/nodes-multi-selection-feedback/
+
+## Overview
+
+The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
+
+Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesMultiSelectionFeedback`.
+
+## Import
+
+```shell
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodesMultiSelectionFeedbackStyle = {
+  stroke: string;
+  strokeWidth: number;
+  fill: string;
+};
+
+type WeaveNodesMultiSelectionFeedbackConfig = {
+  style: WeaveNodesMultiSelectionFeedbackStyle;
+};
+
+type WeaveNodesMultiSelectionFeedbackPluginConfig =
+  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
+
+type WeaveNodesMultiSelectionFeedbackPluginParams = {
+  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesMultiSelectionFeedbackPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
+
+For `WeaveNodesMultiSelectionFeedbackStyle`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
+| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
+| `fill` | `string` |   | `transparent` | The fill of the selector |
+
+---
+
+# WeaveNodesSelectionPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/nodes-selection/
+
+## Overview
+
+The [WeaveNodesSelectionPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-selection/nodes-selection.ts) class that provides node selection capabilities on the canvas. It allows users to click to select individual nodes, multi-select with modifier keys, or drag-select multiple elements at once using a selection rectangle (marquee).
+
+Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesSelection`.
+
+## Import
+
+```shell
+import { WeaveNodesSelectionPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesSelectionPlugin(params: WeaveNodesSelectionPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveElementAttributes = {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+  id?: string;
+  nodeType?: string;
+  children?: WeaveStateElement[];
+};
+
+type WeaveStateElement = {
+  key: string;
+  type: string;
+  props: WeaveElementAttributes;
+};
+
+type WeaveSelection = {
+  instance: Konva.Shape | Konva.Group;
+  node: WeaveStateElement;
+};
+
+type WeaveNodesSelectionPluginOnSelectionStateEvent = boolean;
+type WeaveNodesSelectionPluginOnNodesChangeEvent = WeaveSelection[];
+type WeaveNodesSelectionPluginOnStageSelectionEvent = undefined;
+type WeaveNodesSelectionPluginOnGroupContextChangeEvent = string | null;
+
+type WeaveNodesSelectionOnSelectionParams = {
+  resizeEnabled: boolean;
+  rotateEnabled: boolean;
+  enabledAnchors: string[];
+};
+
+type WeaveNodesSelectionBehaviorsConfig = {
+  singleSelection: {
+    enabled: boolean;
+  };
+  multipleSelection: {
+    enabled: boolean;
+  };
+  onMultipleSelection?: (
+    selectedNodes: Konva.Node[]
+  ) => Partial<WeaveNodesSelectionOnSelectionParams>;
+};
+
+type WeaveNodesSelectionPanningOnSelectionConfig = {
+  edgeThreshold: number;
+  minScrollSpeed: number;
+  maxScrollSpeed: number;
+};
+
+type WeaveNodesSelectionConfig = {
+  selection: Konva.TransformerConfig;
+  hover: Konva.TransformerConfig;
+  selectionArea: Konva.RectConfig;
+  panningWhenSelection: WeaveNodesSelectionPanningOnSelectionConfig;
+  behaviors: WeaveNodesSelectionBehaviorsConfig;
+};
+
+type WeaveNodesSelectionPluginConfig = Partial<WeaveNodesSelectionConfig>;
+
+type WeaveNodesSelectionPluginParams = {
+  config?: WeaveNodesSelectionPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesSelectionPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesSelectionPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesSelectionPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `selection` | `Konva.TransformerConfig` |   | Selector config (Konva Transformer configuration). |
+| `hover` | `Konva.TransformerConfig` |   | Hover config (Konva Transformer configuration). |
+| `selectionArea` | `Konva.RectConfig` |   | Selection Area style (Konva Rect configuration). |
+| `panningWhenSelection` | `WeaveNodesSelectionPanningOnSelectionConfig` |   | Panning when selecting by are configuration. |
+| `behaviors` | `WeaveNodesSelectionBehaviorsConfig` |   | Selection anchors behaviors configuration. |
+
+For `WeaveNodesSelectionPanningOnSelectionConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `edgeThreshold` | `number` |   | `50` | Stage edge threshold when to start panning when selecting by area. |
+| `minScrollSpeed` | `number` |   | `1` | Panning minimum speed when scrolling on selecting by area. |
+| `maxScrollSpeed` | `number` |   | `15` | Panning maximum speed when scrolling on selecting by area. |
+
+For `WeaveNodesSelectionBehaviorsConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `singleSelection.enabled` | `boolean` |   | `true` | Enables transformer anchor handles on single selection. |
+| `multipleSelection.enabled` | `boolean` |   | `false` | Enables transformer anchor handles on multiple selection. |
+| `onMultipleSelection` | `(selectedNodes: Konva.Node[]) ⇒ Partial<WeaveNodesSelectionOnSelectionParams>` |   |   | Function that allows to define the transformer behavior when multi-selecting nodes |
+
+## Methods
+
+### getTransformer
+
+```ts
+getTransformer(): Konva.Transformer
+```
+
+This method returns the underlying Transformer of the plugin.
+
+### setSelectedNodes
+
+```ts
+setSelectedNodes(nodes: Konva.Node[]): void
+```
+
+This method set the specified nodes as selected on the underlying Transformer of the plugin.
+
+### getSelectedNodes
+
+```ts
+getSelectedNodes(): (Konva.Group | Konva.Shape)[]
+```
+
+This method returns the selected nodes from the underlying Transformer of the plugin.
+
+### getSelectedNodesExtended
+
+```ts
+getSelectedNodesExtended(): WeaveSelection[]
+```
+
+This method returns the selected nodes but using the WeaveSelection format from the underlying Transformer of the plugin.
+
+### selectAll
+
+```ts
+selectAll(): void
+```
+
+This method selects all nodes using the underlying Transformer of the plugin.
+
+### selectNone
+
+```ts
+selectNone(): void
+```
+
+This method selects no nodes (0) using the underlying Transformer of the plugin.
+
+### removeSelectedNodes
+
+```ts
+removeSelectedNodes(): void
+```
+
+This method removes the selected nodes of the underlying Transformer of the plugin.
+
+## Group context
+
+### getActiveGroupContext
+
+```ts
+getActiveGroupContext(): string | null
+```
+
+This method returns the ID of the group currently in edit context, or `null` if no group context is active.
+
+### enterGroupContext
+
+```ts
+enterGroupContext(groupId: string): void
+```
+
+This method enters edit context for the group with the given ID. Direct children of the group become individually draggable and the current selection is cleared. An `onGroupContextChange` event is emitted with the `groupId`.
+
+### exitGroupContext
+
+```ts
+exitGroupContext(): void
+```
+
+This method exits the active group edit context, restoring children to their default non-draggable state and clearing the selection. An `onGroupContextChange` event is emitted with `null`.
+
+## Events
+
+### onSelectionState
+
+```ts
+onSelectionState: WeaveNodesSelectionPluginOnSelectionStateEvent;
+```
+
+The `onSelectionState` event is called when the user is selecting (true) or not selecting (false).
+
+### onNodesChange
+
+```ts
+onNodesChange: WeaveNodesSelectionPluginOnNodesChangeEvent;
+```
+
+The `onNodesChange` event is called when the selected nodes changed.
+
+### onStageSelection
+
+```ts
+onStageSelection: WeaveNodesSelectionPluginOnStageSelectionEvent;
+```
+
+The `onStageSelection` event is called when an user selected the stage, meaning there is no nodes selected.
+
+### onGroupContextChange
+
+```ts
+onGroupContextChange: WeaveNodesSelectionPluginOnGroupContextChangeEvent;
+```
+
+The `onGroupContextChange` event is called when the active group edit context changes. The payload is the `groupId` of the group that was entered, or `null` when the context was exited.
+
+---
+
+# WeaveStageKeyboardMovePlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/stage-keyboard-move/
+
+## Overview
+
+The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageKeyboardMove`.
+
+## Import
+
+```shell
+import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveMoveOrientation = "up" | "down" | "left" | "right";
+
+type WeaveStageKeyboardMovePluginConfig = {
+  movementDelta: number;
+};
+
+type WeaveStageKeyboardMovePluginParams = {
+  config?: WeaveStageKeyboardMovePluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveStageKeyboardMovePluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveStageKeyboardMovePluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
+
+---
+
+# WeaveStagePanningPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/stage-panning/
+
+## Overview
+
+The [WeaveStagePanningPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-panning/stage-panning.ts) class that enables panning the Stage by dragging the canvas background. It allows users to move across large workspaces easily, improving navigation and usability, especially in collaborative and zoomable environments.
+
+This plugin provides a smooth, intuitive drag-to-move experience, essential for exploring detailed or expansive canvases.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stagePanning`.
+
+## Import
+
+```shell
+import { WeaveStagePanningPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStagePanningPlugin(params?: WeaveStagePanningPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveStagePanningPluginParams = {
+  config?: Partial<WeaveStagePanningPluginConfig>;
+};
+
+type WeaveStagePanningPluginConfig = {
+  edgePanOffset: number;
+  edgePanMinSpeed: number;
+  edgePanSpeed: number;
+  edgePanMaxSpeed: number;
+};
+```
+
+## Parameters
+
+For `WeaveStagePanningPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStagePanningPluginConfig` | Required | Config parameters for the plugin. |
+
+For `WeaveStagePanningPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `edgePanOffset` | `number` |   | `25` | The offset from stage borders where auto-panning happens when dragging nodes. In pixels. |
+| `edgePanMinSpeed` | `number` |   | `2` | The minimum speed of the auto-panning. In pixels. |
+| `edgePanSpeed` | `number` |   | `10` | The base speed of the auto-panning. In pixels. |
+| `edgePanMaxSpeed` | `number` |   | `30` | The maximum speed of the auto-panning. In pixels. |
+
+---
+
+# WeaveStageZoomPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/stage-zoom/
+
+## Overview
+
+The [WeaveStageZoomPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-zoom/stage-zoom.ts) class that adds zooming capabilities to the canvas Stage. It allows users to zoom in and out using gestures like the mouse wheel, trackpad, or programmatic controls, enabling smooth navigation across large or detailed workspaces.
+
+Zooming makes it easier for users to focus on fine details or get a high-level overview of complex visual layouts during collaboration.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageZoom`.
+
+## Import
+
+```shell
+import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageZoomPlugin(params?: WeaveStageZoomPluginConfig);
+```
+
+## TypeScript types
+
+```ts
+type WeaveStageZoomChanged = {
+  scale: number;
+  zoomSteps: number[];
+  actualStep: number;
+  onDefaultStep: boolean;
+  canZoomIn: boolean;
+  canZoomOut: boolean;
+};
+
+type WeaveStageZoomPluginOnZoomChangeEvent = WeaveStageZoomChanged;
+
+type WeaveStageZoomPluginConfig = {
+  zoomSteps: number[];
+  defaultZoom: number;
+  fitToScreen: {
+    padding: number;
+  };
+  fitToSelection: {
+    padding: number;
+  };
+  zoomInertia: {
+    friction: number;
+    mouseWheelStep: number;
+    trackpadStep: number;
+  };
+};
+
+type DeepPartial<T> = {
+  [P in keyof T]?: T[P] extends object
+    ? T[P] extends Function
+      ? T[P]
+      : DeepPartial<T[P]>
+    : T[P];
+};
+
+type WeaveStageZoomPluginParams = {
+  config?: DeepPartial<WeaveStageZoomPluginConfig>;
+};
+```
+
+## Parameters
+
+For `WeaveStageZoomPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveStageZoomPluginConfig>` |   | Config parameters for the plugin. |
+
+For `WeaveStageZoomPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `zoomSteps` | `number[]` |   | `[ 0.1` | An array that defines the zooming steps of the plugin. |
+| `defaultZoom` | `number` |   | `1` | The default zoom when loading the stage (canvas). |
+| `fitToScreen.padding` | `number` |   | `40` | The default padding zoom when fitting elements to screen (in px). |
+| `fitToSelection.padding` | `number` |   | `40` | The default padding zoom when fitting elements to selection (in px). |
+| `zoomInertia.friction` | `number` |   | `0.9` | The friction applied to the zoom inertia feature. This smooths the stop of the zoom. |
+| `zoomInertia.mouseWheelStep` | `number` |   | `0.01` | The step (zooming) applied to the zoom inertia feature when using the mouse wheel (via the wheel event). |
+| `zoomInertia.trackpadStep` | `number` |   | `0.005` | The step (zooming) applied to the zoom inertia feature when using a trackpad (via the wheel event). |
+
+## Methods
+
+### canZoomOut
+
+```ts
+canZoomOut(): boolean
+```
+
+Returns true if zoom-out is possible with the defined steps and actual step, return false otherwise.
+
+### canZoomIn
+
+```ts
+canZoomIn(): boolean
+```
+
+Returns true if zoom-in is possible with the defined steps and actual step, return false otherwise.
+
+### zoomToStep
+
+```ts
+zoomToStep(index: number): void
+```
+
+This method set the defined step index as zoom.
+
+### setZoom
+
+```ts
+setZoom(scale: number, centered: boolean = true, pointer?: Konva.Vector2d): void
+```
+
+This method set the defined zoom as scale, the zoom by default is centered on screen and if a pointer is provided will use that pointer as zoom center.
+
+### fitToScreen
+
+```ts
+fitToScreen(options?: { overrideZoom: boolean }): void
+```
+
+This method fits the zoom so all elements on the canvas are visible on the user screen or viewport. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
+
+### fitToNodes
+
+```ts
+fitToNodes(nodes: string[], options?: { smartZoom?: boolean; overrideZoom?: boolean }): void
+```
+
+This method fits the zoom so all elements Id defined on the `nodes` parameter are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
+
+### fitToSelection
+
+```ts
+fitToSelection(smartZoom?: boolean, overrideZoom?: boolean;): void
+```
+
+This method fits the zoom so all selected elements (uses the WeaveNodesSelectionPlugin) are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
+
+## Events
+
+### onZoomChange
+
+```ts
+onZoomChange: WeaveStageZoomPluginOnZoomChangeEvent;
+```
+
+The `onZoomChange` event is called when the the zoom of the stage is changed.
+
+---
+
+# WeaveUsersSelectionPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/users-selector/
+
+## Overview
+
+The [WeaveUsersSelectionPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/users-selector/users-selector.ts) class that enables real-time user selection sharing across all connected users on the collaborative canvas. It displays live what each user is selecting, allowing participants to see each other’s activity and collaborate more intuitively.
+
+This plugin helps create a shared sense of presence, making collaborative tools feel dynamic, interactive, and truly multi-user.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `usersSelection`.
+
+## Import
+
+```shell
+import { WeaveUsersSelectionPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveUsersSelectionPlugin(params: WeaveUsersSelectionPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveUser = {
+  [key: string]: any;
+  name: string;
+  email: string;
+};
+
+type WeaveUsersSelectionPluginConfig = {
+  getUser: () => WeaveUser;
+  getUserColor: (user: WeaveUser) => string | CanvasGradient | undefined;
+};
+
+type WeaveUsersSelectionPluginParams = {
+  config: WeaveUsersSelectionPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveUsersSelectionPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveUsersSelectionPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveUsersSelectionPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `getUser` | `() ⇒ WeaveUser` |   | A function that returns the actual instance user metadata. |
+| `getUserColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` |   | A function that returns the color (#RGB or #RGBA) to use to set the selector for the user. |
 
 ---
 
@@ -11291,50 +12063,6 @@ The `onImageCropEnd` event is called when an image closes the cropping edition m
 
 ---
 
-# WeaveLayerNode
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/nodes/layer/
-
-## Overview
-
-The [WeaveLayerNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/layer/layer.ts) class represents a logical and visual container within the Weave.js canvas, built directly on top of Konva’s [Layer](https://konvajs.org/api/Konva.Layer.html) class. It serves as an organizational unit for grouping nodes together, improving rendering performance, and structuring complex scenes in a manageable way.
-
-Layers are useful for:
-
-- Improving performance by isolating redraws, only the layers with changes are re-rendered, minimizing canvas work.
-- Helps managing the visual stacking order also known as z-index (in terms of layers).
-- Specific layers can be used by plugins, for example, a grid plugin uses a grid layer to render the grid isolated from the main layer where the user add the nodes of their application.
-
-> **Warning**
-> Amount of layers
->
-> As specified on [Konva.js documentation](https://konvajs.org/docs/performance/Layer_Management.html), in terms of performance, we should take into account the amount of layers we create (this mainly because each layer is a separate instance of a canvas), the maximum amount of layers shouldn’t exceed 5.
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `layer`.
-
-## Import
-
-```shell
-import { WeaveLayerNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-> **Note**
-> Don’t directly use
->
-> We don’t recommend to use this node directly. To define the application Stage, use the stores `initialState` configuration property on server-side.
-
-```ts
-new WeaveLayerNode();
-```
-
----
-
 # Nodes
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/nodes/
@@ -11476,6 +12204,50 @@ Support
 [WeaveMeasureNode](measure/)
 
 The WeaveMeasureNode node is a complex node that display the distance between two points in the canvas. It needs a reference measure, a measure unit, and a reference distance from the canvas to calculate the scale and set the measures correctly.
+
+---
+
+# WeaveLayerNode
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/nodes/layer/
+
+## Overview
+
+The [WeaveLayerNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/layer/layer.ts) class represents a logical and visual container within the Weave.js canvas, built directly on top of Konva’s [Layer](https://konvajs.org/api/Konva.Layer.html) class. It serves as an organizational unit for grouping nodes together, improving rendering performance, and structuring complex scenes in a manageable way.
+
+Layers are useful for:
+
+- Improving performance by isolating redraws, only the layers with changes are re-rendered, minimizing canvas work.
+- Helps managing the visual stacking order also known as z-index (in terms of layers).
+- Specific layers can be used by plugins, for example, a grid plugin uses a grid layer to render the grid isolated from the main layer where the user add the nodes of their application.
+
+> **Warning**
+> Amount of layers
+>
+> As specified on [Konva.js documentation](https://konvajs.org/docs/performance/Layer_Management.html), in terms of performance, we should take into account the amount of layers we create (this mainly because each layer is a separate instance of a canvas), the maximum amount of layers shouldn’t exceed 5.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `layer`.
+
+## Import
+
+```shell
+import { WeaveLayerNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+> **Note**
+> Don’t directly use
+>
+> We don’t recommend to use this node directly. To define the application Stage, use the stores `initialState` configuration property on server-side.
+
+```ts
+new WeaveLayerNode();
+```
 
 ---
 
@@ -12171,778 +12943,6 @@ getVideoSource(videoId: string): HTMLVideoElement | undefined
 ```
 
 Function that when is called returns video source for the defined node.
-
----
-
-# WeaveNodesEdgeSnappingPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/nodes-edge-snapping/
-
-## Overview
-
-The [WeaveNodesEdgeSnappingPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-edge-snapping/nodes-edge-snapping.ts) class that enables smart snapping behavior when users move or resize nodes. It helps align nodes with each other, grids, or guides automatically, improving layout precision and visual consistency across the canvas.
-
-Snapping provides users with subtle, intuitive assistance when organizing elements, making building clean and aligned interfaces much easier—especially in collaborative environments.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesEdgeSnapping`.
-
-## Import
-
-```shell
-import { WeaveNodesEdgeSnappingPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesEdgeSnappingPlugin(params?: WeaveNodesEdgeSnappingPluginParams);
-```
-
-## TypeScript types
-
-```ts
-const GUIDE_LINE_DEFAULT_CONFIG: Required<
-  Pick<Konva.LineConfig, "stroke" | "strokeWidth" | "dash">
-> = {
-  stroke: "#ff0000",
-  strokeWidth: 1,
-  dash: [],
-};
-const GUIDE_LINE_DRAG_SNAPPING_THRESHOLD = 3;
-const GUIDE_LINE_TRANSFORM_SNAPPING_THRESHOLD = 3;
-
-type NodeSnapKeys = keyof typeof NODE_SNAP;
-type NodeSnap = (typeof NODE_SNAP)[NodeSnapKeys];
-
-type NodeSnappingEdge = {
-  nodeId: string;
-  guide: number;
-  offset: number;
-  snap: NodeSnap;
-};
-
-type NodeSnappingEdges = {
-  vertical: NodeSnappingEdge[];
-  horizontal: NodeSnappingEdge[];
-};
-
-type LineGuideStop = {
-  vertical: number[];
-  horizontal: number[];
-};
-
-type LineGuide = {
-  nodeId: string;
-  lineGuide: number;
-  diff: number;
-  snap: NodeSnap;
-  offset: number;
-};
-
-type GuideOrientationKeys = keyof typeof GUIDE_ORIENTATION;
-type GuideOrientation = (typeof GUIDE_ORIENTATION)[GuideOrientationKeys];
-
-type Guide = {
-  lineGuide: number;
-  offset: number;
-  orientation: GuideOrientation;
-  snap: NodeSnap;
-};
-
-type WeaveNodesEdgeSnappingPluginConfig = {
-  guideLine: Konva.LineConfig;
-  dragSnappingThreshold: number;
-  transformSnappingThreshold: number;
-};
-
-type WeaveNodesEdgeSnappingPluginParams = {
-  config?: WeaveNodesEdgeSnappingPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesEdgeSnappingPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesEdgeSnappingPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesEdgeSnappingPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `guideLine` | `Konva.LineConfig` |   | `{ stroke: "rgb(0` | Guide lines configuration, extend from Konva.Line |
-| `dragSnappingThreshold` | `number` |   | `10` | Drag snapping threshold (in px) to the guides. |
-| `transformSnappingThreshold` | `number` |   | `10` | Transform (resize) snapping threshold (in px) to the guides. |
-
----
-
-# WeaveNodesMultiSelectionFeedbackPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/nodes-multi-selection-feedback/
-
-## Overview
-
-The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
-
-Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesMultiSelectionFeedback`.
-
-## Import
-
-```shell
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodesMultiSelectionFeedbackStyle = {
-  stroke: string;
-  strokeWidth: number;
-  fill: string;
-};
-
-type WeaveNodesMultiSelectionFeedbackConfig = {
-  style: WeaveNodesMultiSelectionFeedbackStyle;
-};
-
-type WeaveNodesMultiSelectionFeedbackPluginConfig =
-  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
-
-type WeaveNodesMultiSelectionFeedbackPluginParams = {
-  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesMultiSelectionFeedbackPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
-
-For `WeaveNodesMultiSelectionFeedbackStyle`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
-| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
-| `fill` | `string` |   | `transparent` | The fill of the selector |
-
----
-
-# WeaveNodesSelectionPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/nodes-selection/
-
-## Overview
-
-The [WeaveNodesSelectionPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-selection/nodes-selection.ts) class that provides node selection capabilities on the canvas. It allows users to click to select individual nodes, multi-select with modifier keys, or drag-select multiple elements at once using a selection rectangle (marquee).
-
-Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesSelection`.
-
-## Import
-
-```shell
-import { WeaveNodesSelectionPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesSelectionPlugin(params: WeaveNodesSelectionPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveElementAttributes = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  [key: string]: any;
-  id?: string;
-  nodeType?: string;
-  children?: WeaveStateElement[];
-};
-
-type WeaveStateElement = {
-  key: string;
-  type: string;
-  props: WeaveElementAttributes;
-};
-
-type WeaveSelection = {
-  instance: Konva.Shape | Konva.Group;
-  node: WeaveStateElement;
-};
-
-type WeaveNodesSelectionPluginOnSelectionStateEvent = boolean;
-type WeaveNodesSelectionPluginOnNodesChangeEvent = WeaveSelection[];
-type WeaveNodesSelectionPluginOnStageSelectionEvent = undefined;
-type WeaveNodesSelectionPluginOnGroupContextChangeEvent = string | null;
-
-type WeaveNodesSelectionOnSelectionParams = {
-  resizeEnabled: boolean;
-  rotateEnabled: boolean;
-  enabledAnchors: string[];
-};
-
-type WeaveNodesSelectionBehaviorsConfig = {
-  singleSelection: {
-    enabled: boolean;
-  };
-  multipleSelection: {
-    enabled: boolean;
-  };
-  onMultipleSelection?: (
-    selectedNodes: Konva.Node[]
-  ) => Partial<WeaveNodesSelectionOnSelectionParams>;
-};
-
-type WeaveNodesSelectionPanningOnSelectionConfig = {
-  edgeThreshold: number;
-  minScrollSpeed: number;
-  maxScrollSpeed: number;
-};
-
-type WeaveNodesSelectionConfig = {
-  selection: Konva.TransformerConfig;
-  hover: Konva.TransformerConfig;
-  selectionArea: Konva.RectConfig;
-  panningWhenSelection: WeaveNodesSelectionPanningOnSelectionConfig;
-  behaviors: WeaveNodesSelectionBehaviorsConfig;
-};
-
-type WeaveNodesSelectionPluginConfig = Partial<WeaveNodesSelectionConfig>;
-
-type WeaveNodesSelectionPluginParams = {
-  config?: WeaveNodesSelectionPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesSelectionPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesSelectionPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesSelectionPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `selection` | `Konva.TransformerConfig` |   | Selector config (Konva Transformer configuration). |
-| `hover` | `Konva.TransformerConfig` |   | Hover config (Konva Transformer configuration). |
-| `selectionArea` | `Konva.RectConfig` |   | Selection Area style (Konva Rect configuration). |
-| `panningWhenSelection` | `WeaveNodesSelectionPanningOnSelectionConfig` |   | Panning when selecting by are configuration. |
-| `behaviors` | `WeaveNodesSelectionBehaviorsConfig` |   | Selection anchors behaviors configuration. |
-
-For `WeaveNodesSelectionPanningOnSelectionConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `edgeThreshold` | `number` |   | `50` | Stage edge threshold when to start panning when selecting by area. |
-| `minScrollSpeed` | `number` |   | `1` | Panning minimum speed when scrolling on selecting by area. |
-| `maxScrollSpeed` | `number` |   | `15` | Panning maximum speed when scrolling on selecting by area. |
-
-For `WeaveNodesSelectionBehaviorsConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `singleSelection.enabled` | `boolean` |   | `true` | Enables transformer anchor handles on single selection. |
-| `multipleSelection.enabled` | `boolean` |   | `false` | Enables transformer anchor handles on multiple selection. |
-| `onMultipleSelection` | `(selectedNodes: Konva.Node[]) ⇒ Partial<WeaveNodesSelectionOnSelectionParams>` |   |   | Function that allows to define the transformer behavior when multi-selecting nodes |
-
-## Methods
-
-### getTransformer
-
-```ts
-getTransformer(): Konva.Transformer
-```
-
-This method returns the underlying Transformer of the plugin.
-
-### setSelectedNodes
-
-```ts
-setSelectedNodes(nodes: Konva.Node[]): void
-```
-
-This method set the specified nodes as selected on the underlying Transformer of the plugin.
-
-### getSelectedNodes
-
-```ts
-getSelectedNodes(): (Konva.Group | Konva.Shape)[]
-```
-
-This method returns the selected nodes from the underlying Transformer of the plugin.
-
-### getSelectedNodesExtended
-
-```ts
-getSelectedNodesExtended(): WeaveSelection[]
-```
-
-This method returns the selected nodes but using the WeaveSelection format from the underlying Transformer of the plugin.
-
-### selectAll
-
-```ts
-selectAll(): void
-```
-
-This method selects all nodes using the underlying Transformer of the plugin.
-
-### selectNone
-
-```ts
-selectNone(): void
-```
-
-This method selects no nodes (0) using the underlying Transformer of the plugin.
-
-### removeSelectedNodes
-
-```ts
-removeSelectedNodes(): void
-```
-
-This method removes the selected nodes of the underlying Transformer of the plugin.
-
-## Group context
-
-### getActiveGroupContext
-
-```ts
-getActiveGroupContext(): string | null
-```
-
-This method returns the ID of the group currently in edit context, or `null` if no group context is active.
-
-### enterGroupContext
-
-```ts
-enterGroupContext(groupId: string): void
-```
-
-This method enters edit context for the group with the given ID. Direct children of the group become individually draggable and the current selection is cleared. An `onGroupContextChange` event is emitted with the `groupId`.
-
-### exitGroupContext
-
-```ts
-exitGroupContext(): void
-```
-
-This method exits the active group edit context, restoring children to their default non-draggable state and clearing the selection. An `onGroupContextChange` event is emitted with `null`.
-
-## Events
-
-### onSelectionState
-
-```ts
-onSelectionState: WeaveNodesSelectionPluginOnSelectionStateEvent;
-```
-
-The `onSelectionState` event is called when the user is selecting (true) or not selecting (false).
-
-### onNodesChange
-
-```ts
-onNodesChange: WeaveNodesSelectionPluginOnNodesChangeEvent;
-```
-
-The `onNodesChange` event is called when the selected nodes changed.
-
-### onStageSelection
-
-```ts
-onStageSelection: WeaveNodesSelectionPluginOnStageSelectionEvent;
-```
-
-The `onStageSelection` event is called when an user selected the stage, meaning there is no nodes selected.
-
-### onGroupContextChange
-
-```ts
-onGroupContextChange: WeaveNodesSelectionPluginOnGroupContextChangeEvent;
-```
-
-The `onGroupContextChange` event is called when the active group edit context changes. The payload is the `groupId` of the group that was entered, or `null` when the context was exited.
-
----
-
-# WeaveStageKeyboardMovePlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/stage-keyboard-move/
-
-## Overview
-
-The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageKeyboardMove`.
-
-## Import
-
-```shell
-import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveMoveOrientation = "up" | "down" | "left" | "right";
-
-type WeaveStageKeyboardMovePluginConfig = {
-  movementDelta: number;
-};
-
-type WeaveStageKeyboardMovePluginParams = {
-  config?: WeaveStageKeyboardMovePluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveStageKeyboardMovePluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveStageKeyboardMovePluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
-
----
-
-# WeaveStagePanningPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/stage-panning/
-
-## Overview
-
-The [WeaveStagePanningPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-panning/stage-panning.ts) class that enables panning the Stage by dragging the canvas background. It allows users to move across large workspaces easily, improving navigation and usability, especially in collaborative and zoomable environments.
-
-This plugin provides a smooth, intuitive drag-to-move experience, essential for exploring detailed or expansive canvases.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stagePanning`.
-
-## Import
-
-```shell
-import { WeaveStagePanningPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStagePanningPlugin(params?: WeaveStagePanningPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveStagePanningPluginParams = {
-  config?: Partial<WeaveStagePanningPluginConfig>;
-};
-
-type WeaveStagePanningPluginConfig = {
-  edgePanOffset: number;
-  edgePanMinSpeed: number;
-  edgePanSpeed: number;
-  edgePanMaxSpeed: number;
-};
-```
-
-## Parameters
-
-For `WeaveStagePanningPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStagePanningPluginConfig` | Required | Config parameters for the plugin. |
-
-For `WeaveStagePanningPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `edgePanOffset` | `number` |   | `25` | The offset from stage borders where auto-panning happens when dragging nodes. In pixels. |
-| `edgePanMinSpeed` | `number` |   | `2` | The minimum speed of the auto-panning. In pixels. |
-| `edgePanSpeed` | `number` |   | `10` | The base speed of the auto-panning. In pixels. |
-| `edgePanMaxSpeed` | `number` |   | `30` | The maximum speed of the auto-panning. In pixels. |
-
----
-
-# WeaveStageZoomPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/stage-zoom/
-
-## Overview
-
-The [WeaveStageZoomPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-zoom/stage-zoom.ts) class that adds zooming capabilities to the canvas Stage. It allows users to zoom in and out using gestures like the mouse wheel, trackpad, or programmatic controls, enabling smooth navigation across large or detailed workspaces.
-
-Zooming makes it easier for users to focus on fine details or get a high-level overview of complex visual layouts during collaboration.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageZoom`.
-
-## Import
-
-```shell
-import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageZoomPlugin(params?: WeaveStageZoomPluginConfig);
-```
-
-## TypeScript types
-
-```ts
-type WeaveStageZoomChanged = {
-  scale: number;
-  zoomSteps: number[];
-  actualStep: number;
-  onDefaultStep: boolean;
-  canZoomIn: boolean;
-  canZoomOut: boolean;
-};
-
-type WeaveStageZoomPluginOnZoomChangeEvent = WeaveStageZoomChanged;
-
-type WeaveStageZoomPluginConfig = {
-  zoomSteps: number[];
-  defaultZoom: number;
-  fitToScreen: {
-    padding: number;
-  };
-  fitToSelection: {
-    padding: number;
-  };
-  zoomInertia: {
-    friction: number;
-    mouseWheelStep: number;
-    trackpadStep: number;
-  };
-};
-
-type DeepPartial<T> = {
-  [P in keyof T]?: T[P] extends object
-    ? T[P] extends Function
-      ? T[P]
-      : DeepPartial<T[P]>
-    : T[P];
-};
-
-type WeaveStageZoomPluginParams = {
-  config?: DeepPartial<WeaveStageZoomPluginConfig>;
-};
-```
-
-## Parameters
-
-For `WeaveStageZoomPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveStageZoomPluginConfig>` |   | Config parameters for the plugin. |
-
-For `WeaveStageZoomPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `zoomSteps` | `number[]` |   | `[ 0.1` | An array that defines the zooming steps of the plugin. |
-| `defaultZoom` | `number` |   | `1` | The default zoom when loading the stage (canvas). |
-| `fitToScreen.padding` | `number` |   | `40` | The default padding zoom when fitting elements to screen (in px). |
-| `fitToSelection.padding` | `number` |   | `40` | The default padding zoom when fitting elements to selection (in px). |
-| `zoomInertia.friction` | `number` |   | `0.9` | The friction applied to the zoom inertia feature. This smooths the stop of the zoom. |
-| `zoomInertia.mouseWheelStep` | `number` |   | `0.01` | The step (zooming) applied to the zoom inertia feature when using the mouse wheel (via the wheel event). |
-| `zoomInertia.trackpadStep` | `number` |   | `0.005` | The step (zooming) applied to the zoom inertia feature when using a trackpad (via the wheel event). |
-
-## Methods
-
-### canZoomOut
-
-```ts
-canZoomOut(): boolean
-```
-
-Returns true if zoom-out is possible with the defined steps and actual step, return false otherwise.
-
-### canZoomIn
-
-```ts
-canZoomIn(): boolean
-```
-
-Returns true if zoom-in is possible with the defined steps and actual step, return false otherwise.
-
-### zoomToStep
-
-```ts
-zoomToStep(index: number): void
-```
-
-This method set the defined step index as zoom.
-
-### setZoom
-
-```ts
-setZoom(scale: number, centered: boolean = true, pointer?: Konva.Vector2d): void
-```
-
-This method set the defined zoom as scale, the zoom by default is centered on screen and if a pointer is provided will use that pointer as zoom center.
-
-### fitToScreen
-
-```ts
-fitToScreen(options?: { overrideZoom: boolean }): void
-```
-
-This method fits the zoom so all elements on the canvas are visible on the user screen or viewport. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
-
-### fitToNodes
-
-```ts
-fitToNodes(nodes: string[], options?: { smartZoom?: boolean; overrideZoom?: boolean }): void
-```
-
-This method fits the zoom so all elements Id defined on the `nodes` parameter are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
-
-### fitToSelection
-
-```ts
-fitToSelection(smartZoom?: boolean, overrideZoom?: boolean;): void
-```
-
-This method fits the zoom so all selected elements (uses the WeaveNodesSelectionPlugin) are visible on the user screen or viewport. If `smartZoom` is true, no scaling is done, only panning to the center of the defined elements. By default it overrides zoom steps, pass `overrideZoom` to `false` to clamp to zoom steps minimum and maximum values.
-
-## Events
-
-### onZoomChange
-
-```ts
-onZoomChange: WeaveStageZoomPluginOnZoomChangeEvent;
-```
-
-The `onZoomChange` event is called when the the zoom of the stage is changed.
-
----
-
-# WeaveUsersSelectionPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/users-selector/
-
-## Overview
-
-The [WeaveUsersSelectionPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/users-selector/users-selector.ts) class that enables real-time user selection sharing across all connected users on the collaborative canvas. It displays live what each user is selecting, allowing participants to see each other’s activity and collaborate more intuitively.
-
-This plugin helps create a shared sense of presence, making collaborative tools feel dynamic, interactive, and truly multi-user.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `usersSelection`.
-
-## Import
-
-```shell
-import { WeaveUsersSelectionPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveUsersSelectionPlugin(params: WeaveUsersSelectionPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveUser = {
-  [key: string]: any;
-  name: string;
-  email: string;
-};
-
-type WeaveUsersSelectionPluginConfig = {
-  getUser: () => WeaveUser;
-  getUserColor: (user: WeaveUser) => string | CanvasGradient | undefined;
-};
-
-type WeaveUsersSelectionPluginParams = {
-  config: WeaveUsersSelectionPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveUsersSelectionPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveUsersSelectionPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveUsersSelectionPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `getUser` | `() ⇒ WeaveUser` |   | A function that returns the actual instance user metadata. |
-| `getUserColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` |   | A function that returns the color (#RGB or #RGBA) to use to set the selector for the user. |
 
 ---
 
@@ -13948,6 +13948,196 @@ const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
 
 ---
 
+# WeaveCopyPasteNodesPlugin
+
+Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/copy-paste-nodes/
+
+## Overview
+
+The [WeaveCopyPasteNodesPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/copy-paste-nodes/copy-paste-nodes.ts) class that enables copying and pasting nodes within the collaborative canvas environment.
+
+It provides users with familiar keyboard shortcuts: Ctrl / Cmd + C to copy and Ctrl / Cmd + V to paste, helping them duplicate nodes or selections easily while keeping all changes synchronized in real-time across connected users.
+
+This plugin improves productivity and usability, especially in complex design, diagramming, or whiteboard-style applications.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `copyPasteNodes`.
+
+## Import
+
+```shell
+import { WeaveCopyPasteNodesPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveCopyPasteNodesPlugin(params?: WeaveCopyPasteNodesPluginParams);
+```
+
+## TypeScript types
+
+```ts
+const WEAVE_COPY_PASTE_PASTE_MODES = {
+  ["INTERNAL"]: "internal",
+  ["EXTERNAL"]: "external",
+  ["NOT_ALLOWED"]: "not-allowed",
+  ["CLIPBOARD_API_ERROR"]: "clipboard-api-error",
+  ["CLIPBOARD_API_NOT_SUPPORTED"]: "clipboard-api-not-supported",
+} as const;
+
+const WEAVE_COPY_PASTE_CONFIG_DEFAULT = {
+  canPasteOnto: (node: WeaveStateElement, atTarget: Konva.Container) => {
+    const targetType = atTarget.getAttrs().nodeType;
+
+    if (targetType === "frame" && node.type === "frame") {
+      return false;
+    }
+
+    return true;
+  },
+  paddingOnPaste: {
+    enabled: false,
+    paddingX: 0,
+    paddingY: 0,
+  },
+} as const;
+
+type WeaveCopyPasteNodesPluginOnCopyEvent = { error?: Error } | undefined;
+type WeaveCopyPasteNodesPluginOnPasteEvent = {
+  error?: Error;
+  pastedNodes?: string[];
+};
+type WeaveCopyPasteNodesPluginOnPasteExternalEvent = {
+  items?: ClipboardItems;
+  dataList?: DataTransferItemList;
+  positionCalculated: boolean;
+  position: Vector2d;
+};
+
+type WeaveCopyPastePasteModeKeys = keyof typeof WEAVE_COPY_PASTE_PASTE_MODES;
+type WeaveCopyPastePasteMode =
+  | (typeof WEAVE_COPY_PASTE_PASTE_MODES)[WeaveCopyPastePasteModeKeys]
+  | undefined;
+
+type WeavePasteModel = {
+  weaveInstanceId: string;
+  weave: Record<string, WeaveStateElement>;
+  weaveMinPoint: Vector2d;
+};
+
+type WeaveToPasteNode = {
+  konvaNode: Konva.Node;
+  node: NodeSerializable;
+};
+
+type PaddingOnPaste = {
+  enabled: boolean;
+  paddingX: number;
+  paddingY: number;
+};
+
+export type WeaveCanPasteOntoFunction = (
+  node: WeaveStateElement,
+  atTarget: Konva.Container,
+) => boolean;
+
+type WeaveCopyPasteNodesPluginConfig = {
+  canPasteOnto: WeaveCanPasteOntoFunction;
+  paddingOnPaste: PaddingOnPaste;
+};
+
+type WeaveCopyPasteNodesPluginParams = {
+  config?: Partial<WeaveCopyPasteNodesPluginConfig>;
+  getImageBase64: (instance: Weave, nodes: Konva.Node[]) => Promise<string>;
+};
+```
+
+## Parameters
+
+For `WeaveCopyPasteNodesPlugin`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveCopyPasteNodesPluginConfig` |   | Config parameters for the plugin. |
+| `getImageBase64` | `(instance: Weave` |   | A function that is called to get the image (as Base64 URL) from the nodes provided, used to set the image onto the clipboard to it can be pasted on external apps. |
+
+For `WeaveCopyPasteNodesPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `canPasteOnto` | `WeaveCanPasteOntoFunction` |   | `WEAVE_COPY_PASTE_CONFIG_DEFAULT.canPasteOnto` | Function that returns when a node to be pasted can be pasted onto the specified target |
+| `paddingOnPaste` | `PaddingOnPaste` |   | `{ enabled: false` | Allows to add a padding when pasting internally. |
+
+## Methods
+
+### copy
+
+```ts
+async copy(): void
+```
+
+This method copy the selected nodes to the clipboard.
+
+### paste
+
+```ts
+paste(): void
+```
+
+This method paste onto the stage the contents of the clipboard ir are supported by Weave.js.
+
+### getAvailablePasteMode
+
+```ts
+async getAvailablePasteMode(
+  canHandleExternal: (items: ClipboardItems) => Promise<boolean>
+): Promise<WeaveCopyPastePasteMode>
+```
+
+This method determines the paste mode based on what’s on the clipboard.
+
+If there is something on the Weave clipboard (meaning an user copy something on Weave or on other tab) will return `internal`.
+
+If there is something on the clipboard copied from an external site (not a Weave app), it will provide the clipboard items to the provided callback in order to determine if our app can manage the external elements on the clipboard, if the callback returns `true` then the method will return `external`.
+
+If there is nothing on the clipboard (internal or external), the method will return `not-allowed`
+
+If there is an error using the clipboard API, then the method will return `clipboard-api-error`.
+
+If the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) is no supported the method will return `clipboard-api-not-supported`.
+
+## Events
+
+### onCopy
+
+```ts
+onCopy: WeaveCopyPasteNodesPluginOnCopyEvent;
+```
+
+The `onCopy` event is called when an user triggered a copy action and the copy finished.
+
+### onPaste
+
+```ts
+onPaste: WeaveCopyPasteNodesPluginOnPasteEvent;
+```
+
+The `onPaste` event is called when an user triggered a paste action and the paste finished.
+
+### onPasteExternal
+
+```ts
+onPasteExternal: WeaveCopyPasteNodesPluginOnPasteExternalEvent;
+```
+
+The `onPasteExternal` event is called when an user triggers a paste action from elements external to the actual tab of the browser.
+
+---
+
 # WeaveCommentNode
 
 Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/nodes/comment/
@@ -14920,196 +15110,6 @@ const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
   padding: 0,
 };
 ```
-
----
-
-# WeaveCopyPasteNodesPlugin
-
-Source: https://inditextech.github.io/weavejs/5.2.1/sdk/api-reference/plugins/copy-paste-nodes/
-
-## Overview
-
-The [WeaveCopyPasteNodesPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/copy-paste-nodes/copy-paste-nodes.ts) class that enables copying and pasting nodes within the collaborative canvas environment.
-
-It provides users with familiar keyboard shortcuts: Ctrl / Cmd + C to copy and Ctrl / Cmd + V to paste, helping them duplicate nodes or selections easily while keeping all changes synchronized in real-time across connected users.
-
-This plugin improves productivity and usability, especially in complex design, diagramming, or whiteboard-style applications.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `copyPasteNodes`.
-
-## Import
-
-```shell
-import { WeaveCopyPasteNodesPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveCopyPasteNodesPlugin(params?: WeaveCopyPasteNodesPluginParams);
-```
-
-## TypeScript types
-
-```ts
-const WEAVE_COPY_PASTE_PASTE_MODES = {
-  ["INTERNAL"]: "internal",
-  ["EXTERNAL"]: "external",
-  ["NOT_ALLOWED"]: "not-allowed",
-  ["CLIPBOARD_API_ERROR"]: "clipboard-api-error",
-  ["CLIPBOARD_API_NOT_SUPPORTED"]: "clipboard-api-not-supported",
-} as const;
-
-const WEAVE_COPY_PASTE_CONFIG_DEFAULT = {
-  canPasteOnto: (node: WeaveStateElement, atTarget: Konva.Container) => {
-    const targetType = atTarget.getAttrs().nodeType;
-
-    if (targetType === "frame" && node.type === "frame") {
-      return false;
-    }
-
-    return true;
-  },
-  paddingOnPaste: {
-    enabled: false,
-    paddingX: 0,
-    paddingY: 0,
-  },
-} as const;
-
-type WeaveCopyPasteNodesPluginOnCopyEvent = { error?: Error } | undefined;
-type WeaveCopyPasteNodesPluginOnPasteEvent = {
-  error?: Error;
-  pastedNodes?: string[];
-};
-type WeaveCopyPasteNodesPluginOnPasteExternalEvent = {
-  items?: ClipboardItems;
-  dataList?: DataTransferItemList;
-  positionCalculated: boolean;
-  position: Vector2d;
-};
-
-type WeaveCopyPastePasteModeKeys = keyof typeof WEAVE_COPY_PASTE_PASTE_MODES;
-type WeaveCopyPastePasteMode =
-  | (typeof WEAVE_COPY_PASTE_PASTE_MODES)[WeaveCopyPastePasteModeKeys]
-  | undefined;
-
-type WeavePasteModel = {
-  weaveInstanceId: string;
-  weave: Record<string, WeaveStateElement>;
-  weaveMinPoint: Vector2d;
-};
-
-type WeaveToPasteNode = {
-  konvaNode: Konva.Node;
-  node: NodeSerializable;
-};
-
-type PaddingOnPaste = {
-  enabled: boolean;
-  paddingX: number;
-  paddingY: number;
-};
-
-export type WeaveCanPasteOntoFunction = (
-  node: WeaveStateElement,
-  atTarget: Konva.Container,
-) => boolean;
-
-type WeaveCopyPasteNodesPluginConfig = {
-  canPasteOnto: WeaveCanPasteOntoFunction;
-  paddingOnPaste: PaddingOnPaste;
-};
-
-type WeaveCopyPasteNodesPluginParams = {
-  config?: Partial<WeaveCopyPasteNodesPluginConfig>;
-  getImageBase64: (instance: Weave, nodes: Konva.Node[]) => Promise<string>;
-};
-```
-
-## Parameters
-
-For `WeaveCopyPasteNodesPlugin`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveCopyPasteNodesPluginConfig` |   | Config parameters for the plugin. |
-| `getImageBase64` | `(instance: Weave` |   | A function that is called to get the image (as Base64 URL) from the nodes provided, used to set the image onto the clipboard to it can be pasted on external apps. |
-
-For `WeaveCopyPasteNodesPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `canPasteOnto` | `WeaveCanPasteOntoFunction` |   | `WEAVE_COPY_PASTE_CONFIG_DEFAULT.canPasteOnto` | Function that returns when a node to be pasted can be pasted onto the specified target |
-| `paddingOnPaste` | `PaddingOnPaste` |   | `{ enabled: false` | Allows to add a padding when pasting internally. |
-
-## Methods
-
-### copy
-
-```ts
-async copy(): void
-```
-
-This method copy the selected nodes to the clipboard.
-
-### paste
-
-```ts
-paste(): void
-```
-
-This method paste onto the stage the contents of the clipboard ir are supported by Weave.js.
-
-### getAvailablePasteMode
-
-```ts
-async getAvailablePasteMode(
-  canHandleExternal: (items: ClipboardItems) => Promise<boolean>
-): Promise<WeaveCopyPastePasteMode>
-```
-
-This method determines the paste mode based on what’s on the clipboard.
-
-If there is something on the Weave clipboard (meaning an user copy something on Weave or on other tab) will return `internal`.
-
-If there is something on the clipboard copied from an external site (not a Weave app), it will provide the clipboard items to the provided callback in order to determine if our app can manage the external elements on the clipboard, if the callback returns `true` then the method will return `external`.
-
-If there is nothing on the clipboard (internal or external), the method will return `not-allowed`
-
-If there is an error using the clipboard API, then the method will return `clipboard-api-error`.
-
-If the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API) is no supported the method will return `clipboard-api-not-supported`.
-
-## Events
-
-### onCopy
-
-```ts
-onCopy: WeaveCopyPasteNodesPluginOnCopyEvent;
-```
-
-The `onCopy` event is called when an user triggered a copy action and the copy finished.
-
-### onPaste
-
-```ts
-onPaste: WeaveCopyPasteNodesPluginOnPasteEvent;
-```
-
-The `onPaste` event is called when an user triggered a paste action and the paste finished.
-
-### onPasteExternal
-
-```ts
-onPasteExternal: WeaveCopyPasteNodesPluginOnPasteExternalEvent;
-```
-
-The `onPasteExternal` event is called when an user triggers a paste action from elements external to the actual tab of the browser.
 
 ---
 
@@ -18591,6 +18591,157 @@ When triggered finds the zoom level necessary to fit all the selected nodes in t
 
 ---
 
+# Image Tool
+
+Source: https://inditextech.github.io/weavejs/5.2.1/main/build/actions/image-tool/
+
+![Image Tool action on use on the Weave.js showcase](../../../_images/actions/image-tool.gif)
+
+## Introduction
+
+This action allows users to add images to the canvas by:
+
+- Selecting a file and add it to the canvas on a position of its choice.
+- Drag & Drop an Image from the same application to the canvas and add it to the canvas on a position of its choice.
+- Drag & Drop an external Image to the canvas and add it to the canvas on a position of its choice.
+- Copy / pasting an external Image to the canvas.
+
+Once added, the image is rendered as an Image Node, ready for positioning, resizing, and collaboration.
+
+This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
+
+## Dependencies
+
+This action needs also registered on the Weave instance the following:
+
+- [Image](../../nodes/image/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveImageToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveImageToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+const { nodeId } = instance.triggerAction("imageTool");
+```
+
+Then select the image to upload (by showcasing a file select to the end user), and when the user selects an image, the user can select where to put the image on the canvas, and when added, the image is uploaded asynchronously using the defined `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+import {
+  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
+  WeaveImageToolActionTriggerParams,
+  WeaveImageToolActionTriggerReturn,
+} from "@inditextech/weave-sdk";
+
+const MyImageToolTriggerComponent = () => {
+  const inputFileRef = React.useRef<any>(null);
+  const instance = useWeave((state) => state.instance);
+  const [showSelectFile, setShowSelectFile] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (showSelectFile && inputFileRef.current) {
+      inputFileRef.current.click();
+      setShowSelectFile(false);
+    }
+  }, [instance, showSelectFile]);
+
+  const handleUploadFile = React.useCallback(
+    async (file: File) => {
+      const uploadImageFunction = async (file: File) => {
+        const imageURL = await uploadImage(file);
+        return imageURL;
+      };
+
+      instance.triggerAction<
+        WeaveImageToolActionTriggerParams,
+        WeaveImageToolActionTriggerReturn
+      >("imageTool", {
+        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
+        image: {
+          file,
+          downscaleRatio,
+        },
+        uploadImageFunction,
+      });
+    },
+    [instance],
+  );
+
+  return (
+    <>
+      <input
+        type="file"
+        accept="image/png,image/gif,image/jpeg"
+        name="image"
+        style={{ display: "none" }}
+        ref={inputFileRef}
+        onClick={() => {
+          inputFileRef.current.value = null;
+        }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            handleUploadFile(file);
+          }
+        }}
+      />
+      <button
+        onClick={() => {
+          setShowSelectFile(true);
+        }}
+      >
+        Image Tool
+      </button>
+    </>
+  );
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user:
+
+- Select the image to upload.
+- Image is uploaded with the API the developer choses or has available.
+- Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
+
+Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Images Tool
 
 Source: https://inditextech.github.io/weavejs/5.2.1/main/build/actions/images-tool/
@@ -18766,157 +18917,6 @@ When active the user:
 - Select the image to upload.
 - Image is uploaded with the API the developer choses or has available.
 - Once the image is uploaded, the user can click or touch on the canvas to place it.
-
-Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Image Tool
-
-Source: https://inditextech.github.io/weavejs/5.2.1/main/build/actions/image-tool/
-
-![Image Tool action on use on the Weave.js showcase](../../../_images/actions/image-tool.gif)
-
-## Introduction
-
-This action allows users to add images to the canvas by:
-
-- Selecting a file and add it to the canvas on a position of its choice.
-- Drag & Drop an Image from the same application to the canvas and add it to the canvas on a position of its choice.
-- Drag & Drop an external Image to the canvas and add it to the canvas on a position of its choice.
-- Copy / pasting an external Image to the canvas.
-
-Once added, the image is rendered as an Image Node, ready for positioning, resizing, and collaboration.
-
-This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
-
-## Dependencies
-
-This action needs also registered on the Weave instance the following:
-
-- [Image](../../nodes/image/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveImageToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveImageToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-const { nodeId } = instance.triggerAction("imageTool");
-```
-
-Then select the image to upload (by showcasing a file select to the end user), and when the user selects an image, the user can select where to put the image on the canvas, and when added, the image is uploaded asynchronously using the defined `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-import {
-  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
-  WeaveImageToolActionTriggerParams,
-  WeaveImageToolActionTriggerReturn,
-} from "@inditextech/weave-sdk";
-
-const MyImageToolTriggerComponent = () => {
-  const inputFileRef = React.useRef<any>(null);
-  const instance = useWeave((state) => state.instance);
-  const [showSelectFile, setShowSelectFile] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    if (showSelectFile && inputFileRef.current) {
-      inputFileRef.current.click();
-      setShowSelectFile(false);
-    }
-  }, [instance, showSelectFile]);
-
-  const handleUploadFile = React.useCallback(
-    async (file: File) => {
-      const uploadImageFunction = async (file: File) => {
-        const imageURL = await uploadImage(file);
-        return imageURL;
-      };
-
-      instance.triggerAction<
-        WeaveImageToolActionTriggerParams,
-        WeaveImageToolActionTriggerReturn
-      >("imageTool", {
-        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
-        image: {
-          file,
-          downscaleRatio,
-        },
-        uploadImageFunction,
-      });
-    },
-    [instance],
-  );
-
-  return (
-    <>
-      <input
-        type="file"
-        accept="image/png,image/gif,image/jpeg"
-        name="image"
-        style={{ display: "none" }}
-        ref={inputFileRef}
-        onClick={() => {
-          inputFileRef.current.value = null;
-        }}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            handleUploadFile(file);
-          }
-        }}
-      />
-      <button
-        onClick={() => {
-          setShowSelectFile(true);
-        }}
-      >
-        Image Tool
-      </button>
-    </>
-  );
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user:
-
-- Select the image to upload.
-- Image is uploaded with the API the developer choses or has available.
-- Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
 
 Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
@@ -19200,49 +19200,6 @@ We provide an action named [Arrow Tool](../../actions/arrow-tool/) that allows u
 
 ---
 
-# Connector
-
-Source: https://inditextech.github.io/weavejs/5.2.1/main/build/nodes/connector/
-
-![Connector on the Weave.js showcase](../../../_images/nodes/connector.png)
-
-The Connector node is a complex node used to render a line between two elements anchors, if the elements move the line also does automatically.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveConnectorNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveConnectorNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Connector Tool](../../actions/connector-tool/) that allows users to add Connector nodes to the application in a simple and intuitive way.
-
----
-
 # Frame
 
 Source: https://inditextech.github.io/weavejs/5.2.1/main/build/nodes/frame/
@@ -19382,6 +19339,49 @@ We provide two actions:
 
 - [Pen Tool](../../actions/pen-tool/) that allows users to add Line nodes, to the application by specifying all segments one-by-one (a line is a collection of points, and lines are rendered among them).
 - [Brush Tool](../../actions/brush-tool/) that allows users to add Line nodes, to the application by free-hand (mouse or digital pencil).
+
+---
+
+# Connector
+
+Source: https://inditextech.github.io/weavejs/5.2.1/main/build/nodes/connector/
+
+![Connector on the Weave.js showcase](../../../_images/nodes/connector.png)
+
+The Connector node is a complex node used to render a line between two elements anchors, if the elements move the line also does automatically.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveConnectorNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveConnectorNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Connector Tool](../../actions/connector-tool/) that allows users to add Connector nodes to the application in a simple and intuitive way.
 
 ---
 
@@ -20021,57 +20021,6 @@ Once the plugin is registered nodes are selectable.
 
 ---
 
-# Nodes Snapping
-
-Source: https://inditextech.github.io/weavejs/5.2.1/main/build/plugins/nodes-snapping/
-
-![Nodes Snapping plugin on use on the Weave.js showcase](../../../_images/plugins/nodes-snapping.gif)
-
-## Introduction
-
-This plugin adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. It helps users place elements with precision, improving layout consistency and visual structure.
-
-It’s especially useful in design tools, diagram editors, and any interface where visual alignment matters.
-
-## Dependencies
-
-This plugin needs also registered on the Weave instance the following:
-
-- [Nodes selection](../nodes-selection/) plugin.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesSnappingPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered the final user now can snap the nodes when moved or resized relative to other nodes or some guides like the center of the relative canvas.
-
----
-
 # Stage Drop Area
 
 Source: https://inditextech.github.io/weavejs/5.2.1/main/build/plugins/stage-drop-area/
@@ -20184,6 +20133,57 @@ The plugin also provides a public API to:
 
 - Enable / disable the grid.
 - Change the grid type.
+
+---
+
+# Nodes Snapping
+
+Source: https://inditextech.github.io/weavejs/5.2.1/main/build/plugins/nodes-snapping/
+
+![Nodes Snapping plugin on use on the Weave.js showcase](../../../_images/plugins/nodes-snapping.gif)
+
+## Introduction
+
+This plugin adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. It helps users place elements with precision, improving layout consistency and visual structure.
+
+It’s especially useful in design tools, diagram editors, and any interface where visual alignment matters.
+
+## Dependencies
+
+This plugin needs also registered on the Weave instance the following:
+
+- [Nodes selection](../nodes-selection/) plugin.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesSnappingPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered the final user now can snap the nodes when moved or resized relative to other nodes or some guides like the center of the relative canvas.
 
 ---
 
@@ -22813,6 +22813,88 @@ When triggered finds the zoom level necessary to fit all the nodes of the canvas
 
 ---
 
+# Rectangle Tool
+
+Source: https://inditextech.github.io/weavejs/5.2.1/main/build/actions/rectangle-tool/
+
+![Rectangle Tool action on use on the Weave.js showcase](../../../_images/actions/rectangle-tool.gif)
+
+## Introduction
+
+This action enables users to create new rectangle nodes on the canvas.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following element:
+
+- [Rectangle](../../nodes/rectangle/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveRectangleToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveRectangleToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("rectangleTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyRectangleToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("rectangleTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Rectangle Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user can:
+
+- **Click** on the canvas, it will create a rectangle with a default size.
+- **Touch** on the canvas, it will create a rectangle with a default size.
+- **Click & drag** to create a rectangle and define its size.
+
+Once clicked or click-drag finishes, the rectangle is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Polygon Tool
 
 Source: https://inditextech.github.io/weavejs/5.2.1/main/build/actions/polygon-tool/
@@ -22990,88 +23072,6 @@ When active the user can:
 - **Click & drag** to create a regular polygon and define its radius.
 
 Once clicked or click-drag finishes, the regular polygon is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Rectangle Tool
-
-Source: https://inditextech.github.io/weavejs/5.2.1/main/build/actions/rectangle-tool/
-
-![Rectangle Tool action on use on the Weave.js showcase](../../../_images/actions/rectangle-tool.gif)
-
-## Introduction
-
-This action enables users to create new rectangle nodes on the canvas.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following element:
-
-- [Rectangle](../../nodes/rectangle/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveRectangleToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveRectangleToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("rectangleTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyRectangleToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("rectangleTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Rectangle Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user can:
-
-- **Click** on the canvas, it will create a rectangle with a default size.
-- **Touch** on the canvas, it will create a rectangle with a default size.
-- **Click & drag** to create a rectangle and define its size.
-
-Once clicked or click-drag finishes, the rectangle is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 

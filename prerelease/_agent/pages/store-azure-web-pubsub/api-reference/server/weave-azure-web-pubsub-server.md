@@ -38,7 +38,7 @@ const azureWebPubSubServer = new WeaveAzureWebPubsubServer(params: WeaveAzureWeb
 | `fetchRoom` | `FetchRoom` |   |   | Child nodes to render |
 | `initialState` | `initialState` |   | `defaultInitialState` | Array of nodes to register and use by the instance |
 | `syncHostConfig.heartbeat.sendIntervalMs` | `number` |   | `5000` | Interval to send sync room heartbeat to clients, in miliseconds |
-| `syncHostConfig.resync.checkIntervalMs` | `number` |   | `60000` | How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds |
+| `syncHostConfig.resync.checkIntervalMs` | `number` |   | `60000` | How often the sync host, once connected, asks the clients for the changes the server document lacks, in miliseconds. A room built from the initial state is not asked until the sync host reconnects |
 | `syncHostConfig.resync.attemptsLimit` | `number` |   | `12` | How many times the sync host asks for those changes on each connection |
 
 ## Webhook authentication
