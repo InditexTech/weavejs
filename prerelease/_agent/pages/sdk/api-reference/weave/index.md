@@ -43,6 +43,8 @@ const instance = new Weave(weaveConfig: WeaveConfig, stageConfig: Konva.StageCon
 | `weaveConfig.logger` | `WeaveLoggerConfig` |   |   | Weave logger configuration |
 | `weaveConfig.performance` | `WeavePerformanceConfig` |   |   | Weave performance fine-tunning configuration for the instance |
 | `weaveConfig.behaviors.axisLockThreshold` | `number` |   | `5` | Threshold (in px) to activate locking to axis when dragging and shift key pressed |
+| `weaveConfig.documentSettled.debounceMs` | `number` |   | `1000` | Quiet time after the last change of the document before `onDocumentSettled` is emitted. |
+| `weaveConfig.documentSettled.maxWaitMs` | `number` |   | `10000` | Longest wait for `onDocumentSettled` since the first change, under constant changes or a load that does not end. |
 | `stageConfig` | `Konva.StageConfig` | Required |   | An object defining the properties of the stage for the underlying Konva instance |
 
 ## Methods
@@ -129,6 +131,14 @@ removeEventListener<T>(event: string, callback: (payload: T) => void): void
 ```
 
 This method remove an specific event listener previously instantiated on the Weave instance.
+
+#### onDocumentSettled
+
+```ts
+instance.addEventListener("onDocumentSettled", ({ local, remote }) => {});
+```
+
+Emitted once the shared document stopped changing and its async elements (images, videos) have loaded. Use it to react to changes of the content, for example to save a thumbnail: panning, zooming and selecting do not change the document, so they do not emit it. `local` is `true` when this instance changed the document (undo and redo included) and `remote` when someone else did; both can be `true`. It is not emitted for the first load of the room. The timing is set with `documentSettled` in the configuration.
 
 ### Logging
 
@@ -538,6 +548,52 @@ exportArea(
 ```
 
 This method exports the specified stage area as an image. Take into account that the area is defined as stage coordinates. You can also define the exportation options.
+
+#### exportThumbnail
+
+```ts
+exportThumbnail(options?: {
+  area?: { x: number; y: number; width: number; height: number } | "content";
+  maxWidth?: number;
+  maxHeight?: number;
+  mimeType?: string;
+  quality?: number;
+  backgroundColor?: string;
+  hideFrameTitles?: boolean;
+  includeComments?: boolean;
+  timeoutMs?: number;
+}): Promise<{
+  blob: Blob;
+  width: number;
+  height: number;
+  incomplete: string[];
+} | null>
+```
+
+Renders a small picture of the board, in the browser. It draws copies of the nodes of the main layer off screen, in small batches so the page stays responsive, with the downscaled bitmaps of the images. The result does not depend on the zoom or the position of the user, and the live stage is not touched.
+
+- `area` is in document coordinates (those of the nodes), not screen ones. The default, `content`, fits every node.
+- `maxWidth` (default `480`) and `maxHeight` limit the size. The picture is never upscaled.
+- `mimeType` (default `image/png`), `quality` and `backgroundColor` (default `#ffffff`) set the format.
+- Comments are left out unless `includeComments` is `true`.
+- It waits for images that are still loading, up to `timeoutMs` (default `10000`). Then it resolves anyway, drawing their thumbnail or placeholder, and lists their ids in `incomplete`, as well as those that failed to load.
+- It resolves `null` when there is nothing to draw.
+
+```ts
+instance.addEventListener("onDocumentSettled", async ({ local }) => {
+  if (!local) {
+    return;
+  }
+  const thumbnail = await instance.exportThumbnail({
+    maxWidth: 480,
+    mimeType: "image/webp",
+    quality: 0.8,
+  });
+  if (thumbnail) {
+    await saveThumbnail(thumbnail.blob);
+  }
+});
+```
 
 #### exportNodesServerSide
 
