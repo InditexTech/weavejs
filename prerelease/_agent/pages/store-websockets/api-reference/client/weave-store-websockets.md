@@ -24,12 +24,33 @@ const store = new WeaveStoreWebsockets(initialRoomData: Uint8Array | FetchInitia
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. A function builds the initial state instead: see [how initial states are merged](../server/weave-websockets-server.md#initial-state-merge). |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | The data (snapshot) of the room in binary form, or a function that writes the initial state of an empty room. See [Initial room data](#initial-room-data). A function follows the rules of [how initial states are merged](../server/weave-websockets-server.md#initial-state-merge). |
 | `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
 | `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
 | `websocketOptions.roomId` | `string` | Required |   | Room id that we want to join |
 | `websocketOptions.wsOptions` | `{ serverUrl: string; }` | Required |   | WebSocket underlying client properties |
 | `websocketOptions.callbacks` | `WeaveStoreWebsocketsCallbacks` |   | `{}` | Callbacks defined for the instance |
+
+## Initial room data
+
+| `initialRoomData` | What the store does |
+| --- | --- |
+| `Uint8Array` | Applies the data when the connection opens. |
+| `FetchInitialState` | Runs the function after the first sync with the server, only if the room is empty. |
+| `undefined` | After the first sync with the server, writes the default initial state, only if the room is empty. |
+
+The store writes no initial state before it receives the room, so joining a room keeps its content. The connection status can be `connected` before the room has arrived: use the `onRoomLoaded` event to know when the room is ready.
+
+> **Note**
+> The Weave.js server writes an initial state into a new room, unless its `initialState`
+> writes nothing. The room is then not empty, and a function passed as `initialRoomData` does
+> not run. To start new rooms from your own content, use the [`initialState` option of the server](../server/weave-websockets-server.md).
+
+> **Note**
+> Upgrade the clients only against a server on 5.15.0 or later. An earlier server can lose the
+> first message of the first client of a room, which then receives nothing until it reconnects. From
+> 5.15.0, upgrade the clients to 5.16.0 before the servers: see
+> [how initial states are merged](../server/weave-websockets-server.md#initial-state-merge).
 
 ## TypeScript types
 

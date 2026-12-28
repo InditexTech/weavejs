@@ -333,6 +333,6 @@ An `initialState` function:
 - Must write the content itself to get them. A function that applies a stored update, with `Y.applyUpdate`, keeps the ids of that update, and can replace the content of a room built with another state. To load a stored room, return its snapshot from `fetchRoom`, or pass it as `initialRoomData`.
 
 > **Important**
-> When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.
+> When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server. With the WebSockets store, the server must already be on 5.15.0 or later when you upgrade the clients.
 >
 > A server with no stored data for a room, that changes to another `initialState` function while clients of that room stay connected, replaces their content with the new state.

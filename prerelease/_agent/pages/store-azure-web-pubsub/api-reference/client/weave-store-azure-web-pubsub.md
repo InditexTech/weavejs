@@ -24,7 +24,7 @@ const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchIn
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. A function builds the initial state instead: see [how initial states are merged](../server/weave-azure-web-pubsub-server.md#initial-state-merge). |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | The data (snapshot) of the room in binary form, or a function that writes the initial state of an empty room. See [Initial room data](#initial-room-data). A function follows the rules of [how initial states are merged](../server/weave-azure-web-pubsub-server.md#initial-state-merge). |
 | `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
 | `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
 | `azureWebPubsubOptions.roomId` | `string` | Required |   | Room id that we want to join |
@@ -34,6 +34,21 @@ const store = new WeaveStoreAzureWebPubsub(initialRoomData: Uint8Array | FetchIn
 | `azureWebPubsubOptions.syncClientOptions.heartbeat.checkIntervalMs` | `number` |   | `5000` | Sync host heartbeat check interval time, in miliseconds |
 | `azureWebPubsubOptions.indexedDb.enabled` | `boolean` |   | `false` | Enable IndexedDB offline persistence for faster initial load. When true, the Yjs document is pre-populated from a local IndexedDB cache before the WebSocket connects. |
 | `azureWebPubsubOptions.indexedDb.dbName` | `string` |   |   | IndexedDB database name. Defaults to the roomId when omitted. Override to namespace databases in multi-tenant applications. |
+
+## Initial room data
+
+| `initialRoomData` | What the store does |
+| --- | --- |
+| `Uint8Array` | Applies the data when the connection opens. |
+| `FetchInitialState` | Runs the function after the first sync with the server, only if the room is empty. |
+| `undefined` | After the first sync with the server, writes the default initial state, only if the room is empty. |
+
+The store writes no initial state before it receives the room, so joining a room keeps its content. With `indexedDb.enabled`, the store first loads the cached content, which counts as content of the room. The connection status can be `connected` before the room has arrived: use the `onRoomLoaded` event to know when the room is ready.
+
+> **Note**
+> The Weave.js server writes an initial state into a new room, unless its `initialState`
+> writes nothing. The room is then not empty, and a function passed as `initialRoomData` does
+> not run. To start new rooms from your own content, use the [`initialState` option of the server](../server/weave-azure-web-pubsub-server.md).
 
 ## TypeScript types
 

@@ -1097,7 +1097,8 @@ another state. To load a stored room, return its snapshot from <code>fetchRoom</
 <td class="content">
 <div class="paragraph">
 <p>When you upgrade from a version before 5.16.0, upgrade the clients before the servers. A client that
-is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.</p>
+is not upgraded, and passes no room data, replaces the content of a room built by an upgraded server.
+With the WebSockets store, the server must already be on 5.15.0 or later when you upgrade the clients.</p>
 </div>
 <div class="paragraph">
 <p>A server with no stored data for a room, that changes to another <code>initialState</code> function while
