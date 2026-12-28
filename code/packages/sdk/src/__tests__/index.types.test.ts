@@ -44,6 +44,10 @@ describe('index.types barrel: index.common re-exports', () => {
   it('exports defaultInitialState', () => {
     expect(IndexTypes.defaultInitialState).toBeDefined();
   });
+
+  it('exports applyServerInitialState', () => {
+    expect(IndexTypes.applyServerInitialState).toBeDefined();
+  });
 });
 
 describe('index.types barrel: stroke eraser tool', () => {
