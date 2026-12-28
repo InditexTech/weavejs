@@ -2261,6 +2261,17 @@ unchanged. Each call is a single state update, so it is one undo / redo step.</p
 </div>
 </div>
 <div class="sect2">
+<h3 id="addimagethumbnail"><a class="anchor" href="#addimagethumbnail"></a>addImageThumbnail</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addImageThumbnail</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">params</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveElementAttributes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">dataURL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">void</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Uses a small data URL as the image fallback of a node that is being added. It is persisted through <code>imageFallback.onPersist</code> only when there is no fallback stored for the image. Does nothing when <code>imageFallback</code> is disabled. The image tools call it for the <code>thumbnail</code> of an image.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="forceloadfallbackimage"><a class="anchor" href="#forceloadfallbackimage"></a>forceLoadFallbackImage</h3>
 <div class="listingblock">
 <div class="content">

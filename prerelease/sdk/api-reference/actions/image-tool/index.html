@@ -1368,6 +1368,7 @@ which can be resized, moved, and synchronized across all connected users.</p>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  url</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  width</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  height</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  thumbnail</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveImageToolActionUploadFunction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = (</span></span>
@@ -1527,7 +1528,7 @@ properties:</p>
 <div class="ulist">
 <ul>
 <li>
-<p><code>imageURL</code>: the image <code>WeaveImageURL</code> metadata of the image to add.</p>
+<p><code>imageURL</code>: the image <code>WeaveImageURL</code> metadata of the image to add. Set its optional <code>thumbnail</code> (a small data URL) to show it on the new node until the image loads. With <code>imageFallback</code> enabled on the image node, it is persisted through <code>imageFallback.onPersist</code> when the image is dropped, unless a fallback is already stored. With <code>imageFallback</code> disabled it is ignored.</p>
 </li>
 <li>
 <p><code>imageId</code>: (optional) the image id (external resource id) associated to the image. Used for the image fallback maps normally.</p>
