@@ -14,6 +14,9 @@ TODO short paragraph: what this release is about and who should care.
 * *Align keeps the changes of a teammate:* only the position of the moved nodes is written.
 * `triggerAction('alignNodesTool')` without params does nothing instead of throwing.
 * `canAlignSelectedNodes()` agrees with what align does when two or more nodes are selected.
+* *Guides changed at the same moment are all kept:* users no longer lose each other's guides or bring deleted ones back. (https://github.com/InditexTech/weavejs/issues/1421[#1421])
+* *Moving a node keeps a teammate's edit* to its text, points or stroke erasures. (https://github.com/InditexTech/weavejs/issues/1422[#1422])
+* *Guides that are not persisted stay* when the room metadata changes.
 
 == Behavior changes
 
@@ -21,5 +24,7 @@ TODO short paragraph: what this release is about and who should care.
 * *Some nodes no longer move:* connectors, measure lines, comments, locked nodes, hidden nodes and nodes another user is editing stay where they are, and do not set the target edge.
 * *A selection with nodes in different containers,* for example inside and outside a frame, moves nothing. Before, the nodes outside frames moved.
 * `onNodeUpdated` is emitted once for each node that moved, not for the content of moved frames and groups.
+* *A save that changes nothing sends no update,* so it emits no state change and adds no undo step.
+* *Upgrade every user of a room:* users on an earlier version can still overwrite changes to guides and lists.
 
-See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool].
+See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool] and xref:sdk:api-reference/plugins/nodes-snapping.adoc#persisted-guides[Persisted guides].
