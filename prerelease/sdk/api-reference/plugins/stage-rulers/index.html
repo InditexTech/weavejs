@@ -74,7 +74,7 @@
 
     <link rel="prev" href="../stage-resize/">
     <link rel="next" href="../stage-zoom/">
-    <meta name="description" content="Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position">
+    <meta name="description" content="Rulers along the top and left edges of the canvas, to read positions and create guides">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1267,7 +1267,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">WeaveStageRulersPlugin</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">WeaveStageRulersPlugin</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Rulers along the top and left edges of the canvas, to read positions and create guides</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -1291,8 +1291,12 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-rulers/stage-rulers.ts">WeaveStageRulersPlugin</a>
-class draws rulers along the top and left edges of the canvas. It is disabled by default
-and does not receive pointer events.</p>
+class draws rulers along the top and left edges of the canvas. It is disabled by default.</p>
+</div>
+<div class="paragraph">
+<p>With the <a href="../nodes-snapping/" class="xref page">nodes snapping</a> plugin and the
+guide tool action registered, it also creates, marks and deletes guides, see
+<a href="../../../../main/build/plugins/stage-rulers/#guides" class="xref page">Create guides from the rulers</a>.</p>
 </div>
 <div class="paragraph">
 <p>The class extends the <a href="../plugin/" class="xref page">WeavePlugin</a> class</p>
@@ -1341,6 +1345,7 @@ and does not receive pointer events.</p>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveStageRulersPluginConfig</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  enabled</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  linkGuidesVisibility</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  formatLabel</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveStageRulersFormatLabel</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  style</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveStageRulersStyle</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
@@ -1382,6 +1387,13 @@ and does not receive pointer events.</p>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">false</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Shows the rulers from the start.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">linkGuidesVisibility</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">true</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shows all guides while the rulers are enabled and hides them otherwise.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">formatLabel</code></p></td>
@@ -1492,7 +1504,7 @@ and does not receive pointer events.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">ticks.origin.color</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">#ff746c</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">#9a9ea7</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Color of the tick at 0.</p></td>
 </tr>
 <tr>
@@ -1552,13 +1564,13 @@ and does not receive pointer events.</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">hover.tickColor</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">#ff3b30</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">#3c3f46</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Color of the line at the pointer.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">hover.label</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">WeaveStageRulersLabelStyle</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">white on #ff3b30</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">white on #3c3f46</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Label with the pointer value, same properties as <code>selection.label</code>.</p></td>
 </tr>
 <tr>
@@ -1572,6 +1584,42 @@ and does not receive pointer events.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">0</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Distance of the left ruler from the left edge.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">pins.size</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">6</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Size of the guide marks.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">pins.custom</code>, <code class="dt-mono">pins.static</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">object</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">guide style</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>default</code> and <code>selected</code>, each with <code>color</code> and <code>opacity</code>. Unset values are those of the guide in the nodes snapping plugin.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">tag.background</code>, <code class="dt-mono">tag.color</code>, <code class="dt-mono">tag.fontFamily</code>, <code class="dt-mono">tag.fontSize</code>, <code class="dt-mono">tag.radius</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string | number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">distance label style</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Value of the guide being placed or dragged. The unset background is the custom guide color, and the other unset values are those of <code>targetDistanceStyle.distance</code> in the nodes snapping plugin.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">tag.padding</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">3</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Padding of that value.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">deleteCue.background</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">rgba(255</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tint of the rulers while releasing would delete the guide.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">deleteCue.color</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">#ff3b30</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Color of the border while releasing would delete the guide.</p></td>
 </tr>
 </tbody>
 </table></div></div>

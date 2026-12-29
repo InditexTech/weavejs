@@ -74,7 +74,7 @@
 
     <link rel="prev" href="../stage-resize/">
     <link rel="next" href="../stage-zoom/">
-    <meta name="description" content="Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position">
+    <meta name="description" content="Rulers along the top and left edges of the canvas, to read positions and create guides">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2002,7 +2002,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">Stage Rulers</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">Stage Rulers</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Rulers along the top and left edges of the canvas, to read positions and create guides</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -2052,9 +2052,12 @@ follows the selection while it is dragged, resized or changed by a peer.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>The rulers are display only: they do not receive pointer events, so a click or a drag
-on a ruler acts on the canvas under it. They are not part of the document, peers do not
-see them, and they are left out of exported images and of the minimap.</p>
+<p>With the guide features set up, the rulers also create, mark and delete
+<a href="#guides">guides</a>.</p>
+</div>
+<div class="paragraph">
+<p>The rulers are not part of the document, peers do not see them, and they are left out of
+exported images and of the minimap.</p>
 </div>
 </div>
 </div>
@@ -2100,6 +2103,98 @@ plugin.</p>
 </div>
 <div class="paragraph">
 <p>To show them from the start, set <code>config.enabled</code> to <code>true</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="guides"><a class="anchor" href="#guides"></a>Create guides from the rulers</h3>
+<div class="paragraph">
+<p>The guide features need the
+<a href="../nodes-snapping/" class="xref page">Nodes Snapping</a> plugin and the guide tool
+action. Register them in any order. Without them the rulers are display only: a click or
+a drag on a ruler acts on the canvas under it.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  WeaveGuideToolAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  WeaveNodesSnappingPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  WeaveStageRulersPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">} </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "@inditextech/weave-sdk"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> Weave</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ...</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  actions</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: [</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    ...,</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveGuideToolAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(), </span></span><i class="conum" data-value="1"></i><b>(1)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ],</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  plugins:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> [</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    ...,</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveNodesSnappingPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">persistence:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">enabled:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } }, </span></span><i class="conum" data-value="2"></i><b>(2)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }),</span></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveStageRulersPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(),</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ]</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">})</span></span></span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>Places the guide that is dragged out of a ruler.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Saves the guides and shares them with other users. It is disabled by default.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>Then, with the rulers enabled:</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 66.6667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Gesture</th>
+<th class="tableblock halign-left valign-top">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drag from a ruler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A guide parallel to it: horizontal from the top ruler, vertical from the left one. It
+  belongs to the frame it is released over, otherwise to the canvas. Releasing on a ruler
+  or outside the canvas, or pressing <code>Escape</code>, cancels. The tool you were using stays
+  active.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Click a ruler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A guide perpendicular to it at that position. It belongs to the selected frame when the
+  position is within the frame, otherwise to the canvas.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drag a guide onto a ruler</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The guide is deleted. Both rulers change color while releasing would delete it.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p>Each ruler marks the guides that cross it, and shows the value of the guide being placed
+or dragged, with the value within its frame too.</p>
+</div>
+<div class="paragraph">
+<p>Gestures that start on the canvas are not affected, also when they cross or end on a
+ruler. The middle button, the space bar and the move tool still pan from a ruler. While
+the rulers are enabled, the canvas does not pan at its edges when you drag a guide.</p>
+</div>
+<div class="paragraph">
+<p>Enabling the rulers shows the guides of the canvas and of every frame, and disabling them
+hides them. Set <code>config.linkGuidesVisibility</code> to <code>false</code> to manage their visibility
+yourself.</p>
 </div>
 </div>
 <div class="sect2">

@@ -10,8 +10,10 @@ Snapping provides users with subtle, intuitive assistance when organizing elemen
 
 Guides can be:
 
-- STATIC: are guides that can be pre-defined, but the user cannot move, for example the center of a frame or its edges.
+- STATIC: are guides that can be pre-defined, for example the center of a frame or its edges. The user cannot select, move or delete them with the pointer, which reaches the canvas under them.
 - CUSTOM: are guides that users can create, edit and delete.
+
+Guides, snap lines and distance indicators are left out of exported images and of the minimap.
 
 The class extends the [WeavePlugin](plugin.md) class
 
@@ -51,6 +53,26 @@ showPointSnapGuides(guides: WeavePointSnapGuide[]): void
 ```
 
 Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
+
+## Guides manager
+
+`getGuidesManager()` returns the manager of the custom guides.
+
+### setCustomGuidesVisible
+
+```ts
+setCustomGuidesVisible(containerId: string, visible: boolean): void
+```
+
+Shows or hides the guides of a container: the canvas or a frame.
+
+### setDeleteOnDrop
+
+```ts
+setDeleteOnDrop(handler: ((guide: Guide) => boolean) | null): void
+```
+
+Sets a check asked when a dragged guide is dropped. If it returns `true`, the guide is deleted instead of moved. `null` removes it. The [rulers](stage-rulers.md) use it while they are enabled.
 
 ## TypeScript types
 
@@ -96,39 +118,60 @@ const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
     delta: 0.5,
     shiftDelta: 10,
   },
+  staticGuidesVisibility: "always",
   style: {
     [GUIDE_KIND.CUSTOM]: {
       default: {
-        stroke: "#FF3B30",
-        strokeWidth: 0.5,
+        stroke: "#7C4DFF",
+        strokeWidth: 1.2,
+        dash: [],
+        opacity: 0.9,
+      },
+      hover: {
+        stroke: "#7C4DFF",
+        strokeWidth: 2.2,
         dash: [],
         opacity: 1,
       },
       selected: {
-        stroke: "#0D99FF",
-        strokeWidth: 1,
+        stroke: "#7C4DFF",
+        strokeWidth: 2,
+        dash: [],
+        opacity: 1,
+      },
+      snap: {
+        stroke: "#FF2D87",
+        strokeWidth: 1.5,
         dash: [],
         opacity: 1,
       },
     },
     [GUIDE_KIND.STATIC]: {
       default: {
-        stroke: "#FF3B30",
-        strokeWidth: 0.5,
-        dash: [6, 6],
+        stroke: "#8A8F98",
+        strokeWidth: 1.5,
+        dash: [1, 4],
         opacity: 1,
+        lineCap: "round",
       },
       selected: {
-        stroke: "#0D99FF",
-        strokeWidth: 1,
-        dash: [6, 6],
+        stroke: "#8A8F98",
+        strokeWidth: 2,
+        dash: [1, 4],
+        opacity: 1,
+        lineCap: "round",
+      },
+      snap: {
+        stroke: "#FF2D87",
+        strokeWidth: 1.5,
+        dash: [4, 4],
         opacity: 1,
       },
     },
   },
   targetDistanceStyle: {
     target: {
-      stroke: "#FF3B30",
+      stroke: "#FF2D87",
       strokeWidth: 1,
       dash: [],
       opacity: 1,
@@ -136,7 +179,7 @@ const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
     distance: {
       opacity: 1,
       line: {
-        stroke: "#FF3B30",
+        stroke: "#FF2D87",
         strokeWidth: 1,
         dash: [],
         opacity: 1,
@@ -148,9 +191,9 @@ const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
         opacity: 1,
       },
       background: {
-        fill: "#FF3B30",
+        fill: "#FF2D87",
         cornerRadius: 4,
-        stroke: "#FF3B30",
+        stroke: "#FF2D87",
         strokeWidth: 0,
         opacity: 1,
       },
@@ -275,19 +318,19 @@ type WeaveNodesSnappingPluginConfig = {
   }) => Guide[];
 };
 
+type SnappingManagerLineStyle = {
+  stroke: string;
+  strokeWidth: number;
+  opacity: number;
+  dash?: number[];
+  lineCap?: "butt" | "round" | "square";
+};
+
 type SnappingManagerKindStyle = {
-  default: {
-    stroke: string;
-    strokeWidth: number;
-    opacity: number;
-    dash?: number[];
-  };
-  selected: {
-    stroke: string;
-    strokeWidth: number;
-    opacity: number;
-    dash?: number[];
-  };
+  default: SnappingManagerLineStyle;
+  selected: SnappingManagerLineStyle;
+  hover?: SnappingManagerLineStyle;
+  snap?: SnappingManagerLineStyle;
 };
 
 type GuideKindOnlyCustomOrStatic = Exclude<
@@ -320,6 +363,7 @@ type WeaveNodesSnappingCustomGuidesConfig = {
   style: SnappingManagerStyle;
   targetDistanceStyle: GuideDistanceToTargetInfoStyle;
   getStaticGuides?: WeaveGetStaticGuidesFunction;
+  staticGuidesVisibility?: "always" | "while-dragging";
 };
 
 type GuideDistanceToTargetInfoParams = {
@@ -411,9 +455,10 @@ For `WeaveNodesSnappingPluginConfig`:
 | `persistence.enabled` | `boolean` |   | `false` | Defines if the guides need to be persisted, see [Persisted guides](#persisted-guides). |
 | `movement.delta` | `number` |   | `0.5` | Defines the delta in px when moving the guides via keyboard. |
 | `movement.shiftDelta` | `number` |   | `10` | Defines the delta in px when moving the guides via keyboard with shift pressed. |
-| `style` | `SnappingManagerStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.style` | Defines the UI style of the guides. |
+| `style` | `SnappingManagerStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.style` | Defines the UI style of the guides. `hover` styles a custom guide under the pointer, and `snap` the line shown while something snaps to a guide. A hovered or selected custom guide shows its value. |
 | `targetDistanceStyle` | `GuideDistanceToTargetInfoStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.targetDistanceStyle` | Defines the UI style to show the distance from the selected target when creating / updating a custom guide. |
 | `getStaticGuides` | `WeaveGetStaticGuidesFunction` |   | `undefined` | Function that define the static guides to render. |
+| `staticGuidesVisibility` | `always` |   | `always` | With `"while-dragging"`, static guides are drawn only while something is dragged. They snap either way. |
 
 ## Persisted guides
 

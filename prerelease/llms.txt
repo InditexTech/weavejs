@@ -156,7 +156,7 @@
 - [Stage minimap](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/stage-minimap.md): Renders a minimap from the main stage
 - [Stage Panning](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/stage-panning.md): Activates the panning (move) of the stage
 - [Stage Resize](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/stage-resize.md): Activates the stage resizing (responsive support)
-- [Stage Rulers](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/stage-rulers.md): Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position
+- [Stage Rulers](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/stage-rulers.md): Rulers along the top and left edges of the canvas, to read positions and create guides
 - [Stage Zoom](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/stage-zoom.md): Activates support for zoom on the stage
 - [Users Pointers](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [Users Presence](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/plugins/users-presence.md): Showcase what the users are doing on the canvas
@@ -253,7 +253,7 @@
 - [WeaveStageMinimapPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/stage-minimap.md): Provides a scaled-down preview of the stage content
 - [WeaveStagePanningPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/stage-panning.md): Activates the panning (move) of the stage
 - [WeaveStageResizePlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/stage-resize.md): Activates the stage resizing (responsive support)
-- [WeaveStageRulersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/stage-rulers.md): Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position
+- [WeaveStageRulersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/stage-rulers.md): Rulers along the top and left edges of the canvas, to read positions and create guides
 - [WeaveStageZoomPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/stage-zoom.md): Activates support for zoom on the stage
 - [WeaveUsersPointersPlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-pointers.md): Showcase the position of the users mouse pointer on the canvas
 - [WeaveUsersPresencePlugin](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/plugins/users-presence.md): Showcase what users are doing in real-time on the canvas

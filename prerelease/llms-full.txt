@@ -13844,7 +13844,9 @@ On each ruler it also shows:
 - A band covering the extent of the selected nodes, with the value of both edges. It follows the selection while it is dragged, resized or changed by a peer.
 - The canvas coordinate under the pointer.
 
-The rulers are display only: they do not receive pointer events, so a click or a drag on a ruler acts on the canvas under it. They are not part of the document, peers do not see them, and they are left out of exported images and of the minimap.
+With the guide features set up, the rulers also create, mark and delete [guides](#guides).
+
+The rulers are not part of the document, peers do not see them, and they are left out of exported images and of the minimap.
 
 ## Usage
 
@@ -13875,6 +13877,51 @@ instance.disablePlugin("stageRulers");
 ```
 
 To show them from the start, set `config.enabled` to `true`.
+
+### Create guides from the rulers
+
+The guide features need the [Nodes Snapping](../nodes-snapping/) plugin and the guide tool action. Register them in any order. Without them the rulers are display only: a click or a drag on a ruler acts on the canvas under it.
+
+```ts
+import {
+  WeaveGuideToolAction,
+  WeaveNodesSnappingPlugin,
+  WeaveStageRulersPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveGuideToolAction(), (1)
+  ],
+  plugins: [
+    ...,
+    new WeaveNodesSnappingPlugin({
+      config: { persistence: { enabled: true } }, (2)
+    }),
+    new WeaveStageRulersPlugin(),
+  ]
+})
+```
+
+| **1** | Places the guide that is dragged out of a ruler. |
+| --- | --- |
+| **2** | Saves the guides and shares them with other users. It is disabled by default. |
+
+Then, with the rulers enabled:
+
+| Gesture | Result |
+| --- | --- |
+| Drag from a ruler | A guide parallel to it: horizontal from the top ruler, vertical from the left one. It belongs to the frame it is released over, otherwise to the canvas. Releasing on a ruler or outside the canvas, or pressing `Escape`, cancels. The tool you were using stays active. |
+| Click a ruler | A guide perpendicular to it at that position. It belongs to the selected frame when the position is within the frame, otherwise to the canvas. |
+| Drag a guide onto a ruler | The guide is deleted. Both rulers change color while releasing would delete it. |
+
+Each ruler marks the guides that cross it, and shows the value of the guide being placed or dragged, with the value within its frame too.
+
+Gestures that start on the canvas are not affected, also when they cross or end on a ruler. The middle button, the space bar and the move tool still pan from a ruler. While the rulers are enabled, the canvas does not pan at its edges when you drag a guide.
+
+Enabling the rulers shows the guides of the canvas and of every frame, and disabling them hides them. Set `config.linkGuidesVisibility` to `false` to manage their visibility yourself.
 
 ### Style the rulers
 
@@ -23645,8 +23692,10 @@ Snapping provides users with subtle, intuitive assistance when organizing elemen
 
 Guides can be:
 
-- STATIC: are guides that can be pre-defined, but the user cannot move, for example the center of a frame or its edges.
+- STATIC: are guides that can be pre-defined, for example the center of a frame or its edges. The user cannot select, move or delete them with the pointer, which reaches the canvas under them.
 - CUSTOM: are guides that users can create, edit and delete.
+
+Guides, snap lines and distance indicators are left out of exported images and of the minimap.
 
 The class extends the [WeavePlugin](../plugin/) class
 
@@ -23686,6 +23735,26 @@ showPointSnapGuides(guides: WeavePointSnapGuide[]): void
 ```
 
 Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
+
+## Guides manager
+
+`getGuidesManager()` returns the manager of the custom guides.
+
+### setCustomGuidesVisible
+
+```ts
+setCustomGuidesVisible(containerId: string, visible: boolean): void
+```
+
+Shows or hides the guides of a container: the canvas or a frame.
+
+### setDeleteOnDrop
+
+```ts
+setDeleteOnDrop(handler: ((guide: Guide) => boolean) | null): void
+```
+
+Sets a check asked when a dragged guide is dropped. If it returns `true`, the guide is deleted instead of moved. `null` removes it. The [rulers](../stage-rulers/) use it while they are enabled.
 
 ## TypeScript types
 
@@ -23731,39 +23800,60 @@ const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
     delta: 0.5,
     shiftDelta: 10,
   },
+  staticGuidesVisibility: "always",
   style: {
     [GUIDE_KIND.CUSTOM]: {
       default: {
-        stroke: "#FF3B30",
-        strokeWidth: 0.5,
+        stroke: "#7C4DFF",
+        strokeWidth: 1.2,
+        dash: [],
+        opacity: 0.9,
+      },
+      hover: {
+        stroke: "#7C4DFF",
+        strokeWidth: 2.2,
         dash: [],
         opacity: 1,
       },
       selected: {
-        stroke: "#0D99FF",
-        strokeWidth: 1,
+        stroke: "#7C4DFF",
+        strokeWidth: 2,
+        dash: [],
+        opacity: 1,
+      },
+      snap: {
+        stroke: "#FF2D87",
+        strokeWidth: 1.5,
         dash: [],
         opacity: 1,
       },
     },
     [GUIDE_KIND.STATIC]: {
       default: {
-        stroke: "#FF3B30",
-        strokeWidth: 0.5,
-        dash: [6, 6],
+        stroke: "#8A8F98",
+        strokeWidth: 1.5,
+        dash: [1, 4],
         opacity: 1,
+        lineCap: "round",
       },
       selected: {
-        stroke: "#0D99FF",
-        strokeWidth: 1,
-        dash: [6, 6],
+        stroke: "#8A8F98",
+        strokeWidth: 2,
+        dash: [1, 4],
+        opacity: 1,
+        lineCap: "round",
+      },
+      snap: {
+        stroke: "#FF2D87",
+        strokeWidth: 1.5,
+        dash: [4, 4],
         opacity: 1,
       },
     },
   },
   targetDistanceStyle: {
     target: {
-      stroke: "#FF3B30",
+      stroke: "#FF2D87",
       strokeWidth: 1,
       dash: [],
       opacity: 1,
@@ -23771,7 +23861,7 @@ const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
     distance: {
       opacity: 1,
       line: {
-        stroke: "#FF3B30",
+        stroke: "#FF2D87",
         strokeWidth: 1,
         dash: [],
         opacity: 1,
@@ -23783,9 +23873,9 @@ const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
         opacity: 1,
       },
       background: {
-        fill: "#FF3B30",
+        fill: "#FF2D87",
         cornerRadius: 4,
-        stroke: "#FF3B30",
+        stroke: "#FF2D87",
         strokeWidth: 0,
         opacity: 1,
       },
@@ -23910,19 +24000,19 @@ type WeaveNodesSnappingPluginConfig = {
   }) => Guide[];
 };
 
+type SnappingManagerLineStyle = {
+  stroke: string;
+  strokeWidth: number;
+  opacity: number;
+  dash?: number[];
+  lineCap?: "butt" | "round" | "square";
+};
+
 type SnappingManagerKindStyle = {
-  default: {
-    stroke: string;
-    strokeWidth: number;
-    opacity: number;
-    dash?: number[];
-  };
-  selected: {
-    stroke: string;
-    strokeWidth: number;
-    opacity: number;
-    dash?: number[];
-  };
+  default: SnappingManagerLineStyle;
+  selected: SnappingManagerLineStyle;
+  hover?: SnappingManagerLineStyle;
+  snap?: SnappingManagerLineStyle;
 };
 
 type GuideKindOnlyCustomOrStatic = Exclude<
@@ -23955,6 +24045,7 @@ type WeaveNodesSnappingCustomGuidesConfig = {
   style: SnappingManagerStyle;
   targetDistanceStyle: GuideDistanceToTargetInfoStyle;
   getStaticGuides?: WeaveGetStaticGuidesFunction;
+  staticGuidesVisibility?: "always" | "while-dragging";
 };
 
 type GuideDistanceToTargetInfoParams = {
@@ -24046,9 +24137,10 @@ For `WeaveNodesSnappingPluginConfig`:
 | `persistence.enabled` | `boolean` |   | `false` | Defines if the guides need to be persisted, see [Persisted guides](#persisted-guides). |
 | `movement.delta` | `number` |   | `0.5` | Defines the delta in px when moving the guides via keyboard. |
 | `movement.shiftDelta` | `number` |   | `10` | Defines the delta in px when moving the guides via keyboard with shift pressed. |
-| `style` | `SnappingManagerStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.style` | Defines the UI style of the guides. |
+| `style` | `SnappingManagerStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.style` | Defines the UI style of the guides. `hover` styles a custom guide under the pointer, and `snap` the line shown while something snaps to a guide. A hovered or selected custom guide shows its value. |
 | `targetDistanceStyle` | `GuideDistanceToTargetInfoStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.targetDistanceStyle` | Defines the UI style to show the distance from the selected target when creating / updating a custom guide. |
 | `getStaticGuides` | `WeaveGetStaticGuidesFunction` |   | `undefined` | Function that define the static guides to render. |
+| `staticGuidesVisibility` | `always` |   | `always` | With `"while-dragging"`, static guides are drawn only while something is dragged. They snap either way. |
 
 ## Persisted guides
 
@@ -24634,7 +24726,9 @@ Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/plugi
 
 ## Overview
 
-The [WeaveStageRulersPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-rulers/stage-rulers.ts) class draws rulers along the top and left edges of the canvas. It is disabled by default and does not receive pointer events.
+The [WeaveStageRulersPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-rulers/stage-rulers.ts) class draws rulers along the top and left edges of the canvas. It is disabled by default.
+
+With the [nodes snapping](../nodes-snapping/) plugin and the guide tool action registered, it also creates, marks and deletes guides, see [Create guides from the rulers](../../../../main/build/plugins/stage-rulers/#guides).
 
 The class extends the [WeavePlugin](../plugin/) class
 
@@ -24666,6 +24760,7 @@ type WeaveStageRulersFormatLabel = (
 
 type WeaveStageRulersPluginConfig = {
   enabled: boolean;
+  linkGuidesVisibility: boolean;
   formatLabel: WeaveStageRulersFormatLabel;
   style: WeaveStageRulersStyle;
 };
@@ -24682,6 +24777,7 @@ For `WeaveStageRulersPluginConfig`:
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `enabled` | `boolean` |   | `false` | Shows the rulers from the start. |
+| `linkGuidesVisibility` | `boolean` |   | `true` | Shows all guides while the rulers are enabled and hides them otherwise. |
 | `formatLabel` | `WeaveStageRulersFormatLabel` |   | the number | Text of every value on the rulers. |
 | `style` | `DeepPartial<WeaveStageRulersStyle>` |   | see [Style](#style) | Style of the rulers. |
 
@@ -24702,7 +24798,7 @@ Sizes are screen pixels.
 | `ticks.width` | `number` | `1` | Width of the ticks. |
 | `ticks.majorLength` | `number` | `8` | Length of the labelled ticks. |
 | `ticks.minorLength` | `number` | `4` | Length of the other ticks. |
-| `ticks.origin.color` | `string` | `#ff746c` | Color of the tick at 0. |
+| `ticks.origin.color` | `string` | `#9a9ea7` | Color of the tick at 0. |
 | `labels.color` | `string` | `#70747d` | Color of the tick labels. |
 | `labels.fontFamily` | `string` | `Arial` | Font of every ruler text. |
 | `labels.fontSize` | `number` | `10` | Size of the tick labels. |
@@ -24712,10 +24808,16 @@ Sizes are screen pixels.
 | `selection.background` | `string` | `rgba(13` | Color of the selection band. |
 | `selection.edgeColor` | `string` | `#0d99ff` | Color of the lines at the edges of the band. |
 | `selection.label` | `WeaveStageRulersLabelStyle` | `white on #0d99ff` | Labels with the edge values: `color`, `background`, `fontSize` (10), `radius` (3) and `padding` (3). |
-| `hover.tickColor` | `string` | `#ff3b30` | Color of the line at the pointer. |
-| `hover.label` | `WeaveStageRulersLabelStyle` | `white on #ff3b30` | Label with the pointer value, same properties as `selection.label`. |
+| `hover.tickColor` | `string` | `#3c3f46` | Color of the line at the pointer. |
+| `hover.label` | `WeaveStageRulersLabelStyle` | `white on #3c3f46` | Label with the pointer value, same properties as `selection.label`. |
 | `inset.top` | `number` | `0` | Distance of the top ruler from the top edge. |
 | `inset.left` | `number` | `0` | Distance of the left ruler from the left edge. |
+| `pins.size` | `number` | `6` | Size of the guide marks. |
+| `pins.custom`, `pins.static` | `object` | guide style | `default` and `selected`, each with `color` and `opacity`. Unset values are those of the guide in the nodes snapping plugin. |
+| `tag.background`, `tag.color`, `tag.fontFamily`, `tag.fontSize`, `tag.radius` | `string \| number` | distance label style | Value of the guide being placed or dragged. The unset background is the custom guide color, and the other unset values are those of `targetDistanceStyle.distance` in the nodes snapping plugin. |
+| `tag.padding` | `number` | `3` | Padding of that value. |
+| `deleteCue.background` | `string` | `rgba(255` | Tint of the rulers while releasing would delete the guide. |
+| `deleteCue.color` | `string` | `#ff3b30` | Color of the border while releasing would delete the guide. |
 
 ## Methods
 

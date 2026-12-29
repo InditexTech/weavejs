@@ -13,7 +13,9 @@ On each ruler it also shows:
 - A band covering the extent of the selected nodes, with the value of both edges. It follows the selection while it is dragged, resized or changed by a peer.
 - The canvas coordinate under the pointer.
 
-The rulers are display only: they do not receive pointer events, so a click or a drag on a ruler acts on the canvas under it. They are not part of the document, peers do not see them, and they are left out of exported images and of the minimap.
+With the guide features set up, the rulers also create, mark and delete [guides](#guides).
+
+The rulers are not part of the document, peers do not see them, and they are left out of exported images and of the minimap.
 
 ## Usage
 
@@ -44,6 +46,51 @@ instance.disablePlugin("stageRulers");
 ```
 
 To show them from the start, set `config.enabled` to `true`.
+
+### Create guides from the rulers
+
+The guide features need the [Nodes Snapping](nodes-snapping.md) plugin and the guide tool action. Register them in any order. Without them the rulers are display only: a click or a drag on a ruler acts on the canvas under it.
+
+```ts
+import {
+  WeaveGuideToolAction,
+  WeaveNodesSnappingPlugin,
+  WeaveStageRulersPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveGuideToolAction(), (1)
+  ],
+  plugins: [
+    ...,
+    new WeaveNodesSnappingPlugin({
+      config: { persistence: { enabled: true } }, (2)
+    }),
+    new WeaveStageRulersPlugin(),
+  ]
+})
+```
+
+| **1** | Places the guide that is dragged out of a ruler. |
+| --- | --- |
+| **2** | Saves the guides and shares them with other users. It is disabled by default. |
+
+Then, with the rulers enabled:
+
+| Gesture | Result |
+| --- | --- |
+| Drag from a ruler | A guide parallel to it: horizontal from the top ruler, vertical from the left one. It belongs to the frame it is released over, otherwise to the canvas. Releasing on a ruler or outside the canvas, or pressing `Escape`, cancels. The tool you were using stays active. |
+| Click a ruler | A guide perpendicular to it at that position. It belongs to the selected frame when the position is within the frame, otherwise to the canvas. |
+| Drag a guide onto a ruler | The guide is deleted. Both rulers change color while releasing would delete it. |
+
+Each ruler marks the guides that cross it, and shows the value of the guide being placed or dragged, with the value within its frame too.
+
+Gestures that start on the canvas are not affected, also when they cross or end on a ruler. The middle button, the space bar and the move tool still pan from a ruler. While the rulers are enabled, the canvas does not pan at its edges when you drag a guide.
+
+Enabling the rulers shows the guides of the canvas and of every frame, and disabling them hides them. Set `config.linkGuidesVisibility` to `false` to manage their visibility yourself.
 
 ### Style the rulers
 
