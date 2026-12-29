@@ -47,3 +47,12 @@
 .stage-rulers .rulers__pill--pointer rect {
   fill: #ff3b30;
 }
+
+.stage-rulers .rulers__guide,
+.stage-rulers .rulers__pin {
+  fill: #ff3b30;
+}
+
+.stage-rulers .rulers__cue {
+  fill: rgba(255, 59, 48, 0.3);
+}

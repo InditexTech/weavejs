@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_OVERLAY_LAYER_ATTR } from '@/constants';
 import type {
   Guide,
   GuideDistanceToTargetInfoConfig,
@@ -217,6 +218,7 @@ export class WeaveNodesSnappingGuideDistanceToTargetInfo {
       const utilityLayer = this.instance.getUtilityLayer();
 
       this.targetBoundary = new Konva.Rect({
+        [WEAVE_OVERLAY_LAYER_ATTR]: true,
         x: this.targetRect.x,
         y: this.targetRect.y,
         width: this.targetRect.width,
@@ -255,6 +257,7 @@ export class WeaveNodesSnappingGuideDistanceToTargetInfo {
       );
 
       this.distanceLine = new Konva.Line({
+        [WEAVE_OVERLAY_LAYER_ATTR]: true,
         points,
         id: `${guideId}-distanceLine`,
         name: 'snap-guide',
@@ -271,6 +274,7 @@ export class WeaveNodesSnappingGuideDistanceToTargetInfo {
       this.distanceLine.moveToTop();
 
       this.distanceBox = new Konva.Group({
+        [WEAVE_OVERLAY_LAYER_ATTR]: true,
         x: 0,
         y: 0,
         id: `${guideId}-distanceBox`,

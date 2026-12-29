@@ -132,3 +132,45 @@ describe('drawRulers() pointer and labels', () => {
     expect(texts.some((t) => t.text === 'y300')).toBe(true);
   });
 });
+
+describe('drawRulers() guides', () => {
+  it('marks each guide on the ruler it crosses', () => {
+    const { colored } = paint({
+      view: { x: 100, y: 0, scale: 2 },
+      pins: [
+        { axis: 'x', value: 50, color: '#111111', opacity: 1 },
+        { axis: 'y', value: 150, color: '#222222', opacity: 1 },
+      ],
+    });
+
+    expect(colored('#111111')).toEqual([
+      expect.objectContaining({ x: 197, y: 14, width: 6, height: 6 }),
+    ]);
+    expect(colored('#222222')).toEqual([
+      expect.objectContaining({ x: 14, y: 297, width: 6, height: 6 }),
+    ]);
+  });
+
+  it('shows the tag of the guide being placed instead of the pointer value', () => {
+    const { onTop, onLeft } = paint({
+      pointer: { x: 412, y: 300 },
+      tag: {
+        axis: 'x',
+        value: 412,
+        text: '412 (frame 112)',
+        style: { ...DEFAULTS.hover.label, fontFamily: 'Arial' },
+      },
+    });
+
+    expect(onTop.map((t) => t.text)).toContain('412 (frame 112)');
+    expect(onTop.map((t) => t.text)).not.toContain('412');
+    expect(onLeft.map((t) => t.text)).toContain('300');
+  });
+
+  it('tints both rulers while a drop deletes the guide', () => {
+    const cue = DEFAULTS.deleteCue.background;
+
+    expect(paint().colored(cue)).toHaveLength(0);
+    expect(paint({ deleteCue: true }).colored(cue)).toHaveLength(2);
+  });
+});

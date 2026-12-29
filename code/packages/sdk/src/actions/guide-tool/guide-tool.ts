@@ -2,12 +2,14 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_OVERLAY_LAYER_ATTR } from '@/constants';
 import { nanoid } from 'nanoid';
 import type {
   GuideToolActionConfig,
   GuideToolActionParams,
   GuideToolActionState,
   GuideToolActionTriggerParams,
+  GuideToolPlacingGuide,
 } from './types';
 import {
   DEFAULT_GUIDE_TOOL_ACTION_CONFIG,
@@ -43,6 +45,7 @@ export class WeaveGuideToolAction extends WeaveAction {
   protected container!: Konva.Layer | Konva.Group | undefined;
   protected cancelAction!: () => void;
   protected guideDistanceToTargetInfo!: WeaveNodesSnappingGuideDistanceToTargetInfo;
+  private returnTo: string | undefined;
   onPropsChange = undefined;
 
   constructor(params?: GuideToolActionParams) {
@@ -119,17 +122,14 @@ export class WeaveGuideToolAction extends WeaveAction {
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
-          this.setState(GUIDE_TOOL_STATE.NOT_ADDED);
-          this.cancelAction();
+          this.discard();
           return;
         }
 
         if (e.key === 'Enter') {
           e.preventDefault();
           e.stopPropagation();
-          this.setState(GUIDE_TOOL_STATE.ADDED);
-          this.instance.emitEvent<undefined>('onAddedGuide');
-          this.cancelAction();
+          this.commit();
         }
       },
       { signal: this.instance.getEventsController().signal }
@@ -158,9 +158,7 @@ export class WeaveGuideToolAction extends WeaveAction {
         this.instance.getActiveAction() === GUIDE_TOOL_ACTION_NAME &&
         this.state === GUIDE_TOOL_STATE.ADDING
       ) {
-        this.setState(GUIDE_TOOL_STATE.ADDED);
-        this.instance.emitEvent<undefined>('onAddedGuide');
-        this.cancelAction();
+        this.commit();
       }
     });
 
@@ -255,6 +253,7 @@ export class WeaveGuideToolAction extends WeaveAction {
       this.guideLine = new Konva.Line({
         id: this.guide.guideId,
         name: 'snap-guide',
+        [WEAVE_OVERLAY_LAYER_ATTR]: true,
         points: lineSegments,
         stroke: this.config.style.guide.stroke,
         strokeWidth: this.config.style.guide.strokeWidth / stage.scaleX(),
@@ -343,6 +342,54 @@ export class WeaveGuideToolAction extends WeaveAction {
     );
   }
 
+  /** Saves the guide being placed and leaves the tool. */
+  commit(): void {
+    if (this.state !== GUIDE_TOOL_STATE.ADDING) return;
+
+    this.setState(GUIDE_TOOL_STATE.ADDED);
+    this.instance.emitEvent<undefined>('onAddedGuide');
+    this.cancelAction();
+  }
+
+  /** Leaves the tool without saving the guide being placed. */
+  discard(): void {
+    if (this.state !== GUIDE_TOOL_STATE.ADDING) return;
+
+    this.setState(GUIDE_TOOL_STATE.NOT_ADDED);
+    this.cancelAction();
+  }
+
+  /** The guide being placed, `null` when there is none. */
+  getPlacingGuide(): GuideToolPlacingGuide | null {
+    if (
+      this.state !== GUIDE_TOOL_STATE.ADDING ||
+      !this.guide ||
+      !this.guideLine ||
+      !this.container
+    ) {
+      return null;
+    }
+
+    const axis = this.guide.orientation === GUIDE_ORIENTATION.VERTICAL ? 0 : 1;
+    const value = roundNumber(this.guideLine.points()[axis]);
+    const containerId = this.container.id();
+
+    let frameValue: number | null = null;
+    if (containerId !== this.instance.getMainLayer()?.id()) {
+      const rect = (this.container as Konva.Node).getClientRect({
+        relativeTo: this.instance.getStage(),
+      });
+      frameValue = roundNumber(value - (axis === 0 ? rect.x : rect.y));
+    }
+
+    return {
+      orientation: this.guide.orientation,
+      containerId,
+      value,
+      frameValue,
+    };
+  }
+
   trigger(cancelAction: () => void, params: GuideToolActionTriggerParams) {
     if (!this.instance) {
       throw new Error('Instance not defined');
@@ -357,6 +404,7 @@ export class WeaveGuideToolAction extends WeaveAction {
     stage.container().focus();
 
     this.cancelAction = cancelAction;
+    this.returnTo = params.returnTo;
 
     if (!this.getSnappingManagerPlugin()) {
       console.warn(
@@ -452,15 +500,19 @@ export class WeaveGuideToolAction extends WeaveAction {
       }
     }
 
-    const selectionPlugin = this.getNodeSelectionPlugin();
-    if (selectionPlugin) {
-      this.instance.triggerAction('selectionTool');
-    }
+    const next =
+      this.returnTo ??
+      (this.getNodeSelectionPlugin() ? 'selectionTool' : undefined);
+    this.returnTo = undefined;
 
     this.guide = undefined;
     this.guideLine = undefined;
     this.container = undefined;
     this.setState(GUIDE_TOOL_STATE.IDLE);
+
+    if (next) {
+      this.instance.triggerAction(next);
+    }
   }
 
   private getNodeSelectionPlugin() {

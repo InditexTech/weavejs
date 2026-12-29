@@ -1085,4 +1085,70 @@ describe('WeaveGuideToolAction', () => {
       expectSaved(-50);
     });
   });
+
+  // ── Suite: returnTo, discard and the guide being placed ───────────────────
+
+  describe('returnTo, discard and placing guide', () => {
+    function place(params: Record<string, unknown> = {}) {
+      const cancelFn = vi.fn(() => action.cleanup());
+      action.onInit();
+      action.trigger(cancelFn, {
+        orientation: GUIDE_ORIENTATION.VERTICAL,
+        ...params,
+      });
+      return cancelFn;
+    }
+
+    it('returns to the requested action', () => {
+      place({ returnTo: 'rectangleTool' });
+      action.discard();
+      expect(mockWeave.triggerAction).toHaveBeenCalledWith('rectangleTool');
+    });
+
+    it('returns to the selection tool by default, also after a returnTo', () => {
+      place({ returnTo: 'rectangleTool' });
+      action.discard();
+      mockWeave.triggerAction.mockClear();
+
+      place();
+      action.discard();
+      expect(mockWeave.triggerAction).toHaveBeenCalledWith('selectionTool');
+    });
+
+    it('discard saves nothing and does nothing when no guide is being placed', () => {
+      const cancelFn = place();
+      action.discard();
+      action.discard();
+
+      expect(cancelFn).toHaveBeenCalledTimes(1);
+      expect(mockWeave._guidesManager.saveCustomGuide).not.toHaveBeenCalled();
+    });
+
+    it('reports the guide being placed on the canvas', () => {
+      place();
+      getCreatedLine().points.mockReturnValue([100, -200, 100, 400]);
+      expect(action.getPlacingGuide()).toEqual({
+        orientation: GUIDE_ORIENTATION.VERTICAL,
+        containerId: 'mainLayer',
+        value: 100,
+        frameValue: null,
+      });
+      action.discard();
+      expect(action.getPlacingGuide()).toBeNull();
+    });
+
+    it('reports the value within the frame too', () => {
+      mockWeave.getMousePointer.mockReturnValue({
+        mousePoint: { x: 90, y: 130 },
+        container: makeNonMainContainer('f1', 10, 20),
+      });
+      place();
+      getCreatedLine().points.mockReturnValue([100, 20, 100, 320]);
+      expect(action.getPlacingGuide()).toMatchObject({
+        containerId: 'f1',
+        value: 100,
+        frameValue: 90,
+      });
+    });
+  });
 });

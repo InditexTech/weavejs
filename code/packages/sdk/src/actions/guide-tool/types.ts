@@ -15,6 +15,17 @@ export type GuideToolActionState =
 
 export type GuideToolActionTriggerParams = {
   orientation: GuideOrientation;
+  /** Action triggered when the tool finishes, the selection tool by default. */
+  returnTo?: string;
+};
+
+export type GuideToolPlacingGuide = {
+  orientation: GuideOrientation;
+  containerId: string;
+  /** Position on the canvas. */
+  value: number;
+  /** Position within its frame, `null` on the canvas. */
+  frameValue: number | null;
 };
 
 export type GuideToolActionParams = {

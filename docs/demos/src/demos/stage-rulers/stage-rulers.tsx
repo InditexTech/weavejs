@@ -11,7 +11,7 @@ import { WeaveToolbar } from '../../weave-ui/toolbar'
 import '../../weave-ui/scenes/scenes.css'
 import './stage-rulers.css'
 
-// The rulers read the canvas: the extent of the selection and the pointer position.
+// The rulers read the canvas and give guides: drag one out, and drop it back to delete it.
 
 const WIDTH = 960
 const HEIGHT = 540
@@ -20,12 +20,16 @@ const REST: Point = { x: 780, y: 420 }
 const START: Box = { x: 260, y: 160, w: 200, h: 120 }
 const END = { x: 420, y: 260 }
 const EMPTY: Point = { x: 740, y: 140 }
+const GUIDE_X = 700
+const GUIDE_Y = 460
 const center = (at: { x: number; y: number }): Point => ({ x: at.x + START.w / 2, y: at.y + START.h / 2 })
 
-type S = { x: number; y: number; selected: boolean; pointer: Point }
+type Guide = { y: number; placing: boolean }
 
-const initial: S = { x: START.x, y: START.y, selected: false, pointer: REST }
-const poster: S = { x: END.x, y: END.y, selected: true, pointer: center(END) }
+type S = { x: number; y: number; selected: boolean; pointer: Point; guide: Guide | null }
+
+const initial: S = { x: START.x, y: START.y, selected: false, pointer: REST, guide: null }
+const poster: S = { x: END.x, y: END.y, selected: true, pointer: center(END), guide: null }
 
 const track = (a: Act<S>) => (at: Point) => a.put({ pointer: { x: at.x, y: at.y } })
 
@@ -41,6 +45,14 @@ async function dragTo(a: Act<S>, to: { x: number; y: number }) {
   )
 }
 
+async function dragGuide(a: Act<S>, y: number) {
+  await a.drag(
+    { x: GUIDE_X, y },
+    (at) => a.put({ guide: { y: at.y, placing: true }, pointer: { x: at.x, y: at.y } }),
+    { duration: 1400 },
+  )
+}
+
 async function script(a: Act<S>) {
   await a.wait(900)
   a.mark('select')
@@ -53,7 +65,16 @@ async function script(a: Act<S>) {
   await a.wait(1400)
   a.mark('point')
   await moveTo(a, EMPTY)
-  await a.wait(1800)
+  await a.wait(1200)
+  a.mark('guide')
+  await moveTo(a, { x: GUIDE_X, y: SIZE / 2 }, 700)
+  await dragGuide(a, GUIDE_Y)
+  await a.set({ guide: { y: GUIDE_Y, placing: false } })
+  await a.wait(1600)
+  a.mark('delete')
+  await dragGuide(a, SIZE / 2)
+  await a.set({ guide: null })
+  await a.wait(900)
   a.mark('reset')
   await moveTo(a, center(END), 700)
   await dragTo(a, START)
@@ -77,7 +98,15 @@ function Pill({ at, value, axis, kind }: { at: number; value: number; axis: 'x' 
   )
 }
 
-function Ruler({ axis, pointer, extent }: { axis: 'x' | 'y'; pointer: number; extent: { from: number; to: number } | null }) {
+type RulerProps = {
+  axis: 'x' | 'y'
+  pointer: number
+  extent: { from: number; to: number } | null
+  guide?: Guide | null
+  deleting: boolean
+}
+
+function Ruler({ axis, pointer, extent, guide, deleting }: RulerProps) {
   const length = axis === 'x' ? WIDTH : HEIGHT
   // drawn horizontally, then turned for the left ruler
   const place = axis === 'x' ? undefined : 'matrix(0 1 1 0 0 0)'
@@ -105,7 +134,16 @@ function Ruler({ axis, pointer, extent }: { axis: 'x' | 'y'; pointer: number; ex
           <Pill axis={axis} kind="edge" at={extent.to + 2} value={Math.round(extent.to)} />
         </>
       )}
-      <Pill axis={axis} kind="pointer" at={pointer + 2} value={Math.round(pointer)} />
+      <g transform={place}>
+        {guide && <rect className="rulers__pin" x={guide.y - 3} y={SIZE - 6} width={6} height={6} />}
+        {deleting && (
+          <>
+            <rect className="rulers__cue" width={length} height={SIZE} />
+            <rect className="rulers__cursor" y={SIZE - 2} width={length} height={2} />
+          </>
+        )}
+      </g>
+      <Pill axis={axis} kind="pointer" at={pointer + 2} value={Math.round(guide?.placing ? guide.y : pointer)} />
     </g>
   )
 }
@@ -125,6 +163,7 @@ export default function StageRulers({ theme }: DemoProps) {
     >
       {(s) => {
         const node = { x: s.x, y: s.y, w: START.w, h: START.h }
+        const deleting = !!s.guide?.placing && s.guide.y < SIZE
         return (
           <WeaveCanvas className="wv-scene__canvas" data-target="canvas">
             <NodeLayer>
@@ -136,8 +175,9 @@ export default function StageRulers({ theme }: DemoProps) {
               <WeaveToolbar active="move" />
             </div>
             <svg className="wv-fill rulers" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden>
-              <Ruler axis="x" pointer={s.pointer.x} extent={s.selected ? { from: s.x, to: s.x + START.w } : null} />
-              <Ruler axis="y" pointer={s.pointer.y} extent={s.selected ? { from: s.y, to: s.y + START.h } : null} />
+              {s.guide && <rect className="rulers__guide" y={s.guide.y} width={WIDTH} height={1} />}
+              <Ruler axis="x" pointer={s.pointer.x} deleting={deleting} extent={s.selected ? { from: s.x, to: s.x + START.w } : null} />
+              <Ruler axis="y" pointer={s.pointer.y} deleting={deleting} guide={s.guide} extent={s.selected ? { from: s.y, to: s.y + START.h } : null} />
               <rect className="rulers__strip" width={SIZE} height={SIZE} />
               <rect className="rulers__border" x={SIZE - 1} width={1} height={SIZE} />
               <rect className="rulers__border" y={SIZE - 1} width={SIZE} height={1} />
