@@ -1,8 +1,8 @@
 # Stage minimap
 
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/plugins/stage-minimap/
+Source: https://inditextech.github.io/weavejs/5.17.0/main/build/plugins/stage-minimap/
 
-![Dragging the canvas moves the visible region outlined on the minimap in the corner](https://inditextech.github.io/weavejs/5.16.0/main/_images/plugins/stage-minimap-poster-light.png)
+![Dragging the canvas moves the visible region outlined on the minimap in the corner](https://inditextech.github.io/weavejs/5.17.0/main/_images/plugins/stage-minimap-poster-light.png)
 
 ## Introduction
 

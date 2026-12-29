@@ -72,7 +72,7 @@
 
 <title>WeaveNodesSnappingPlugin | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/plugins/nodes-snapping/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/nodes-snapping/">
     <link rel="prev" href="../nodes-multi-selection-feedback/">
     <link rel="next" href="../nodes-edge-snapping/">
     <meta name="description" content="Allow to snap nodes to guides and to themselves">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.16.0</span>
+    <span class="dt-tag__label">5.17.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.16.0</span>
+      <span class="version__label">5.17.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.16.0/sdk/api-reference/plugins/nodes-snapping/">
+      <span class="version__label">5.16.0</span>
+    </a>
     <a class="version" href="../../../../../5.15.0/sdk/api-reference/plugins/nodes-snapping/">
       <span class="version__label">5.15.0</span>
     </a>
@@ -201,7 +204,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.16.0.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.17.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -284,7 +287,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.16.0" data-module="sdk">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.17.0" data-module="sdk">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
@@ -1168,7 +1171,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.16.0</span>
+    <span class="dt-tag__label">5.17.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -1177,9 +1180,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.16.0</span>
+      <span class="version__label">5.17.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.16.0/sdk/api-reference/plugins/nodes-snapping/">
+      <span class="version__label">5.16.0</span>
+    </a>
     <a class="version" href="../../../../../5.15.0/sdk/api-reference/plugins/nodes-snapping/">
       <span class="version__label">5.15.0</span>
     </a>
@@ -1332,6 +1338,39 @@ clean and aligned interfaces much easier—especially in collaborative environme
 </div>
 </div>
 <div class="sect1">
+<h2 id="methods"><a class="anchor" href="#methods"></a>Methods</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="getpointsnapguides"><a class="anchor" href="#getpointsnapguides"></a>getPointSnapGuides</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getPointSnapGuides</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">params</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: {</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  nodes?</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Node</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[];</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  containerIds</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[];</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeavePointSnapGuide</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[]</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Returns the guides a single point can snap to, in stage coordinates: the edges and centers of
+<code>nodes</code> (measures and nodes without snap points are left out) and the visible custom and static
+guides of <code>containerIds</code>. Guides of rotated containers are not returned.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="showpointsnapguides"><a class="anchor" href="#showpointsnapguides"></a>showPointSnapGuides</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">showPointSnapGuides</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">guides</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeavePointSnapGuide</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[]): </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">void</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Highlights guides returned by <code>getPointSnapGuides</code>, replacing the ones shown before. An empty list
+clears them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="typescript-types"><a class="anchor" href="#typescript-types"></a>TypeScript types</h2>
 <div class="sectionbody">
 <div class="listingblock">
@@ -1479,6 +1518,14 @@ clean and aligned interfaces much easier—especially in collaborative environme
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      };</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeavePointSnapGuide</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  orientation</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">GuideOrientation</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  value</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  kind</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"static"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"custom"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  guideId</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  fromNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> SnapPoint</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  orientation</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">GuideOrientation</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
@@ -1730,10 +1777,10 @@ clean and aligned interfaces much easier—especially in collaborative environme
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">persistence.enabled</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">SnappingManagerPersistenceConfig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if the guides need to be persisted.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if the guides need to be persisted, see <a href="#persisted-guides">Persisted guides</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">movement.delta</code></p></td>
@@ -1774,6 +1821,40 @@ clean and aligned interfaces much easier—especially in collaborative environme
 </table></div></div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="persisted-guides"><a class="anchor" href="#persisted-guides"></a>Persisted guides</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <code>persistence.enabled</code> set to <code>true</code>, the guides created with <code>persist: true</code> are stored in the
+room metadata, under <code>guides</code>, with one list per container, and every user of the room gets them. A
+list stays in the metadata, empty, after its last guide is deleted.</p>
+</div>
+<div class="paragraph">
+<p>Several users can add, move and delete guides at the same time:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Guides added at the same moment are all kept.</p>
+</li>
+<li>
+<p>A change to a guide does not revert a change made to a different guide.</p>
+</li>
+<li>
+<p>When one user deletes a guide while another moves it, the guide stays deleted.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A guide with <code>persist: false</code> stays with the user who created it until it is removed or its frame is
+deleted.</p>
+</div>
+<div class="paragraph">
+<p>Users of an SDK version earlier than 5.17.0 read and write the same guides, but their saves can still
+replace changes made at the same moment.</p>
+</div>
+</div>
+</div>
 </article>
   </div>
 </main>
@@ -1812,7 +1893,7 @@ clean and aligned interfaces much easier—especially in collaborative environme
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.16.0/docs/src/modules/sdk/pages/api-reference/plugins/nodes-snapping.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.17.0/docs/src/modules/sdk/pages/api-reference/plugins/nodes-snapping.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-external-link"></use></svg></span>

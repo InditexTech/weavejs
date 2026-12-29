@@ -1,6 +1,6 @@
 # Weave instance
 
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/weave/
+Source: https://inditextech.github.io/weavejs/5.17.0/main/build/weave/
 
 ## Weave instance
 

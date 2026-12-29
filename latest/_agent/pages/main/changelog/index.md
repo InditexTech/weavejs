@@ -1,6 +1,6 @@
 # Changelog
 
-Source: https://inditextech.github.io/weavejs/5.16.0/main/changelog/
+Source: https://inditextech.github.io/weavejs/5.17.0/main/changelog/
 
 Weave.js’s own changelog is `code/CHANGELOG.md` in the [source repository](https://github.com/InditexTech/weavejs) — the unabridged, [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)-format record, grouped into Added/Changed/Fixed/Removed sections under an `## [Unreleased]` heading until a version is actually cut.
 
@@ -14,6 +14,19 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 > `[Unreleased]` — what’s landed but not yet cut into a release — is never mirrored
 > here; see `code/CHANGELOG.md` directly for that. Every **cut** version below, though, is
 > generated straight from that same file at build time, so it can’t drift from it.
+
+## v5.17.0 — 2026-12-29
+
+### Added
+
+- [#1322](https://github.com/InditexTech/weavejs/issues/1322) Measure tool: snap to node corners and guides, Shift to lock angles and step the offset, and an optional three-click mode
+
+### Fixed
+
+- [#1421](https://github.com/InditexTech/weavejs/issues/1421) Guides added or deleted by two users at the same time can be lost or come back
+- [#1422](https://github.com/InditexTech/weavejs/issues/1422) Moving a node while someone else edits its text or points can lose their edit
+- [#1423](https://github.com/InditexTech/weavejs/issues/1423) Align lines up nodes by their shape, skips locked and hidden nodes and is one undo step
+- [#1418](https://github.com/InditexTech/weavejs/issues/1418) Guide tool blocks Enter and saves guides in the wrong position
 
 ## v5.16.0 — 2026-12-28
 

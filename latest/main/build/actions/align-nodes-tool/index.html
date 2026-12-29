@@ -72,7 +72,7 @@
 
 <title>Align Nodes Tool | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.16.0/main/build/actions/align-nodes-tool/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.17.0/main/build/actions/align-nodes-tool/">
     <link rel="prev" href="../">
     <link rel="next" href="../brush-tool/">
     <meta name="description" content="Select nodes and align among them">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.16.0</span>
+    <span class="dt-tag__label">5.17.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.16.0</span>
+      <span class="version__label">5.17.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.16.0/main/build/actions/align-nodes-tool/">
+      <span class="version__label">5.16.0</span>
+    </a>
     <a class="version" href="../../../../../5.15.0/main/build/actions/align-nodes-tool/">
       <span class="version__label">5.15.0</span>
     </a>
@@ -201,7 +204,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.16.0.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.17.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -284,7 +287,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.16.0" data-module="main">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.17.0" data-module="main">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
@@ -1246,6 +1249,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../../../release-notes/5.17.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.17.0</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="../../../release-notes/5.16.0/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.16.0</span></span>
       </a>
@@ -1885,7 +1897,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.16.0</span>
+    <span class="dt-tag__label">5.17.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -1894,9 +1906,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.16.0</span>
+      <span class="version__label">5.17.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.16.0/main/build/actions/align-nodes-tool/">
+      <span class="version__label">5.16.0</span>
+    </a>
     <a class="version" href="../../../../../5.15.0/main/build/actions/align-nodes-tool/">
       <span class="version__label">5.15.0</span>
     </a>
@@ -2002,7 +2017,65 @@
 <h2 id="introduction"><a class="anchor" href="#introduction"></a>Introduction</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This action enables users to users to align selected nodes vertically or horizontally.</p>
+<p>This action enables users to align selected nodes vertically or horizontally.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-align-does"><a class="anchor" href="#what-align-does"></a>What align does</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The nodes line up on the left edge, centre, right edge, top edge, middle or bottom edge of the box that encloses them.</p>
+</div>
+<div class="sect2">
+<h3 id="which-nodes-move"><a class="anchor" href="#which-nodes-move"></a>Which nodes move</h3>
+<div class="paragraph">
+<p>A selected frame or group moves as one node, with its content. A node whose frame or group is also selected is left to it.</p>
+</div>
+<div class="paragraph">
+<p>These nodes stay where they are, and do not count for the target edge:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Connectors, measure lines and comments.</p>
+</li>
+<li>
+<p>Locked and hidden nodes.</p>
+</li>
+<li>
+<p>Nodes another user is editing, and frames and groups holding one.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Nothing moves when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fewer than two nodes may move.</p>
+</li>
+<li>
+<p>The nodes that may move are in different containers. They must all be on the open board, in the same frame or in the same group.</p>
+</li>
+<li>
+<p>A selected node is busy or holds a busy node.</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="how-nodes-are-measured"><a class="anchor" href="#how-nodes-are-measured"></a>How nodes are measured</h3>
+<div class="paragraph">
+<p>Each node is measured by the box of its shape, without its stroke or shadow. A frame is measured by its body, without its title, and a freehand stroke by its visible ink. Alignment follows the screen, also inside a rotated or scaled group.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="undo-and-collaboration"><a class="anchor" href="#undo-and-collaboration"></a>Undo and collaboration</h3>
+<div class="paragraph">
+<p>One align is one undo step, apart from the changes made before and after it. Only the position of the moved nodes is written, so other changes to the same nodes, such as a new fill set by a teammate, are kept.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2067,8 +2140,13 @@
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"alignNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span></span></code></pre>
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"alignNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  alignTo:</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> ALIGN_NODES_ALIGN_TO</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">LEFT_HORIZONTAL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Without <code>alignTo</code>, nothing moves.</p>
 </div>
 <div class="paragraph">
 <p>For example on a button on React:</p>
@@ -2090,6 +2168,22 @@
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">  return</span><span style="--shiki-light:#808080;--shiki-dark:#808080"> &#x3C;</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">button</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> onClick</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">=</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">{</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">alignNodesTool</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">}</span><span style="--shiki-light:#808080;--shiki-dark:#808080">></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">Align selected nodes to top</span><span style="--shiki-light:#808080;--shiki-dark:#808080">&#x3C;/</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">button</span><span style="--shiki-light:#808080;--shiki-dark:#808080">></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="disable-the-controls"><a class="anchor" href="#disable-the-controls"></a>Disable the controls</h3>
+<div class="paragraph">
+<p>Use <code>canAlignSelectedNodes()</code> to disable the align controls. It returns <code>false</code> when two or more nodes are selected and align would move nothing.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">import</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">WeaveAlignNodesToolAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">from</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "@inditextech/weave-sdk"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> alignNodesTool</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> =</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getActionHandler</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveAlignNodesToolAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"alignNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> canAlign</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">alignNodesTool</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">canAlignSelectedNodes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">() ?? </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">false</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
 </div>
 </div>
 </div>
@@ -2152,7 +2246,7 @@
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.16.0/docs/src/modules/main/pages/build/actions/align-nodes-tool.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.17.0/docs/src/modules/main/pages/build/actions/align-nodes-tool.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-external-link"></use></svg></span>

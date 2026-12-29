@@ -1,6 +1,6 @@
 # WeaveNodesMultiSelectionFeedbackPlugin
 
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/plugins/nodes-multi-selection-feedback/
+Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/nodes-multi-selection-feedback/
 
 ## Overview
 

@@ -1,6 +1,6 @@
 # WeaveNodesSnappingPlugin
 
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/plugins/nodes-snapping/
+Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/nodes-snapping/
 
 ## Overview
 
@@ -30,6 +30,27 @@ import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
 ```ts
 new WeaveNodesSnappingPlugin(params?: WeaveNodesSnappingPluginParams);
 ```
+
+## Methods
+
+### getPointSnapGuides
+
+```ts
+getPointSnapGuides(params: {
+  nodes?: Konva.Node[];
+  containerIds?: string[];
+}): WeavePointSnapGuide[]
+```
+
+Returns the guides a single point can snap to, in stage coordinates: the edges and centers of `nodes` (measures and nodes without snap points are left out) and the visible custom and static guides of `containerIds`. Guides of rotated containers are not returned.
+
+### showPointSnapGuides
+
+```ts
+showPointSnapGuides(guides: WeavePointSnapGuide[]): void
+```
+
+Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
 
 ## TypeScript types
 
@@ -177,6 +198,14 @@ type Guide = {
       };
     }
 );
+
+type WeavePointSnapGuide = {
+  orientation: GuideOrientation;
+  value: number;
+  kind: "static" | "custom";
+  guideId: string;
+  fromNode: boolean;
+};
 
 type SnapPoint = {
   orientation: GuideOrientation;
@@ -379,9 +408,23 @@ For `WeaveNodesSnappingPluginConfig`:
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `snap.tolerance` | `number` |   | `5` | Tolerance in px to magnet-snap towards guides. |
-| `persistence.enabled` | `SnappingManagerPersistenceConfig` |   | `true` | Defines if the guides need to be persisted. |
+| `persistence.enabled` | `boolean` |   | `false` | Defines if the guides need to be persisted, see [Persisted guides](#persisted-guides). |
 | `movement.delta` | `number` |   | `0.5` | Defines the delta in px when moving the guides via keyboard. |
 | `movement.shiftDelta` | `number` |   | `10` | Defines the delta in px when moving the guides via keyboard with shift pressed. |
 | `style` | `SnappingManagerStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.style` | Defines the UI style of the guides. |
 | `targetDistanceStyle` | `GuideDistanceToTargetInfoStyle` |   | `DEFAULT_SNAPPING_MANAGER_CONFIG.targetDistanceStyle` | Defines the UI style to show the distance from the selected target when creating / updating a custom guide. |
 | `getStaticGuides` | `WeaveGetStaticGuidesFunction` |   | `undefined` | Function that define the static guides to render. |
+
+## Persisted guides
+
+With `persistence.enabled` set to `true`, the guides created with `persist: true` are stored in the room metadata, under `guides`, with one list per container, and every user of the room gets them. A list stays in the metadata, empty, after its last guide is deleted.
+
+Several users can add, move and delete guides at the same time:
+
+- Guides added at the same moment are all kept.
+- A change to a guide does not revert a change made to a different guide.
+- When one user deletes a guide while another moves it, the guide stays deleted.
+
+A guide with `persist: false` stays with the user who created it until it is removed or its frame is deleted.
+
+Users of an SDK version earlier than 5.17.0 read and write the same guides, but their saves can still replace changes made at the same moment.

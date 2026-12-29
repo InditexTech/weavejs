@@ -72,7 +72,7 @@
 
 <title>Measure Tool | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.16.0/main/build/actions/measure-tool/">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.17.0/main/build/actions/measure-tool/">
     <link rel="prev" href="../images-tool/">
     <link rel="next" href="../move-tool/">
     <meta name="description" content="Add measures to the canvas">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.16.0</span>
+    <span class="dt-tag__label">5.17.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.16.0</span>
+      <span class="version__label">5.17.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.16.0/main/build/actions/measure-tool/">
+      <span class="version__label">5.16.0</span>
+    </a>
     <a class="version" href="../../../../../5.15.0/main/build/actions/measure-tool/">
       <span class="version__label">5.15.0</span>
     </a>
@@ -201,7 +204,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.16.0.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.17.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -284,7 +287,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.16.0" data-module="main">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.17.0" data-module="main">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../../../../_/product-logo.png" width="24" height="24" alt="">
@@ -1246,6 +1249,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../../../release-notes/5.17.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.17.0</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="../../../release-notes/5.16.0/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.16.0</span></span>
       </a>
@@ -1885,7 +1897,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.16.0</span>
+    <span class="dt-tag__label">5.17.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -1894,9 +1906,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.16.0</span>
+      <span class="version__label">5.17.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../../5.16.0/main/build/actions/measure-tool/">
+      <span class="version__label">5.16.0</span>
+    </a>
     <a class="version" href="../../../../../5.15.0/main/build/actions/measure-tool/">
       <span class="version__label">5.15.0</span>
     </a>
@@ -2110,6 +2125,86 @@
 </div>
 <div class="paragraph">
 <p>Then the measure node is added to the canvas as a fully functional node.
+A second click on the start point is ignored.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="aligned-or-linear"><a class="anchor" href="#aligned-or-linear"></a>Aligned or linear</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A measure is aligned by default: it runs parallel to its two points and reads the distance between
+them. A linear measure is horizontal or vertical, as in CAD drawings, and reads only the width or the
+height between the points. Choose it for one measure when you trigger the tool, or for all of them
+with the <code>direction</code> option:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"measureTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">direction:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "linear"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveMeasureToolAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">direction:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "linear"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In <code>three-click</code> mode, the pointer picks the axis: above or below the points measures the width,
+beside them the height. In <code>two-click</code> mode the longer of the two is measured. Each measure keeps its
+direction.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="placement"><a class="anchor" href="#placement"></a>Placement</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The measure line is placed 20 canvas px away from the two points, set by the <code>separation</code> option.
+When both points are on the same side of a node, it goes outside that node.</p>
+</div>
+<div class="sect2">
+<h3 id="snapping-and-keys"><a class="anchor" href="#snapping-and-keys"></a>Snapping and keys</h3>
+<div class="paragraph">
+<p>Each point snaps, within 5 screen px, to the corners of the nodes and to the endpoints of other
+measures. With the <a href="../../plugins/nodes-snapping/" class="xref page">Nodes Snapping</a> plugin registered it
+also snaps to the edges and centers of the nodes and to the visible custom and static guides.
+A small square marks where the point will land whenever it snaps, also before the first click.</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Key</th>
+<th class="tableblock halign-left valign-top">While held</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Shift</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Cmd</code> or <code>Ctrl</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ignores node corners, edges and centers. Custom and static guides still apply. On macOS use <code>Cmd</code>, <code>Ctrl</code> + click opens the context menu.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p>Snapping can be disabled, or its tolerance changed, in the
+<a href="../../../../sdk/api-reference/nodes/measure/" class="xref page">Measure node configuration</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="three-click-mode"><a class="anchor" href="#three-click-mode"></a>Three-click mode</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveMeasureToolAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">mode:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "three-click"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>After the two points the measure follows the pointer: <strong>click</strong> a third time to place it on either
+side of the measured points. Hold <code>Shift</code> to move it in steps of 10 canvas px.
 This action integrates seamlessly with Weave.js&#8217;s real-time state system,
 ensuring the new element appears instantly for all connected users.</p>
 </div>
@@ -2154,7 +2249,7 @@ ensuring the new element appears instantly for all connected users.</p>
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.16.0/docs/src/modules/main/pages/build/actions/measure-tool.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.17.0/docs/src/modules/main/pages/build/actions/measure-tool.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../../_/img/icons.svg#icon-external-link"></use></svg></span>

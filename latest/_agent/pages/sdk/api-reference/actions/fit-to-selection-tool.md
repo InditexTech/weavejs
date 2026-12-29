@@ -1,6 +1,6 @@
 # WeaveFitToSelectionToolAction
 
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/fit-to-selection-tool/
+Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/fit-to-selection-tool/
 
 ## Overview
 

@@ -1,6 +1,6 @@
 # About Weave.js
 
-Source: https://inditextech.github.io/weavejs/5.16.0/main/
+Source: https://inditextech.github.io/weavejs/5.17.0/main/
 
 Weave.js is a powerful headless framework for building end-to-end **collaborative whiteboard applications**.
 

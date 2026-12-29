@@ -1,6 +1,6 @@
 # WeaveStoreWebsockets
 
-Source: https://inditextech.github.io/weavejs/5.16.0/store-websockets/api-reference/client/weave-store-websockets/
+Source: https://inditextech.github.io/weavejs/5.17.0/store-websockets/api-reference/client/weave-store-websockets/
 
 ## Overview
 

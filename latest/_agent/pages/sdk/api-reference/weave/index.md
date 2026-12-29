@@ -1,6 +1,6 @@
 # Weave
 
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/weave/
+Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/weave/
 
 ## Overview
 

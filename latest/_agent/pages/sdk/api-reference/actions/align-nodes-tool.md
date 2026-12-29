@@ -1,10 +1,10 @@
 # WeaveAlignNodesToolAction
 
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/align-nodes-tool/
+Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/align-nodes-tool/
 
 ## Overview
 
-The [WeaveAlignNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts) class that allows users to align selected nodes vertically or horizontally.
+The [WeaveAlignNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts) class that allows users to align selected nodes vertically or horizontally. For which nodes move and how they are measured, see [Align Nodes Tool](../../../main/build/actions/align-nodes-tool.md).
 
 The class extends the [WeaveAction](action.md) class.
 
@@ -60,5 +60,15 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
-| `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
-| `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
+| `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. Without it, or without params, nothing moves. |
+| `triggerSelectionTool` | `boolean` | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`. |
+
+## Methods
+
+### canAlignSelectedNodes
+
+```ts
+canAlignSelectedNodes(): boolean;
+```
+
+Returns `false` when two or more nodes are selected and align would move nothing: fewer than two of them may move, they are in different containers or one of them is busy. With no node or one node selected it returns `true`.

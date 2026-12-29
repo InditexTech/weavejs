@@ -1,8 +1,8 @@
 # Standalone
 
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/stores/standalone-store/
+Source: https://inditextech.github.io/weavejs/5.17.0/main/build/stores/standalone-store/
 
-![Room data goes into the standalone store which renders it and an image comes out](https://inditextech.github.io/weavejs/5.16.0/main/_images/stores/standalone-store-poster-light.png)
+![Room data goes into the standalone store which renders it and an image comes out](https://inditextech.github.io/weavejs/5.17.0/main/_images/stores/standalone-store-poster-light.png)
 
 ## Introduction
 

@@ -1,6 +1,6 @@
 # Setup
 
-Source: https://inditextech.github.io/weavejs/5.16.0/react/setup/
+Source: https://inditextech.github.io/weavejs/5.17.0/react/setup/
 
 ## Dependencies
 

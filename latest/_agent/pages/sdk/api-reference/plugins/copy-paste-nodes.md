@@ -1,6 +1,6 @@
 # WeaveCopyPasteNodesPlugin
 
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/plugins/copy-paste-nodes/
+Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/copy-paste-nodes/
 
 ## Overview
 
