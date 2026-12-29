@@ -211,7 +211,13 @@ export function handleClickOrTap(
       // preference here (e.g. measure has no border, anchors or rotater).
       const nodeTrProps = nodeTargeted.getTransformerProperties?.() ?? {};
       const nodeAnchors = nodeTargeted.allowedAnchors?.();
+      // start from the configured flags: the node selected before may have
+      // turned them off
+      const selection = ctx.getConfiguration()?.selection;
       tr.setAttrs({
+        borderEnabled: selection?.borderEnabled ?? true,
+        resizeEnabled: selection?.resizeEnabled ?? true,
+        rotateEnabled: selection?.rotateEnabled ?? true,
         ...nodeTrProps,
         ...(nodeAnchors ? { enabledAnchors: nodeAnchors } : {}),
         ...(nodeAnchors?.length === 0 ? { resizeEnabled: false } : {}),
