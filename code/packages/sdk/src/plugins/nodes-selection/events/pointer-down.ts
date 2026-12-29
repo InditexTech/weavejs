@@ -11,6 +11,14 @@ import type { WeaveNodesSelectionPluginOnSelectionStateEvent } from '../types';
 import type { SelectionContext } from '../selection-context';
 import { handleClickOrTap } from './click-tap';
 
+function dropReadyDrags(): void {
+  Konva.DD._dragElements.forEach((elem, key) => {
+    if (elem.dragStatus === 'ready') {
+      Konva.DD._dragElements.delete(key);
+    }
+  });
+}
+
 /**
  * Handles the stage `pointerdown` event: records pointer state, decides
  * whether to start an area-selection or delegate to a click/tap handler.
@@ -59,8 +67,23 @@ export function handlePointerDown(
     // underneath: if a *different*, targetable node sits on top of the current
     // selection, the drag must move that node — not proxy-drag the selection.
     const weave = ctx.getWeaveInstance();
-    const realNode = weave.getRealSelectedNode(selectedGroup);
     const tr = ctx.getTransformerController().getTransformer();
+
+    // A custom guide is drawn above the nodes, so it wins over the selection.
+    const guide = stage
+      .findOne<Konva.Layer>('#snappingLayer')
+      ?.getIntersection(stage.getPointerPosition()!);
+    if (guide?.hasName('custom-snap-guide')) {
+      dropReadyDrags();
+      // the following `mousedown` or `touchstart` now reaches the guide and
+      // arms its drag
+      tr.setAttrs({ listening: false });
+      tr.getLayer()?.drawHit();
+      guide.fire('pointerdown', { evt: e.evt });
+      return;
+    }
+
+    const realNode = weave.getRealSelectedNode(selectedGroup);
 
     const selectedIds = new Set(tr.nodes().map((node) => node.getAttrs().id));
     let isWithinSelection = false;
@@ -79,11 +102,7 @@ export function handlePointerDown(
       // (or hijack) the drag of the node we are about to re-target. Drop any
       // not-yet-started (`ready`) drag elements so only the re-targeted node's
       // armed drag proceeds.
-      Konva.DD._dragElements.forEach((elem, key) => {
-        if (elem.dragStatus === 'ready') {
-          Konva.DD._dragElements.delete(key);
-        }
-      });
+      dropReadyDrags();
 
       // Stop the transformer from proxy-dragging the old selection for this
       // gesture (restored on pointerup). handleClickOrTap re-resolves the node

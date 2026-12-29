@@ -51,7 +51,7 @@ function makeTransformer(nodes: unknown[] = []) {
     setAttrs: vi.fn(),
     forceUpdate: vi.fn(),
     show: vi.fn(),
-    getLayer: vi.fn().mockReturnValue({ batchDraw: vi.fn() }),
+    getLayer: vi.fn().mockReturnValue({ batchDraw: vi.fn(), drawHit: vi.fn() }),
   };
 }
 
@@ -266,6 +266,36 @@ describe('handlePointerDown', () => {
     expect(ctx.setAreaSelecting).toHaveBeenCalledWith(false);
     expect(ctx.getEdgePanning().stop).toHaveBeenCalled();
     expect(ctx.getAreaSelector().hide).toHaveBeenCalled();
+  });
+
+  it('gives the pointer to a guide covered by the `back` shape', () => {
+    const tr = makeTransformer([{ getAttrs: () => ({ id: 'A' }) }]);
+    const guide = { hasName: (name: string) => name === 'custom-snap-guide', fire: vi.fn() };
+    const ctx = makeCtx({
+      getTransformerController: vi
+        .fn()
+        .mockReturnValue({ getTransformer: vi.fn().mockReturnValue(tr) }),
+    });
+    const stage = ctx.getWeaveInstance().getStage();
+    stage.getPointerPosition = vi.fn().mockReturnValue({ x: 5, y: 5 });
+    stage.findOne = vi
+      .fn()
+      .mockReturnValue({ getIntersection: vi.fn().mockReturnValue(guide) });
+    const transformer = new KonvaTransformerClass();
+    (getTargetedNode as ReturnType<typeof vi.fn>).mockReturnValue({
+      getAttrs: () => ({}),
+      getParent: () => transformer,
+      hasName: (name: string) => name === 'back',
+    });
+    dragElements.set(1, { node: {}, dragStatus: 'ready' });
+    const e = makeEvent();
+
+    handlePointerDown(ctx, e);
+
+    expect(guide.fire).toHaveBeenCalledWith('pointerdown', { evt: e.evt });
+    expect(tr.setAttrs).toHaveBeenCalledWith({ listening: false });
+    expect(dragElements.size).toBe(0);
+    expect(ctx.getWeaveInstance().getRealSelectedNode).not.toHaveBeenCalled();
   });
 
   it('does NOT run the back-overdraw re-targeting logic for a resize anchor (only for the `back` shape)', () => {
