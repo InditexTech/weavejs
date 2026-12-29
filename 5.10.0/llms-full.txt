@@ -1573,6 +1573,44 @@ export const WEAVE_NODE_CUSTOM_EVENTS = {
 
 ---
 
+# Weave instance
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/weave/
+
+## Weave instance
+
+In order to start using Weave.js, first you need to instantiate the Weave class.
+
+## Building blocks
+
+A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
+
+[Nodes](../nodes/)
+
+Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
+
+[Plugins](../plugins/)
+
+Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
+
+[Actions](../actions/)
+
+Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
+
+[Stores](../stores/)
+
+Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
+
+## Example of building blocks
+
+- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
+- A **Plugin** that handles zooming is a building block for *enhancing logic*.
+- An **Action** to add a Node to the canvas is a building block for *user workflows*.
+
+Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
+
+---
+
 # Changelog
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/changelog/
@@ -3676,44 +3714,6 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 
 ---
 
-# Weave instance
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/weave/
-
-## Weave instance
-
-In order to start using Weave.js, first you need to instantiate the Weave class.
-
-## Building blocks
-
-A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
-
-[Nodes](../nodes/)
-
-Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
-
-[Plugins](../plugins/)
-
-Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
-
-[Actions](../actions/)
-
-Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
-
-[Stores](../stores/)
-
-Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
-
-## Example of building blocks
-
-- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
-- A **Plugin** that handles zooming is a building block for *enhancing logic*.
-- An **Action** to add a Node to the canvas is a building block for *user workflows*.
-
-Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
-
----
-
 # Events
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/events/
@@ -4841,6 +4841,27 @@ We’re excited to see what you build with **Weave.js 1.0**.
 
 ---
 
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
+
+---
+
 # v1.3.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.0/
@@ -4858,27 +4879,6 @@ This release improves the feedback shown when several nodes are selected.
 Multi-selection feedback was improved.
 
 [https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
-
-## Migration Steps
-
-None.
-
----
-
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
 
 ## Migration Steps
 
@@ -5038,6 +5038,35 @@ None.
 
 ---
 
+# v2.14.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
+
+## 🪵 Per-logger log levels.
+
+**Release date:** January 15, 2026
+
+This release makes logging easier to tune and fixes collaboration issues.
+
+## Changes
+
+### Log Level per Child Logger
+
+The log level can be set per child logger.
+
+[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
+
+## Fixes
+
+- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
+- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.13.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.13.0/
@@ -5061,35 +5090,6 @@ A mechanism avoids clashes when several users handle or edit the same element.
 A new plugin tracks users present in the room.
 
 [https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.14.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
-
-## 🪵 Per-logger log levels.
-
-**Release date:** January 15, 2026
-
-This release makes logging easier to tune and fixes collaboration issues.
-
-## Changes
-
-### Log Level per Child Logger
-
-The log level can be set per child logger.
-
-[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
-
-## Fixes
-
-- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
-- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
 
 ## Migration Steps
 
@@ -5991,40 +5991,6 @@ None.
 
 ---
 
-# v3.8.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.8.0/
-
-## ⌨️ Smoother keyboard interaction.
-
-**Release date:** April 24, 2026
-
-This release improves keyboard movement and exposes the room ID.
-
-## Changes
-
-### Stage Keyboard Move Without Shift
-
-The Stage Keyboard Move plugin supports moving nodes without holding Shift.
-
-[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
-
-### `roomId` Getter on the Store
-
-The room ID is exposed from the internal store instance.
-
-[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
-
-## Fixes
-
-- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.7.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.7.0/
@@ -6053,6 +6019,40 @@ Rendering on the client can output an Image, Blob, Canvas or DataURL.
 
 - Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
 - `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.8.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.8.0/
+
+## ⌨️ Smoother keyboard interaction.
+
+**Release date:** April 24, 2026
+
+This release improves keyboard movement and exposes the room ID.
+
+## Changes
+
+### Stage Keyboard Move Without Shift
+
+The Stage Keyboard Move plugin supports moving nodes without holding Shift.
+
+[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
+
+### `roomId` Getter on the Store
+
+The room ID is exposed from the internal store instance.
+
+[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
+
+## Fixes
+
+- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
 
 ## Migration Steps
 
@@ -17489,186 +17489,6 @@ When triggered finds the zoom level necessary to fit all the selected nodes in t
 
 ---
 
-# Images Tool
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/images-tool/
-
-![The Images tool is picked then three files are chosen in the OS file picker and a stack of cards follows the pointer and a click places the images as one row](../../../_images/actions/images-tool-poster-light.png)
-
-## Introduction
-
-This action allows users to add multiple images to the canvas by:
-
-- Selecting multiple files.
-- Drag & Drop multiple Images from the same application to the canvas.
-- Drag & Drop multiple external Image to the canvas.
-
-Once added, the images are rendered on a grid pattern where you can define the amount of columns to display, the elements are added as Image Nodes, ready for positioning, resizing, and collaboration.
-
-This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
-
-## Dependencies
-
-This action needs also registered on the Weave instance the following:
-
-- [ImageTool](../image-tool/) action
-- [Image](../../nodes/image/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveImagesToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveImagesToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("imagesTool");
-```
-
-Then select the images to upload, for example by showcasing a file select to the end user, and when the user selects the images, then the tool is called, passing a `images` property with the files metadata as `WeaveImagesFile`. You also define a function to upload each image separately on `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-import {
-  WEAVE_IMAGES_TOOL_UPLOAD_TYPE,
-  WeaveImagesToolActionTriggerParams,
-  getImageSizeFromFile,
-  getDownscaleRatio,
-} from "@inditextech/weave-sdk";
-
-const MyImagesToolTriggerComponent = () => {
-  const inputFileRef = React.useRef<any>(null);
-  const instance = useWeave((state) => state.instance);
-  const [showSelectFiles, setShowSelectFiles] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    if (showSelectFiles && inputFileRef.current) {
-      inputFileRef.current.click();
-      setShowSelectFiles(false);
-    }
-  }, [instance, showSelectFiles]);
-
-  const handleUploadFiles = React.useCallback(
-    async (files: Fi) => {
-      const images: WeaveImagesFile[] = [];
-
-      for (const file of files) {
-        const imageId = uuidv4();
-        const imageSize = await getImageSizeFromFile(file);
-        const downscaleRatio = getDownscaleRatio(
-          imageSize.width,
-          imageSize.height,
-        );
-
-        images.push({
-          file,
-          width: imageSize.width,
-          height: imageSize.height,
-          downscaleRatio,
-          imageId,
-        });
-      }
-
-      const uploadImageFunction = async (file: File) => {
-        // Upload file to you storage / this is dummy, just an example
-        const imageURL = await uploadImage(file);
-        return imageURL;
-      };
-
-      const onStartUploading = () => {
-        console.log("started uploading images...");
-      };
-
-      const onFinishedUploading = () => {
-        console.log("finished uploading images...");
-      };
-
-      instance.triggerAction<WeaveImagesToolActionTriggerParams, void>(
-        "imagesTool",
-        {
-          type: WEAVE_IMAGES_TOOL_UPLOAD_TYPE.FILE,
-          images,
-          uploadImageFunction,
-          onStartUploading,
-          onFinishedUploading,
-        },
-      );
-    },
-    [instance],
-  );
-
-  return (
-    <>
-      <input
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        name="image"
-        multiple
-        ref={inputFileRef}
-        className="hidden"
-        onClick={() => {
-          inputFileRef.current.value = null;
-        }}
-        onChange={(e) => {
-          const files = e.target.files;
-          if (files) {
-            handleUploadFiles(Array.from(files));
-          }
-        }}
-      />
-      <button
-        onClick={() => {
-          setShowSelectFiles(true);
-        }}
-      >
-        Images Tool
-      </button>
-    </>
-  );
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user:
-
-- Select the image to upload.
-- Image is uploaded with the API the developer choses or has available.
-- Once the image is uploaded, the user can click or touch on the canvas to place it.
-
-Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
 # Frame Tool
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/frame-tool/
@@ -17904,6 +17724,186 @@ When active the user:
 - Select the image to upload.
 - Image is uploaded with the API the developer choses or has available.
 - Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
+
+Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
+# Images Tool
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/images-tool/
+
+![The Images tool is picked then three files are chosen in the OS file picker and a stack of cards follows the pointer and a click places the images as one row](../../../_images/actions/images-tool-poster-light.png)
+
+## Introduction
+
+This action allows users to add multiple images to the canvas by:
+
+- Selecting multiple files.
+- Drag & Drop multiple Images from the same application to the canvas.
+- Drag & Drop multiple external Image to the canvas.
+
+Once added, the images are rendered on a grid pattern where you can define the amount of columns to display, the elements are added as Image Nodes, ready for positioning, resizing, and collaboration.
+
+This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
+
+## Dependencies
+
+This action needs also registered on the Weave instance the following:
+
+- [ImageTool](../image-tool/) action
+- [Image](../../nodes/image/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveImagesToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveImagesToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("imagesTool");
+```
+
+Then select the images to upload, for example by showcasing a file select to the end user, and when the user selects the images, then the tool is called, passing a `images` property with the files metadata as `WeaveImagesFile`. You also define a function to upload each image separately on `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+import {
+  WEAVE_IMAGES_TOOL_UPLOAD_TYPE,
+  WeaveImagesToolActionTriggerParams,
+  getImageSizeFromFile,
+  getDownscaleRatio,
+} from "@inditextech/weave-sdk";
+
+const MyImagesToolTriggerComponent = () => {
+  const inputFileRef = React.useRef<any>(null);
+  const instance = useWeave((state) => state.instance);
+  const [showSelectFiles, setShowSelectFiles] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (showSelectFiles && inputFileRef.current) {
+      inputFileRef.current.click();
+      setShowSelectFiles(false);
+    }
+  }, [instance, showSelectFiles]);
+
+  const handleUploadFiles = React.useCallback(
+    async (files: Fi) => {
+      const images: WeaveImagesFile[] = [];
+
+      for (const file of files) {
+        const imageId = uuidv4();
+        const imageSize = await getImageSizeFromFile(file);
+        const downscaleRatio = getDownscaleRatio(
+          imageSize.width,
+          imageSize.height,
+        );
+
+        images.push({
+          file,
+          width: imageSize.width,
+          height: imageSize.height,
+          downscaleRatio,
+          imageId,
+        });
+      }
+
+      const uploadImageFunction = async (file: File) => {
+        // Upload file to you storage / this is dummy, just an example
+        const imageURL = await uploadImage(file);
+        return imageURL;
+      };
+
+      const onStartUploading = () => {
+        console.log("started uploading images...");
+      };
+
+      const onFinishedUploading = () => {
+        console.log("finished uploading images...");
+      };
+
+      instance.triggerAction<WeaveImagesToolActionTriggerParams, void>(
+        "imagesTool",
+        {
+          type: WEAVE_IMAGES_TOOL_UPLOAD_TYPE.FILE,
+          images,
+          uploadImageFunction,
+          onStartUploading,
+          onFinishedUploading,
+        },
+      );
+    },
+    [instance],
+  );
+
+  return (
+    <>
+      <input
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        name="image"
+        multiple
+        ref={inputFileRef}
+        className="hidden"
+        onClick={() => {
+          inputFileRef.current.value = null;
+        }}
+        onChange={(e) => {
+          const files = e.target.files;
+          if (files) {
+            handleUploadFiles(Array.from(files));
+          }
+        }}
+      />
+      <button
+        onClick={() => {
+          setShowSelectFiles(true);
+        }}
+      >
+        Images Tool
+      </button>
+    </>
+  );
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user:
+
+- Select the image to upload.
+- Image is uploaded with the API the developer choses or has available.
+- Once the image is uploaded, the user can click or touch on the canvas to place it.
 
 Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
@@ -20556,52 +20556,6 @@ new WeaveStarToolAction();
 
 ---
 
-# WeaveTextToolAction
-
-Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/text-tool/
-
-## Overview
-
-The [WeaveTextToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/text-tool/text-tool.ts) class that allows users to insert text nodes onto the canvas by clicking. It provides a fast and intuitive way to add labels, notes, annotations, or any textual content within a collaborative visual environment.
-
-Each interaction results in the creation of a [WeaveTextNode](../../nodes/text/), ready for direct editing and synchronized in real time with all connected users. The action looks the node up by its type (`text`), so it works the same with [WeaveTextV2Node](../../nodes/text-v2/), whichever of the two is registered.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `textTool`.
-
-## Import
-
-```shell
-import { WeaveTextToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveTextToolAction();
-```
-
-## Parameters
-
-| Name | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `name` | `string` |   | `textTool` | Action name, to register several text tools. |
-| `props` | `WeaveElementAttributes` |   |   | Props added to every node the tool creates. |
-
-Offer a plain and a rich text tool, with [WeaveTextV2Node](../../nodes/text-v2/):
-
-```ts
-actions: [
-  new WeaveTextToolAction(),
-  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
-]
-```
-
----
-
 # WeaveStrokeToolAction
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/stroke-tool/
@@ -20683,6 +20637,52 @@ const WEAVE_STROKE_TOOL_DEFAULT_CONFIG = {
     releaseThreshold: 10,
   },
 };
+```
+
+---
+
+# WeaveTextToolAction
+
+Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/text-tool/
+
+## Overview
+
+The [WeaveTextToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/text-tool/text-tool.ts) class that allows users to insert text nodes onto the canvas by clicking. It provides a fast and intuitive way to add labels, notes, annotations, or any textual content within a collaborative visual environment.
+
+Each interaction results in the creation of a [WeaveTextNode](../../nodes/text/), ready for direct editing and synchronized in real time with all connected users. The action looks the node up by its type (`text`), so it works the same with [WeaveTextV2Node](../../nodes/text-v2/), whichever of the two is registered.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `textTool`.
+
+## Import
+
+```shell
+import { WeaveTextToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveTextToolAction();
+```
+
+## Parameters
+
+| Name | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `name` | `string` |   | `textTool` | Action name, to register several text tools. |
+| `props` | `WeaveElementAttributes` |   |   | Props added to every node the tool creates. |
+
+Offer a plain and a rich text tool, with [WeaveTextV2Node](../../nodes/text-v2/):
+
+```ts
+actions: [
+  new WeaveTextToolAction(),
+  new WeaveTextToolAction({ name: "richTextTool", props: { richText: true } }),
+]
 ```
 
 ---

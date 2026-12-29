@@ -1277,7 +1277,8 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts">WeaveAlignNodesToolAction</a>
-class that allows users to align selected nodes vertically or horizontally.</p>
+class that allows users to align selected nodes vertically or horizontally.
+For which nodes move and how they are measured, see <a href="../../../../main/build/actions/align-nodes-tool/" class="xref page">Align Nodes Tool</a>.</p>
 </div>
 <div class="paragraph">
 <p>The class extends the <a href="../action/" class="xref page">WeaveAction</a> class.</p>
@@ -1377,16 +1378,32 @@ class that allows users to align selected nodes vertically or horizontally.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">alignTo</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">WeaveAlignNodesToolActionAlignTo</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="dt-label dt-label--green"><span class="dt-label__content">Required</span></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The alignment value for the nodes.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The alignment value for the nodes. Without it, or without params, nothing moves.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">triggerSelectionTool</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><span class="dt-label dt-label--green"><span class="dt-label__content">Required</span></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Indicates if the selection tool needs to be triggered when then tool finishes.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Whether the selection tool is triggered when the action finishes. Defaults to <code>true</code>.</p></td>
 </tr>
 </tbody>
 </table></div></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="methods"><a class="anchor" href="#methods"></a>Methods</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="canalignselectednodes"><a class="anchor" href="#canalignselectednodes"></a>canAlignSelectedNodes</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">canAlignSelectedNodes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Returns <code>false</code> when two or more nodes are selected and align would move nothing: fewer than two of them may move, they are in different containers or one of them is busy. With no node or one node selected it returns <code>true</code>.</p>
+</div>
+</div>
 </div>
 </div>
 </article>

@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
+### [v5.17.0](5.17.0.md)
+
+*Not released yet* — Align moves only what it should, lines nodes up by their shape and is one undo step.
+
 ### [v5.16.0](5.16.0.md)
 
 *December 28, 2026* — Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
