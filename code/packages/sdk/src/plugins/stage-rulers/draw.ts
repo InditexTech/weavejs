@@ -105,6 +105,47 @@ const drawAxis = (
     });
   };
 
+  const width = px(style.ticks.width);
+
+  const drawTicks = () => {
+    const spacing = px(style.labels.minSpacing);
+    // starts one step early so the label of a tick just out of view still shows
+    const { step, major, minor } = getTicks({
+      from: toValue(start - spacing * 2),
+      to: toValue(end),
+      scale: view.scale,
+      minSpacing: spacing,
+    });
+
+    if (step) {
+      for (const value of minor) {
+        const length = px(style.ticks.minorLength);
+        fill(toScreen(value), size - length, width, length, style.ticks.color);
+      }
+
+      context.font = font(style.labels.fontSize);
+      for (const value of major) {
+        const along = toScreen(value);
+        const length = px(style.ticks.majorLength);
+        fill(
+          along,
+          size - length,
+          width,
+          length,
+          value === 0 ? style.ticks.origin.color : style.ticks.color
+        );
+
+        const text = formatLabel(value, axis);
+        const textWidth = context.measureText(text).width;
+        const labelOffset = px(style.labels.offset);
+        withText(along + labelOffset, textWidth, () => {
+          context.fillStyle = style.labels.color;
+          context.fillText(text, 0, labelOffset);
+        });
+      }
+    }
+  };
+
   context.save();
 
   context.globalAlpha = style.strip.opacity;
@@ -132,43 +173,7 @@ const drawAxis = (
     fill(from, 0, toScreen(band.to) - from, size, style.selection.background);
   }
 
-  const spacing = px(style.labels.minSpacing);
-  // starts one step early so the label of a tick just out of view still shows
-  const { step, major, minor } = getTicks({
-    from: toValue(start - spacing * 2),
-    to: toValue(end),
-    scale: view.scale,
-    minSpacing: spacing,
-  });
-  const width = px(style.ticks.width);
-
-  if (step) {
-    for (const value of minor) {
-      const length = px(style.ticks.minorLength);
-      fill(toScreen(value), size - length, width, length, style.ticks.color);
-    }
-
-    context.font = font(style.labels.fontSize);
-    for (const value of major) {
-      const along = toScreen(value);
-      const length = px(style.ticks.majorLength);
-      fill(
-        along,
-        size - length,
-        width,
-        length,
-        value === 0 ? style.ticks.origin.color : style.ticks.color
-      );
-
-      const text = formatLabel(value, axis);
-      const textWidth = context.measureText(text).width;
-      const labelOffset = px(style.labels.offset);
-      withText(along + labelOffset, textWidth, () => {
-        context.fillStyle = style.labels.color;
-        context.fillText(text, 0, labelOffset);
-      });
-    }
-  }
+  drawTicks();
 
   if (band) {
     const from = toScreen(band.from);

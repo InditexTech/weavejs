@@ -1,7 +1,7 @@
 = WeaveStageRulersPlugin
 :description: Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position
 :page-symbols: WeaveStageRulersPlugin,WeaveStageRulersPluginParams,WeaveStageRulersPluginConfig,WeaveStageRulersStyle
-:page-since: 5.17.0
+:page-since: 5.18.0
 :page-kind: reference
 
 == Overview

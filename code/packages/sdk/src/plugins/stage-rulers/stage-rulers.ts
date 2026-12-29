@@ -183,7 +183,7 @@ export class WeaveStageRulersPlugin extends WeavePlugin {
     if (!this.layer) return;
 
     const layers = this.instance.getStage().getLayers();
-    if (layers[layers.length - 1] !== this.layer) {
+    if (layers.at(-1) !== this.layer) {
       this.layer.moveToTop();
     }
   }

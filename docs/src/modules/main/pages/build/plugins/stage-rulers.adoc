@@ -1,7 +1,7 @@
 = Stage Rulers
 :description: Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position
 :page-symbols: WeaveStageRulersPlugin
-:page-since: 5.17.0
+:page-since: 5.18.0
 :page-kind: guide
 
 image::plugins/stage-rulers-poster-light.png[Rulers along the top and left edges showing the extent of a dragged rectangle and the pointer position,width=960,height=540,role="weave-demo weave-demo--stage-rulers"]

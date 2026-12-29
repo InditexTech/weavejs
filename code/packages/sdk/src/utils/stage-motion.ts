@@ -211,6 +211,21 @@ export const beginStageMotion = (
   armWatchdog(stage, reason);
 };
 
+const restoreLayers = (layers: SavedLayer[]) => {
+  for (const saved of layers) {
+    if (saved.reducedPixelRatio) {
+      const canvas = saved.layer.getCanvas();
+      fullPixelRatios.delete(canvas);
+      canvas.setPixelRatio(saved.fullPixelRatio);
+      // resizing a canvas clears it, and this may run inside an animation
+      // frame callback, where a deferred redraw would show an empty frame
+      saved.layer.draw();
+    } else if (saved.listening) {
+      saved.layer.batchDraw();
+    }
+  }
+};
+
 /**
  * Releases a reason added with beginStageMotion. When it was the last one, the
  * layers get their listening state and resolution back and are redrawn once.
@@ -245,18 +260,7 @@ export const endStageMotion = (stage: Konva.Stage, reason: string) => {
   }
   motion.layers = [];
 
-  for (const saved of layers) {
-    if (saved.reducedPixelRatio) {
-      const canvas = saved.layer.getCanvas();
-      fullPixelRatios.delete(canvas);
-      canvas.setPixelRatio(saved.fullPixelRatio);
-      // resizing a canvas clears it, and this may run inside an animation
-      // frame callback, where a deferred redraw would show an empty frame
-      saved.layer.draw();
-    } else if (saved.listening) {
-      saved.layer.batchDraw();
-    }
-  }
+  restoreLayers(layers);
 };
 
 const holdTimers = new WeakMap<

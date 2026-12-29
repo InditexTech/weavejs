@@ -35,7 +35,7 @@ export const getTicks = ({
   const power = 10 ** Math.floor(Math.log10(minStep));
   const { factor, divisions } =
     STEPS.find((candidate) => candidate.factor * power >= minStep - 1e-9) ??
-    STEPS[STEPS.length - 1];
+    STEPS.at(-1)!;
 
   const step = Number((factor * power).toPrecision(12));
   const gap = step / divisions;

@@ -115,7 +115,6 @@ export class WeaveNodesSelectionPlugin
     this._armedDragPointerId = null;
   }
 
-
   getName(): string {
     return WEAVE_NODES_SELECTION_KEY;
   }
@@ -652,7 +651,7 @@ export class WeaveNodesSelectionPlugin
       )
     );
     this.handleBehaviors();
-    this.instance.emitEvent('onSelectionSet', undefined);
+    this.instance.emitEvent('onSelectionSet');
 
     if (nodes.length === 0) {
       this.getNodesSelectionFeedbackPlugin()?.cleanupSelectedHalos();
@@ -696,16 +695,14 @@ export class WeaveNodesSelectionPlugin
       this.transformerCtrl
         .getTransformer()
         .nodes(
-          mainLayer
-            .getChildren()
-            .filter((node) => !isBusy(this.instance, node))
+          mainLayer.getChildren().filter((node) => !isBusy(this.instance, node))
         );
     }
   }
 
   selectNone(): void {
     this.transformerCtrl.getTransformer().nodes([]);
-    this.instance.emitEvent('onSelectionSet', undefined);
+    this.instance.emitEvent('onSelectionSet');
   }
 
   enable(): void {
