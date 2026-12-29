@@ -14,7 +14,7 @@ clean and aligned interfaces much easier—especially in collaborative environme
 
 Guides can be:
 
-* STATIC: are guides that can be pre-defined, but the user cannot move, for example the center of a frame or its edges.
+* STATIC: are guides that can be pre-defined, for example the center of a frame or its edges. The user cannot select, move or delete them with the pointer, which reaches the canvas under them.
 * CUSTOM: are guides that users can create, edit and delete.
 
 Guides, snap lines and distance indicators are left out of exported images and of the minimap.

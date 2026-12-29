@@ -1165,6 +1165,26 @@ describe('renderGuide via renderCustomGuides', () => {
     expect(layer.batchDraw).toHaveBeenCalled();
   });
 
+  it.each([
+    [GUIDE_KIND.STATIC, false],
+    [GUIDE_KIND.CUSTOM, true],
+  ])('a new %s guide takes the pointer: %s', (kind, expected) => {
+    const { manager, stage, layer } = setup({ persistence: false });
+    stage.findOne = vi.fn().mockReturnValue(null);
+    layer.find = vi.fn().mockReturnValue([]);
+    manager.saveCustomGuide({ ...makeGuide('g1', 'V', 'mainLayer'), kind });
+    (
+      manager as unknown as { customGuidesVisible: Record<string, boolean> }
+    ).customGuidesVisible = { mainLayer: true };
+
+    manager.renderCustomGuides('mainLayer');
+
+    expect(vi.mocked(Konva.Line).mock.lastCall?.[0]).toMatchObject({
+      draggable: expected,
+      listening: expected,
+    });
+  });
+
   it('renders selected guide node with selected state style', () => {
     const { manager, stage, layer } = setup({ persistence: false });
     layer.find = vi.fn().mockReturnValue([]);

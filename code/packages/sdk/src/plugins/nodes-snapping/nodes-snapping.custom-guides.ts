@@ -443,7 +443,7 @@ export class WeaveNodesSnappingCustomGuides {
         dash,
         opacity,
         draggable: guide.kind === GUIDE_KIND.CUSTOM,
-        listening: true,
+        listening: guide.kind === GUIDE_KIND.CUSTOM,
       });
       createGuide = false;
     }
@@ -771,8 +771,9 @@ export class WeaveNodesSnappingCustomGuides {
       guide,
       dash,
       opacity,
-      draggable: true,
-      listening: true,
+      draggable: guide.kind === GUIDE_KIND.CUSTOM,
+      // static guides cannot be selected: clicks reach what is under them
+      listening: guide.kind === GUIDE_KIND.CUSTOM,
     });
 
     const handleCursor = () => {
