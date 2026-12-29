@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_NO_EDGE_PAN_ATTR } from '@/constants';
 import type {
   AllowedObject,
   WeaveSelection,
@@ -52,6 +53,7 @@ export class WeaveNodesSnappingCustomGuides {
   handleArrowKeys!: (e: KeyboardEvent) => void;
   handleStagePanChange!: () => void;
   handleZoomChange!: () => void;
+  private deleteOnDrop: ((guide: Guide) => boolean) | null = null;
 
   constructor(
     instance: Weave,
@@ -592,6 +594,21 @@ export class WeaveNodesSnappingCustomGuides {
     });
   }
 
+  /** Shows or hides the guides of a container. */
+  setCustomGuidesVisible(containerId: string, visible: boolean): void {
+    if (this.isCustomGuidesVisible(containerId) !== visible) {
+      this.toggleCustomGuides(containerId);
+    }
+  }
+
+  /**
+   * Sets a check asked when a dragged guide is dropped: if it returns `true`
+   * the guide is deleted. `null` removes it.
+   */
+  setDeleteOnDrop(handler: ((guide: Guide) => boolean) | null): void {
+    this.deleteOnDrop = handler;
+  }
+
   private handleSelectedGuideMovement(
     movementOrientation: MoveOrientation,
     { isShiftPressed }: { isShiftPressed: boolean }
@@ -851,6 +868,8 @@ export class WeaveNodesSnappingCustomGuides {
     let fixedAxisValue = 0;
     guideNode.on('dragstart', () => {
       this.isDragging = true;
+      // the drop target that deletes is at the edge, where panning starts
+      guideNode.setAttr(WEAVE_NO_EDGE_PAN_ATTR, !!this.deleteOnDrop);
       if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
         fixedAxisValue = roundNumber(guideNode.y());
       }
@@ -878,6 +897,12 @@ export class WeaveNodesSnappingCustomGuides {
       this.isDragging = false;
 
       this.cleanupDistanceGuide();
+
+      if (this.deleteOnDrop?.(guide)) {
+        // destroying the node now would keep `dragend` from reaching the stage
+        queueMicrotask(() => this.deleteGuide(guide));
+        return;
+      }
 
       const stage = this.instance.getStage();
 

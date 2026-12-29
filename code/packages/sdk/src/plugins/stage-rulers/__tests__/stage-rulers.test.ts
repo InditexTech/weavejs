@@ -99,7 +99,10 @@ const setup = ({
     getChildLogger: () => ({ debug: vi.fn(), warn: vi.fn() }),
     addEventListener: (name: string, handler: () => void) =>
       (events[name] ||= []).push(handler),
-    getPlugin: () => {
+    getActionsHandlers: () => ({}),
+    getActiveAction: () => undefined,
+    getPlugin: (key: string) => {
+      if (key !== 'nodesSelection') return undefined;
       const nodes = frame
         ? [
             {

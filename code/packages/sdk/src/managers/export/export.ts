@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { getOverlayLayers } from '@/utils/overlay-layers';
+import { getOverlays } from '@/utils/overlay-layers';
 import { type Logger } from 'pino';
 import { Weave } from '@/weave';
 import { v4 as uuidv4 } from 'uuid';
@@ -302,7 +302,7 @@ export class WeaveExportManager {
     const gridLayer = stage.findOne(`#${WEAVE_GRID_LAYER_ID}`) as Konva.Layer;
     gridLayer?.destroy();
 
-    getOverlayLayers(stage).forEach((layer) => layer.destroy());
+    getOverlays(stage).forEach((layer) => layer.destroy());
 
     const scaleX = originalStage.scaleX();
     const scaleY = originalStage.scaleY();

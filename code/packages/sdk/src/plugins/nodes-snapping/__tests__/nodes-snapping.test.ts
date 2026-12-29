@@ -4,6 +4,7 @@
 
 // @vitest-environment jsdom
 
+import Konva from 'konva';
 import { describe, it, expect, vi } from 'vitest';
 
 // ─── mocks ────────────────────────────────────────────────────────────────────
@@ -207,6 +208,17 @@ describe('WeaveNodesSnappingPlugin.onInit', () => {
     plugin.onInit();
 
     expect(stage.add).toHaveBeenCalled();
+  });
+
+  it('leaves the guides layer out of captures', () => {
+    const { plugin, weave } = setup();
+    plugin.instance = weave as never;
+    vi.mocked(Konva.Layer).mockClear();
+    plugin.onInit();
+
+    expect(Konva.Layer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'snappingLayer', weaveOverlayLayer: true })
+    );
   });
 
   it('emits snappingManager:onInitialized event', () => {

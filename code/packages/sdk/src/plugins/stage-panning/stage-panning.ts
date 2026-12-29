@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_NO_EDGE_PAN_ATTR } from '@/constants';
 import { WeavePlugin } from '@/plugins/plugin';
 import {
   WEAVE_STAGE_PANNING_DEFAULT_CONFIG,
@@ -373,6 +374,10 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
 
     stage.on('dragstart', (e) => {
       const duration = 1000 / 60;
+
+      if (e.target.getAttrs()[WEAVE_NO_EDGE_PAN_ATTR]) {
+        return;
+      }
 
       if (this.panEdgeTargets[e.target.getAttrs().id ?? ''] !== undefined) {
         return;

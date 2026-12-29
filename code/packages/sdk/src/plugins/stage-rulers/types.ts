@@ -14,6 +14,30 @@ export type WeaveStageRulersLabelStyle = {
   padding: number;
 };
 
+/** Mark of a guide. Unset values follow the guide style of the snapping plugin. */
+export type WeaveStageRulersPinStyle = {
+  color?: string;
+  opacity?: number;
+};
+
+export type WeaveStageRulersPinKindStyle = {
+  default: WeaveStageRulersPinStyle;
+  selected: WeaveStageRulersPinStyle;
+};
+
+/**
+ * Value of the guide being placed. Unset values follow the distance label style
+ * of the snapping plugin.
+ */
+export type WeaveStageRulersTagStyle = {
+  background?: string;
+  color?: string;
+  fontFamily?: string;
+  fontSize?: number;
+  radius?: number;
+  padding: number;
+};
+
 export type WeaveStageRulersStyle = {
   strip: {
     size: number;
@@ -48,6 +72,13 @@ export type WeaveStageRulersStyle = {
     label: WeaveStageRulersLabelStyle;
   };
   inset: { top: number; left: number };
+  pins: {
+    size: number;
+    custom: WeaveStageRulersPinKindStyle;
+    static: WeaveStageRulersPinKindStyle;
+  };
+  tag: WeaveStageRulersTagStyle;
+  deleteCue: { background: string; color: string };
 };
 
 export type WeaveStageRulersFormatLabel = (
@@ -57,6 +88,8 @@ export type WeaveStageRulersFormatLabel = (
 
 export type WeaveStageRulersPluginConfig = {
   enabled: boolean;
+  /** Shows the guides while the rulers are enabled and hides them otherwise. */
+  linkGuidesVisibility: boolean;
   formatLabel: WeaveStageRulersFormatLabel;
   style: WeaveStageRulersStyle;
 };

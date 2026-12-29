@@ -57,10 +57,18 @@ export const WEAVE_STAGE_RULERS_DEFAULT_STYLE: WeaveStageRulersStyle = {
     },
   },
   inset: { top: 0, left: 0 },
+  pins: {
+    size: 6,
+    custom: { default: {}, selected: {} },
+    static: { default: {}, selected: {} },
+  },
+  tag: { padding: 3 },
+  deleteCue: { background: 'rgba(255, 59, 48, 0.3)', color: '#ff3b30' },
 };
 
 export const WEAVE_STAGE_RULERS_DEFAULT_CONFIG: WeaveStageRulersPluginConfig = {
   enabled: false,
+  linkGuidesVisibility: true,
   formatLabel: (value) => `${value}`,
   style: WEAVE_STAGE_RULERS_DEFAULT_STYLE,
 };

@@ -1561,6 +1561,7 @@ describe('createGuideNode event handlers', () => {
       x: vi.fn().mockReturnValue(100).mockReturnThis(),
       y: vi.fn().mockReturnValue(100).mockReturnThis(),
       getAttr: vi.fn(),
+      setAttr: vi.fn(),
       setAttrs: vi.fn(),
       destroy: vi.fn(),
       moveToTop: vi.fn(),
@@ -1707,6 +1708,47 @@ describe('createGuideNode event handlers', () => {
     expect(typeof updatedGuide?.value).toBe('number');
   });
 
+  it('deletes instead of saving when the drop handler takes the guide', async () => {
+    const { manager, capturedHandlers, guide } = setupWithCapturedHandlers();
+    const onDrop = vi.fn().mockReturnValue(true);
+    manager.setDeleteOnDrop(onDrop);
+
+    capturedHandlers['dragstart']?.();
+    capturedHandlers['dragend']?.();
+
+    expect(onDrop).toHaveBeenCalledWith(guide);
+    // not while the node is still sending its event, or the stage never gets it
+    expect(manager.getAllCustomGuides()['mainLayer']).toHaveLength(1);
+    await Promise.resolve();
+    expect(manager.getAllCustomGuides()['mainLayer']).toBeUndefined();
+  });
+
+  it.each([
+    ['with a drop handler', () => false, true],
+    ['without one', null, false],
+  ])('turns edge panning off %s', (_, handler, expected) => {
+    const { manager, capturedHandlers, guideNodeMock } =
+      setupWithCapturedHandlers();
+    manager.setDeleteOnDrop(handler);
+
+    capturedHandlers['dragstart']?.();
+
+    expect(guideNodeMock.setAttr).toHaveBeenCalledWith(
+      'weaveNoEdgePan',
+      expected
+    );
+  });
+
+  it('keeps the guide when the drop handler declines', () => {
+    const { manager, capturedHandlers } = setupWithCapturedHandlers();
+    manager.setDeleteOnDrop(() => false);
+
+    capturedHandlers['dragstart']?.();
+    capturedHandlers['dragend']?.();
+
+    expect(manager.getAllCustomGuides()['mainLayer']).toHaveLength(1);
+  });
+
   // Behaves like Konva.Line.getClientRect: the stroke widens the rect.
   function mockRectAt(
     guideNode: { getClientRect: ReturnType<typeof vi.fn> },
@@ -1758,4 +1800,18 @@ describe('createGuideNode event handlers', () => {
       expect(line.mock.calls.at(-1)?.[0].points[points]).toBe(x || y);
     }
   );
+});
+
+describe('setCustomGuidesVisible', () => {
+  it('shows and hides a container without toggling it back', () => {
+    const { manager } = setup();
+
+    manager.setCustomGuidesVisible('c1', true);
+    manager.setCustomGuidesVisible('c1', true);
+    expect(manager.isCustomGuidesVisible('c1')).toBe(true);
+
+    manager.setCustomGuidesVisible('c1', false);
+    manager.setCustomGuidesVisible('c1', false);
+    expect(manager.isCustomGuidesVisible('c1')).toBe(false);
+  });
 });

@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_OVERLAY_LAYER_ATTR } from '@/constants';
 import type { BoundingBox } from '@inditextech/weave-types';
 import {
   DEFAULT_SNAPPING_MANAGER_CONFIG,
@@ -137,6 +138,7 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
 
     const snappingLayer = new Konva.Layer({
       id: 'snappingLayer',
+      [WEAVE_OVERLAY_LAYER_ATTR]: true,
     });
 
     stage.add(snappingLayer);
