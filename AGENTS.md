@@ -283,9 +283,9 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/nodes/image.adoc (loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | sdk:api-reference/nodes/image.adoc (`style.loading`, loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | main:build/nodes/image.adoc (loading effects demo) | `docs/demos/src/demos/image-loading/*`; behavior shown follows `code/packages/sdk/src/nodes/image/loading.ts` | docs site only, not tied to a release |
-| main:release-notes/5.17.0.adoc | hand-written from issue #1339; only covers align so far, headline and date left as TODO | unreleased (5.17.0) |
-| main:build/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/*` | unreleased (5.17.0) |
-| sdk:api-reference/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/{constants,types,stage-rulers}.ts` | unreleased (5.17.0) |
+| main:release-notes/5.17.0.adoc | hand-written from issues #1339, #1421 and #1422; covers align and concurrent edits so far, headline and date left as TODO | unreleased (5.17.0) |
+| main:build/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/*` | unreleased (5.18.0) |
+| sdk:api-reference/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/{constants,types,stage-rulers}.ts` | unreleased (5.18.0) |
 | main:build/plugins/stage-rulers.adoc (demo) | `docs/demos/src/demos/stage-rulers/*`; behavior shown follows `code/packages/sdk/src/plugins/stage-rulers/` | docs site only, not tied to a release |
 | main:release-notes/5.16.0.adoc | hand-written from PRs #1370, #1409, #1411, #1412, #1413 and #1415 | unreleased (5.16.0) |
 | main:release-notes/5.15.0.adoc | `code/CHANGELOG.md` (`[5.15.0]` section), hand-written from its PRs | released in 5.15.0 |

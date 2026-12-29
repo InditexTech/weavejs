@@ -90,7 +90,7 @@ jobs:
 
       # Same script as the release job. Into the local [Unreleased] it writes
       # the entries already pending on the base branch (PRs merged since the
-      # last release tag, usually with skip-release) and then this PR's, so
+      # last release tag without a release-type label) and then this PR's, so
       # the bump below previews the whole release. HEAD is the merge commit,
       # so HEAD^1 is the base branch. Whether the PR is linked at all is
       # checked by code-changelog-check.yml.
@@ -149,7 +149,7 @@ jobs:
             echo ""
             echo "Remember to use the **'$MERGE_STRATEGY'** strategy to merge this _Pull Request (\`$PR_HEAD_REF\` → \`$BASE_REF\`)_."
             echo ""
-            echo "_With the \`skip-release\` label, merging publishes no release: the entries of the issues this PR closes go into the next release. Without a linked issue, the PR gets no entry._"
+            echo "_Merging publishes a release only with a \`release-type/*\` label. Without it, the entries of the issues this PR closes go into the next release._"
           } > "$RUNNER_TEMP/release-preview.md"
 
       # Fork PRs get a read-only GITHUB_TOKEN, so `gh pr comment` cannot post:

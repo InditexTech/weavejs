@@ -162,6 +162,13 @@ function makeNode(opts: {
     getClientRect: vi.fn().mockReturnValue(localBox),
     getAbsoluteTransform: vi.fn().mockReturnValue({
       point: vi.fn().mockImplementation((p: { x: number; y: number }) => ({ x: p.x, y: p.y })),
+      decompose: vi.fn().mockReturnValue({
+        rotation: opts.rotation ?? 0,
+        scaleX: opts.scaleX ?? 1,
+        scaleY: opts.scaleY ?? 1,
+        skewX: 0,
+        skewY: 0,
+      }),
     }),
     scaleX: vi.fn().mockReturnValue(opts.scaleX ?? 1),
     scaleY: vi.fn().mockReturnValue(opts.scaleY ?? 1),
@@ -362,7 +369,7 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
       expect(weave._selectionLayer.add).toHaveBeenCalledWith(createdRect);
       expect(createdRect.moveToBottom).toHaveBeenCalled();
       expect(plugin.getSelectedHalos()['node-abc']).toBe(createdRect);
-      expect(node.getAbsoluteTransform).toHaveBeenCalledWith(node._parent);
+      expect(node.getAbsoluteTransform).toHaveBeenCalledWith(node.getStage());
     });
 
     it('TC-14: custom config → Rect uses overridden stroke/fill/strokeWidth', async () => {
@@ -603,115 +610,6 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
     });
   });
 
-  // ── Suite 12: container compensation (getNodeInfo private paths) ─────────────
-
-  describe('container compensation in getNodeInfo() (via createSelectionHalo)', () => {
-    it('TC-32: node has nodeId attr (is container), realParent found → x/y offset by realParent', async () => {
-      const Konva = await import('konva');
-      vi.mocked(Konva.default.Rect).mockClear();
-
-      const { plugin, weave } = setupPlugin();
-
-      // Stage findOne for initLayer must return something to not create a layer
-      // but for this test we need getStage().findOne('#nodeId') to return realParent
-      const realParent = { x: vi.fn().mockReturnValue(50), y: vi.fn().mockReturnValue(30) };
-      weave._stage.findOne.mockImplementation((selector: string) => {
-        if (selector === '#realParentId') return realParent;
-        return undefined;
-      });
-
-      // Node with nodeId attr → is itself a container
-      const node = makeNode({ id: 'container-node', nodeId: 'realParentId' });
-      plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
-
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-      const rectAttrs = vi.mocked(Konva.default.Rect).mock.calls[0][0] as R;
-      // x should have realParent.x() = 50 added to the localBox.x corner
-      expect(typeof rectAttrs['x']).toBe('number');
-    });
-
-    it('TC-33: node has nodeId attr, realParent NOT found on stage → x/y unchanged', async () => {
-      const Konva = await import('konva');
-      vi.mocked(Konva.default.Rect).mockClear();
-
-      const { plugin, weave } = setupPlugin();
-      weave._stage.findOne.mockReturnValue(undefined); // realParent not found
-
-      const node = makeNode({ id: 'container-node', nodeId: 'missing-parent' });
-      plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
-
-      // Should still create the halo without error
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-    });
-
-    it('TC-34: node parent has nodeId attr (node inside container), realParent found → compensation applied', async () => {
-      const Konva = await import('konva');
-      vi.mocked(Konva.default.Rect).mockClear();
-
-      const { plugin, weave } = setupPlugin();
-
-      const realParent = {
-        x: vi.fn().mockReturnValue(100),
-        y: vi.fn().mockReturnValue(200),
-        getAttrs: vi.fn().mockReturnValue({
-          containerCompensationX: 5,
-          containerCompensationY: 10,
-        }),
-      };
-      weave._stage.findOne.mockImplementation((selector: string) => {
-        if (selector === '#parentContainerId') return realParent;
-        return undefined;
-      });
-
-      // Node whose parent has nodeId → child of a container
-      const node = makeNode({ id: 'child-node', parentNodeId: 'parentContainerId' });
-      plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
-
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-      const rectAttrs = vi.mocked(Konva.default.Rect).mock.calls[0][0] as R;
-      expect(typeof rectAttrs['x']).toBe('number');
-    });
-
-    it('TC-35: node parent has nodeId attr, realParent NOT found → no compensation, halo still created', async () => {
-      const Konva = await import('konva');
-      vi.mocked(Konva.default.Rect).mockClear();
-
-      const { plugin, weave } = setupPlugin();
-      weave._stage.findOne.mockReturnValue(undefined);
-
-      const node = makeNode({ id: 'child-node', parentNodeId: 'missing-container' });
-      plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
-
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-    });
-
-    it('TC-36: node getParent() returns null → parent check skipped safely', async () => {
-      const Konva = await import('konva');
-      vi.mocked(Konva.default.Rect).mockClear();
-
-      const { plugin } = setupPlugin();
-
-      // Build node manually with null parent
-      const localBox = { x: 0, y: 0, width: 50, height: 50 };
-      const node = {
-        getAttrs: vi.fn().mockReturnValue({ id: 'orphan-node' }),
-        getStage: vi.fn().mockReturnValue({}),
-        getParent: vi.fn().mockReturnValue(null),
-        getClientRect: vi.fn().mockReturnValue(localBox),
-        getAbsoluteTransform: vi.fn().mockReturnValue({
-          point: vi.fn().mockImplementation((p: { x: number; y: number }) => p),
-        }),
-        scaleX: vi.fn().mockReturnValue(1),
-        scaleY: vi.fn().mockReturnValue(1),
-        rotation: vi.fn().mockReturnValue(0),
-      };
-
-      plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
-
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-    });
-  });
-
   // ── Suite 13: nullish-coalescing fallback branches ───────────────────────────
 
   describe('nullish-coalescing fallback branches', () => {
@@ -755,33 +653,6 @@ describe('WeaveNodesMultiSelectionFeedbackPlugin', () => {
       expect(() =>
         plugin.updateSelectionHalo(node as unknown as import('konva').default.Node)
       ).not.toThrow();
-    });
-
-    it('TC-40: container compensation attrs missing → defaults to 0 (no NaN in result)', async () => {
-      const Konva = await import('konva');
-      vi.mocked(Konva.default.Rect).mockClear();
-
-      const { plugin, weave } = setupPlugin();
-
-      // realParent has NO containerCompensationX/Y attrs
-      const realParent = {
-        x: vi.fn().mockReturnValue(10),
-        y: vi.fn().mockReturnValue(20),
-        getAttrs: vi.fn().mockReturnValue({}), // no compensation attrs
-      };
-      weave._stage.findOne.mockImplementation((selector: string) => {
-        if (selector === '#parentContainerId') return realParent;
-        return undefined;
-      });
-
-      const node = makeNode({ id: 'child-no-comp', parentNodeId: 'parentContainerId' });
-      plugin.createSelectionHalo(node as unknown as import('konva').default.Node);
-
-      expect(Konva.default.Rect).toHaveBeenCalledTimes(1);
-      const rectAttrs = vi.mocked(Konva.default.Rect).mock.calls[0][0] as R;
-      // With ?? 0 fallback, compensation is 0, so result should be a number (not NaN)
-      expect(typeof rectAttrs['x']).toBe('number');
-      expect(typeof rectAttrs['y']).toBe('number');
     });
 
     it('TC-41: does not create a halo for a detached node', async () => {

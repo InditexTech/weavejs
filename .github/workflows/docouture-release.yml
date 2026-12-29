@@ -34,8 +34,8 @@ name: docouture-release
 #      that PR's diff, like any other change.
 #   3. Automatically, whenever a GitHub Release is published on this repo.
 #      Irrelevant unless this repo ALSO cuts its own code releases some other
-#      way, labelling the merged PR `release-type/*` (optionally
-#      `skip-release`) the way docouture's own repo does — nothing scaffolds
+#      way, labelling the merged PR `release-type/*` the way docouture's own
+#      repo does — nothing scaffolds
 #      that convention here, so on a fresh `docouture new` site this trigger
 #      simply never fires and the job below always takes path #2 instead.
 #      Kept anyway, disabled by omission rather than left out, so adopting
@@ -50,7 +50,7 @@ name: docouture-release
 #      finishes and publishes its Release (the trigger added here). The
 #      job's own `if:` below avoids that: the `pull_request` branch only
 #      fires when a code release is NOT also about to happen for the same
-#      merge (no `release-type/*` label, or `skip-release` overrides it) —
+#      merge (no `release-type/*` label) —
 #      otherwise it backs off and leaves the job to trigger #3 instead, once
 #      that other workflow actually finishes. Either way this runs exactly
 #      once per merge, just not always at the same moment.
@@ -156,10 +156,10 @@ jobs:
     # close of a PR targeting the release branch — including ones that were
     # closed unmerged, or merged without the label — so it only proceeds
     # when merged, carrying `docs/release`, AND a same-merge code release is
-    # NOT also about to fire under the `release-type`/`skip-release`
-    # convention (see this file's own header comment on trigger #2/#3 — a
-    # no-op on a site that doesn't use that convention, since
-    # `release-type`/`skip-release` labels then never exist to contain).
+    # NOT also about to fire under the `release-type` convention (see this
+    # file's own header comment on trigger #2/#3 — a no-op on a site that
+    # doesn't use that convention, since `release-type` labels then never
+    # exist to contain).
     # Anything else is a no-op run, not an error.
     if: >-
       github.event_name == 'workflow_dispatch' ||
@@ -168,8 +168,7 @@ jobs:
         (contains(github.event.pull_request.labels.*.name, 'docs/release') ||
           contains(github.event.pull_request.labels.*.name, 'docs/release-minor') ||
           contains(github.event.pull_request.labels.*.name, 'docs/release-major')) &&
-        (contains(github.event.pull_request.labels.*.name, 'skip-release') ||
-          !contains(join(github.event.pull_request.labels.*.name, ', '), 'release-type')))
+        !contains(join(github.event.pull_request.labels.*.name, ', '), 'release-type'))
     steps:
       - name: Require release branch
         # Only meaningful for a manual dispatch: someone could run this

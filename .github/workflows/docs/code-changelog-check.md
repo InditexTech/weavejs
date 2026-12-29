@@ -13,10 +13,11 @@ Any pull request to `main` or `main-*` that is `opened`, `synchronize`d, `ready_
 ## Rule
 
 - The link is a GitHub closing reference: a closing keyword in the PR body (`Closes #N`) or the Development sidebar. A plain `#N` mention is not one. GitHub only reads closing keywords on PRs to the default branch, so PRs to `main-*` need the sidebar.
-- A maintainer can waive the rule with the `skip-release` label, which also skips the release on merge. The issues such a PR does close still get entries in the next release.
+- No label waives the rule. A change with no changelog entry links an issue labelled `internal`.
+- A PR merged without a `release-type/*` label publishes no release; the issues it closes get entries in the next one. The report says which of the two applies.
 - Dependabot PRs are exempt.
 - Issues labelled `internal` or `kind/internal` count as a link but get no entry, and an issue already listed in an earlier release is not listed again. Both are shown in the report.
-- The check enforces the rule: `CHANGELOG_LINK_ENFORCE` is `'true'`, so a PR with no linked issue and no bypass fails. Setting it to `'false'` makes the check only warn.
+- The check enforces the rule: `CHANGELOG_LINK_ENFORCE` is `'true'`, so a PR with no linked issue fails, unless Dependabot opened it. Setting it to `'false'` makes the check only warn.
 
 ## Jobs
 
