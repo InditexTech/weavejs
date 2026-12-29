@@ -71,11 +71,11 @@ export class WeaveExportStageToolAction extends WeaveAction {
       ...options,
     };
 
-    const img = await this.exportStage(boundingNodes ?? ((nodes) => nodes));
-
-    this.cancelAction?.();
-
-    return img;
+    try {
+      return await this.exportStage(boundingNodes ?? ((nodes) => nodes));
+    } finally {
+      this.cancelAction?.();
+    }
   }
 
   cleanup(): void {
