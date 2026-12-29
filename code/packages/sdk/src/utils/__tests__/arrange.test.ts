@@ -3,7 +3,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest';
-import { getAlignMoves } from '../arrange';
+import {
+  getAlignMoves,
+  getDistributeMoves,
+  type DistributeOptions,
+} from '../arrange';
 
 // enclosing box: x 10..310, y 20..220
 const boxes = [
@@ -64,5 +68,117 @@ describe('getAlignMoves', () => {
   it('moves nothing without a known alignment', () => {
     expect(getAlignMoves(boxes, undefined as never)).toEqual([]);
     expect(getAlignMoves(boxes, 'left' as never)).toEqual([]);
+  });
+});
+
+describe('getDistributeMoves', () => {
+  const box = (x: number, width = 10) => ({ x, y: x, width, height: width });
+
+  // where the boxes end up along the axis
+  const spread = (
+    boxes: ReturnType<typeof box>[],
+    options: Partial<DistributeOptions> = {}
+  ) => {
+    const { axis = 'horizontal' } = options;
+    const along = axis === 'horizontal' ? 'x' : 'y';
+    const result = boxes.map((item) => ({ ...item }));
+    for (const { index, delta } of getDistributeMoves(boxes, {
+      ...options,
+      axis,
+    })) {
+      result[index][along] += delta[along];
+    }
+    return result;
+  };
+  const xs = (
+    boxes: ReturnType<typeof box>[],
+    options?: Partial<DistributeOptions>
+  ) => spread(boxes, options).map(({ x }) => x);
+
+  const mixed = () => [box(0), box(15, 40), box(100, 20)];
+
+  it.each([
+    ['gaps', [0, 35, 100]],
+    ['centers', [0, 37.5, 100]],
+    ['starts', [0, 50, 100]],
+    ['ends', [0, 25, 100]],
+  ] as const)('makes %s equal', (mode, expected) => {
+    expect(xs(mixed(), { mode })).toEqual(expected);
+  });
+
+  it('makes right edges equally spaced', () => {
+    const result = spread([box(0, 20), box(25), box(100, 10)], {
+      mode: 'ends',
+    });
+
+    expect(result.map(({ x, width }) => x + width)).toEqual([20, 65, 110]);
+  });
+
+  it('works on the vertical axis only along it', () => {
+    const moves = getDistributeMoves([box(0), box(10), box(100)], {
+      axis: 'vertical',
+    });
+
+    expect(moves).toEqual([{ index: 1, delta: { x: 0, y: 40 } }]);
+  });
+
+  it('does not depend on the order of the list', () => {
+    expect(xs([box(100), box(10), box(0)])).toEqual([100, 50, 0]);
+  });
+
+  it('keeps the outermost ones, leaving out one that spans the rest', () => {
+    expect(xs([box(0, 200), box(10), box(30), box(90)])).toEqual([
+      0, 10, 50, 90,
+    ]);
+  });
+
+  it('spaces the centres when the boxes leave no room', () => {
+    const boxes = [box(0), box(8, 50), box(50)];
+
+    expect(xs(boxes)).toEqual([0, 5, 50]);
+    expect(getDistributeMoves(spread(boxes), { axis: 'horizontal' })).toEqual(
+      []
+    );
+  });
+
+  it('spaces exactly, from the first one', () => {
+    expect(xs([box(50), box(0), box(200)], { gap: 24 })).toEqual([34, 0, 68]);
+    expect(xs([box(0), box(50)], { gap: -4 })).toEqual([0, 6]);
+  });
+
+  it('spreads over given bounds', () => {
+    const bounds = { start: 0, end: 100 };
+
+    expect(xs([box(20), box(30)], { bounds })).toEqual([0, 90]);
+    expect(xs([box(20), box(30), box(40)], { bounds })).toEqual([0, 45, 90]);
+    expect(xs([box(20), box(30)], { bounds, gap: 5 })).toEqual([0, 15]);
+  });
+
+  it('breaks ties with the keys', () => {
+    const moves = getDistributeMoves([box(0), box(0)], {
+      axis: 'horizontal',
+      gap: 0,
+      keys: ['b', 'a'],
+    });
+
+    expect(moves).toEqual([{ index: 0, delta: { x: 10, y: 0 } }]);
+  });
+
+  it.each([
+    ['gaps', undefined],
+    ['centers', undefined],
+    ['starts', undefined],
+    ['ends', undefined],
+    ['gaps', 8],
+  ] as const)('moves nothing a second time: %s, gap %s', (mode, gap) => {
+    const once = spread(mixed(), { mode, gap });
+
+    expect(getDistributeMoves(once, { axis: 'horizontal', mode, gap })).toEqual(
+      []
+    );
+  });
+
+  it('needs two boxes', () => {
+    expect(getDistributeMoves([box(3)], { axis: 'horizontal' })).toEqual([]);
   });
 });

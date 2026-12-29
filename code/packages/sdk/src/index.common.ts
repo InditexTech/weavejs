@@ -223,9 +223,14 @@ export type {
   WeaveArrangeSkipped,
   WeaveArrangeSkipReason,
   WeaveNodesArrangedEvent,
+  WeaveDistributeNodesOptions,
+  WeaveDistributePreview,
 } from './managers/arrange';
 export * from './actions/align-nodes-tool/constants';
 export * from './actions/align-nodes-tool/types';
+export { WeaveDistributeNodesToolAction } from './actions/distribute-nodes-tool/distribute-nodes-tool';
+export * from './actions/distribute-nodes-tool/constants';
+export * from './actions/distribute-nodes-tool/types';
 export { WeaveCommentToolAction } from './actions/comment-tool/comment-tool';
 export * from './actions/comment-tool/constants';
 export * from './actions/comment-tool/types';

@@ -8,11 +8,23 @@ import type { BoundingBox } from '@inditextech/weave-types';
 import type { Weave } from '@/weave';
 import { ALIGN_NODES_ALIGN_TO } from '@/actions/align-nodes-tool/constants';
 import type { WeaveAlignNodesToolActionAlignTo } from '@/actions/align-nodes-tool/types';
+import {
+  DISTRIBUTE_NODES_AXIS,
+  DISTRIBUTE_NODES_MODE,
+} from '@/actions/distribute-nodes-tool/constants';
+import type {
+  WeaveDistributeNodesToolActionAxis,
+  WeaveDistributeNodesToolActionMode,
+} from '@/actions/distribute-nodes-tool/types';
 import { WEAVE_COMMENT_NODE_TYPE } from '@/nodes/comment/constants';
 import { WEAVE_CONNECTOR_NODE_TYPE } from '@/nodes/connector/constants';
 import { WEAVE_FRAME_NODE_TYPE } from '@/nodes/frame/constants';
 import { WEAVE_MEASURE_NODE_TYPE } from '@/nodes/measure/constants';
-import { getAlignMoves, getEnclosingBox } from '@/utils/arrange';
+import {
+  getAlignMoves,
+  getDistributeMoves,
+  getEnclosingBox,
+} from '@/utils/arrange';
 import { holdsBusy } from '@/utils/busy';
 
 // their place comes from what they are attached to or were placed on
@@ -52,7 +64,8 @@ export type WeaveArrangeRefusal =
   | 'not-enough-nodes'
   | 'different-containers'
   | 'not-in-frame'
-  | 'no-direction';
+  | 'no-direction'
+  | 'invalid-gap';
 
 export type WeaveArrangeSkipped = {
   id: string;
@@ -68,7 +81,7 @@ export type WeaveArrangeResult = {
 };
 
 export type WeaveNodesArrangedEvent = WeaveArrangeResult & {
-  operation: 'align';
+  operation: 'align' | 'distribute';
 };
 
 export type WeaveAlignNodesOptions = {
@@ -104,6 +117,28 @@ export type WeaveAlignPreview = {
   targets: WeaveAlignPreviewTarget[];
   skipped: WeaveArrangeSkipped[];
   reason?: WeaveArrangeRefusal;
+};
+
+export type WeaveDistributeNodesOptions = {
+  axis: WeaveDistributeNodesToolActionAxis;
+  /** What is made equal. Defaults to `'gaps'`. */
+  mode?: WeaveDistributeNodesToolActionMode;
+  /** Exact space between neighbours, with `'gaps'`. */
+  gap?: number;
+  /** What the nodes are spread over. Defaults to `'selection'`. */
+  reference?: 'selection' | 'parent';
+};
+
+/** What a distribute would do. Corners are as in `WeaveAlignPreview`. */
+export type WeaveDistributePreview = WeaveAlignPreview;
+
+type DistributePlan = {
+  reason?: WeaveArrangeRefusal;
+  skipped: WeaveArrangeSkipped[];
+  /** The nodes spread among themselves: one list, or one per frame. */
+  groups: Konva.Node[][];
+  /** Whether boxes are compared inside each node's own frame. */
+  inFrames: boolean;
 };
 
 export type WeaveArrangePlan = {
@@ -170,23 +205,7 @@ export class WeaveArrangeManager {
       return { moves: [], targets: [], skipped: plan.skipped, reason };
     }
 
-    const { moves, targets } = this.getMoves(plan, alignTo);
-
-    return {
-      moves: moves.map(({ node, delta, box, space }) => ({
-        id: node.getAttrs().id ?? '',
-        from: this.getCorners(box, space),
-        to: this.getCorners(
-          { ...box, x: box.x + delta.x, y: box.y + delta.y },
-          space
-        ),
-      })),
-      targets: targets.map(({ box, space, ...target }) => ({
-        ...target,
-        corners: this.getCorners(box, space),
-      })),
-      skipped: plan.skipped,
-    };
+    return this.toPreview(this.getMoves(plan, alignTo), plan.skipped);
   }
 
   canAlignNodes(
@@ -200,13 +219,68 @@ export class WeaveArrangeManager {
     return reason ? { ok: false, reason } : { ok: true };
   }
 
+  distribute(
+    selectedNodes: Konva.Node[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveArrangeResult {
+    this.instance.getStore().flushPendingRender();
+
+    return this.applyDistribute(
+      this.planDistribute(selectedNodes, options),
+      options
+    );
+  }
+
+  distributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveArrangeResult {
+    this.instance.getStore().flushPendingRender();
+
+    return this.applyDistribute(
+      this.planDistributeNodes(nodeIds, options),
+      options
+    );
+  }
+
+  previewDistributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveDistributePreview {
+    this.instance.getStore().flushPendingRender();
+
+    const plan = this.planDistributeNodes(nodeIds, options);
+    const reason = this.getDistributeRefusal(plan, options);
+    if (reason) {
+      return { moves: [], targets: [], skipped: plan.skipped, reason };
+    }
+
+    return this.toPreview(this.getDistributions(plan, options), plan.skipped);
+  }
+
+  canDistributeNodes(
+    nodeIds: string[],
+    options?: Pick<WeaveDistributeNodesOptions, 'reference' | 'gap'>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return this.canDistribute(this.findNodes(nodeIds).nodes, options);
+  }
+
+  /** Whether distributing the nodes could move one. Writes and draws nothing. */
+  canDistribute(
+    selectedNodes: Konva.Node[],
+    options?: Pick<WeaveDistributeNodesOptions, 'reference' | 'gap'>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    const { reason } = this.planDistribute(selectedNodes, options);
+
+    return reason ? { ok: false, reason } : { ok: true };
+  }
+
   /** What aligning the nodes would work on. Writes and draws nothing. */
   plan(
     selectedNodes: Konva.Node[],
     reference?: WeaveArrangeReference,
     moveAs: WeaveArrangeMoveAs = 'each'
   ): WeaveArrangePlan {
-    const nodes = new Set(this.getRealNodes(selectedNodes));
     const plan: WeaveArrangePlan = {
       skipped: [],
       units: [],
@@ -215,30 +289,17 @@ export class WeaveArrangeManager {
       moveAs,
     };
 
-    if ([...nodes].some((node) => holdsBusy(this.instance, node))) {
-      return { ...plan, reason: 'busy' };
-    }
-
-    // a node inside a selected container moves with it
-    const selected = [...nodes].filter(
-      (node) =>
-        !this.getContainers(node).some((container) => nodes.has(container))
-    );
+    const selected = this.getTopNodes(selectedNodes);
+    if (!selected) return { ...plan, reason: 'busy' };
 
     const resolved = this.resolveTarget(selected, reference);
     if (!resolved) return { ...plan, reason: 'invalid-reference' };
     Object.assign(plan, resolved);
 
-    for (const node of selected) {
-      if (node === plan.anchor) continue;
-
-      const reason = this.getSkipReason(node);
-      if (reason) {
-        plan.skipped.push({ id: node.getAttrs().id ?? '', reason });
-      } else {
-        plan.units.push(node);
-      }
-    }
+    Object.assign(
+      plan,
+      this.splitSkipped(selected.filter((node) => node !== plan.anchor))
+    );
 
     // the box around the nodes is already where the selection is
     if (
@@ -336,20 +397,220 @@ export class WeaveArrangeManager {
     const reason = this.getRefusal(plan, alignTo);
     const moves = reason ? [] : this.getMoves(plan, alignTo).moves;
 
-    this.move(moves, plan.inFrames);
+    return this.commit('align', moves, plan, reason);
+  }
+
+  private commit(
+    operation: WeaveNodesArrangedEvent['operation'],
+    moves: NodeMove[],
+    { inFrames, skipped }: Pick<WeaveArrangePlan, 'inFrames' | 'skipped'>,
+    reason?: WeaveArrangeRefusal
+  ): WeaveArrangeResult {
+    this.move(moves, inFrames);
 
     const result: WeaveArrangeResult = {
       moved: moves.map(({ node }) => node.getAttrs().id ?? ''),
-      skipped: plan.skipped,
+      skipped,
       ...(reason && { reason }),
     };
 
     this.instance.emitEvent<WeaveNodesArrangedEvent>('onNodesArranged', {
-      operation: 'align',
+      operation,
       ...result,
     });
 
     return result;
+  }
+
+  private toPreview(
+    { moves, targets }: { moves: NodeMove[]; targets: Target[] },
+    skipped: WeaveArrangeSkipped[]
+  ): WeaveAlignPreview {
+    return {
+      moves: moves.map(({ node, delta, box, space }) => ({
+        id: node.getAttrs().id ?? '',
+        from: this.getCorners(box, space),
+        to: this.getCorners(
+          { ...box, x: box.x + delta.x, y: box.y + delta.y },
+          space
+        ),
+      })),
+      targets: targets.map(({ box, space, ...target }) => ({
+        ...target,
+        corners: this.getCorners(box, space),
+      })),
+      skipped,
+    };
+  }
+
+  // the nodes to work on, or `null` when one of them is busy
+  private getTopNodes(selectedNodes: Konva.Node[]): Konva.Node[] | null {
+    const nodes = new Set(this.getRealNodes(selectedNodes));
+    if ([...nodes].some((node) => holdsBusy(this.instance, node))) return null;
+
+    // a node inside a selected container moves with it
+    return [...nodes].filter(
+      (node) =>
+        !this.getContainers(node).some((container) => nodes.has(container))
+    );
+  }
+
+  private splitSkipped(
+    nodes: Konva.Node[]
+  ): Pick<WeaveArrangePlan, 'units' | 'skipped'> {
+    const units: Konva.Node[] = [];
+    const skipped: WeaveArrangeSkipped[] = [];
+    for (const node of nodes) {
+      const reason = this.getSkipReason(node);
+      if (reason) {
+        skipped.push({ id: node.getAttrs().id ?? '', reason });
+      } else {
+        units.push(node);
+      }
+    }
+
+    return { units, skipped };
+  }
+
+  private planDistribute(
+    selectedNodes: Konva.Node[],
+    options?: Pick<WeaveDistributeNodesOptions, 'reference' | 'gap'>
+  ): DistributePlan {
+    const { reference = 'selection', gap } = options ?? {};
+    const plan: DistributePlan = { skipped: [], groups: [], inFrames: false };
+
+    const selected = this.getTopNodes(selectedNodes);
+    if (!selected) return { ...plan, reason: 'busy' };
+    if (reference !== 'selection' && reference !== 'parent') {
+      return { ...plan, reason: 'invalid-reference' };
+    }
+
+    const { units, skipped } = this.splitSkipped(selected);
+    plan.skipped = skipped;
+
+    // two are enough when neither has to stay where it is
+    const needed = reference === 'parent' || gap !== undefined ? 2 : 3;
+    if (units.length < needed) return { ...plan, reason: 'not-enough-nodes' };
+
+    const inFrames = units.every((node) => this.getFrame(node));
+    if (reference === 'parent' && !inFrames) {
+      return { ...plan, reason: 'not-in-frame' };
+    }
+
+    const containers = new Map<Konva.Node, Konva.Node[]>();
+    for (const node of units) {
+      const container = node.getParent()!;
+      const group = containers.get(container);
+      if (group) group.push(node);
+      else containers.set(container, [node]);
+    }
+    if (containers.size > 1 && !inFrames) {
+      return { ...plan, reason: 'different-containers' };
+    }
+
+    plan.groups = [...containers.values()].filter(
+      (group) => group.length >= needed
+    );
+    plan.inFrames = reference === 'parent' || containers.size > 1;
+
+    return plan.groups.length ? plan : { ...plan, reason: 'not-enough-nodes' };
+  }
+
+  private planDistributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): DistributePlan {
+    const { nodes, missing } = this.findNodes(nodeIds);
+    const plan = this.planDistribute(nodes, options);
+    plan.skipped.unshift(...missing);
+
+    return plan;
+  }
+
+  private getDistributeRefusal(
+    plan: DistributePlan,
+    { axis, mode = 'gaps', gap }: WeaveDistributeNodesOptions
+  ): WeaveArrangeRefusal | undefined {
+    if (
+      !Object.values(DISTRIBUTE_NODES_AXIS).includes(axis) ||
+      !Object.values(DISTRIBUTE_NODES_MODE).includes(mode)
+    ) {
+      return 'no-direction';
+    }
+    if (gap !== undefined && (mode !== 'gaps' || !Number.isFinite(gap))) {
+      return 'invalid-gap';
+    }
+
+    return plan.reason;
+  }
+
+  private applyDistribute(
+    plan: DistributePlan,
+    options: WeaveDistributeNodesOptions
+  ): WeaveArrangeResult {
+    const reason = this.getDistributeRefusal(plan, options);
+    const moves = reason ? [] : this.getDistributions(plan, options).moves;
+
+    return this.commit('distribute', moves, plan, reason);
+  }
+
+  private getDistributions(
+    { groups, inFrames }: DistributePlan,
+    { axis, mode, gap, reference }: WeaveDistributeNodesOptions
+  ): { moves: NodeMove[]; targets: Target[] } {
+    const moves: NodeMove[] = [];
+    const targets: Target[] = [];
+
+    for (const group of groups) {
+      const measured = group.map((node) => this.measure(node, inFrames));
+      const { space } = measured[0];
+      const frame =
+        reference === 'parent' ? this.getFrame(measured[0].node)! : null;
+      const { id, frameWidth, frameHeight } = frame?.getAttrs() ?? {};
+
+      const found = getDistributeMoves(
+        measured.map(({ box }) => box),
+        {
+          axis,
+          mode,
+          gap,
+          keys: measured.map(({ node }) => node.getAttrs().id ?? ''),
+          ...(frame && {
+            bounds: {
+              start: 0,
+              end: axis === 'horizontal' ? frameWidth : frameHeight,
+            },
+          }),
+        }
+      );
+      const moved = found.map(({ index, delta }) => ({
+        ...measured[index],
+        delta,
+      }));
+      moves.push(...moved);
+
+      if (frame) {
+        const box = { x: 0, y: 0, width: frameWidth, height: frameHeight };
+        targets.push({ type: 'frame', nodeId: id, box, space });
+      } else {
+        // the room the nodes take once spread
+        const deltas = new Map(found.map(({ index, delta }) => [index, delta]));
+        const box = getEnclosingBox(
+          measured.map(({ box }, index) => {
+            const delta = deltas.get(index) ?? { x: 0, y: 0 };
+            return { ...box, x: box.x + delta.x, y: box.y + delta.y };
+          })
+        );
+        targets.push({
+          type: 'selection',
+          ...(inFrames && { frameId: space.getAttrs().nodeId }),
+          box,
+          space,
+        });
+      }
+    }
+
+    return { moves, targets };
   }
 
   private planNodes(
