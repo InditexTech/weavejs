@@ -229,6 +229,38 @@ describe('WeaveMeasureSnapSession', () => {
     expect(destroy).toHaveBeenCalled();
   });
 
+  it.each([
+    ['one guide', [['V', 100]], { x: 100, y: 300 }],
+    [
+      'two crossing guides',
+      [
+        ['V', 100],
+        ['H', 302],
+      ],
+      { x: 100, y: 302 },
+    ],
+  ])('marks the point snapped to %s', (_, lines, expected) => {
+    const context = setup();
+    const guides = (lines as [string, number][]).map(
+      ([orientation, value]) => ({
+        orientation,
+        value,
+        kind: 'custom',
+        guideId: `${orientation}${value}`,
+        fromNode: false,
+      })
+    );
+    context.instance.getPlugin.mockReturnValue({
+      isEnabled: () => true,
+      getPointSnapGuides: ({ containerIds }: { containerIds?: string[] }) =>
+        containerIds ? guides : [],
+      showPointSnapGuides: vi.fn(),
+    } as never);
+
+    expect(session(context).resolve({ x: 97, y: 300 })).toEqual(expected);
+    expect(context.utility[0].position()).toEqual(expected);
+  });
+
   it('keeps 5 screen px at any zoom', () => {
     const context = setup();
     context.rect({ x: 100, y: 100, width: 50, height: 50 });

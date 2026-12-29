@@ -74,7 +74,11 @@ Snapping SHALL be enabled by default. The application SHALL be able to disable i
 - **THEN** every point is the pointer position, both on creation and on handle drag
 
 ### Requirement: Snapped points are shown
-While a point is snapped to a corner, the system SHALL mark that point. While it is snapped to a guide, the system SHALL show the guide. Both SHALL disappear when the gesture ends or is cancelled, and SHALL NOT appear in exports.
+While a point is snapped to a corner or to a guide, the system SHALL mark that point. While it is snapped to a guide, the system SHALL also show the guide. Both SHALL disappear when the gesture ends or is cancelled, and SHALL NOT appear in exports.
+
+#### Scenario: Snapped to guides before the first click
+- **WHEN** the tool waits for the first point and the pointer is within the tolerance of two crossing guides
+- **THEN** the crossing is marked
 
 #### Scenario: Cancel while snapped
 - **WHEN** a marker is shown and the user presses `Escape`

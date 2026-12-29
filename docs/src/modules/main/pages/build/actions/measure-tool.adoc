@@ -83,6 +83,7 @@ A second click on the start point is ignored.
 Each point snaps, within 5 screen px, to the corners of the nodes and to the endpoints of other
 measures. With the xref:main:build/plugins/nodes-snapping.adoc[Nodes Snapping] plugin registered it
 also snaps to the edges and centers of the nodes and to the visible custom and static guides.
+A small square marks where the point will land whenever it snaps, also before the first click.
 
 [cols="1,3"]
 |===

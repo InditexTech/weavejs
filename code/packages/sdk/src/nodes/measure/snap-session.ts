@@ -62,7 +62,8 @@ export class WeaveMeasureSnapSession {
       bypass,
     });
 
-    this.showMarker(result.corner);
+    const snapped = result.corner !== undefined || result.guides.length > 0;
+    this.showMarker(snapped ? result.point : undefined);
     this.showGuides(result.guides);
 
     return result.point;
