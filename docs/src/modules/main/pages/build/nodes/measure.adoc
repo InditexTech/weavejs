@@ -32,8 +32,8 @@ group stays in the group.
 
 == Appearance
 
-By default a measure is a solid line with a tick at each end and its distance in a filled box. All of
-it is configured in the `style` of the xref:sdk:api-reference/nodes/measure.adoc[Measure node]. For
+By default a measure is a solid line with a tick at each end and its distance in a filled box. As in CAD
+drawings, the extension lines run a little past the measure line. All of it is configured in the `style` of the xref:sdk:api-reference/nodes/measure.adoc[Measure node]. For
 the look of earlier versions (dashed line, dots and plain text):
 
 [source,ts]
@@ -41,7 +41,7 @@ the look of earlier versions (dashed line, dots and plain text):
 new WeaveMeasureNode({
   config: {
     style: {
-      separationLine: { dash: [] },
+      separationLine: { dash: [], padding: 0 },
       ends: { type: "dot" },
       label: { enabled: false },
       text: { padding: 10, fontSize: 14, fontFamily: "monospace", fill: "#FF3366" },
@@ -50,6 +50,10 @@ new WeaveMeasureNode({
   },
 });
 ----
+
+A selected measure turns to the selection color, `style.selection.color`, and shows a handle on each
+measured point and a grip on the measure line that moves it away from them. On a measure too short
+for it, the grip sits beyond the line. Exports show the measure as if it were not selected.
 
 == Usage
 

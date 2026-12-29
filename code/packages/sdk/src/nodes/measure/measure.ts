@@ -26,6 +26,7 @@ import { mergeExceptArrays } from '@/utils/utils';
 import { WEAVE_NODE_CHANGE_TYPE } from '@inditextech/weave-types';
 import {
   distanceBetween,
+  getMeasureBase,
   getMeasureBoundsPoints,
   getMeasureLayout,
   measureAngle,
@@ -36,6 +37,9 @@ import {
   type MeasureLayoutParams,
 } from './geometry';
 import { WeaveMeasureSnapSession } from './snap-session';
+
+// the size of the side handles of a selected shape
+const SEPARATION_HANDLE_SIZE = { width: 32, height: 8 };
 
 type DragModifiers = { shift: boolean; bypass: boolean };
 
@@ -269,11 +273,17 @@ export class WeaveMeasureNode extends WeaveNode {
   private formatText(props: WeaveElementAttributes): string {
     const unit = props.unit ?? 'cms';
     const unitPerPixel = props.unitPerPixel ?? 100;
-    const distance = distanceBetween(
-      props.fromPoint as Vector2d,
-      props.toPoint as Vector2d
-    );
+    const distance = distanceBetween(...this.getBase(props));
     return `${(distance / unitPerPixel).toFixed(2)} ${unit}`;
+  }
+
+  private getBase(props: WeaveElementAttributes): [Vector2d, Vector2d] {
+    return getMeasureBase(
+      props.fromPoint as Vector2d,
+      props.toPoint as Vector2d,
+      props.orientation ?? -1,
+      props.direction
+    );
   }
 
   private getEndStyle(): {
@@ -327,6 +337,7 @@ export class WeaveMeasureNode extends WeaveNode {
           : this.config.style.text.padding,
       extensionGap: this.config.style.separationLine.gap,
       textPosition: this.config.style.text.position,
+      direction: props.direction,
     };
   }
 
@@ -341,8 +352,7 @@ export class WeaveMeasureNode extends WeaveNode {
     const text = this.formatText(props);
     const textSize = measureText.measureSize(text);
     const layout = getMeasureLayout(this.getLayoutParams(props, textSize));
-    const from = props.fromPoint as Vector2d;
-    const to = props.toPoint as Vector2d;
+    const { fromBase: from, toBase: to } = layout;
     const segment = (a: Vector2d, b: Vector2d) => [a.x, a.y, b.x, b.y];
 
     find<Konva.Line>('linePerpFrom')?.points(
@@ -384,6 +394,56 @@ export class WeaveMeasureNode extends WeaveNode {
     });
   }
 
+  /** Colors a measure as selected, or back as configured. */
+  private paintSelection(node: Konva.Group, selected: boolean): void {
+    const { measureLine, separationLine, label, text, selection } =
+      this.config.style;
+    const color = selected ? selection.color : undefined;
+    const { type: endType, fill: endFill } = this.getEndStyle();
+    const labelFill = color ?? label.fill ?? measureLine.stroke;
+    const set = (name: string, attrs: Konva.NodeConfig) =>
+      node.findOne(`#${name}-${node.getAttrs().id}`)?.setAttrs(attrs);
+
+    for (const name of ['linePerpFrom', 'linePerpTo']) {
+      set(name, { stroke: color ?? separationLine.stroke });
+    }
+    for (const name of ['lineLeft', 'lineRight']) {
+      set(name, { stroke: color ?? measureLine.stroke });
+    }
+    for (const name of ['fromCircle', 'toCircle']) {
+      set(name, { [endType === 'tick' ? 'stroke' : 'fill']: color ?? endFill });
+    }
+    set('measureLabel', {
+      fill: labelFill,
+      stroke: color ?? label.stroke ?? labelFill,
+    });
+    set('measureText', {
+      fill: label.enabled ? text.fill : color ?? text.fill,
+    });
+  }
+
+  /** Captures show a selected measure as any other. */
+  prepareForCapture(node: Konva.Node): (() => void) | void {
+    // the inner shapes of a measure share its node type
+    if (!(node instanceof Konva.Group)) {
+      return;
+    }
+    const measure = node;
+    const id = measure.getAttrs().id;
+    const handles = ['moveFromCircle', 'moveToCircle', 'moveSeparationRect']
+      .map((name) => measure.findOne(`#${name}-${id}`))
+      .filter((handle): handle is Konva.Node => !!handle?.visible());
+    if (handles.length === 0) {
+      return;
+    }
+    handles.forEach((handle) => handle.visible(false));
+    this.paintSelection(measure, false);
+    return () => {
+      handles.forEach((handle) => handle.visible(true));
+      this.paintSelection(measure, true);
+    };
+  }
+
   private getSeparationHandle(node: Konva.Group) {
     const measureText = node.findOne(
       `#measureText-${node.getAttrs().id}`
@@ -391,15 +451,36 @@ export class WeaveMeasureNode extends WeaveNode {
     const textSize = measureText.measureSize(measureText.text());
     const params = this.getLayoutParams(node.getAttrs(), textSize);
     const { height } = this.getTextBoxSize(textSize);
-    const { textFits, angle } = getMeasureLayout(params);
+    const layout = getMeasureLayout(params);
+    const { textFits, angle, fromBase, toBase } = layout;
+    const scale = this.instance.getStage().scaleX();
+
+    // on the measure line, when the part beside the text has room for it
+    const besideText =
+      (distanceBetween(layout.fromDot, layout.toDot) -
+        this.getTextBoxSize(textSize).width) /
+      2;
+    const handleWidth = SEPARATION_HANDLE_SIZE.width;
+    if (textFits && besideText * scale >= handleWidth * 1.5) {
+      const share = besideText / 2 / distanceBetween(fromBase, toBase);
+      return {
+        position: {
+          x: layout.fromDot.x + (layout.toDot.x - layout.fromDot.x) * share,
+          y: layout.fromDot.y + (layout.toDot.y - layout.fromDot.y) * share,
+        },
+        angle,
+        offset: 0,
+      };
+    }
+
     const multiplier = textFits
       ? this.config.style.handler.spaceSeparationMultiplier
       : this.config.style.handler.noSpaceSeparationMultiplier;
     /** Distance of the handle beyond the measure line. */
     const offset = multiplier * height;
     const position = offsetPoint(
-      midPoint(params.from, params.to),
-      normalOf(params.from, params.to),
+      midPoint(fromBase, toBase),
+      normalOf(fromBase, toBase),
       (params.separation + offset) * params.orientation
     );
 
@@ -423,7 +504,9 @@ export class WeaveMeasureNode extends WeaveNode {
       return;
     }
 
-    const angle = measureAngle(fromPoint, toPoint);
+    const angle = measureAngle(...this.getBase(props));
+    const { selection } = this.config.style;
+    this.paintSelection(node, true);
 
     const endpointHandle = (name: string, point: Vector2d) =>
       new Konva.Circle({
@@ -434,9 +517,9 @@ export class WeaveMeasureNode extends WeaveNode {
         x: point.x,
         y: point.y,
         radius: this.handlePointCircleRadius,
-        fill: '#FFFFFF',
-        stroke: '#000000',
-        strokeWidth: 1,
+        fill: selection.handleFill,
+        stroke: selection.handleStroke,
+        strokeWidth: selection.handleStrokeWidth,
         draggable: true,
       });
 
@@ -461,15 +544,14 @@ export class WeaveMeasureNode extends WeaveNode {
       edgeDistanceDisableOnDrag: true,
       edgeSnappingDisableOnDrag: true,
       ...this.getSeparationHandle(node).position,
-      width: this.handlePointCircleRadius * 2 * 3,
-      height: this.handlePointCircleRadius * 2,
-      offsetX: this.handlePointCircleRadius * 3,
-      offsetY: this.handlePointCircleRadius,
-      cornerRadius: this.handlePointCircleRadius,
+      ...SEPARATION_HANDLE_SIZE,
+      offsetX: SEPARATION_HANDLE_SIZE.width / 2,
+      offsetY: SEPARATION_HANDLE_SIZE.height / 2,
+      cornerRadius: SEPARATION_HANDLE_SIZE.height / 2,
       rotation: angle,
-      fill: '#FFFFFF',
-      stroke: '#000000',
-      strokeWidth: 1,
+      fill: selection.handleFill,
+      stroke: selection.handleStroke,
+      strokeWidth: selection.handleStrokeWidth,
       draggable: true,
     });
 
@@ -554,7 +636,13 @@ export class WeaveMeasureNode extends WeaveNode {
       const anchor = transform.point(node.getAttrs()[otherName]);
       const point = snap().resolve(pointer, { anchor, ...modifiers });
       const scale = this.instance.getStage().scaleX();
-      if (distanceBetween(point, anchor) * scale < 1) {
+      const [a, b] = getMeasureBase(
+        point,
+        anchor,
+        -1,
+        node.getAttrs().direction
+      );
+      if (distanceBetween(a, b) * scale < 1) {
         return false;
       }
       const local = transform.invert().point(point);
@@ -631,12 +719,13 @@ export class WeaveMeasureNode extends WeaveNode {
       if (!pointer) {
         return;
       }
-      const { fromPoint, toPoint, orientation = -1 } = node.getAttrs();
+      const { orientation = -1 } = node.getAttrs();
+      const [fromBase, toBase] = this.getBase(node.getAttrs());
       const { offset } = this.getSeparationHandle(node);
       // the measure line stays on its side of the measured points
       let separation = Math.max(
         0,
-        signedDistance(fromPoint, toPoint, pointer) * orientation - offset
+        signedDistance(fromBase, toBase, pointer) * orientation - offset
       );
       if (modifiers.shift) {
         const step = this.config.interaction.separationStep;
@@ -726,6 +815,8 @@ export class WeaveMeasureNode extends WeaveNode {
   }
 
   private destroySelectionHandlers(node: Konva.Group) {
+    this.paintSelection(node, false);
+
     const moveToCircle = node.findOne(`#moveToCircle-${node.getAttrs().id}`);
     const crosshairFrom = node.findOne(`#crosshairFrom-${node.getAttrs().id}`);
     const moveFromCircle = node.findOne(
@@ -769,7 +860,7 @@ export class WeaveMeasureNode extends WeaveNode {
 
     const find = (name: string) =>
       measure.findOne(`#${name}-${measure.getAttrs().id}`);
-    const angle = measureAngle(fromPoint, toPoint);
+    const angle = measureAngle(...this.getBase(nextProps));
 
     for (const [name, point] of [
       ['crosshairFrom', fromPoint],
@@ -817,6 +908,10 @@ export class WeaveMeasureNode extends WeaveNode {
     };
 
     const fits = (frame: Konva.Node) => {
+      // a linear measure follows the canvas axes, not those of a rotated frame
+      if (props.direction && frame.getAbsoluteRotation() % 360 !== 0) {
+        return false;
+      }
       const toFrame = frame.getAbsoluteTransform(stage).copy().invert();
       const width = frame.getAttrs().frameWidth ?? frame.width();
       const height = frame.getAttrs().frameHeight ?? frame.height();

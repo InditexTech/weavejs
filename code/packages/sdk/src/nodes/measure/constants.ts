@@ -18,7 +18,7 @@ export const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
   },
   style: {
     separationLine: {
-      padding: 0,
+      padding: 8,
       strokeWidth: 1,
       dash: [3, 3],
       stroke: '#FF3366',
@@ -49,6 +49,12 @@ export const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
       stroke: '#FF3366',
       dash: [],
       strokeWidth: 1.5,
+    },
+    selection: {
+      color: '#1a1aff',
+      handleFill: '#FFFFFF',
+      handleStroke: '#27272a',
+      handleStrokeWidth: 1,
     },
     handler: {
       noSpaceSeparationMultiplier: 2.5,

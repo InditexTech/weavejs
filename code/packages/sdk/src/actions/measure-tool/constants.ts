@@ -16,6 +16,7 @@ export const MEASURE_TOOL_STATE = {
 
 export const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
   mode: 'two-click',
+  direction: 'aligned',
   separation: 20,
   style: {
     stroke: '#FF3366',

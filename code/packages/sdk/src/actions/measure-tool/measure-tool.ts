@@ -9,6 +9,8 @@ import { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selec
 import { SELECTION_TOOL_ACTION_NAME } from '../selection-tool/constants';
 import type {
   WeaveMeasureToolActionState,
+  WeaveMeasureToolDirection,
+  WeaveMeasureToolTriggerParams,
   WeaveMeasureToolParams,
   WeaveMeasureToolProperties,
 } from './types';
@@ -21,7 +23,13 @@ import { mergeExceptArrays } from '@/utils/utils';
 import type { WeaveStageZoomPluginOnZoomChangeEvent } from '@/plugins/stage-zoom/types';
 import type { WeaveMeasureNode } from '@/nodes/measure/measure';
 import { WeaveMeasureSnapSession } from '@/nodes/measure/snap-session';
-import { distanceBetween, signedDistance } from '@/nodes/measure/geometry';
+import {
+  distanceBetween,
+  getMeasureBase,
+  normalOf,
+  signedDistance,
+  type WeaveMeasureDirection,
+} from '@/nodes/measure/geometry';
 
 const PREVIEW_ID = 'measureToolPreview';
 
@@ -33,6 +41,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
   protected measureId!: string | null;
   protected fromPoint!: Konva.Vector2d | null;
   protected toPoint!: Konva.Vector2d | null;
+  protected direction!: WeaveMeasureToolDirection;
   protected pointer!: Konva.Vector2d | null;
   protected shiftPressed: boolean = false;
   protected bypassPressed: boolean = false;
@@ -355,11 +364,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.toPoint = point;
 
     if (this.config.mode !== 'three-click') {
-      this.createMeasure({
-        separation: this.config.separation,
-        orientation:
-          this.snapSession?.getOutwardOrientation(this.fromPoint, point) ?? -1,
-      });
+      this.createMeasure(this.getDefaultPlacement(this.fromPoint, point));
       return;
     }
 
@@ -372,11 +377,76 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.updatePreview();
   }
 
-  /** Where the measure line goes: through the pointer, on its side. */
-  private getOffset(): { separation: number; orientation: number } {
+  /** A linear axis along which the two points do not coincide. */
+  private getAxis(preferred: WeaveMeasureDirection): WeaveMeasureDirection {
     const from = this.fromPoint!;
-    const distance = signedDistance(from, this.toPoint!, this.pointer ?? from);
-    let separation = Math.abs(distance);
+    const to = this.toPoint!;
+    const scale = this.instance.getStage().scaleX();
+    if (Math.abs(to.x - from.x) * scale < 1) return 'vertical';
+    if (Math.abs(to.y - from.y) * scale < 1) return 'horizontal';
+    return preferred;
+  }
+
+  /** Placement of a measure created on its second point. */
+  private getDefaultPlacement(
+    from: Konva.Vector2d,
+    to: Konva.Vector2d
+  ): {
+    separation: number;
+    orientation: number;
+    direction?: WeaveMeasureDirection;
+  } {
+    const { separation } = this.config;
+    const outward = this.snapSession?.getOutwardOrientation(from, to);
+
+    if (this.direction !== 'linear') {
+      return { separation, orientation: outward ?? -1 };
+    }
+
+    const direction = this.getAxis(
+      Math.abs(to.x - from.x) >= Math.abs(to.y - from.y)
+        ? 'horizontal'
+        : 'vertical'
+    );
+    const normal = normalOf(...getMeasureBase(from, to, 1, direction));
+    // away from the measured node, else above or left of the points
+    const side = outward ? normalOf(from, to) : { x: -1, y: -1 };
+    const dot = (side.x * normal.x + side.y * normal.y) * (outward ?? 1);
+
+    return { separation, orientation: dot > 0 ? 1 : -1, direction };
+  }
+
+  /** Where the measure line goes: through the pointer, on its side. */
+  private getOffset(): {
+    separation: number;
+    orientation: number;
+    direction?: WeaveMeasureDirection;
+  } {
+    const from = this.fromPoint!;
+    const to = this.toPoint!;
+    const pointer = this.pointer ?? from;
+
+    let direction: WeaveMeasureDirection | undefined;
+    if (this.direction === 'linear') {
+      // above or below the points measures the width, beside them the height
+      const outside = (axis: 'x' | 'y') =>
+        Math.max(
+          Math.min(from[axis], to[axis]) - pointer[axis],
+          pointer[axis] - Math.max(from[axis], to[axis]),
+          0
+        );
+      direction = this.getAxis(
+        outside('y') >= outside('x') ? 'horizontal' : 'vertical'
+      );
+    }
+
+    const [a, b] = getMeasureBase(from, to, 1, direction);
+    const orientation = signedDistance(a, b, pointer) > 0 ? 1 : -1;
+    const base = getMeasureBase(from, to, orientation, direction);
+    let separation = Math.max(
+      0,
+      signedDistance(...base, pointer) * orientation
+    );
 
     const step =
       this.getNodeHandler()?.getInteractionConfig().separationStep ?? 0;
@@ -384,7 +454,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
       separation = Math.round(separation / step) * step;
     }
 
-    return { separation, orientation: distance > 0 ? 1 : -1 };
+    return { separation, orientation, direction };
   }
 
   private updatePreview(): void {
@@ -413,6 +483,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
   private createMeasure(offset: {
     separation: number;
     orientation: number;
+    direction?: WeaveMeasureDirection;
   }): void {
     const nodeHandler = this.getNodeHandler();
     if (!nodeHandler || !this.fromPoint || !this.toPoint) {
@@ -463,7 +534,10 @@ export class WeaveMeasureToolAction extends WeaveAction {
     );
   }
 
-  trigger(cancelAction: () => void): void {
+  trigger(
+    cancelAction: () => void,
+    params?: WeaveMeasureToolTriggerParams
+  ): void {
     if (!this.instance) {
       throw new Error('Instance not defined');
     }
@@ -481,6 +555,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
     }
 
     this.props = this.initProps();
+    this.direction = params?.direction ?? this.config.direction;
     this.addMeasure();
   }
 

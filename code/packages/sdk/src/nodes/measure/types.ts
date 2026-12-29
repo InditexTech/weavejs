@@ -14,6 +14,8 @@ export type WeaveMeasureInteractionConfig = {
   separationStep: number;
 };
 
+export type { WeaveMeasureDirection } from './geometry';
+
 export type WeaveMeasureEndType = 'tick' | 'arrow' | 'dot';
 
 export type WeaveMeasureTextPosition = 'inline' | 'above';
@@ -64,6 +66,13 @@ export type WeaveMeasureNodeProperties = {
       stroke: string;
       dash: number[];
       strokeWidth: number;
+    };
+    /** How a selected measure and its handles look. */
+    selection: {
+      color: string;
+      handleFill: string;
+      handleStroke: string;
+      handleStrokeWidth: number;
     };
     handler: {
       noSpaceSeparationMultiplier: number;

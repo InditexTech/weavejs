@@ -6,6 +6,9 @@ import type Konva from 'konva';
 
 type Point = Konva.Vector2d;
 
+/** Axis of a linear measure. A measure without one is aligned to its points. */
+export type WeaveMeasureDirection = 'horizontal' | 'vertical';
+
 export type MeasureLayoutParams = {
   from: Point;
   to: Point;
@@ -20,12 +23,15 @@ export type MeasureLayoutParams = {
   extensionGap?: number;
   /** `above` keeps the line unbroken and the text beside it. */
   textPosition?: 'inline' | 'above';
+  direction?: WeaveMeasureDirection;
 };
 
 export type MeasureLayout = {
   angle: number;
   distance: number;
   textFits: boolean;
+  fromBase: Point;
+  toBase: Point;
   fromStart: Point;
   toStart: Point;
   fromTip: Point;
@@ -79,6 +85,37 @@ export const measureAngle = (from: Point, to: Point): number => {
   return from.x > to.x ? angle + 180 : angle;
 };
 
+/**
+ * The two points the measure line is offset from. They are the measured points,
+ * or for a linear measure both are taken level with the one furthest towards the
+ * side of the measure line.
+ */
+export const getMeasureBase = (
+  from: Point,
+  to: Point,
+  orientation: number,
+  direction?: WeaveMeasureDirection
+): [Point, Point] => {
+  if (!direction) {
+    return [from, to];
+  }
+  const horizontal = direction === 'horizontal';
+  const [along, across] = horizontal
+    ? (['x', 'y'] as const)
+    : (['y', 'x'] as const);
+  const normal = normalOf({ ...from, [across]: 0 }, { ...to, [across]: 0 })[
+    across
+  ];
+  const level = (normal * orientation > 0 ? Math.max : Math.min)(
+    from[across],
+    to[across]
+  );
+  return [
+    { ...from, [along]: from[along], [across]: level },
+    { ...to, [along]: to[along], [across]: level },
+  ];
+};
+
 export const getMeasureLayout = ({
   from,
   to,
@@ -89,17 +126,26 @@ export const getMeasureLayout = ({
   textPadding,
   extensionGap = 0,
   textPosition = 'inline',
+  direction: axis,
 }: MeasureLayoutParams): MeasureLayout => {
-  const normal = normalOf(from, to);
+  const [fromBase, toBase] = getMeasureBase(from, to, orientation, axis);
+  const normal = normalOf(fromBase, toBase);
   const tipDistance = (separation + separationPadding) * orientation;
-  const fromDot = offsetPoint(from, normal, separation * orientation);
-  const toDot = offsetPoint(to, normal, separation * orientation);
+  const fromDot = offsetPoint(fromBase, normal, separation * orientation);
+  const toDot = offsetPoint(toBase, normal, separation * orientation);
   const middle = midPoint(fromDot, toDot);
-  const distance = distanceBetween(from, to);
+  const distance = distanceBetween(fromBase, toBase);
+  // an extension line never starts beyond the measure line
+  const startOf = (point: Point, base: Point) =>
+    offsetPoint(
+      point,
+      normal,
+      Math.min(extensionGap, separation + distanceBetween(point, base)) *
+        orientation
+    );
   const textFits = textSize.width <= distanceBetween(fromDot, toDot);
 
   const above = textPosition === 'above';
-  const startDistance = Math.min(extensionGap, separation) * orientation;
   const gap = textFits && !above ? textSize.width / 2 + textPadding : 0;
   const length = distanceBetween(fromDot, toDot);
   const direction =
@@ -111,13 +157,15 @@ export const getMeasureLayout = ({
         };
 
   return {
-    angle: measureAngle(from, to),
+    angle: measureAngle(fromBase, toBase),
     distance,
     textFits,
-    fromStart: offsetPoint(from, normal, startDistance),
-    toStart: offsetPoint(to, normal, startDistance),
-    fromTip: offsetPoint(from, normal, tipDistance),
-    toTip: offsetPoint(to, normal, tipDistance),
+    fromBase,
+    toBase,
+    fromStart: startOf(from, fromBase),
+    toStart: startOf(to, toBase),
+    fromTip: offsetPoint(fromBase, normal, tipDistance),
+    toTip: offsetPoint(toBase, normal, tipDistance),
     fromDot,
     toDot,
     text: !textFits

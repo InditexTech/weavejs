@@ -11,7 +11,19 @@ export type WeaveMeasureToolActionState =
 
 export type WeaveMeasureToolMode = 'two-click' | 'three-click';
 
+/**
+ * `aligned` measures follow the two points, `linear` ones are horizontal or
+ * vertical.
+ */
+export type WeaveMeasureToolDirection = 'aligned' | 'linear';
+
+export type WeaveMeasureToolTriggerParams = {
+  /** Overrides the configured direction for this measure. */
+  direction?: WeaveMeasureToolDirection;
+};
+
 export type WeaveMeasureToolProperties = {
+  direction: WeaveMeasureToolDirection;
   /**
    * `two-click` creates the measure on the second point, `three-click` then
    * lets the user place it away from the measured points.

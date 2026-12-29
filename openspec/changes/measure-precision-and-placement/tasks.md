@@ -44,3 +44,6 @@
 - [x] 8.1 Mark the snapped point on guide snaps; verify tests
 - [x] 8.2 Start two-click measures outside the measured node with a configurable `separation`; verify tests for the four sides
 - [x] 8.3 New default look, configurable ends, box, text position and extension gap; verify tests, docs and a browser check
+- [x] 8.4 CAD-style extension lines: overshoot past the measure line by default, configurable gap from the measured points (0 by default); verify tests and docs
+- [x] 8.5 Linear (horizontal or vertical) measures, opt-in through the tool `direction`; verify tests, docs and a browser check
+- [x] 8.6 Selection state: selection color, ringed handles, grip on the measure line, clean captures; verify tests, docs and a browser check

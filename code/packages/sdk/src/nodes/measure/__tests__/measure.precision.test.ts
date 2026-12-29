@@ -11,6 +11,8 @@ import {
   makePluginMock,
 } from '../../__tests__/shared/node.test-helpers';
 import { WeaveMeasureNode } from '../measure';
+import { prepareForCapture } from '@/utils/capture';
+import type { Weave } from '@/weave';
 import { WeaveMeasureSnapSession } from '../snap-session';
 import {
   WEAVE_MEASURE_NODE_DEFAULT_CONFIG,
@@ -608,6 +610,12 @@ describe('measure style', () => {
     expect(find<Konva.Line>('fromCircle').stroke()).toBe('green');
   });
 
+  it('starts the extension lines at the points and runs them past the measure line', () => {
+    const { find } = shapes();
+
+    expect(find<Konva.Line>('linePerpFrom').points()).toEqual([0, 0, 0, -28]);
+  });
+
   it.each([
     ['arrow', Konva.Line, 180],
     ['dot', Konva.Circle, 180],
@@ -618,7 +626,7 @@ describe('measure style', () => {
     expect(find('toCircle').rotation()).toBe(rotation);
   });
 
-  it('can drop the box, keep the line whole and leave a gap', () => {
+  it('can drop the box, keep the line whole and resize the gap', () => {
     const { find } = shapes({
       config: {
         style: {
@@ -632,6 +640,136 @@ describe('measure style', () => {
     expect(find('measureLabel')).toBeUndefined();
     expect(find<Konva.Line>('lineLeft').points()).toEqual([0, -20, 50, -20]);
     expect(find('measureText').y()).toBe(-33);
-    expect(find<Konva.Line>('linePerpFrom').points()).toEqual([0, -4, 0, -20]);
+    expect(find<Konva.Line>('linePerpFrom').points()).toEqual([0, -4, 0, -28]);
   });
+});
+
+describe('linear measure', () => {
+  const linear = (props: Record<string, unknown>) => {
+    const { measure } = setup();
+    const node = measure({
+      fromPoint: { x: 0, y: 0 },
+      toPoint: { x: 200, y: 100 },
+      separation: 20,
+      unitPerPixel: 1,
+      ...props,
+    });
+    return (name: string) => node.findOne(`#${name}-measure-1`) as Konva.Line;
+  };
+
+  it('reads the width, outside both points', () => {
+    const find = linear({ direction: 'horizontal', orientation: -1 });
+
+    expect((find('measureText') as unknown as Konva.Text).text()).toBe(
+      '200.00 cms'
+    );
+    expect(find('fromCircle').position()).toEqual({ x: 0, y: -20 });
+    expect(find('toCircle').position()).toEqual({ x: 200, y: -20 });
+    expect(find('linePerpFrom').points()).toEqual([0, 0, 0, -28]);
+    expect(find('linePerpTo').points()).toEqual([200, 100, 200, -28]);
+  });
+
+  it('reads the height, beside both points', () => {
+    const find = linear({ direction: 'vertical', orientation: -1 });
+
+    expect((find('measureText') as unknown as Konva.Text).text()).toBe(
+      '100.00 cms'
+    );
+    expect(find('fromCircle').position()).toEqual({ x: 220, y: 0 });
+    expect(find('toCircle').position()).toEqual({ x: 220, y: 100 });
+  });
+});
+
+describe('selected measure', () => {
+  const selected = (toX = 200, config?: Parameters<typeof setup>[0]) => {
+    const { handler, measure } = setup(config);
+    const node = measure({ toPoint: { x: toX, y: 0 } });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (handler as any).createSelectionHandlers(node);
+    const find = <T extends Konva.Node>(name: string) =>
+      node.findOne(`#${name}-measure-1`) as T;
+    return { handler, node, find };
+  };
+
+  it('turns to the selection color and back', () => {
+    const { handler, node, find } = selected();
+
+    expect(find<Konva.Line>('lineLeft').stroke()).toBe('#1a1aff');
+    expect(find<Konva.Line>('fromCircle').stroke()).toBe('#1a1aff');
+    expect(find<Konva.Rect>('measureLabel').fill()).toBe('#1a1aff');
+    for (const name of ['moveFromCircle', 'moveSeparationRect']) {
+      const handle = find<Konva.Shape>(name);
+      expect([handle.fill(), handle.stroke(), handle.strokeWidth()]).toEqual([
+        '#FFFFFF',
+        '#27272a',
+        1,
+      ]);
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (handler as any).destroySelectionHandlers(node);
+
+    expect(find<Konva.Line>('lineLeft').stroke()).toBe('#FF3366');
+    expect(find<Konva.Rect>('measureLabel').fill()).toBe('#FF3366');
+  });
+
+  it('puts the separation grip on the line when it fits there', () => {
+    const { find } = selected(400);
+
+    expect(find('moveSeparationRect').y()).toBe(
+      find<Konva.Circle>('fromCircle').y()
+    );
+  });
+
+  it('puts the separation grip beyond the line on a short measure', () => {
+    const { find } = selected(80);
+
+    expect(find('moveSeparationRect').y()).toBeLessThan(
+      find<Konva.Circle>('fromCircle').y()
+    );
+  });
+
+  it('is captured as an unselected one', () => {
+    const { handler, node, find } = selected();
+
+    const restore = handler.prepareForCapture(node) as () => void;
+
+    expect(find<Konva.Line>('lineLeft').stroke()).toBe('#FF3366');
+    expect(find('moveFromCircle').visible()).toBe(false);
+
+    restore();
+
+    expect(find<Konva.Line>('lineLeft').stroke()).toBe('#1a1aff');
+    expect(find('moveFromCircle').visible()).toBe(true);
+  });
+
+  it.each([false, true])(
+    'survives the capture walk over its whole tree, selected: %s',
+    (isSelected) => {
+      const { handler, node, find } = selected();
+      if (!isSelected) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (handler as any).destroySelectionHandlers(node);
+      }
+      const instance = { getNodeHandler: () => handler } as unknown as Weave;
+
+      const restore = prepareForCapture(instance, [node]);
+
+      expect(find<Konva.Line>('lineLeft').stroke()).toBe('#FF3366');
+      for (const name of [
+        'moveFromCircle',
+        'moveToCircle',
+        'moveSeparationRect',
+      ]) {
+        expect(find(name)?.visible() ?? false).toBe(false);
+      }
+
+      restore();
+
+      expect(find<Konva.Line>('lineLeft').stroke()).toBe(
+        isSelected ? '#1a1aff' : '#FF3366'
+      );
+      expect(find('moveFromCircle')?.visible() ?? false).toBe(isSelected);
+    }
+  );
 });

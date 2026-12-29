@@ -86,6 +86,12 @@ type WeaveMeasureNodeProperties = {
       dash: number[];
       strokeWidth: number;
     };
+    selection: {
+      color: string;
+      handleFill: string;
+      handleStroke: string;
+      handleStrokeWidth: number;
+    };
     handler: {
       noSpaceSeparationMultiplier: number;
       spaceSeparationMultiplier: number;
@@ -130,7 +136,11 @@ For `WeaveMeasureProperties`:
 | mono:[style.label.paddingX] | mono:[number] |  | mono:[6] | Horizontal space around the text inside the box
 | mono:[style.label.paddingY] | mono:[number] |  | mono:[3] | Vertical space around the text inside the box
 | mono:[style.text.position] | mono:[string] |  | mono:[inline] | `inline` breaks the line around the text, `above` keeps it whole with the text beside it
-| mono:[style.separationLine.padding] | mono:[number] |  | mono:[0] | Defines the padding (in px) from the separator end to put the measure line
+| mono:[style.selection.color] | mono:[string] |  | mono:[#1a1aff] | Color of a selected measure
+| mono:[style.selection.handleFill] | mono:[string] |  | mono:[#FFFFFF] | Fill of the handles
+| mono:[style.selection.handleStroke] | mono:[string] |  | mono:[#27272a] | Border color of the handles
+| mono:[style.selection.handleStrokeWidth] | mono:[number] |  | mono:[1] | Border width of the handles
+| mono:[style.separationLine.padding] | mono:[number] |  | mono:[8] | Defines the padding (in px) from the separator end to put the measure line
 | mono:[style.separationLine.strokeWidth] | mono:[number] |  | mono:[1] | Width of the separation line
 | mono:[style.separationLine.dash] | mono:[number[\]] |  | mono:[[3, 3\]] | Defines the dashing properties of the separation line as Konva does
 | mono:[style.separationLine.stroke] | mono:[string] |  | mono:[#FF3366] | Defines the line color
@@ -161,7 +171,7 @@ const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
   },
   style: {
     separationLine: {
-      padding: 0,
+      padding: 8,
       strokeWidth: 1,
       dash: [3, 3],
       stroke: "#FF3366",
@@ -192,6 +202,12 @@ const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
       stroke: "#FF3366",
       dash: [],
       strokeWidth: 1.5,
+    },
+    selection: {
+      color: "#1a1aff",
+      handleFill: "#FFFFFF",
+      handleStroke: "#27272a",
+      handleStrokeWidth: 1,
     },
     handler: {
       noSpaceSeparationMultiplier: 2.5,

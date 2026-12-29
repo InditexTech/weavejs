@@ -78,6 +78,26 @@ When active the user can follow this steps:
 Then the measure node is added to the canvas as a fully functional node.
 A second click on the start point is ignored.
 
+== Aligned or linear
+
+A measure is aligned by default: it runs parallel to its two points and reads the distance between
+them. A linear measure is horizontal or vertical, as in CAD drawings, and reads only the width or the
+height between the points. Choose it for one measure when you trigger the tool, or for all of them
+with the `direction` option:
+
+[source,ts]
+----
+instance.triggerAction("measureTool", { direction: "linear" });
+
+new WeaveMeasureToolAction({ config: { direction: "linear" } });
+----
+
+In `three-click` mode, the pointer picks the axis: above or below the points measures the width,
+beside them the height. In `two-click` mode the longer of the two is measured. Each measure keeps its
+direction.
+
+== Placement
+
 The measure line is placed 20 canvas px away from the two points, set by the `separation` option.
 When both points are on the same side of a node, it goes outside that node.
 

@@ -273,7 +273,7 @@ describe('WeaveMeasureNode', () => {
       // lineLeft goes from fromPerp.left {0,-100} to midpoint {50,-100}
       expect(pts[2]).toBeCloseTo(50);
       // Text is repositioned perpendicular to measure line: y = -100 - 14 = -114
-      expect(measureText.y()).toBeCloseTo(-120);
+      expect(measureText.y()).toBeCloseTo(-128);
     });
   });
 
@@ -846,7 +846,7 @@ describe('WeaveMeasureNode', () => {
       // offset=0 → pointLeftText = midpoint {50,-100}
       expect(pts[2]).toBeCloseTo(50);
       // measureText repositioned perpendicularly: y = -100 - 14 = -114
-      expect(measureText.y()).toBeCloseTo(-120);
+      expect(measureText.y()).toBeCloseTo(-128);
     });
 
     it('10.6 crosshairFrom/crosshairTo present → x/y/rotation updated', () => {

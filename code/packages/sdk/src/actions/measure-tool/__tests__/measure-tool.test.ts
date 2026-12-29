@@ -740,4 +740,74 @@ describe('WeaveMeasureToolAction', () => {
       expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.IDLE);
     });
   });
+  describe('linear direction', () => {
+    const create = (
+      points: { x: number; y: number }[],
+      config: Record<string, unknown> = {}
+    ) => {
+      action = new WeaveMeasureToolAction({ config });
+      (action as unknown as R)['instance'] = mockWeave;
+      action.trigger(vi.fn(), config.trigger as never);
+      for (const point of points) {
+        mockWeave._stage.getRelativePointerPosition.mockReturnValue(point);
+        mockWeave._stageHandlers['pointerclick']!();
+      }
+      return mockWeave._nodeHandler.create.mock.calls.at(-1)![1];
+    };
+
+    it('stays aligned unless asked for', () => {
+      const props = create([
+        { x: 0, y: 0 },
+        { x: 200, y: 100 },
+      ]);
+
+      expect(props.direction).toBeUndefined();
+    });
+
+    it.each([
+      [{ x: 200, y: 100 }, 'horizontal', -1],
+      [{ x: -200, y: 100 }, 'horizontal', 1],
+      [{ x: 100, y: 200 }, 'vertical', 1],
+      [{ x: 100, y: -200 }, 'vertical', -1],
+    ])(
+      'measures the longer side to %o, above or left of it',
+      (to, direction, orientation) => {
+        const props = create([{ x: 0, y: 0 }, to], {
+          trigger: { direction: 'linear' },
+        });
+
+        expect(props).toMatchObject({ direction, orientation });
+      }
+    );
+
+    it.each([
+      ['above', { x: 100, y: -50 }, 'horizontal', -1, 50],
+      ['below', { x: 100, y: 130 }, 'horizontal', 1, 30],
+      ['left', { x: -40, y: 50 }, 'vertical', 1, 40],
+      ['right', { x: 260, y: 50 }, 'vertical', -1, 60],
+    ])(
+      'takes the axis from a pointer %s the points',
+      (_side, pointer, direction, orientation, separation) => {
+        const props = create(
+          [{ x: 0, y: 0 }, { x: 200, y: 100 }, pointer],
+          { mode: 'three-click', direction: 'linear' }
+        );
+
+        expect(props).toMatchObject({ direction, orientation, separation });
+      }
+    );
+
+    it('never picks an axis of no length', () => {
+      const props = create(
+        [
+          { x: 0, y: 0 },
+          { x: 200, y: 0 },
+          { x: 300, y: 0 },
+        ],
+        { mode: 'three-click', direction: 'linear' }
+      );
+
+      expect(props.direction).toBe('horizontal');
+    });
+  });
 });
