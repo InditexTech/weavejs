@@ -118,6 +118,12 @@ Automatically adjusts the canvas size to fit its container or the browser window
 
 Stage
 
+[WeaveStageRulersPlugin](stage-rulers.md)
+
+Draws rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position.
+
+Stage
+
 [WeaveStageZoomPlugin](stage-zoom.md)
 
 Enables smooth zooming in and out of the canvas, allowing users to focus on details or get an overview of the entire workspace.
