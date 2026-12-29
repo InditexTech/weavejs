@@ -4,6 +4,7 @@
 
 import { Weave } from '@/weave';
 import { type Logger } from 'pino';
+import isEqual from 'lodash/isEqual';
 import {
   type WeaveNodeFound,
   type WeavePosition,
@@ -83,7 +84,7 @@ export class WeaveStateManager {
       if (key === 'children') continue; // children are managed by addNode / removeNode
 
       if (Array.isArray(value)) {
-        yjsMap.set(key, WeaveStateManipulation.mapValueToYjs(value));
+        this.updateYjsArray(yjsMap, key, value);
       } else if (typeof value === 'object' && value !== null) {
         let nested = yjsMap.get(key);
         if (!(nested instanceof Y.Map)) {
@@ -96,6 +97,21 @@ export class WeaveStateManager {
         yjsMap.set(key, value);
       }
     }
+  }
+
+  // Writing an equal array again would discard the change another user made to
+  // it at the same moment
+  private updateYjsArray(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    yjsMap: Y.Map<any>,
+    key: string,
+    value: unknown[]
+  ): void {
+    const current = yjsMap.get(key);
+    if (current instanceof Y.Array && isEqual(current.toJSON(), value)) {
+      return;
+    }
+    yjsMap.set(key, WeaveStateManipulation.mapValueToYjs(value));
   }
 
   syncMetadata<T extends Record<string, unknown>>(metadata: T): void {

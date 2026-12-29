@@ -46,7 +46,7 @@ function isDefault(update: Uint8Array, clientID: number): boolean {
 }
 
 // FNV-1a: it has to be synchronous, unlike the Web Crypto digests
-function hash(bytes: Uint8Array): number {
+export function hash(bytes: Uint8Array): number {
   let value = 0x811c9dc5;
   for (const byte of bytes) {
     value = Math.imul(value ^ byte, 0x01000193);
