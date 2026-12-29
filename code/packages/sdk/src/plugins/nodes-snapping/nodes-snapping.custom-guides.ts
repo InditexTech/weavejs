@@ -864,14 +864,11 @@ export class WeaveNodesSnappingCustomGuides {
 
       const nodeRect = guideNode.getClientRect({
         relativeTo: stage,
+        skipStroke: true,
       });
 
-      let valueX = roundNumber(nodeRect.x - offset.x);
-      let valueY = roundNumber(nodeRect.y - offset.y);
-      if (guideContainer !== stage) {
-        valueX = roundNumber(Math.abs(nodeRect.x - offset.x));
-        valueY = roundNumber(Math.abs(nodeRect.y - offset.y));
-      }
+      const valueX = roundNumber(nodeRect.x - offset.x);
+      const valueY = roundNumber(nodeRect.y - offset.y);
 
       if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
         guideNode.x(0);

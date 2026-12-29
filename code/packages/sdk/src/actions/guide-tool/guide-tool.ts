@@ -107,6 +107,15 @@ export class WeaveGuideToolAction extends WeaveAction {
           this.moveGuide(true);
         }
 
+        // The listener outlives the tool: leave the keys to the rest of the
+        // application unless a guide is being placed.
+        if (
+          this.instance.getActiveAction() !== GUIDE_TOOL_ACTION_NAME ||
+          this.state !== GUIDE_TOOL_STATE.ADDING
+        ) {
+          return;
+        }
+
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
@@ -118,11 +127,9 @@ export class WeaveGuideToolAction extends WeaveAction {
         if (e.key === 'Enter') {
           e.preventDefault();
           e.stopPropagation();
-          if (this.state === GUIDE_TOOL_STATE.ADDING) {
-            this.setState(GUIDE_TOOL_STATE.ADDED);
-            this.instance.emitEvent<undefined>('onAddedGuide');
-            this.cancelAction();
-          }
+          this.setState(GUIDE_TOOL_STATE.ADDED);
+          this.instance.emitEvent<undefined>('onAddedGuide');
+          this.cancelAction();
         }
       },
       { signal: this.instance.getEventsController().signal }
@@ -202,21 +209,26 @@ export class WeaveGuideToolAction extends WeaveAction {
       });
     }
 
+    // Over a frame `mousePoint` is relative to the frame, the line is not.
+    const point = containerRect
+      ? stage.getRelativePointerPosition()
+      : mousePoint;
+
     let addGuide = false;
     let lineSegments: number[] = [];
-    if (mousePoint && this.guide?.orientation === GUIDE_ORIENTATION.VERTICAL) {
+    if (point && this.guide?.orientation === GUIDE_ORIENTATION.VERTICAL) {
       if (containerRect) {
         lineSegments = [
-          mousePoint.x,
+          point.x,
           containerRect.y,
-          mousePoint.x,
+          point.x,
           containerRect.y + containerRect.height,
         ];
       } else {
         lineSegments = [
-          mousePoint.x,
+          point.x,
           visible.y,
-          mousePoint.x,
+          point.x,
           visible.y + visible.height,
         ];
       }
@@ -224,24 +236,16 @@ export class WeaveGuideToolAction extends WeaveAction {
       addGuide = true;
     }
 
-    if (
-      mousePoint &&
-      this.guide?.orientation === GUIDE_ORIENTATION.HORIZONTAL
-    ) {
+    if (point && this.guide?.orientation === GUIDE_ORIENTATION.HORIZONTAL) {
       if (containerRect) {
         lineSegments = [
           containerRect.x,
-          mousePoint.y,
+          point.y,
           containerRect.x + containerRect.width,
-          mousePoint.y,
+          point.y,
         ];
       } else {
-        lineSegments = [
-          visible.x,
-          mousePoint.y,
-          visible.x + visible.width,
-          mousePoint.y,
-        ];
+        lineSegments = [visible.x, point.y, visible.x + visible.width, point.y];
       }
 
       addGuide = true;
@@ -385,11 +389,9 @@ export class WeaveGuideToolAction extends WeaveAction {
 
     stage.container().style.cursor = 'default';
 
-    if (
-      this.state === GUIDE_TOOL_STATE.NOT_ADDED &&
-      this.guide &&
-      this.guideLine
-    ) {
+    // Anything but a confirmed guide is discarded, also when another action
+    // takes over while it is being placed.
+    if (this.state !== GUIDE_TOOL_STATE.ADDED && this.guide && this.guideLine) {
       this.guideLine.destroy();
 
       this.getSnappingManagerPlugin()
@@ -421,18 +423,15 @@ export class WeaveGuideToolAction extends WeaveAction {
 
       const nodeRect = this.guideLine.getClientRect({
         relativeTo: stage,
+        skipStroke: true,
       });
 
       const snappingManager = this.getSnappingManagerPlugin();
       if (nodeRect && snappingManager) {
         const guidesManager = snappingManager.getGuidesManager();
 
-        let valueX = roundNumber(nodeRect.x - offset.x);
-        let valueY = roundNumber(nodeRect.y - offset.y);
-        if (this.container.id() !== this.instance.getMainLayer()?.id()) {
-          valueX = roundNumber(Math.abs(nodeRect.x - offset.x));
-          valueY = roundNumber(Math.abs(nodeRect.y - offset.y));
-        }
+        const valueX = roundNumber(nodeRect.x - offset.x);
+        const valueY = roundNumber(nodeRect.y - offset.y);
 
         guidesManager.saveCustomGuide({
           ...this.guide,

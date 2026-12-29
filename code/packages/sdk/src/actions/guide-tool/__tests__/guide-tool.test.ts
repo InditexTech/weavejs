@@ -616,8 +616,8 @@ describe('WeaveGuideToolAction', () => {
         mousePoint: { x: 100, y: 150 },
         container: nonMain,
       });
-      mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
       triggerAction(GUIDE_ORIENTATION.VERTICAL);
+      mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
       const lineInst = getCreatedLine();
       (action as unknown as R)['state'] = GUIDE_TOOL_STATE.ADDING;
       mockWeave.getActiveAction.mockReturnValue(GUIDE_TOOL_ACTION_NAME);
@@ -702,8 +702,8 @@ describe('WeaveGuideToolAction', () => {
         mousePoint: { x: 100, y: 150 },
         container: nonMain,
       });
-      mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
       triggerAction(GUIDE_ORIENTATION.HORIZONTAL);
+      mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
       const lineInst = getCreatedLine();
       (action as unknown as R)['state'] = GUIDE_TOOL_STATE.ADDING;
       mockWeave.getActiveAction.mockReturnValue(GUIDE_TOOL_ACTION_NAME);
@@ -849,19 +849,19 @@ describe('WeaveGuideToolAction', () => {
       return { lineInst, nonMain };
     }
 
-    it('16.1 VERTICAL + container≠mainLayer → offset=containerRect, valueX=Math.abs(nodeRect.x-offset.x)', () => {
+    it('16.1 VERTICAL + container≠mainLayer → offset=containerRect, valueX=nodeRect.x-offset.x', () => {
       setupAddedNonMainLayer(GUIDE_ORIENTATION.VERTICAL);
       // containerRect={x:10,y:20,w:400,h:300}, nodeRect.x=60
-      // offset={x:10,y:20}, valueX=roundNumber(Math.abs(60-10))=50
+      // offset={x:10,y:20}, valueX=roundNumber(60-10)=50
       action.cleanup();
       expect(mockWeave._guidesManager.saveCustomGuide).toHaveBeenCalledWith(
         expect.objectContaining({ value: 50 })
       );
     });
 
-    it('16.2 HORIZONTAL + container≠mainLayer → valueY=Math.abs(nodeRect.y-offset.y)', () => {
+    it('16.2 HORIZONTAL + container≠mainLayer → valueY=nodeRect.y-offset.y', () => {
       setupAddedNonMainLayer(GUIDE_ORIENTATION.HORIZONTAL);
-      // nodeRect.y=45, offset.y=20 → valueY=roundNumber(Math.abs(45-20))=25
+      // nodeRect.y=45, offset.y=20 → valueY=roundNumber(45-20)=25
       action.cleanup();
       expect(mockWeave._guidesManager.saveCustomGuide).toHaveBeenCalledWith(
         expect.objectContaining({ value: 25 })
@@ -954,6 +954,135 @@ describe('WeaveGuideToolAction', () => {
       mockWeave._container.style.cursor = '';
       triggerAction();
       expect(mockWeave._container.style.cursor).toBe('crosshair');
+    });
+  });
+
+  // ── Suite 19: keys outside of a placement ─────────────────────────────────
+
+  describe('keys outside of a placement', () => {
+    function press(key: string) {
+      const evt = { key, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+      windowHandlers['keydown']?.(evt as unknown as KeyboardEvent);
+      return evt;
+    }
+
+    it.each(['Enter', 'Escape'])('19.1 %s after the tool finished is left untouched', (key) => {
+      const { cancelFn } = triggerAction();
+      action.cleanup();
+      cancelFn.mockClear();
+
+      const evt = press(key);
+
+      expect(evt.preventDefault).not.toHaveBeenCalled();
+      expect(evt.stopPropagation).not.toHaveBeenCalled();
+      expect(cancelFn).not.toHaveBeenCalled();
+    });
+
+    it.each(['Enter', 'Escape'])('19.2 %s with another tool active is left untouched', (key) => {
+      const { cancelFn } = triggerAction();
+      mockWeave.getActiveAction.mockReturnValue('otherTool');
+
+      const evt = press(key);
+
+      expect(evt.preventDefault).not.toHaveBeenCalled();
+      expect(cancelFn).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Suite 20: leaving the tool while placing ──────────────────────────────
+
+  describe('leaving the tool while placing', () => {
+    it('20.1 switching tool removes the preview line and saves nothing', () => {
+      triggerAction();
+      const line = getCreatedLine();
+
+      action.cleanup();
+
+      expect(line.destroy).toHaveBeenCalled();
+      expect(mockWeave._guidesManager.saveCustomGuide).not.toHaveBeenCalled();
+    });
+
+    it('20.2 triggering again keeps only the new preview line', () => {
+      const { cancelFn } = triggerAction();
+      action.cleanup();
+      action.trigger(cancelFn, { orientation: GUIDE_ORIENTATION.VERTICAL });
+
+      expect(MockLine.mock.results[0]?.value.destroy).toHaveBeenCalled();
+      expect(MockLine.mock.results[1]?.value.destroy).not.toHaveBeenCalled();
+      expect(mockWeave._guidesManager.saveCustomGuide).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Suite 21: saved value ─────────────────────────────────────────────────
+
+  describe('saved value', () => {
+    type LineAttrs = { points: number[]; strokeWidth: number };
+
+    // Behaves like Konva.Line.getClientRect: the stroke widens the rect.
+    function mockRealisticLine() {
+      MockLine.mockImplementationOnce(function (attrs: LineAttrs) {
+        let points = attrs.points;
+        return {
+          points: vi.fn((next: number[]) => {
+            points = next;
+          }),
+          destroy: vi.fn(),
+          getClientRect: vi.fn((config?: { skipStroke?: boolean }) => {
+            const half = config?.skipStroke ? 0 : attrs.strokeWidth / 2;
+            return {
+              x: Math.min(points[0], points[2]) - half,
+              y: Math.min(points[1], points[3]) - half,
+            };
+          }),
+        };
+      });
+    }
+
+    function confirm(
+      orientation: typeof GUIDE_ORIENTATION.VERTICAL | typeof GUIDE_ORIENTATION.HORIZONTAL,
+      pointer: { x: number; y: number },
+      frame?: ReturnType<typeof makeNonMainContainer>
+    ) {
+      mockRealisticLine();
+      mockWeave._stage.getRelativePointerPosition.mockReturnValue(pointer);
+      mockWeave.getMousePointer.mockReturnValue({
+        // over a frame the mouse point is relative to the frame
+        mousePoint: frame ? { x: -1, y: -1 } : pointer,
+        container: frame ?? mockWeave._mainLayer,
+      });
+      triggerAction(orientation);
+      (action as unknown as R)['state'] = GUIDE_TOOL_STATE.ADDED;
+      action.cleanup();
+    }
+
+    function expectSaved(value: number) {
+      expect(mockWeave._guidesManager.saveCustomGuide).toHaveBeenCalledWith(
+        expect.objectContaining({ value })
+      );
+    }
+
+    it.each([0.1, 1])('21.1 does not depend on the stroke at zoom %s', (zoom) => {
+      mockWeave._stage.scaleX.mockReturnValue(zoom);
+      confirm(GUIDE_ORIENTATION.VERTICAL, { x: 412, y: 150 });
+      expectSaved(412);
+    });
+
+    it('21.2 over a frame, confirmed without moving, is the pointer position', () => {
+      const frame = makeNonMainContainer('f1', 100, 200);
+      confirm(GUIDE_ORIENTATION.VERTICAL, { x: 150, y: 260 }, frame);
+      expectSaved(50);
+    });
+
+    it('21.3 left of a frame stays negative', () => {
+      const frame = makeNonMainContainer('f1', 100, 200);
+      confirm(GUIDE_ORIENTATION.VERTICAL, { x: 70, y: 260 }, frame);
+      expectSaved(-30);
+    });
+
+    it('21.4 above a frame stays negative', () => {
+      const frame = makeNonMainContainer('f1', 100, 200);
+      confirm(GUIDE_ORIENTATION.HORIZONTAL, { x: 150, y: 150 }, frame);
+      expectSaved(-50);
     });
   });
 });
