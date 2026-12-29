@@ -4713,6 +4713,58 @@ None.
 
 ---
 
+# v2.10.0
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/2.10.0/
+
+## ⚡ CSS upscaling.
+
+**Release date:** December 11, 2025
+
+This release adds an option to improve performance.
+
+## Changes
+
+### Upscale via CSS Transforms
+
+Upscaling through CSS transforms is supported to improve performance.
+
+[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.11.0
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/2.11.0/
+
+## 📐 Measure.
+
+**Release date:** December 15, 2025
+
+This release adds a way to measure on the canvas.
+
+## Changes
+
+### Measure Node and Action
+
+A new measure node and its action.
+
+[https://github.com/InditexTech/weavejs/issues/847](https://github.com/InditexTech/weavejs/issues/847)
+
+## Fixes
+
+- The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.0.0
 
 Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/2.0.0/
@@ -4780,58 +4832,6 @@ const store = new AzureWebPubSubStore(roomData,
 2. Pass the retrieved state using the `initialRoomData` constructor option.
 
 This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
-
----
-
-# v2.10.0
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/2.10.0/
-
-## ⚡ CSS upscaling.
-
-**Release date:** December 11, 2025
-
-This release adds an option to improve performance.
-
-## Changes
-
-### Upscale via CSS Transforms
-
-Upscaling through CSS transforms is supported to improve performance.
-
-[https://github.com/InditexTech/weavejs/issues/848](https://github.com/InditexTech/weavejs/issues/848)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.11.0
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/2.11.0/
-
-## 📐 Measure.
-
-**Release date:** December 15, 2025
-
-This release adds a way to measure on the canvas.
-
-## Changes
-
-### Measure Node and Action
-
-A new measure node and its action.
-
-[https://github.com/InditexTech/weavejs/issues/847](https://github.com/InditexTech/weavejs/issues/847)
-
-## Fixes
-
-- The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -5365,6 +5365,35 @@ None.
 
 ---
 
+# v3.1.0
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/3.1.0/
+
+## 📝 A smarter text node.
+
+**Release date:** March 6, 2026
+
+This release reworks the layout and interaction of the text node.
+
+## Changes
+
+### Smart Layout and UX for the Text Node
+
+The text node has a new smart layout and an improved editing experience.
+
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.0.0
 
 Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/3.0.0/
@@ -5673,59 +5702,6 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v3.1.0
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/3.1.0/
-
-## 📝 A smarter text node.
-
-**Release date:** March 6, 2026
-
-This release reworks the layout and interaction of the text node.
-
-## Changes
-
-### Smart Layout and UX for the Text Node
-
-The text node has a new smart layout and an improved editing experience.
-
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.3.0
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/3.3.0/
-
-## 📐 Angle lock when drawing strokes.
-
-**Release date:** March 18, 2026
-
-A small drawing improvement for stroke-based tools.
-
-## Changes
-
-### Lock on Angles While Holding Shift
-
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
-
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
-
-## Migration Steps
-
-None.
-
----
-
 # v3.2.0
 
 Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/3.2.0/
@@ -5753,6 +5729,30 @@ The Image Tool API and its user experience were improved.
 ## Fixes
 
 - Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.3.0
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/3.3.0/
+
+## 📐 Angle lock when drawing strokes.
+
+**Release date:** March 18, 2026
+
+A small drawing improvement for stroke-based tools.
+
+## Changes
+
+### Lock on Angles While Holding Shift
+
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
+
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -6086,6 +6086,27 @@ If your application worked around the old behaviour (for example by remapping ID
 
 ---
 
+# v5.1.2
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/5.1.2/
+
+## 🔧 Dragging and consecutive text creation fixes.
+
+**Release date:** July 2, 2026
+
+Two interaction fixes.
+
+## Fixes
+
+- Avoid double interaction to drag ([#1122](https://github.com/InditexTech/weavejs/issues/1122))
+- Fix text editing trigger inconsistencies when creating consecutive text nodes ([#1123](https://github.com/InditexTech/weavejs/issues/1123))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.1.1
 
 Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/5.1.1/
@@ -6104,27 +6125,6 @@ Security and stability fixes for the stores.
 ## Security
 
 - Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
-
-## Migration Steps
-
-None.
-
----
-
-# v5.1.2
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/5.1.2/
-
-## 🔧 Dragging and consecutive text creation fixes.
-
-**Release date:** July 2, 2026
-
-Two interaction fixes.
-
-## Fixes
-
-- Avoid double interaction to drag ([#1122](https://github.com/InditexTech/weavejs/issues/1122))
-- Fix text editing trigger inconsistencies when creating consecutive text nodes ([#1123](https://github.com/InditexTech/weavejs/issues/1123))
 
 ## Migration Steps
 
@@ -6217,6 +6217,36 @@ None.
 
 ---
 
+# v5.12.0
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/5.12.0/
+
+## 🔧 ioredis is now an optional peer
+
+**Release date:** December 1, 2026
+
+A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
+
+## Fixes
+
+- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
+
+`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
+
+See [WebSockets store setup](../../../store-websockets/setup/).
+
+## Migration Steps
+
+If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
+
+```shell
+npm install ioredis
+```
+
+No action is needed otherwise.
+
+---
+
 # v5.11.0
 
 Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/5.11.0/
@@ -6260,36 +6290,6 @@ See [Stroke eraser tool](../../build/actions/stroke-eraser-tool/).
 Register `WeaveStrokeEraserToolAction` to use the stroke eraser. No action is needed otherwise.
 
 Viewers on a release before 5.11.0 draw erased and split strokes in full, so an erased part shows again and the pieces of a split stroke are drawn over each other. Update every viewer, server-side renderers included, before relying on the eraser.
-
----
-
-# v5.12.0
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/release-notes/5.12.0/
-
-## 🔧 ioredis is now an optional peer
-
-**Release date:** December 1, 2026
-
-A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
-
-## Fixes
-
-- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
-
-`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
-
-See [WebSockets store setup](../../../store-websockets/setup/).
-
-## Migration Steps
-
-If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
-
-```shell
-npm install ioredis
-```
-
-No action is needed otherwise.
 
 ---
 
@@ -11603,6 +11603,228 @@ Explanation:
 
 ---
 
+# Brush tuning
+
+Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/brush-tuning/
+
+## Overview
+
+The [WeaveBrushToolAction](../brush-tool/) has many settings that decide how pen, finger and mouse input becomes a stroke. The SDK publishes them as plain data, so an application can build controls for them, validate values and save configurations without knowing each setting in advance. The SDK itself has no user interface.
+
+Settings come in two kinds:
+
+- **capture** settings belong to an input profile and change which points are saved for **new** strokes.
+- **draw** settings belong to a **look**. A look is saved with each stroke, so every user and every export draws that stroke the same way. Strokes saved without a look are drawn exactly as in earlier releases.
+
+Every default below is the value of the **legacy** preset, which reproduces the behaviour of earlier releases. Nothing changes until an application selects another preset.
+
+> **Note**
+> Some modes are introduced progressively. A setting whose mode is not implemented yet behaves as the legacy mode.
+
+## Import
+
+```ts
+import {
+  BRUSH_TUNABLES,
+  BRUSH_PROFILE_TUNABLES,
+  BRUSH_LOOK_TUNABLES,
+  BRUSH_PROFILE_PRESETS,
+  BRUSH_LOOK_PRESETS,
+  BRUSH_SCENARIOS,
+  WeaveBrushPresetRegistry,
+  validateBrushTunablePatch,
+} from "@inditextech/weave-sdk";
+```
+
+## The list of settings
+
+Each entry of `BRUSH_TUNABLES` has this shape:
+
+```ts
+type WeaveBrushTunable = {
+  key: string; // dotted path of the setting, unique inside its scope
+  scope: "profile" | "look";
+  path: string[];
+  stage: "capture" | "pressure" | "stabilizer" | "finalize" | "touch" | "outline" | "curve" | "width" | "ends" | "detail";
+  group: string; // heading a control is shown under
+  kind: "capture" | "draw";
+  type: "number" | "boolean" | "enum";
+  default: number | boolean | string | null; // value of the legacy preset
+  min?: number; max?: number; step?: number; integer?: boolean;
+  options?: string[];
+  nullable?: boolean;
+  unit?: "px" | "ms" | "Hz" | "fraction" | "canvas units" | "count";
+  help: string;
+  advanced?: boolean; // show in an "advanced" section
+};
+```
+
+A value outside a setting’s range or option list is invalid. `validateBrushTunablePatch(scope, patch)` returns the problems found in a partial profile or look; an empty list means the patch is valid.
+
+### Input profile settings (capture)
+
+These settings live in an input profile, see [Input profiles](../brush-tool/#input-profiles).
+
+| Setting | Values | Default | Unit | Applied | Description |
+| --- | --- | --- | --- | --- | --- |
+| `capture.source` | legacy \| coalesced | `legacy` |   | capture | legacy keeps one position per event; coalesced keeps every batched pen sample with its own position. |
+| `capture.clock` | now \| event | `now` |   | capture | Time base of time-dependent filters: processing time or the time reported by each sample. |
+| `capture.minMovePx` | 0 to 3 | `0` | px | capture | Samples closer than this to the last recorded one are skipped. |
+| `capture.predicted` | off \| tail | `tail` |   | capture | Draw the browser-predicted tail ahead of the pen to hide latency. |
+| `capture.event` | pointermove \| pointerrawupdate | `pointermove` |   | capture | Event that delivers samples. pointerrawupdate lowers latency where supported. (advanced) |
+| `capture.shiftLock` | true \| false | `false` |   | capture | Holding Shift locks a mouse stroke to the nearest of eight headings once the pointer is 16 px from where Shift was pressed. Touch and pen strokes are never locked. |
+| `pressure.zero` | legacy \| keep \| holdLast | `legacy` |   | capture | How a pen pressure of 0 is treated: legacy replaces it with 0.5, keep records it, holdLast repeats the last non-zero value. |
+| `pressure.filter` | legacy \| timeEma \| oneEuro \| none | `legacy` |   | capture | Pressure smoothing: the legacy velocity-adaptive filter, a time-based one, the One Euro filter, or none. |
+| `pressure.timeConstantMs` | 1 to 500 | `40` | ms | capture | Time constant of the timeEma filter; larger is smoother and slower. |
+| `pressure.oneEuro.minCutoff` | 0.01 to 10 | `1` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. (advanced) |
+| `pressure.oneEuro.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. (advanced) |
+| `pressure.floor` | 0 to 0.5 | `0.15` | fraction | capture | Lowest pressure that is recorded; prevents invisible strokes. |
+| `pressure.start` | backfill \| average \| none | `backfill` |   | capture | First point: backfill takes the next real sample, average takes the mean of the first movement readings, none keeps the contact reading. |
+| `pressure.startSamples` | 1 to 10 (whole) | `3` | count | capture | Number of readings averaged by the average start policy. (advanced) |
+| `pressure.end` | backfill \| none | `backfill` |   | capture | Last point: backfill takes the second-to-last pressure, none keeps the lift-off reading. |
+| `pressure.synth` | off \| velocity | `off` |   | capture | Where a device that reports no pressure gets it from: off records a constant, velocity derives it from the pointer speed so fast strokes are thinner. A pen keeps its own pressure. |
+| `stabilizer.type` | none \| oneEuro \| pulledString \| streamline | `none` |   | capture | Smooths the pen position while drawing. |
+| `stabilizer.minCutoff` | 0.1 to 20 | `3` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. |
+| `stabilizer.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. |
+| `stabilizer.dCutoff` | 0.1 to 60 | `1` | Hz | capture | One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen. |
+| `stabilizer.radiusPx` | 0 to 40 | `4` | px | capture | Pulled string leash length: the pen must move this far before the line follows. |
+| `stabilizer.amount` | 0 to 1 | `0.3` | fraction | capture | Streamline strength: 0 follows the pen exactly, 1 is the strongest smoothing. |
+| `stabilizer.zoomAware` | true \| false | `false` |   | capture | Interpret the distances in screen pixels, so the effect on screen is the same at every zoom level. Off: canvas units. |
+| `stabilizer.catchUpOnEnd` | true \| false | `true` |   | capture | Complete the stroke at the position where the pen was lifted. |
+| `finalize.mode` | dp \| dpPressure \| bezierFit \| none | `dp` |   | capture | How points are reduced when the stroke ends: simplification, simplification keeping pressure detail, curve fitting, or nothing. |
+| `finalize.tolerance` | 0 to 20 | `tool-level value` |   | capture | Tolerance of the finishing step. Empty uses the tool-level tolerance. |
+| `finalize.toleranceUnit` | canvas \| screen | `canvas` |   | capture | canvas: tolerance in canvas units. screen: in pixels, converted with the zoom when the stroke ends. |
+| `finalize.pressureWeight` | 0 to 200 | `20` |   | capture | Distance units per pressure unit when simplification keeps pressure detail. (advanced) |
+| `finalize.resampleSpacingPx` | 0.5 to 20 | `2` | px | capture | Spacing of the points a fitted curve is resampled to. (advanced) |
+| `finalize.maxDeviationPx` | 0 to 5 | `tool-level value` | px | capture | Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level `finalizeMaxDeviationPx` (0.25). 0 keeps the result of the finishing step as it is. |
+| `touchGuard.waitMs` | 0 to 500 | `0` | ms | capture | Wait before a finger stroke is committed, so a second finger can cancel it. |
+| `touchGuard.movePx` | 0 to 40 | `0` | px | capture | Movement that commits the stroke before the wait ends. |
+| `touchGuard.cancelOnSecondTouch` | true \| false | `false` |   | capture | Cancel the stroke when a second finger lands during the wait. |
+| `touchGuard.ignoreAfterPen` | true \| false | `false` |   | capture | Finger input does not draw once a pen has been used. |
+
+### Look settings (draw)
+
+These settings live in the look saved with each stroke.
+
+| Setting | Values | Default | Unit | Applied | Description |
+| --- | --- | --- | --- | --- | --- |
+| `outline` | legacy \| round \| freehand | `legacy` |   | draw | Shape of the stroke: legacy ribbon, round (discs and segments, no spikes) or freehand. |
+| `curve` | uniform \| centripetal \| none | `uniform` |   | draw | Curve through the points. centripetal does not overshoot when points are unevenly spaced. |
+| `pressureInterp` | catmullRom \| linear | `catmullRom` |   | draw | How pressure is interpolated between points. linear never bulges. |
+| `zoomAware` | true \| false | `false` |   | draw | Choose spacing and subdivision in screen pixels so smoothness does not depend on zoom. |
+| `spacingPx` | 0.5 to 10 | `2` | px | draw | Minimum spacing between control points. (advanced) |
+| `edgePx` | 0.25 to 5 | `1` | px | draw | Detail of the curve. The centripetal curve keeps every edge within a tenth of this of the true curve; the uniform curve uses it as the target length of an edge. (advanced) |
+| `caps` | separate \| merged | `separate` |   | draw | merged draws the round ends inside the same fill, so translucent colours stay uniform. |
+| `ends` | round \| flat | `round` |   | draw | round draws a disc at the start and end; flat cuts them square. A one-point stroke is always a disc. |
+| `variance` | 0 to 1 | `0` | fraction | draw | Width variation along the stroke, the same for every viewer; 0 for none. |
+| `width.min` | 0 to 1 | `0` | fraction | draw | Width at pressure 0, as a fraction of the stroke width. |
+| `width.max` | 0 to 1 | `1` | fraction | draw | Width at pressure 1, as a fraction of the stroke width. |
+| `width.gamma` | 0.2 to 3 | `1` |   | draw | Response curve: below 1 reacts faster to light pressure, above 1 needs a firmer press. |
+| `width.taperStart` | 0 to 200 | `0` | px | draw | Distance over which the start narrows; 0 for none. |
+| `width.taperEnd` | 0 to 200 | `0` | px | draw | Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion. |
+| `width.easing` | linear \| easeIn \| easeOut \| easeInOut | `easeOut` |   | draw | Shape of the start and end tapers. |
+| `width.nibAngle` | -180 to 180 | `0` |   | draw | Angle of the nib in degrees; the stroke is widest when travelling across it. |
+| `width.nibContrast` | 0 to 1 | `0` | fraction | draw | How much narrower the stroke is when travelling along the nib; 0 for a round nib. |
+
+## Factory presets
+
+A preset is a set of changes relative to the legacy profile or look. The factory presets are read-only. The values are starting points to be tuned on real hardware.
+
+### Profile `mouse`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Stabilized | `stabilized` | Fixed, plus One Euro position smoothing that follows the zoom and a Bézier-fitted finish. |
+| Pulled string | `pulledString` | Fixed, plus a pulled-string stabilizer. |
+
+### Profile `touch`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Guarded | `guarded` | Fixed, plus a short wait that a second finger can cancel. |
+| Smooth | `smooth` | Guarded, plus One Euro position smoothing and a Bézier-fitted finish. |
+
+### Profile `pen.applePencil`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
+| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
+
+### Profile `pen.desktop`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
+| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
+
+### Look
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | No look is stored: strokes are drawn as in earlier releases. |
+| Width curve | `widthCurve` | Legacy outline with a minimum width and a pressure curve. |
+| Round | `round` | Round outline: no spikes at turns, uniform translucent colour. |
+| Freehand | `freehand` | Freehand outline. |
+| Illustrator-like | `illustrator` | Round outline with a Size ± Variation style width range. |
+
+## Scenarios
+
+A scenario selects one preset for each profile and one look preset.
+
+| Scenario | `mouse` | `touch` | `pen.applePencil` | `pen.desktop` | Look | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: legacy | legacy | legacy | legacy | legacy | legacy | Today’s behaviour, identical point for point. |
+| B: fixes | fixed | fixed | fixed | fixed | legacy | Every pen sample, event time and zero pressure kept. |
+| C: smooth | stabilized | smooth | smooth | smooth | widthCurve | B plus smoothing and a pressure curve. |
+| D: round | stabilized | smooth | smooth | smooth | round | C plus the round outline. |
+| E: freehand | fixed | fixed | fixed | fixed | freehand | B plus the freehand outline. |
+| F: Illustrator-like | stabilized | smooth | illustrator | illustrator | illustrator | Bézier-fitted finish, streamline stabilizing and a Size ± Variation width. |
+
+Applying scenario A leaves every profile on its legacy preset and stores no look, so strokes are recorded and drawn exactly as in earlier releases.
+
+```ts
+const brush = weave.getActionHandler<WeaveBrushToolAction>("brushTool");
+
+brush.applyScenario("B");
+```
+
+## Custom presets
+
+`WeaveBrushPresetRegistry` holds the factory presets and any custom ones. A factory preset cannot be changed or removed; copy it under a new id and change the copy. Custom presets live in memory: the application decides whether to save them.
+
+```ts
+const registry = new WeaveBrushPresetRegistry();
+
+registry.copyProfilePreset("pen.desktop", "smooth", "my-wacom", "My Wacom");
+registry.setProfilePreset("pen.desktop", "my-wacom", { pressure: { floor: 0.1 } });
+
+brush.applyScenario(
+  { ...BRUSH_SCENARIOS[1], id: "mine", profiles: { ...BRUSH_SCENARIOS[1].profiles, "pen.desktop": "my-wacom" } },
+  registry
+);
+```
+
+## Saving and restoring a configuration
+
+| Method | Description |
+| --- | --- |
+| `exportConfig()` | The four profiles and the look as a document with a `version`. |
+| `exportConfigJson()` | The same document as JSON text. |
+| `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
+| `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
+| `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
+
+---
+
 # WeaveBrushToolAction
 
 Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/brush-tool/
@@ -11975,228 +12197,6 @@ const BRUSH_TOOL_DEFAULT_CONFIG = {
   },
 };
 ```
-
----
-
-# Brush tuning
-
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/brush-tuning/
-
-## Overview
-
-The [WeaveBrushToolAction](../brush-tool/) has many settings that decide how pen, finger and mouse input becomes a stroke. The SDK publishes them as plain data, so an application can build controls for them, validate values and save configurations without knowing each setting in advance. The SDK itself has no user interface.
-
-Settings come in two kinds:
-
-- **capture** settings belong to an input profile and change which points are saved for **new** strokes.
-- **draw** settings belong to a **look**. A look is saved with each stroke, so every user and every export draws that stroke the same way. Strokes saved without a look are drawn exactly as in earlier releases.
-
-Every default below is the value of the **legacy** preset, which reproduces the behaviour of earlier releases. Nothing changes until an application selects another preset.
-
-> **Note**
-> Some modes are introduced progressively. A setting whose mode is not implemented yet behaves as the legacy mode.
-
-## Import
-
-```ts
-import {
-  BRUSH_TUNABLES,
-  BRUSH_PROFILE_TUNABLES,
-  BRUSH_LOOK_TUNABLES,
-  BRUSH_PROFILE_PRESETS,
-  BRUSH_LOOK_PRESETS,
-  BRUSH_SCENARIOS,
-  WeaveBrushPresetRegistry,
-  validateBrushTunablePatch,
-} from "@inditextech/weave-sdk";
-```
-
-## The list of settings
-
-Each entry of `BRUSH_TUNABLES` has this shape:
-
-```ts
-type WeaveBrushTunable = {
-  key: string; // dotted path of the setting, unique inside its scope
-  scope: "profile" | "look";
-  path: string[];
-  stage: "capture" | "pressure" | "stabilizer" | "finalize" | "touch" | "outline" | "curve" | "width" | "ends" | "detail";
-  group: string; // heading a control is shown under
-  kind: "capture" | "draw";
-  type: "number" | "boolean" | "enum";
-  default: number | boolean | string | null; // value of the legacy preset
-  min?: number; max?: number; step?: number; integer?: boolean;
-  options?: string[];
-  nullable?: boolean;
-  unit?: "px" | "ms" | "Hz" | "fraction" | "canvas units" | "count";
-  help: string;
-  advanced?: boolean; // show in an "advanced" section
-};
-```
-
-A value outside a setting’s range or option list is invalid. `validateBrushTunablePatch(scope, patch)` returns the problems found in a partial profile or look; an empty list means the patch is valid.
-
-### Input profile settings (capture)
-
-These settings live in an input profile, see [Input profiles](../brush-tool/#input-profiles).
-
-| Setting | Values | Default | Unit | Applied | Description |
-| --- | --- | --- | --- | --- | --- |
-| `capture.source` | legacy \| coalesced | `legacy` |   | capture | legacy keeps one position per event; coalesced keeps every batched pen sample with its own position. |
-| `capture.clock` | now \| event | `now` |   | capture | Time base of time-dependent filters: processing time or the time reported by each sample. |
-| `capture.minMovePx` | 0 to 3 | `0` | px | capture | Samples closer than this to the last recorded one are skipped. |
-| `capture.predicted` | off \| tail | `tail` |   | capture | Draw the browser-predicted tail ahead of the pen to hide latency. |
-| `capture.event` | pointermove \| pointerrawupdate | `pointermove` |   | capture | Event that delivers samples. pointerrawupdate lowers latency where supported. (advanced) |
-| `capture.shiftLock` | true \| false | `false` |   | capture | Holding Shift locks a mouse stroke to the nearest of eight headings once the pointer is 16 px from where Shift was pressed. Touch and pen strokes are never locked. |
-| `pressure.zero` | legacy \| keep \| holdLast | `legacy` |   | capture | How a pen pressure of 0 is treated: legacy replaces it with 0.5, keep records it, holdLast repeats the last non-zero value. |
-| `pressure.filter` | legacy \| timeEma \| oneEuro \| none | `legacy` |   | capture | Pressure smoothing: the legacy velocity-adaptive filter, a time-based one, the One Euro filter, or none. |
-| `pressure.timeConstantMs` | 1 to 500 | `40` | ms | capture | Time constant of the timeEma filter; larger is smoother and slower. |
-| `pressure.oneEuro.minCutoff` | 0.01 to 10 | `1` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. (advanced) |
-| `pressure.oneEuro.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. (advanced) |
-| `pressure.floor` | 0 to 0.5 | `0.15` | fraction | capture | Lowest pressure that is recorded; prevents invisible strokes. |
-| `pressure.start` | backfill \| average \| none | `backfill` |   | capture | First point: backfill takes the next real sample, average takes the mean of the first movement readings, none keeps the contact reading. |
-| `pressure.startSamples` | 1 to 10 (whole) | `3` | count | capture | Number of readings averaged by the average start policy. (advanced) |
-| `pressure.end` | backfill \| none | `backfill` |   | capture | Last point: backfill takes the second-to-last pressure, none keeps the lift-off reading. |
-| `pressure.synth` | off \| velocity | `off` |   | capture | Where a device that reports no pressure gets it from: off records a constant, velocity derives it from the pointer speed so fast strokes are thinner. A pen keeps its own pressure. |
-| `stabilizer.type` | none \| oneEuro \| pulledString \| streamline | `none` |   | capture | Smooths the pen position while drawing. |
-| `stabilizer.minCutoff` | 0.1 to 20 | `3` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. |
-| `stabilizer.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. |
-| `stabilizer.dCutoff` | 0.1 to 60 | `1` | Hz | capture | One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen. |
-| `stabilizer.radiusPx` | 0 to 40 | `4` | px | capture | Pulled string leash length: the pen must move this far before the line follows. |
-| `stabilizer.amount` | 0 to 1 | `0.3` | fraction | capture | Streamline strength: 0 follows the pen exactly, 1 is the strongest smoothing. |
-| `stabilizer.zoomAware` | true \| false | `false` |   | capture | Interpret the distances in screen pixels, so the effect on screen is the same at every zoom level. Off: canvas units. |
-| `stabilizer.catchUpOnEnd` | true \| false | `true` |   | capture | Complete the stroke at the position where the pen was lifted. |
-| `finalize.mode` | dp \| dpPressure \| bezierFit \| none | `dp` |   | capture | How points are reduced when the stroke ends: simplification, simplification keeping pressure detail, curve fitting, or nothing. |
-| `finalize.tolerance` | 0 to 20 | `tool-level value` |   | capture | Tolerance of the finishing step. Empty uses the tool-level tolerance. |
-| `finalize.toleranceUnit` | canvas \| screen | `canvas` |   | capture | canvas: tolerance in canvas units. screen: in pixels, converted with the zoom when the stroke ends. |
-| `finalize.pressureWeight` | 0 to 200 | `20` |   | capture | Distance units per pressure unit when simplification keeps pressure detail. (advanced) |
-| `finalize.resampleSpacingPx` | 0.5 to 20 | `2` | px | capture | Spacing of the points a fitted curve is resampled to. (advanced) |
-| `finalize.maxDeviationPx` | 0 to 5 | `tool-level value` | px | capture | Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level `finalizeMaxDeviationPx` (0.25). 0 keeps the result of the finishing step as it is. |
-| `touchGuard.waitMs` | 0 to 500 | `0` | ms | capture | Wait before a finger stroke is committed, so a second finger can cancel it. |
-| `touchGuard.movePx` | 0 to 40 | `0` | px | capture | Movement that commits the stroke before the wait ends. |
-| `touchGuard.cancelOnSecondTouch` | true \| false | `false` |   | capture | Cancel the stroke when a second finger lands during the wait. |
-| `touchGuard.ignoreAfterPen` | true \| false | `false` |   | capture | Finger input does not draw once a pen has been used. |
-
-### Look settings (draw)
-
-These settings live in the look saved with each stroke.
-
-| Setting | Values | Default | Unit | Applied | Description |
-| --- | --- | --- | --- | --- | --- |
-| `outline` | legacy \| round \| freehand | `legacy` |   | draw | Shape of the stroke: legacy ribbon, round (discs and segments, no spikes) or freehand. |
-| `curve` | uniform \| centripetal \| none | `uniform` |   | draw | Curve through the points. centripetal does not overshoot when points are unevenly spaced. |
-| `pressureInterp` | catmullRom \| linear | `catmullRom` |   | draw | How pressure is interpolated between points. linear never bulges. |
-| `zoomAware` | true \| false | `false` |   | draw | Choose spacing and subdivision in screen pixels so smoothness does not depend on zoom. |
-| `spacingPx` | 0.5 to 10 | `2` | px | draw | Minimum spacing between control points. (advanced) |
-| `edgePx` | 0.25 to 5 | `1` | px | draw | Detail of the curve. The centripetal curve keeps every edge within a tenth of this of the true curve; the uniform curve uses it as the target length of an edge. (advanced) |
-| `caps` | separate \| merged | `separate` |   | draw | merged draws the round ends inside the same fill, so translucent colours stay uniform. |
-| `ends` | round \| flat | `round` |   | draw | round draws a disc at the start and end; flat cuts them square. A one-point stroke is always a disc. |
-| `variance` | 0 to 1 | `0` | fraction | draw | Width variation along the stroke, the same for every viewer; 0 for none. |
-| `width.min` | 0 to 1 | `0` | fraction | draw | Width at pressure 0, as a fraction of the stroke width. |
-| `width.max` | 0 to 1 | `1` | fraction | draw | Width at pressure 1, as a fraction of the stroke width. |
-| `width.gamma` | 0.2 to 3 | `1` |   | draw | Response curve: below 1 reacts faster to light pressure, above 1 needs a firmer press. |
-| `width.taperStart` | 0 to 200 | `0` | px | draw | Distance over which the start narrows; 0 for none. |
-| `width.taperEnd` | 0 to 200 | `0` | px | draw | Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion. |
-| `width.easing` | linear \| easeIn \| easeOut \| easeInOut | `easeOut` |   | draw | Shape of the start and end tapers. |
-| `width.nibAngle` | -180 to 180 | `0` |   | draw | Angle of the nib in degrees; the stroke is widest when travelling across it. |
-| `width.nibContrast` | 0 to 1 | `0` | fraction | draw | How much narrower the stroke is when travelling along the nib; 0 for a round nib. |
-
-## Factory presets
-
-A preset is a set of changes relative to the legacy profile or look. The factory presets are read-only. The values are starting points to be tuned on real hardware.
-
-### Profile `mouse`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Stabilized | `stabilized` | Fixed, plus One Euro position smoothing that follows the zoom and a Bézier-fitted finish. |
-| Pulled string | `pulledString` | Fixed, plus a pulled-string stabilizer. |
-
-### Profile `touch`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Guarded | `guarded` | Fixed, plus a short wait that a second finger can cancel. |
-| Smooth | `smooth` | Guarded, plus One Euro position smoothing and a Bézier-fitted finish. |
-
-### Profile `pen.applePencil`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
-| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
-
-### Profile `pen.desktop`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
-| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
-
-### Look
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | No look is stored: strokes are drawn as in earlier releases. |
-| Width curve | `widthCurve` | Legacy outline with a minimum width and a pressure curve. |
-| Round | `round` | Round outline: no spikes at turns, uniform translucent colour. |
-| Freehand | `freehand` | Freehand outline. |
-| Illustrator-like | `illustrator` | Round outline with a Size ± Variation style width range. |
-
-## Scenarios
-
-A scenario selects one preset for each profile and one look preset.
-
-| Scenario | `mouse` | `touch` | `pen.applePencil` | `pen.desktop` | Look | Description |
-| --- | --- | --- | --- | --- | --- | --- |
-| A: legacy | legacy | legacy | legacy | legacy | legacy | Today’s behaviour, identical point for point. |
-| B: fixes | fixed | fixed | fixed | fixed | legacy | Every pen sample, event time and zero pressure kept. |
-| C: smooth | stabilized | smooth | smooth | smooth | widthCurve | B plus smoothing and a pressure curve. |
-| D: round | stabilized | smooth | smooth | smooth | round | C plus the round outline. |
-| E: freehand | fixed | fixed | fixed | fixed | freehand | B plus the freehand outline. |
-| F: Illustrator-like | stabilized | smooth | illustrator | illustrator | illustrator | Bézier-fitted finish, streamline stabilizing and a Size ± Variation width. |
-
-Applying scenario A leaves every profile on its legacy preset and stores no look, so strokes are recorded and drawn exactly as in earlier releases.
-
-```ts
-const brush = weave.getActionHandler<WeaveBrushToolAction>("brushTool");
-
-brush.applyScenario("B");
-```
-
-## Custom presets
-
-`WeaveBrushPresetRegistry` holds the factory presets and any custom ones. A factory preset cannot be changed or removed; copy it under a new id and change the copy. Custom presets live in memory: the application decides whether to save them.
-
-```ts
-const registry = new WeaveBrushPresetRegistry();
-
-registry.copyProfilePreset("pen.desktop", "smooth", "my-wacom", "My Wacom");
-registry.setProfilePreset("pen.desktop", "my-wacom", { pressure: { floor: 0.1 } });
-
-brush.applyScenario(
-  { ...BRUSH_SCENARIOS[1], id: "mine", profiles: { ...BRUSH_SCENARIOS[1].profiles, "pen.desktop": "my-wacom" } },
-  registry
-);
-```
-
-## Saving and restoring a configuration
-
-| Method | Description |
-| --- | --- |
-| `exportConfig()` | The four profiles and the look as a document with a `version`. |
-| `exportConfigJson()` | The same document as JSON text. |
-| `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
-| `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
-| `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
 
 ---
 
@@ -12889,6 +12889,56 @@ const WEAVE_STROKE_TOOL_DEFAULT_CONFIG = {
 
 ---
 
+# WeaveZoomInToolAction
+
+Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/zoom-in-tool/
+
+## Overview
+
+The [WeaveZoomInToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts) class that allows users to incrementally zoom in on the canvas Stage. It provides a simple, user-friendly way to enlarge the view, helping users focus on fine details within a complex visual environment.
+
+This action works in coordination with the [WeaveStageZoomPlugin](../../plugins/stage-zoom/) plugin and ensures a smooth zooming experience without disrupting the layout or collaboration session.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `zoomInTool`.
+
+## Import
+
+```shell
+import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveZoomInToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveZoomInToolActionParams = {
+  previousAction: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveZoomInToolActionParams): void;
+```
+
+For `WeaveZoomInToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
+
+---
+
 # WeaveVideoToolAction
 
 Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/video-tool/
@@ -13003,56 +13053,6 @@ setDragAndDropProperties(properties: WeaveVideoToolDragAndDropProperties): void
 ```
 
 The `setDragAndDropProperties` method set the necessary properties when drag & drop videos that are inside the application.
-
----
-
-# WeaveZoomInToolAction
-
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/zoom-in-tool/
-
-## Overview
-
-The [WeaveZoomInToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts) class that allows users to incrementally zoom in on the canvas Stage. It provides a simple, user-friendly way to enlarge the view, helping users focus on fine details within a complex visual environment.
-
-This action works in coordination with the [WeaveStageZoomPlugin](../../plugins/stage-zoom/) plugin and ensures a smooth zooming experience without disrupting the layout or collaboration session.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `zoomInTool`.
-
-## Import
-
-```shell
-import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveZoomInToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveZoomInToolActionParams = {
-  previousAction: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveZoomInToolActionParams): void;
-```
-
-For `WeaveZoomInToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
 
 ---
 
@@ -14530,77 +14530,6 @@ The box of a stroke follows its rendered ink, including pressure, tapers, caps, 
 
 ---
 
-# WeaveCommentsRendererPlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/comments-renderer/
-
-## Overview
-
-The [WeaveCommentsRendererPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/comments-renderer/comments-renderer.ts) class represents a plugin that renders a set of comments (headless based on the defined Entity model) on a special layer on the stage.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `commentsRenderer`.
-
-## Import
-
-```shell
-import { WeaveCommentsRendererPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveCommentsRendererPlugin<T>(params: WeaveConnectedUsersPluginParams<T>);
-```
-
-## TypeScript types
-
-```ts
-type WeaveCommentsRendererModel<T> = {
-  getId: (comment: T) => string;
-  getUser: (comment: T) => WeaveUser;
-  getPosition: (comment: T) => Vector2d;
-  getStatus: (comment: T) => WeaveCommentStatus;
-};
-
-type WeaveCommentsRendererPluginConfig<T> = {
-  model: WeaveCommentsRendererModel<T>;
-  getUser: () => WeaveUser;
-  getUserBackgroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  getUserForegroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-};
-
-type WeaveCommentsRendererPluginParams<T> = {
-  config: WeaveCommentsRendererPluginConfig<T>;
-};
-```
-
-## Parameters
-
-For `WeaveConnectedUsersPluginParams<T>`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveCommentsRendererPluginConfig<T>` | Required | Config parameters for the plugin. |
-
-For `WeaveCommentsRendererPluginConfig<T>`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `model` | `WeaveCommentsRendererModel<T>` | Required | Setup the Entity model |
-| `getUser` | `() ⇒ WeaveUser` | Required | A function that return the actual user model |
-| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user background color base on its model. |
-| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user foreground color base on its model. |
-
----
-
 # WeaveConnectedUsersPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/connected-users/
@@ -14676,6 +14605,77 @@ onConnectedUsersChange: WeaveConnectedUsersChangeEvent;
 ```
 
 The `onConnectedUsersChange` event is called every time a user connect / disconnect from a room.
+
+---
+
+# WeaveCommentsRendererPlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/comments-renderer/
+
+## Overview
+
+The [WeaveCommentsRendererPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/comments-renderer/comments-renderer.ts) class represents a plugin that renders a set of comments (headless based on the defined Entity model) on a special layer on the stage.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `commentsRenderer`.
+
+## Import
+
+```shell
+import { WeaveCommentsRendererPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveCommentsRendererPlugin<T>(params: WeaveConnectedUsersPluginParams<T>);
+```
+
+## TypeScript types
+
+```ts
+type WeaveCommentsRendererModel<T> = {
+  getId: (comment: T) => string;
+  getUser: (comment: T) => WeaveUser;
+  getPosition: (comment: T) => Vector2d;
+  getStatus: (comment: T) => WeaveCommentStatus;
+};
+
+type WeaveCommentsRendererPluginConfig<T> = {
+  model: WeaveCommentsRendererModel<T>;
+  getUser: () => WeaveUser;
+  getUserBackgroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  getUserForegroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+};
+
+type WeaveCommentsRendererPluginParams<T> = {
+  config: WeaveCommentsRendererPluginConfig<T>;
+};
+```
+
+## Parameters
+
+For `WeaveConnectedUsersPluginParams<T>`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveCommentsRendererPluginConfig<T>` | Required | Config parameters for the plugin. |
+
+For `WeaveCommentsRendererPluginConfig<T>`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `model` | `WeaveCommentsRendererModel<T>` | Required | Setup the Entity model |
+| `getUser` | `() ⇒ WeaveUser` | Required | A function that return the actual user model |
+| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user background color base on its model. |
+| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user foreground color base on its model. |
 
 ---
 
@@ -15558,76 +15558,6 @@ The `onStageDrop` event is called when the user drops an element on the stage.
 
 ---
 
-# WeaveStageMinimapPlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/stage-minimap/
-
-## Overview
-
-The [WeaveStageMinimapPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-minimap/stage-minimap.ts) class represents a plugin that renders a scaled-down preview of the stage content on a specified DOM node, useful for quick navigation and orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently visible region.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageMinimap`.
-
-## Import
-
-```shell
-import { WeaveStageMinimapPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageMinimapPlugin(params: WeaveStageMinimapPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveStageMinimapPluginStyle = {
-  viewportReference: Konva.RectConfig;
-};
-
-type WeaveStageMinimapPluginConfig = {
-  getContainer: () => HTMLElement;
-  id: string;
-  width: number;
-  fitToContentPadding: number;
-  style: WeaveStageMinimapPluginStyle;
-};
-
-type WeaveStageMinimapPluginParams = {
-  config: Pick<
-    WeaveStageMinimapPluginConfig,
-    "getContainer" | "id" | "width" | "fitToContentPadding"
-  > &
-    DeepPartial<Pick<WeaveStageMinimapPluginConfig, "style">>;
-};
-```
-
-## Parameters
-
-For `WeaveStageMinimapPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageMinimapPluginConfig` | Required | Config parameters for the plugin. |
-
-For `WeaveStageMinimapPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLElement` | Required | A function that determines the DOM node where to render the minimap. |
-| `id` | `string` | Required | The id of the Konva stage container for the minimap. |
-| `width` | `number` | Required | The width of the minimap, by default, the height is calculated based on the aspect ratio of the window. |
-| `fitToContentPadding` | `number` | Required | Padding to apply to the stage generated image in order to make a 1:1 if you fit to content when zooming. |
-| `style` | `WeaveStageMinimapPluginStyle` |   | Style configuration for the minimap |
-
----
-
 # WeaveStageGridPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/stage-grid/
@@ -15758,6 +15688,76 @@ disable(): void
 ```
 
 This method disables the grid.
+
+---
+
+# WeaveStageMinimapPlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/stage-minimap/
+
+## Overview
+
+The [WeaveStageMinimapPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-minimap/stage-minimap.ts) class represents a plugin that renders a scaled-down preview of the stage content on a specified DOM node, useful for quick navigation and orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently visible region.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageMinimap`.
+
+## Import
+
+```shell
+import { WeaveStageMinimapPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageMinimapPlugin(params: WeaveStageMinimapPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveStageMinimapPluginStyle = {
+  viewportReference: Konva.RectConfig;
+};
+
+type WeaveStageMinimapPluginConfig = {
+  getContainer: () => HTMLElement;
+  id: string;
+  width: number;
+  fitToContentPadding: number;
+  style: WeaveStageMinimapPluginStyle;
+};
+
+type WeaveStageMinimapPluginParams = {
+  config: Pick<
+    WeaveStageMinimapPluginConfig,
+    "getContainer" | "id" | "width" | "fitToContentPadding"
+  > &
+    DeepPartial<Pick<WeaveStageMinimapPluginConfig, "style">>;
+};
+```
+
+## Parameters
+
+For `WeaveStageMinimapPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageMinimapPluginConfig` | Required | Config parameters for the plugin. |
+
+For `WeaveStageMinimapPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLElement` | Required | A function that determines the DOM node where to render the minimap. |
+| `id` | `string` | Required | The id of the Konva stage container for the minimap. |
+| `width` | `number` | Required | The width of the minimap, by default, the height is calculated based on the aspect ratio of the window. |
+| `fitToContentPadding` | `number` | Required | Padding to apply to the stage generated image in order to make a 1:1 if you fit to content when zooming. |
+| `style` | `WeaveStageMinimapPluginStyle` |   | Style configuration for the minimap |
 
 ---
 
@@ -19732,6 +19732,62 @@ For `WeaveNodesMultiSelectionFeedbackStyle`:
 
 ---
 
+# WeaveStageKeyboardMovePlugin
+
+Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/stage-keyboard-move/
+
+## Overview
+
+The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageKeyboardMove`.
+
+## Import
+
+```shell
+import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveMoveOrientation = "up" | "down" | "left" | "right";
+
+type WeaveStageKeyboardMovePluginConfig = {
+  movementDelta: number;
+};
+
+type WeaveStageKeyboardMovePluginParams = {
+  config?: WeaveStageKeyboardMovePluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveStageKeyboardMovePluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveStageKeyboardMovePluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
+
+---
+
 # WeaveStagePanningPlugin
 
 Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/stage-panning/
@@ -19791,62 +19847,6 @@ For `WeaveStagePanningPluginConfig`:
 | `edgePanMinSpeed` | `number` |   | `2` | The minimum speed of the auto-panning. In pixels. |
 | `edgePanSpeed` | `number` |   | `10` | The base speed of the auto-panning. In pixels. |
 | `edgePanMaxSpeed` | `number` |   | `30` | The maximum speed of the auto-panning. In pixels. |
-
----
-
-# WeaveStageKeyboardMovePlugin
-
-Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/plugins/stage-keyboard-move/
-
-## Overview
-
-The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageKeyboardMove`.
-
-## Import
-
-```shell
-import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveMoveOrientation = "up" | "down" | "left" | "right";
-
-type WeaveStageKeyboardMovePluginConfig = {
-  movementDelta: number;
-};
-
-type WeaveStageKeyboardMovePluginParams = {
-  config?: WeaveStageKeyboardMovePluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveStageKeyboardMovePluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveStageKeyboardMovePluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
 
 ---
 
@@ -21234,53 +21234,6 @@ We provide an action named [Connector Tool](../../actions/connector-tool/) that 
 
 ---
 
-# Star
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/star/
-
-![A five point star node on the canvas in a square box is selected then moved and resized with its corner handle](../../../_images/nodes/star-poster-light.png)
-
-The Star node is a simple, versatile primitive shape used to render star elements on the canvas. Built on top of Konva’s [Star](https://konvajs.org/api/Konva.Star.html), it supports customizable properties such as amount of points, position, inner and outer radius, fill color, stroke, radius (on both axis), and more.
-
-They can also respond to interactions like dragging, resizing, or selection.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveStarNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveStarNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide two actions:
-
-- [Star Tool](../../actions/text-tool/) that allows users to add Star nodes to the application.
-
----
-
 # Stage
 
 Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/stage/
@@ -21327,6 +21280,53 @@ To define your application structure: Stage and Layers, use the stores `initialS
 
 - [Websockets Store](../../../../store-websockets/api-reference/server/weave-websockets-server/#shared-state-initial-value)
 - [Azure Web PubSub Store](../../../../store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server/#shared-state-initial-value)
+
+---
+
+# Star
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/build/nodes/star/
+
+![A five point star node on the canvas in a square box is selected then moved and resized with its corner handle](../../../_images/nodes/star-poster-light.png)
+
+The Star node is a simple, versatile primitive shape used to render star elements on the canvas. Built on top of Konva’s [Star](https://konvajs.org/api/Konva.Star.html), it supports customizable properties such as amount of points, position, inner and outer radius, fill color, stroke, radius (on both axis), and more.
+
+They can also respond to interactions like dragging, resizing, or selection.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveStarNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveStarNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide two actions:
+
+- [Star Tool](../../actions/text-tool/) that allows users to add Star nodes to the application.
 
 ---
 
@@ -21415,55 +21415,6 @@ const instance = new Weave({
 Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
 
 We provide an action named [Video Tool](../../actions/video-tool/) that allows users to add Video (one-by-one) nodes to the application.
-
----
-
-# Nodes Multi-selection Feedback
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/nodes-multi-selection-feedback/
-
-![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
-
-## Introduction
-
-This plugin enables more feedback to users when selecting multiple nodes on the canvas.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also:
-
-- Customize the transformer style.
-
-For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered when multi-selection, more feedback is provided to the end user.
 
 ---
 
@@ -21657,6 +21608,55 @@ disable(): void
 ```
 
 The `enable` method is called when the user wants to disable the plugin.
+
+---
+
+# Nodes Multi-selection Feedback
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/build/plugins/nodes-multi-selection-feedback/
+
+![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
+
+## Introduction
+
+This plugin enables more feedback to users when selecting multiple nodes on the canvas.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also:
+
+- Customize the transformer style.
+
+For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered when multi-selection, more feedback is provided to the end user.
 
 ---
 
@@ -23972,51 +23972,6 @@ The active group context is managed by `WeaveNodesSelectionPlugin`. See the [plu
 
 ---
 
-# Best practices
-
-Source: https://inditextech.github.io/weavejs/5.13.0/main/build/best-practices/
-
-These rules come from the mistakes that are most common when building with Weave.js. They apply to every application, whether a person or an AI coding agent writes it. Each rule links to the page that explains it.
-
-## Pinned releases
-
-- Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
-- Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you. The React package also needs a React `18.x` release from `18.2`. The [requirements](../../requirements/) page has the full list.
-- Read the documentation of the release you installed, not the latest one. The [Weave.js Docs MCP](../../weave-docs-mcp/) does it for your agent.
-- Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
-
-## One instance per canvas
-
-- Create the Weave.js instance, its store and its renderer together, when the canvas mounts, and call `destroy()` when it unmounts. See [Weave](../../../sdk/api-reference/weave/).
-- Destroying an instance destroys its store’s document, so never reuse a store. In React, create it inside the effect that starts Weave.js.
-- Do not wrap the canvas in React StrictMode for now: in development it unmounts the canvas before Weave.js has started, and Weave.js 5.12 logs an error from `destroy()`.
-- Pass a `renderer`. The React provider requires it.
-- Wait for the instance to be running (`onInstanceStatus`) and the room loaded (`onRoomLoaded`) before reading or changing the state. See the [events](../../../sdk/api-reference/weave/events/).
-
-## Register what you use
-
-- Register the nodes, actions and plugins you need, and the ones they depend on. See [what each action needs registered](../actions/#what-each-action-needs-registered).
-- Register one handler per node type. The Text node and the Text V2 node share the type `text`, so choose one.
-- The stage, layer and group nodes are always registered.
-
-## Change the state through the API
-
-- Add, update and remove nodes with `addNode`, `updateNode` and `removeNode`, not by changing Konva nodes directly. See [the state API](../../../sdk/api-reference/state-api/).
-- Group several changes into one transaction with `stateTransactional` and the methods that end in `NT`. A transaction is one undo step and one message to the other users.
-- Subscribe to events with `addEventListener` and remove the listener with `removeEventListener` when your component unmounts.
-
-## Stores and the browser
-
-- Import a store from its `client` entry in the browser and from its `server` entry on the server. The `canvas` package is needed only on the server.
-- To try Weave.js, start with the [Standalone store](../stores/standalone-store/): no backend.
-- When the backend runs more than one instance, rooms need horizontal sync through Redis, which needs the optional `ioredis` package.
-
-## Server-side rendering
-
-- Set up a canvas backend before creating the instance, register every node type the room contains, and wait for the room and its images to load before exporting. See [Server-side rendering](../server-side-rendering/).
-
----
-
 # Actions
 
 Source: https://inditextech.github.io/weavejs/5.13.0/sdk/api-reference/actions/
@@ -24228,6 +24183,51 @@ Export
 [WeaveExportStageToolAction](export-stage-tool/)
 
 Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport, and then proceeds to export the viewport as an image.
+
+---
+
+# Best practices
+
+Source: https://inditextech.github.io/weavejs/5.13.0/main/build/best-practices/
+
+These rules come from the mistakes that are most common when building with Weave.js. They apply to every application, whether a person or an AI coding agent writes it. Each rule links to the page that explains it.
+
+## Pinned releases
+
+- Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
+- Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you. The React package also needs a React `18.x` release from `18.2`. The [requirements](../../requirements/) page has the full list.
+- Read the documentation of the release you installed, not the latest one. The [Weave.js Docs MCP](../../weave-docs-mcp/) does it for your agent.
+- Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
+
+## One instance per canvas
+
+- Create the Weave.js instance, its store and its renderer together, when the canvas mounts, and call `destroy()` when it unmounts. See [Weave](../../../sdk/api-reference/weave/).
+- Destroying an instance destroys its store’s document, so never reuse a store. In React, create it inside the effect that starts Weave.js.
+- Do not wrap the canvas in React StrictMode for now: in development it unmounts the canvas before Weave.js has started, and Weave.js 5.12 logs an error from `destroy()`.
+- Pass a `renderer`. The React provider requires it.
+- Wait for the instance to be running (`onInstanceStatus`) and the room loaded (`onRoomLoaded`) before reading or changing the state. See the [events](../../../sdk/api-reference/weave/events/).
+
+## Register what you use
+
+- Register the nodes, actions and plugins you need, and the ones they depend on. See [what each action needs registered](../actions/#what-each-action-needs-registered).
+- Register one handler per node type. The Text node and the Text V2 node share the type `text`, so choose one.
+- The stage, layer and group nodes are always registered.
+
+## Change the state through the API
+
+- Add, update and remove nodes with `addNode`, `updateNode` and `removeNode`, not by changing Konva nodes directly. See [the state API](../../../sdk/api-reference/state-api/).
+- Group several changes into one transaction with `stateTransactional` and the methods that end in `NT`. A transaction is one undo step and one message to the other users.
+- Subscribe to events with `addEventListener` and remove the listener with `removeEventListener` when your component unmounts.
+
+## Stores and the browser
+
+- Import a store from its `client` entry in the browser and from its `server` entry on the server. The `canvas` package is needed only on the server.
+- To try Weave.js, start with the [Standalone store](../stores/standalone-store/): no backend.
+- When the backend runs more than one instance, rooms need horizontal sync through Redis, which needs the optional `ioredis` package.
+
+## Server-side rendering
+
+- Set up a canvas backend before creating the instance, register every node type the room contains, and wait for the room and its images to load before exporting. See [Server-side rendering](../server-side-rendering/).
 
 ---
 

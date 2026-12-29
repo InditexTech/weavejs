@@ -2017,6 +2017,69 @@ measure.</p>
 </div>
 </div>
 <div class="sect1">
+<h2 id="editing-a-measure"><a class="anchor" href="#editing-a-measure"></a>Editing a measure</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Select a measure to see its handles:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The two <strong>endpoint handles</strong> move the measured points. They snap and accept <code>Shift</code> and <code>Cmd</code>/<code>Ctrl</code>
+like the <a href="../../actions/measure-tool/" class="xref page">Measure Tool</a>. A point dropped on the other one
+goes back to where it was.</p>
+</li>
+<li>
+<p>The <strong>separation handle</strong> moves the measure line away from the measured points. Hold <code>Shift</code> to move
+it in steps.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="measures-and-frames"><a class="anchor" href="#measures-and-frames"></a>Measures and frames</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A measure belongs to a <a href="../frame/" class="xref page">frame</a> only when everything it draws fits
+inside the frame, so it is never clipped. Otherwise it goes to the main layer, and does not move with
+the frame. This is checked when the measure is created, when one of its handles is released and
+when it is flipped. Moving or resizing a frame does not check it again, and a measure inside a
+group stays in the group.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="appearance"><a class="anchor" href="#appearance"></a>Appearance</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>By default a measure is a solid line with a tick at each end and its distance in a filled box. As in CAD
+drawings, the extension lines run a little past the measure line. All of it is configured in the <code>style</code> of the <a href="../../../../sdk/api-reference/nodes/measure/" class="xref page">Measure node</a>. For
+the look of earlier versions (dashed line, dots and plain text):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveMeasureNode</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">    style:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      separationLine:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">dash:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> [], </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">padding:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 0</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> },</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      ends:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">type:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "dot"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> },</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      label:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">enabled:</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6"> false</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> },</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      text:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">padding:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 10</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">fontSize:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 14</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">fontFamily:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "monospace"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">fill:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "#FF3366"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> },</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      measureLine:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">dash:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> [</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8">4</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8">4</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">], </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">strokeWidth:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 1</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> },</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    },</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  },</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A selected measure turns to the selection color, <code>style.selection.color</code>, and shows a handle on each
+measured point and a grip on the measure line that moves it away from them. On a measure too short
+for it, the grip sits beyond the line. Exports show the measure as if it were not selected.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
 <h2 id="usage"><a class="anchor" href="#usage"></a>Usage</h2>
 <div class="sectionbody">
 <div class="sect2">

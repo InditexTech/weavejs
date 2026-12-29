@@ -75,4 +75,39 @@ When active the user can follow this steps:
 - **Click** on the canvas, it will define the start point for the measure.
 - **Click** on the canvas again, it will define the end point for the measure.
 
-Then the measure node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+Then the measure node is added to the canvas as a fully functional node. A second click on the start point is ignored.
+
+## Aligned or linear
+
+A measure is aligned by default: it runs parallel to its two points and reads the distance between them. A linear measure is horizontal or vertical, as in CAD drawings, and reads only the width or the height between the points. Choose it for one measure when you trigger the tool, or for all of them with the `direction` option:
+
+```ts
+instance.triggerAction("measureTool", { direction: "linear" });
+
+new WeaveMeasureToolAction({ config: { direction: "linear" } });
+```
+
+In `three-click` mode, the pointer picks the axis: above or below the points measures the width, beside them the height. In `two-click` mode the longer of the two is measured. Each measure keeps its direction.
+
+## Placement
+
+The measure line is placed 20 canvas px away from the two points, set by the `separation` option. When both points are on the same side of a node, it goes outside that node.
+
+### Snapping and keys
+
+Each point snaps, within 5 screen px, to the corners of the nodes and to the endpoints of other measures. With the [Nodes Snapping](../plugins/nodes-snapping.md) plugin registered it also snaps to the edges and centers of the nodes and to the visible custom and static guides. A small square marks where the point will land whenever it snaps, also before the first click.
+
+| Key | While held |
+| --- | --- |
+| `Shift` | Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it. |
+| `Cmd` or `Ctrl` | Ignores node corners, edges and centers. Custom and static guides still apply. On macOS use `Cmd`, `Ctrl` + click opens the context menu. |
+
+Snapping can be disabled, or its tolerance changed, in the [Measure node configuration](../../../sdk/api-reference/nodes/measure.md).
+
+### Three-click mode
+
+```ts
+new WeaveMeasureToolAction({ config: { mode: "three-click" } });
+```
+
+After the two points the measure follows the pointer: **click** a third time to place it on either side of the measured points. Hold `Shift` to move it in steps of 10 canvas px. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.

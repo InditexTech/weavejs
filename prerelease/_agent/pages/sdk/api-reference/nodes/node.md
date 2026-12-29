@@ -282,6 +282,14 @@ const DEFAULT_ANCHORS_ENABLED: string[] = [
 ];
 ```
 
+### getSnapPoints
+
+```ts
+getSnapPoints(): Konva.Vector2d[]
+```
+
+Returns, in stage coordinates, the points of the node that other tools can snap to, such as the points of a [measure](measure.md). By default they are the four corners of the node, following its rotation. A frame returns the corners of its body, without the title, a measure its two measured points and a connector none. Override it for a custom node whose shape is not its rectangle.
+
 ### movedToContainer
 
 ```ts

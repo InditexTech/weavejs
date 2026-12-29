@@ -1721,6 +1721,21 @@ resizable which anchors for resizing will be available.</p>
 </div>
 </div>
 <div class="sect2">
+<h3 id="getsnappoints"><a class="anchor" href="#getsnappoints"></a>getSnapPoints</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getSnapPoints</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Konva</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">Vector2d</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">[]</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Returns, in stage coordinates, the points of the node that other tools can snap to, such as the
+points of a <a href="../measure/" class="xref page">measure</a>. By default they are the four corners
+of the node, following its rotation. A frame returns the corners of its body, without the title, a
+measure its two measured points and a connector none. Override it for a custom node whose shape is
+not its rectangle.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="movedtocontainer"><a class="anchor" href="#movedtocontainer"></a>movedToContainer</h3>
 <div class="listingblock">
 <div class="content">

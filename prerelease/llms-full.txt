@@ -9635,7 +9635,42 @@ When active the user can follow this steps:
 - **Click** on the canvas, it will define the start point for the measure.
 - **Click** on the canvas again, it will define the end point for the measure.
 
-Then the measure node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+Then the measure node is added to the canvas as a fully functional node. A second click on the start point is ignored.
+
+## Aligned or linear
+
+A measure is aligned by default: it runs parallel to its two points and reads the distance between them. A linear measure is horizontal or vertical, as in CAD drawings, and reads only the width or the height between the points. Choose it for one measure when you trigger the tool, or for all of them with the `direction` option:
+
+```ts
+instance.triggerAction("measureTool", { direction: "linear" });
+
+new WeaveMeasureToolAction({ config: { direction: "linear" } });
+```
+
+In `three-click` mode, the pointer picks the axis: above or below the points measures the width, beside them the height. In `two-click` mode the longer of the two is measured. Each measure keeps its direction.
+
+## Placement
+
+The measure line is placed 20 canvas px away from the two points, set by the `separation` option. When both points are on the same side of a node, it goes outside that node.
+
+### Snapping and keys
+
+Each point snaps, within 5 screen px, to the corners of the nodes and to the endpoints of other measures. With the [Nodes Snapping](../../plugins/nodes-snapping/) plugin registered it also snaps to the edges and centers of the nodes and to the visible custom and static guides. A small square marks where the point will land whenever it snaps, also before the first click.
+
+| Key | While held |
+| --- | --- |
+| `Shift` | Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it. |
+| `Cmd` or `Ctrl` | Ignores node corners, edges and centers. Custom and static guides still apply. On macOS use `Cmd`, `Ctrl` + click opens the context menu. |
+
+Snapping can be disabled, or its tolerance changed, in the [Measure node configuration](../../../../sdk/api-reference/nodes/measure/).
+
+### Three-click mode
+
+```ts
+new WeaveMeasureToolAction({ config: { mode: "three-click" } });
+```
+
+After the two points the measure follows the pointer: **click** a third time to place it on either side of the measured points. Hold `Shift` to move it in steps of 10 canvas px. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -11911,6 +11946,37 @@ The Measure node is a complex node used to render a representation of the the di
 - A measure unit, e.g. meters, centimeters, milimeters, or inches.
 - A reference measure. A distance you previously know based on the measure unit.
 - A reference distance. The distance between two points on the canvas that represent the reference measure.
+
+## Editing a measure
+
+Select a measure to see its handles:
+
+- The two **endpoint handles** move the measured points. They snap and accept `Shift` and `Cmd`/`Ctrl` like the [Measure Tool](../../actions/measure-tool/). A point dropped on the other one goes back to where it was.
+- The **separation handle** moves the measure line away from the measured points. Hold `Shift` to move it in steps.
+
+## Measures and frames
+
+A measure belongs to a [frame](../frame/) only when everything it draws fits inside the frame, so it is never clipped. Otherwise it goes to the main layer, and does not move with the frame. This is checked when the measure is created, when one of its handles is released and when it is flipped. Moving or resizing a frame does not check it again, and a measure inside a group stays in the group.
+
+## Appearance
+
+By default a measure is a solid line with a tick at each end and its distance in a filled box. As in CAD drawings, the extension lines run a little past the measure line. All of it is configured in the `style` of the [Measure node](../../../../sdk/api-reference/nodes/measure/). For the look of earlier versions (dashed line, dots and plain text):
+
+```ts
+new WeaveMeasureNode({
+  config: {
+    style: {
+      separationLine: { dash: [], padding: 0 },
+      ends: { type: "dot" },
+      label: { enabled: false },
+      text: { padding: 10, fontSize: 14, fontFamily: "monospace", fill: "#FF3366" },
+      measureLine: { dash: [4, 4], strokeWidth: 1 },
+    },
+  },
+});
+```
+
+A selected measure turns to the selection color, `style.selection.color`, and shows a handle on each measured point and a grip on the measure line that moves it away from them. On a measure too short for it, the grip sits beyond the line. Exports show the measure as if it were not selected.
 
 ## Usage
 
@@ -16743,7 +16809,12 @@ type WeaveMeasureToolActionStateKeys = keyof typeof MEASURE_TOOL_STATE;
 type WeaveMeasureToolActionState =
   (typeof MEASURE_TOOL_STATE)[WeaveMeasureToolActionStateKeys];
 
+type WeaveMeasureToolMode = "two-click" | "three-click";
+
 type WeaveMeasureToolProperties = {
+  mode: WeaveMeasureToolMode;
+  direction: "aligned" | "linear";
+  separation: number;
   style: {
     stroke: string;
   };
@@ -16766,12 +16837,18 @@ For `WeaveMeasureToolActionProperties`:
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
+| `mode` | `WeaveMeasureToolMode` |   | `two-click` | `two-click` creates the measure on the second point, `three-click` then lets the user place it away from the measured points |
+| `direction` | `aligned` |   | `aligned` | `aligned` measures follow the two points, `linear` ones are horizontal or vertical |
+| `separation` | `number` |   | `20` | Canvas px between the measured points and the measure line in `two-click` mode |
 | `style.stroke` | `string` |   | `#FF3366` | Color for the crosshair cursor |
 
 ## Default values
 
 ```ts
 const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
+  mode: "two-click",
+  direction: "aligned",
+  separation: 20,
   style: {
     stroke: "#FF3366",
   },
@@ -19929,15 +20006,40 @@ new WeaveMeasureNode(params?: WeaveMeasureNodeParams);
 ## TypeScript types
 
 ```ts
+type WeaveMeasureInteractionConfig = {
+  snapping: {
+    enabled: boolean;
+    tolerance: number;
+  };
+  separationStep: number;
+};
+
 type WeaveMeasureNodeProperties = {
+  interaction: WeaveMeasureInteractionConfig;
   style: {
     separationLine: {
       padding: number;
       strokeWidth: number;
       dash: number[];
       stroke: string;
+      gap: number;
+    };
+    ends: {
+      type: "tick" | "arrow" | "dot";
+      size?: number;
+      fill?: string;
+    };
+    label: {
+      enabled: boolean;
+      fill?: string;
+      stroke?: string;
+      strokeWidth: number;
+      cornerRadius: number;
+      paddingX: number;
+      paddingY: number;
     };
     text: {
+      position: "inline" | "above";
       padding: number;
       fontSize: number;
       fontFamily: string;
@@ -19951,6 +20053,12 @@ type WeaveMeasureNodeProperties = {
       stroke: string;
       dash: number[];
       strokeWidth: number;
+    };
+    selection: {
+      color: string;
+      handleFill: string;
+      handleStroke: string;
+      handleStrokeWidth: number;
     };
     handler: {
       noSpaceSeparationMultiplier: number;
@@ -19976,19 +20084,38 @@ For `WeaveMeasureProperties`:
 
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
-| `style.separationLine.padding` | `number` |   | `0` | Defines the padding (in px) from the separator end to put the measure line |
+| `interaction.snapping.enabled` | `boolean` |   | `true` | Snaps measure points to node corners and alignment guides |
+| `interaction.snapping.tolerance` | `number` |   | `5` | Distance in screen px within which a point snaps |
+| `interaction.separationStep` | `number` |   | `10` | Canvas px the separation moves by while `Shift` is held |
+| `style.separationLine.gap` | `number` |   | `0` | Space between a measured point and the start of its extension line |
+| `style.ends.type` | `string` |   | `tick` | Shape at both ends of the measure line: `tick`, `arrow` or `dot` |
+| `style.ends.size` | `number` |   | `-` | Size of the ends. Defaults to 9 for a tick, 8 for an arrow and the circle radius for a dot |
+| `style.ends.fill` | `string` |   | `-` | Color of the ends. Defaults to `style.intersectionCircle.fill` |
+| `style.label.enabled` | `boolean` |   | `true` | Draws a box behind the text |
+| `style.label.fill` | `string` |   | `-` | Box color. Defaults to `style.measureLine.stroke` |
+| `style.label.stroke` | `string` |   | `-` | Box border color. Defaults to the box color |
+| `style.label.strokeWidth` | `number` |   | `1` | Box border width |
+| `style.label.cornerRadius` | `number` |   | `4` | Box corner radius |
+| `style.label.paddingX` | `number` |   | `6` | Horizontal space around the text inside the box |
+| `style.label.paddingY` | `number` |   | `3` | Vertical space around the text inside the box |
+| `style.text.position` | `string` |   | `inline` | `inline` breaks the line around the text, `above` keeps it whole with the text beside it |
+| `style.selection.color` | `string` |   | `#1a1aff` | Color of a selected measure |
+| `style.selection.handleFill` | `string` |   | `#FFFFFF` | Fill of the handles |
+| `style.selection.handleStroke` | `string` |   | `#27272a` | Border color of the handles |
+| `style.selection.handleStrokeWidth` | `number` |   | `1` | Border width of the handles |
+| `style.separationLine.padding` | `number` |   | `8` | Defines the padding (in px) from the separator end to put the measure line |
 | `style.separationLine.strokeWidth` | `number` |   | `1` | Width of the separation line |
-| `style.separationLine.dash` | `number[]` |   | `[]` | Defines the dashing properties of the separation line as Konva does |
+| `style.separationLine.dash` | `number[]` |   | `[3` | Defines the dashing properties of the separation line as Konva does |
 | `style.separationLine.stroke` | `string` |   | `#FF3366` | Defines the line color |
-| `style.text.padding` | `number` |   | `10` | Defines the padding from the measure line to the measure text |
-| `style.text.frontSize` | `number` |   | `14` | Defines the measure text font size |
-| `style.text.frontFamily` | `string` |   | `monospace` | Defines the measure text font family |
-| `style.text.fill` | `string` |   | `#FF3366` | Defines the measure text color |
+| `style.text.padding` | `number` |   | `6` | Defines the padding from the measure line to the measure text |
+| `style.text.fontSize` | `number` |   | `12` | Defines the measure text font size |
+| `style.text.fontFamily` | `string` |   | `sans-serif` | Defines the measure text font family |
+| `style.text.fill` | `string` |   | `#FFFFFF` | Defines the measure text color |
 | `style.intersectionCircle.radius` | `number` |   | `3` | Defines the intersection circle between the separator line and the measure line radius |
 | `style.intersectionCircle.fill` | `string` |   | `#FF3366` | Defines the intersection circle between the separator line and the measure line color |
 | `style.measureLine.stroke` | `string` |   | `#FF3366` | Defines the measure line color |
-| `style.measureLine.dash` | `string` |   | `#FF3366` | Defines the dashing properties of the measure line as Konva does |
-| `style.measureLine.strokeWidth` | `number` |   | `1` | Width of the measure line |
+| `style.measureLine.dash` | `number[]` |   | `[]` | Defines the dashing properties of the measure line as Konva does |
+| `style.measureLine.strokeWidth` | `number` |   | `1.5` | Width of the measure line |
 | `style.handler.noSpaceSeparationMultiplier` | `number` |   | `2.5` | Multiplier of separation for the separation handler when the text doesn’t fit on the measure line space |
 | `style.handler.spaceSeparationMultiplier` | `number` |   | `1.5` | Multiplier of separation for the separation handler when the text fit on the measure line space |
 
@@ -19996,18 +20123,37 @@ For `WeaveMeasureProperties`:
 
 ```ts
 const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
+  interaction: {
+    snapping: {
+      enabled: true,
+      tolerance: 5,
+    },
+    separationStep: 10,
+  },
   style: {
     separationLine: {
-      padding: 0,
+      padding: 8,
       strokeWidth: 1,
-      dash: [],
+      dash: [3, 3],
       stroke: "#FF3366",
+      gap: 0,
+    },
+    ends: {
+      type: "tick",
+    },
+    label: {
+      enabled: true,
+      strokeWidth: 1,
+      cornerRadius: 4,
+      paddingX: 6,
+      paddingY: 3,
     },
     text: {
-      padding: 10,
-      fontSize: 14,
-      fontFamily: "monospace",
-      fill: "#FF3366",
+      position: "inline",
+      padding: 6,
+      fontSize: 12,
+      fontFamily: "sans-serif",
+      fill: "#FFFFFF",
     },
     intersectionCircle: {
       radius: 3,
@@ -20015,8 +20161,14 @@ const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
     },
     measureLine: {
       stroke: "#FF3366",
-      dash: [4, 4],
-      strokeWidth: 1,
+      dash: [],
+      strokeWidth: 1.5,
+    },
+    selection: {
+      color: "#1a1aff",
+      handleFill: "#FFFFFF",
+      handleStroke: "#27272a",
+      handleStrokeWidth: 1,
     },
     handler: {
       noSpaceSeparationMultiplier: 2.5,
@@ -20311,6 +20463,14 @@ const DEFAULT_ANCHORS_ENABLED: string[] = [
   "bottom-right",
 ];
 ```
+
+### getSnapPoints
+
+```ts
+getSnapPoints(): Konva.Vector2d[]
+```
+
+Returns, in stage coordinates, the points of the node that other tools can snap to, such as the points of a [measure](../measure/). By default they are the four corners of the node, following its rotation. A frame returns the corners of its body, without the title, a measure its two measured points and a connector none. Override it for a custom node whose shape is not its rectangle.
 
 ### movedToContainer
 
@@ -23173,6 +23333,27 @@ import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
 new WeaveNodesSnappingPlugin(params?: WeaveNodesSnappingPluginParams);
 ```
 
+## Methods
+
+### getPointSnapGuides
+
+```ts
+getPointSnapGuides(params: {
+  nodes?: Konva.Node[];
+  containerIds?: string[];
+}): WeavePointSnapGuide[]
+```
+
+Returns the guides a single point can snap to, in stage coordinates: the edges and centers of `nodes` (measures and nodes without snap points are left out) and the visible custom and static guides of `containerIds`. Guides of rotated containers are not returned.
+
+### showPointSnapGuides
+
+```ts
+showPointSnapGuides(guides: WeavePointSnapGuide[]): void
+```
+
+Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
+
 ## TypeScript types
 
 ```ts
@@ -23319,6 +23500,14 @@ type Guide = {
       };
     }
 );
+
+type WeavePointSnapGuide = {
+  orientation: GuideOrientation;
+  value: number;
+  kind: "static" | "custom";
+  guideId: string;
+  fromNode: boolean;
+};
 
 type SnapPoint = {
   orientation: GuideOrientation;

@@ -31,6 +31,27 @@ import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
 new WeaveNodesSnappingPlugin(params?: WeaveNodesSnappingPluginParams);
 ```
 
+## Methods
+
+### getPointSnapGuides
+
+```ts
+getPointSnapGuides(params: {
+  nodes?: Konva.Node[];
+  containerIds?: string[];
+}): WeavePointSnapGuide[]
+```
+
+Returns the guides a single point can snap to, in stage coordinates: the edges and centers of `nodes` (measures and nodes without snap points are left out) and the visible custom and static guides of `containerIds`. Guides of rotated containers are not returned.
+
+### showPointSnapGuides
+
+```ts
+showPointSnapGuides(guides: WeavePointSnapGuide[]): void
+```
+
+Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
+
 ## TypeScript types
 
 ```ts
@@ -177,6 +198,14 @@ type Guide = {
       };
     }
 );
+
+type WeavePointSnapGuide = {
+  orientation: GuideOrientation;
+  value: number;
+  kind: "static" | "custom";
+  guideId: string;
+  fromNode: boolean;
+};
 
 type SnapPoint = {
   orientation: GuideOrientation;
