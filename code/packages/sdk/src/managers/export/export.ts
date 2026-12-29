@@ -546,13 +546,13 @@ export class WeaveExportManager {
     return await this.canvasToBlob(canvas, options);
   }
 
-  exportNodesAsCanvas(
+  async exportNodesAsCanvas(
     nodes: WeaveElementInstance[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
     options: WeaveExportNodesOptions
   ): Promise<HTMLCanvasElement> {
-    // a failure to render rejects the promise instead of throwing
-    return new Promise((resolve) => resolve(this.renderNodes(nodes, boundingNodes, options)));
+    const canvas = this.renderNodes(nodes, boundingNodes, options);
+    return await Promise.resolve(canvas);
   }
 
   async exportAreaAsImage(
@@ -571,12 +571,12 @@ export class WeaveExportManager {
     return await this.canvasToBlob(canvas, options);
   }
 
-  exportAreaAsCanvas(
+  async exportAreaAsCanvas(
     area: { x: number; y: number; width: number; height: number },
     options: WeaveExportNodesOptions
   ): Promise<HTMLCanvasElement> {
-    // a failure to render rejects the promise instead of throwing
-    return new Promise((resolve) => resolve(this.renderArea(area, options)));
+    const canvas = this.renderArea(area, options);
+    return await Promise.resolve(canvas);
   }
 
   async exportNodesServerSide(
