@@ -358,6 +358,29 @@ describe('align to a reference', () => {
   });
 });
 
+describe('align as a block', () => {
+  beforeEach(() => {
+    t.add.rect('a', { x: 40 });
+    t.add.rect('b', { x: 90 });
+    t.select('a', 'b');
+  });
+
+  it('passes it on', () => {
+    t.weave.triggerAction(ALIGN_NODES_TOOL_ACTION_NAME, {
+      alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+      reference: { x: 0, y: 0, width: 10, height: 10 },
+      moveAs: 'block',
+    });
+
+    expect(xs('a', 'b')).toEqual([0, 50]);
+  });
+
+  it('is part of the check', () => {
+    expect(action.canAlignSelectedNodes({ moveAs: 'block' })).toBe(false);
+    expect(action.canAlignSelectedNodes({ moveAs: 'each' })).toBe(true);
+  });
+});
+
 describe('canAlignSelectedNodes', () => {
   beforeEach(() => {
     t.add.rect('a');

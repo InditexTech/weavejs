@@ -53,6 +53,7 @@ import {
   WeaveArrangeManager,
   type WeaveAlignNodesOptions,
   type WeaveAlignPreview,
+  type WeaveArrangeMoveAs,
   type WeaveArrangeReference,
   type WeaveArrangeRefusal,
   type WeaveArrangeResult,
@@ -1358,16 +1359,20 @@ export class Weave {
   }
 
   /**
-   * Whether `alignNodes` with these nodes and reference could move one of them.
+   * Whether `alignNodes` with these nodes and options could move one of them.
    * Nothing is written.
    */
   canAlignNodes(
     nodeIds: string[],
-    options?: { reference?: WeaveArrangeReference }
+    options?: {
+      reference?: WeaveArrangeReference;
+      moveAs?: WeaveArrangeMoveAs;
+    }
   ): { ok: boolean; reason?: WeaveArrangeRefusal } {
     return new WeaveArrangeManager(this).canAlignNodes(
       nodeIds,
-      options?.reference
+      options?.reference,
+      options?.moveAs
     );
   }
 

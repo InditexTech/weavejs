@@ -16,6 +16,7 @@ import type Konva from 'konva';
 import { SELECTION_TOOL_ACTION_NAME } from '../selection-tool/constants';
 import {
   WeaveArrangeManager,
+  type WeaveArrangeMoveAs,
   type WeaveArrangeReference,
 } from '@/managers/arrange';
 
@@ -58,15 +59,17 @@ export class WeaveAlignNodesToolAction extends WeaveAction {
   }
 
   /**
-   * Whether aligning the selected nodes to the reference could move one of
-   * them. Nodes already aligned count as movable.
+   * Whether aligning the selected nodes to the reference, each on its own or as
+   * a block, could move one of them. Nodes already aligned count as movable.
    */
   canAlignSelectedNodes(options?: {
     reference?: WeaveArrangeReference;
+    moveAs?: WeaveArrangeMoveAs;
   }): boolean {
     return !new WeaveArrangeManager(this.instance).plan(
       this.getSelectedNodes(),
-      options?.reference
+      options?.reference,
+      options?.moveAs
     ).reason;
   }
 
@@ -93,6 +96,7 @@ export class WeaveAlignNodesToolAction extends WeaveAction {
       new WeaveArrangeManager(this.instance).align(this.getSelectedNodes(), {
         alignTo: params.alignTo,
         reference: params.reference,
+        moveAs: params.moveAs,
       });
     }
 

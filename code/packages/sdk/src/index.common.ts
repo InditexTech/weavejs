@@ -216,6 +216,7 @@ export type {
   WeaveAlignPreview,
   WeaveAlignPreviewMove,
   WeaveAlignPreviewTarget,
+  WeaveArrangeMoveAs,
   WeaveArrangeReference,
   WeaveArrangeRefusal,
   WeaveArrangeResult,
