@@ -1417,7 +1417,11 @@ describe('arrowKeysHandler', () => {
 
 describe('createGuideNode event handlers', () => {
   function setupWithCapturedHandlers(
-    guideOpts: { orientation?: 'H' | 'V'; kind?: string } = {}
+    guideOpts: {
+      orientation?: 'H' | 'V';
+      kind?: string;
+      containerId?: string;
+    } = {}
   ) {
     const { manager, stage, layer, weave } = setup({ persistence: false });
     const capturedHandlers: Record<string, (...args: unknown[]) => unknown> = {};
@@ -1457,14 +1461,14 @@ describe('createGuideNode event handlers', () => {
       orientation: guideOpts.orientation ?? GUIDE_ORIENTATION.VERTICAL,
       value: 100,
       kind: (guideOpts.kind ?? GUIDE_KIND.CUSTOM) as Guide['kind'],
-      containerId: 'mainLayer',
+      containerId: guideOpts.containerId ?? 'mainLayer',
       persist: false,
     };
     manager.saveCustomGuide(guide);
     (manager as unknown as { customGuidesVisible: Record<string, boolean> }).customGuidesVisible = {
-      mainLayer: true,
+      [guide.containerId]: true,
     };
-    manager.renderCustomGuides('mainLayer');
+    manager.renderCustomGuides(guide.containerId);
     return { manager, stage, layer, weave, guide, capturedHandlers, guideNodeMock };
   }
 
@@ -1575,4 +1579,56 @@ describe('createGuideNode event handlers', () => {
     expect(updatedGuide).toBeDefined();
     expect(typeof updatedGuide?.value).toBe('number');
   });
+
+  // Behaves like Konva.Line.getClientRect: the stroke widens the rect.
+  function mockRectAt(
+    guideNode: { getClientRect: ReturnType<typeof vi.fn> },
+    x: number,
+    y: number
+  ) {
+    guideNode.getClientRect.mockImplementation(
+      (config?: { skipStroke?: boolean }) => {
+        const half = config?.skipStroke ? 0 : 5;
+        return { x: x - half, y: y - half, width: 0, height: 0 };
+      }
+    );
+  }
+
+  it('dragend saves the line position without the stroke', () => {
+    const { manager, stage, capturedHandlers, guideNodeMock } =
+      setupWithCapturedHandlers({ orientation: 'V' });
+    stage.scaleX = vi.fn().mockReturnValue(0.1);
+    mockRectAt(guideNodeMock, 412, 0);
+    capturedHandlers['dragstart']?.();
+    capturedHandlers['dragend']?.();
+    expect(manager.getAllCustomGuides()['mainLayer']?.[0].value).toBe(412);
+  });
+
+  it.each([
+    { orientation: 'V' as const, x: 70, y: 0, value: -30, points: 0 },
+    { orientation: 'H' as const, x: 0, y: 150, value: -50, points: 1 },
+  ])(
+    'dragend keeps a $orientation frame guide outside its frame',
+    ({ orientation, x, y, value, points }) => {
+      const { manager, stage, capturedHandlers, guideNodeMock } =
+        setupWithCapturedHandlers({ orientation, containerId: 'f1' });
+      const frame = {
+        getClientRect: vi
+          .fn()
+          .mockReturnValue({ x: 100, y: 200, width: 400, height: 300 }),
+      };
+      stage.findOne = vi.fn((selector: string) =>
+        selector === '#f1' ? frame : null
+      ) as unknown as typeof stage.findOne;
+      mockRectAt(guideNodeMock, x, y);
+      const line = (Konva as unknown as { Line: ReturnType<typeof vi.fn> }).Line;
+      line.mockClear();
+
+      capturedHandlers['dragstart']?.();
+      capturedHandlers['dragend']?.();
+
+      expect(manager.getAllCustomGuides()['f1']?.[0].value).toBe(value);
+      expect(line.mock.calls.at(-1)?.[0].points[points]).toBe(x || y);
+    }
+  );
 });
