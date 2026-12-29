@@ -4,6 +4,7 @@
 
 import { Weave } from '@/weave';
 import { type Logger } from 'pino';
+import isEqual from 'lodash/isEqual';
 import {
   type WeaveNodeFound,
   type WeavePosition,
@@ -82,6 +83,12 @@ export class WeaveStateManager {
       if (key === 'children') continue; // children are managed by addNode / removeNode
 
       if (Array.isArray(value)) {
+        // Writing an equal array again would discard the change another user
+        // made to it at the same moment
+        const current = yjsMap.get(key);
+        if (current instanceof Y.Array && isEqual(current.toJSON(), value)) {
+          continue;
+        }
         yjsMap.set(key, WeaveStateManipulation.mapValueToYjs(value));
       } else if (typeof value === 'object' && value !== null) {
         let nested = yjsMap.get(key);

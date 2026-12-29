@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import type { AllowedObject, WeaveSelection } from '@inditextech/weave-types';
+import type {
+  AllowedObject,
+  WeaveSelection,
+  WeaveStateElement,
+} from '@inditextech/weave-types';
 import type {
   Guide,
   MoveOrientation,
@@ -12,6 +16,7 @@ import type {
 } from './types';
 import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
+import type * as Y from 'yjs';
 import { Stage } from 'konva/lib/Stage';
 import {
   GUIDE_KIND,
@@ -19,6 +24,12 @@ import {
   GUIDE_STATE,
   MOVE_ORIENTATION,
 } from './constants';
+import {
+  removeStoredContainerGuides,
+  removeStoredGuide,
+  saveStoredGuide,
+  updateStoredGuide,
+} from './nodes-snapping.guides-storage';
 import { WeaveNodesSnappingGuideDistanceToTargetInfo } from './nodes-snapping.guide-distance-to-target-info';
 import { roundNumber } from './utils';
 import type { Weave } from '@/weave';
@@ -89,20 +100,60 @@ export class WeaveNodesSnappingCustomGuides {
       return {};
     }
 
-    return guides as Record<string, Guide[]>;
+    // a list stays stored after its last guide is removed
+    return Object.fromEntries(
+      Object.entries(guides as Record<string, Guide[]>).filter(
+        ([, containerGuides]) => containerGuides.length > 0
+      )
+    );
+  }
+
+  // Guides that are not persisted exist only here. A frame deleted by another
+  // user does not run the removal hook, and the canvas has not been updated
+  // yet, so the shared state says whether their container is still there
+  private getLocalGuides(): Guide[] {
+    const localGuides = Object.values(this.customGuides)
+      .flat()
+      .filter((guide) => !guide.persist);
+
+    if (localGuides.length === 0) {
+      return [];
+    }
+
+    const tree = this.instance.getStore().getState().weave as WeaveStateElement;
+
+    // there is no tree until the room is loaded
+    if (!tree.props) {
+      return localGuides;
+    }
+
+    return localGuides.filter(
+      (guide) => this.instance.findNodeById(tree, guide.containerId).node
+    );
+  }
+
+  private loadGuides(): void {
+    const localGuides = this.getLocalGuides();
+
+    this.customGuides = this.extractGuidesFromMetadata(
+      this.instance.getMetadata()
+    );
+
+    for (const guide of localGuides) {
+      this.customGuides[guide.containerId] ??= [];
+      this.customGuides[guide.containerId].push(guide);
+    }
+
+    this.instance.emitEvent('snappingManager:onCustomGuidesChange', {
+      guides: this.customGuides,
+    });
   }
 
   // Nothing in here is asynchronous: keep it synchronous so callers do not
   // end up with a floating promise.
   initialize(): void {
     if (this.config.persistence.enabled) {
-      const metadata = this.instance.getMetadata();
-
-      this.customGuides = this.extractGuidesFromMetadata(metadata);
-
-      this.instance.emitEvent('snappingManager:onCustomGuidesChange', {
-        guides: this.customGuides,
-      });
+      this.loadGuides();
 
       this.instance
         .getHooks()
@@ -114,13 +165,7 @@ export class WeaveNodesSnappingCustomGuides {
         });
 
       this.instance.addEventListener('onStateMetadataChange', () => {
-        const metadata = this.instance.getMetadata();
-
-        this.customGuides = this.extractGuidesFromMetadata(metadata);
-
-        this.instance.emitEvent('snappingManager:onCustomGuidesChange', {
-          guides: this.customGuides,
-        });
+        this.loadGuides();
 
         this.hideAllCustomGuides();
         this.renderAllVisibleCustomGuides();
@@ -201,26 +246,11 @@ export class WeaveNodesSnappingCustomGuides {
     return this.customGuides?.[containerId] ?? [];
   }
 
-  private persistGuides(): void {
+  private writeSharedGuides(write: (doc: Y.Doc) => void): void {
     if (this.config.persistence.enabled) {
-      const guidesToPersist: Record<string, Guide[]> = {};
-
-      for (const containerId of Object.keys(this.customGuides)) {
-        const guides = this.customGuides[containerId].filter(
-          (guide) => guide.persist
-        );
-        if (guides.length > 0) {
-          guidesToPersist[containerId] = guides;
-        }
-      }
-
-      // const data = this.serialize(guidesToPersist);
-
-      const metadata = this.instance.getMetadata();
-
-      metadata.guides = guidesToPersist as unknown as AllowedObject;
-
-      this.instance.saveMetadata(metadata);
+      this.instance.stateTransactional(() => {
+        write(this.instance.getStore().getDocument());
+      });
     }
   }
 
@@ -241,7 +271,7 @@ export class WeaveNodesSnappingCustomGuides {
     });
 
     if (guide.persist) {
-      this.persistGuides();
+      this.writeSharedGuides((doc) => saveStoredGuide(doc, guide));
     }
   }
 
@@ -257,6 +287,7 @@ export class WeaveNodesSnappingCustomGuides {
     );
 
     if (index !== -1) {
+      const wasPersisted = this.customGuides[containerId][index].persist;
       this.customGuides[containerId][index] = editedGuide;
 
       this.instance.emitEvent('snappingManager:onCustomGuidesChange', {
@@ -264,7 +295,13 @@ export class WeaveNodesSnappingCustomGuides {
       });
 
       if (editedGuide.persist) {
-        this.persistGuides();
+        // a stored guide is only updated: another user may have deleted it
+        const write = wasPersisted ? updateStoredGuide : saveStoredGuide;
+        this.writeSharedGuides((doc) => write(doc, editedGuide));
+      } else if (wasPersisted) {
+        this.writeSharedGuides((doc) =>
+          removeStoredGuide(doc, containerId, editedGuide.guideId)
+        );
       }
     }
   }
@@ -289,7 +326,9 @@ export class WeaveNodesSnappingCustomGuides {
     });
 
     if (deletedGuide.persist) {
-      this.persistGuides();
+      this.writeSharedGuides((doc) =>
+        removeStoredGuide(doc, containerId, deletedGuide.guideId)
+      );
     }
   }
 
@@ -301,7 +340,9 @@ export class WeaveNodesSnappingCustomGuides {
       guides: this.customGuides,
     });
 
-    this.persistGuides();
+    this.writeSharedGuides((doc) =>
+      removeStoredContainerGuides(doc, containerId)
+    );
 
     this.renderAllVisibleCustomGuides();
   }

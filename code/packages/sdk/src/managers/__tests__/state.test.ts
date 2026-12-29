@@ -774,4 +774,198 @@ describe('WeaveStateManager', () => {
       expect(tree[0].key).toBe('rect1');
     });
   });
+
+  // ─── Suite 15: saves made at the same moment ─────────────────────────────
+
+  describe('saves made at the same moment', () => {
+    function sync(a: Y.Doc, b: Y.Doc): void {
+      Y.applyUpdate(a, Y.encodeStateAsUpdate(b));
+      Y.applyUpdate(b, Y.encodeStateAsUpdate(a));
+    }
+
+    // The client with the higher id wins a concurrent write of the same key,
+    // so every case runs with each of the two winning
+    function twoUsers(
+      seed: (manager: WeaveStateManager) => void,
+      ids: number[]
+    ) {
+      const first = new Y.Doc();
+      first.clientID = ids[0];
+      const second = new Y.Doc();
+      second.clientID = ids[1];
+      const firstManager = new WeaveStateManager(
+        makeMockWeave(first) as unknown as Weave
+      );
+      const secondManager = new WeaveStateManager(
+        makeMockWeave(second) as unknown as Weave
+      );
+
+      buildYjsRoot(first);
+      addChildToRoot(first, {
+        key: 'mainLayer',
+        type: 'layer',
+        props: { children: [] },
+      });
+      seed(firstManager);
+      sync(first, second);
+
+      return {
+        first: { doc: first, manager: firstManager },
+        second: { doc: second, manager: secondManager },
+      };
+    }
+
+    const props = (manager: WeaveStateManager, key: string) =>
+      manager.getNode(key).node?.props as Record<string, unknown>;
+
+    function save(
+      manager: WeaveStateManager,
+      key: string,
+      type: string,
+      changes: Record<string, unknown>
+    ): void {
+      manager.updateNode({
+        key,
+        type,
+        props: { ...props(manager, key), ...changes },
+      });
+    }
+
+    describe.each([
+      ['the first user wins', [2, 1]],
+      ['the second user wins', [1, 2]],
+    ])('when %s', (_, ids) => {
+      it.each([
+        ['points of a line', 'points', [0, 0, 10, 10], [0, 0, 99, 99]],
+        [
+          'blocks of a text',
+          'blocks',
+          [{ runs: [{ text: 'Hello' }] }],
+          [{ runs: [{ text: 'Hello world' }] }],
+        ],
+        ['erasures of a stroke', 'erasures', [], [{ size: 8, points: [1, 1] }]],
+      ])('keeps a move and new %s', (_name, key, before, after) => {
+        const { first, second } = twoUsers((manager) => {
+          manager.addNode({
+            key: 'node1',
+            type: 'node',
+            props: { x: 0, [key]: before },
+          });
+        }, ids);
+
+        save(first.manager, 'node1', 'node', { x: 5 });
+        save(second.manager, 'node1', 'node', { [key]: after });
+        sync(first.doc, second.doc);
+
+        for (const { manager } of [first, second]) {
+          expect(props(manager, 'node1').x).toBe(5);
+          expect(props(manager, 'node1')[key]).toEqual(after);
+        }
+      });
+
+      it('keeps the change of a node inside a moved container', () => {
+        const { first, second } = twoUsers((manager) => {
+          manager.addNode({
+            key: 'frame1',
+            type: 'frame',
+            props: { x: 0, children: [] },
+          });
+          manager.addNode(
+            {
+              key: 'text1',
+              type: 'text',
+              props: { x: 1, blocks: [{ text: 'Hello' }] },
+            },
+            'frame1'
+          );
+        }, ids);
+
+        save(first.manager, 'frame1', 'frame', { x: 5 });
+        save(second.manager, 'text1', 'text', {
+          blocks: [{ text: 'Hello world' }],
+        });
+        sync(first.doc, second.doc);
+
+        for (const { manager } of [first, second]) {
+          expect(props(manager, 'frame1').x).toBe(5);
+          expect(props(manager, 'text1').blocks).toEqual([
+            { text: 'Hello world' },
+          ]);
+        }
+      });
+
+      it('keeps the change of a list while other metadata is saved', () => {
+        const { first, second } = twoUsers((manager) => {
+          manager.syncMetadata({
+            title: 'old',
+            guides: { mainLayer: [{ value: 1 }] },
+          });
+        }, ids);
+        const metadata = (doc: Y.Doc) => doc.getMap('weaveMetadata').toJSON();
+
+        first.manager.syncMetadata({ ...metadata(first.doc), title: 'new' });
+        second.manager.syncMetadata({
+          ...metadata(second.doc),
+          guides: { mainLayer: [{ value: 1 }, { value: 2 }] },
+        });
+        sync(first.doc, second.doc);
+
+        for (const { doc } of [first, second]) {
+          expect(metadata(doc)).toEqual({
+            title: 'new',
+            guides: { mainLayer: [{ value: 1 }, { value: 2 }] },
+          });
+        }
+      });
+    });
+
+    it.each([
+      ['one point of a line', [0, 0, 10, 10], [0, 0, 10, 11]],
+      [
+        'a value nested in a list',
+        [{ runs: [{ text: 'a', bold: false }] }],
+        [{ runs: [{ text: 'a', bold: true }] }],
+      ],
+      ['a removed item', [1, 2, 3], [1, 2]],
+    ])('saves %s that changed', (_name, before, after) => {
+      const { first, second } = twoUsers(
+        (manager) => {
+          manager.addNode({
+            key: 'node1',
+            type: 'node',
+            props: { value: before },
+          });
+        },
+        [1, 2]
+      );
+
+      save(first.manager, 'node1', 'node', { value: after });
+      sync(first.doc, second.doc);
+
+      expect(props(second.manager, 'node1').value).toEqual(after);
+    });
+
+    it('sends nothing when a node is saved without changes', () => {
+      const { first } = twoUsers(
+        (manager) => {
+          manager.addNode({
+            key: 'node1',
+            type: 'node',
+            props: {
+              x: 0,
+              points: [0, 0, 1, 1],
+              blocks: [{ runs: [{ text: 'a' }] }],
+            },
+          });
+        },
+        [1, 2]
+      );
+      const onUpdate = vi.fn();
+      first.doc.on('update', onUpdate);
+
+      save(first.manager, 'node1', 'node', {});
+
+      expect(onUpdate).not.toHaveBeenCalled();
+    });
+  });
 });
