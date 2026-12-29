@@ -1258,6 +1258,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../../../release-notes/5.18.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.18.0</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="../../../release-notes/5.17.0/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.17.0</span></span>
       </a>
@@ -2034,7 +2043,109 @@
 <h2 id="what-align-does"><a class="anchor" href="#what-align-does"></a>What align does</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The nodes line up on the left edge, centre, right edge, top edge, middle or bottom edge of the box that encloses them.</p>
+<p>The nodes line up on the left edge, centre, right edge, top edge, middle or bottom edge of a reference box, by default the box that encloses them.</p>
+</div>
+<div class="sect2">
+<h3 id="what-nodes-align-to"><a class="anchor" href="#what-nodes-align-to"></a>What nodes align to</h3>
+<div class="paragraph">
+<p>The <code>reference</code> param says where the nodes go:</p>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Reference</th>
+<th class="tableblock halign-left valign-top">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">None</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The box of the selection. One node selected inside a frame aligns to that frame.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>'selection'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Always the box of the selection, so one node does not move.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>'parent'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each node aligns to the frame that directly holds it. Nothing moves when a node is not directly inside a frame.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{ nodeId }</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The other nodes move to that one, which stays put. It must be one of the selected nodes and may be locked.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{ x, y, width, height }</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each node aligns to that rectangle, in board coordinates.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"alignNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  alignTo:</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> ALIGN_NODES_ALIGN_TO</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">LEFT_HORIZONTAL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  reference:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "parent"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="move-as-a-block"><a class="anchor" href="#move-as-a-block"></a>Move as a block</h3>
+<div class="paragraph">
+<p>By default each node is aligned on its own (<code>moveAs: 'each'</code>), so several nodes can end up on top of each other. With <code>moveAs: 'block'</code> the box around them is aligned and they all move by the same amount, keeping their layout. For example, to center a set of cards in their frame:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"alignNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  alignTo:</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> ALIGN_NODES_ALIGN_TO</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">CENTER_HORIZONTAL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  reference:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "parent"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  moveAs:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "block"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
+</div>
+<div class="tableblock-wrap"><div class="tablecontainer"><table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 75%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Reference</th>
+<th class="tableblock halign-left valign-top">With <code>'block'</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>'parent'</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One block per frame, each inside its own frame.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{ nodeId }</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The other nodes move as a block to the chosen one, which stays put. Across frames, one block per frame.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>{ x, y, width, height }</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One block.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>'selection'</code> or none</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">With several nodes selected nothing moves (<code>block-needs-reference</code>): the box around them is already where the selection is. One node behaves as with <code>'each'</code>.</p></td>
+</tr>
+</tbody>
+</table></div></div>
+<div class="paragraph">
+<p>Nodes that stay in place (see below) do not move and do not count for the box of the block.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="across-frames"><a class="anchor" href="#across-frames"></a>Across frames</h3>
+<div class="paragraph">
+<p>When the nodes are each directly inside a frame, in two or more frames, they get the same position inside their frames, and none leaves its frame. Positions count from the top-left corner of each frame, also when aligning right or bottom: with frames of different sizes use <code>'parent'</code> to reach the right edge of each one. This works with the selection or a chosen node as reference, not with a rectangle.</p>
+</div>
 </div>
 <div class="sect2">
 <h3 id="which-nodes-move"><a class="anchor" href="#which-nodes-move"></a>Which nodes move</h3>
@@ -2063,10 +2174,16 @@
 <div class="ulist">
 <ul>
 <li>
-<p>Fewer than two nodes may move.</p>
+<p>Fewer than two nodes may move and the reference is the selection or a chosen node.</p>
 </li>
 <li>
-<p>The nodes that may move are in different containers. They must all be on the open board, in the same frame or in the same group.</p>
+<p>The nodes that may move are in different containers, unless each is directly inside a frame or the reference is <code>'parent'</code>.</p>
+</li>
+<li>
+<p>The chosen node is not selected, is hidden or is a connector, measure line or comment.</p>
+</li>
+<li>
+<p><code>moveAs</code> is <code>'block'</code>, the reference is the selection and several nodes are selected.</p>
 </li>
 <li>
 <p>A selected node is busy or holds a busy node.</p>
@@ -2084,6 +2201,62 @@
 <h3 id="undo-and-collaboration"><a class="anchor" href="#undo-and-collaboration"></a>Undo and collaboration</h3>
 <div class="paragraph">
 <p>One align is one undo step, apart from the changes made before and after it. Only the position of the moved nodes is written, so other changes to the same nodes, such as a new fill set by a teammate, are kept.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="align-by-id"><a class="anchor" href="#align-by-id"></a>Align by id</h3>
+<div class="paragraph">
+<p><code>alignNodes</code> aligns nodes without selecting them, also on a server. It returns the ids it moved, the ones it skipped and, when it did nothing, why. <code>canAlignNodes</code> answers the same question without moving anything.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">moved</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">skipped</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">reason</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">alignNodes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">([</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"a"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"b"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">], {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  alignTo:</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> ALIGN_NODES_ALIGN_TO</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">LEFT_HORIZONTAL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Every align, from the action or from <code>alignNodes</code>, emits <code>onNodesArranged</code> with the same information:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"onNodesArranged"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">moved</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">skipped</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">reason</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> {</span></span>
+<span class="line"><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">  // tell the user what stayed in place</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span></span></code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="preview-an-align"><a class="anchor" href="#preview-an-align"></a>Preview an align</h3>
+<div class="paragraph">
+<p><code>previewAlignNodes</code> takes the same ids and options as <code>alignNodes</code> and returns what it would do, without changing the document. Use it to draw, when the user hovers a button, where each node will land, what it lines up with and what stays in place.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">moves</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">targets</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">skipped</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">reason</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">previewAlignNodes</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">ids</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, {</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  alignTo:</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> ALIGN_NODES_ALIGN_TO</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">LEFT_HORIZONTAL</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#C586C0;--shiki-dark:#C586C0">for</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> (</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">id</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">from</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF">to</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> } </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">of</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> moves</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">) {</span></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">  drawGhost</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">to</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// four corners, in board coordinates</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">}</span></span></span></code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>moves</code> lists only the nodes that would move, with the corners of the box align measures, now and after.</p>
+</li>
+<li>
+<p><code>targets</code> is what they line up with: the box of the selection, each frame involved, the chosen node or the rectangle. Across frames there is one copy of the target in each frame, with its <code>frameId</code>.</p>
+</li>
+<li>
+<p><code>skipped</code> and <code>reason</code> are what <code>alignNodes</code> would return.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>All corners are in board coordinates. They are not screen pixels: apply the stage zoom and position to draw over the canvas. Inside a rotated frame the boxes are rotated too, so draw them as polygons.</p>
 </div>
 </div>
 </div>
@@ -2183,7 +2356,7 @@
 <div class="sect2">
 <h3 id="disable-the-controls"><a class="anchor" href="#disable-the-controls"></a>Disable the controls</h3>
 <div class="paragraph">
-<p>Use <code>canAlignSelectedNodes()</code> to disable the align controls. It returns <code>false</code> when two or more nodes are selected and align would move nothing.</p>
+<p>Use <code>canAlignSelectedNodes()</code> to disable the align controls. It returns <code>true</code> only when align could move one of the selected nodes, so <code>false</code> with nothing selected, or with one node that is not in a frame. Pass <code>{ reference, moveAs }</code> to check other options.</p>
 </div>
 <div class="listingblock">
 <div class="content">

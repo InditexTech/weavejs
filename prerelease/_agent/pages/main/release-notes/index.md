@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
+### [v5.18.0](5.18.0.md)
+
+*Not released yet* — Align to a frame, a chosen node or a rectangle, across frames and by node id.
+
 ### [v5.17.0](5.17.0.md)
 
 *Not released yet* — Align moves only what it should, lines nodes up by their shape and is one undo step.

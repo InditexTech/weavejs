@@ -77,6 +77,7 @@
 - [v5.15.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.15.0.md): Image adjustments and recolour, several node locks and busy nodes, duplicateNode, board thumbnails and a round of capture, clipboard and server fixes.
 - [v5.16.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.16.0.md): Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
 - [v5.17.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.17.0.md): Align moves only what it should, lines nodes up by their shape and is one undo step.
+- [v5.18.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.18.0.md): Align to a frame, a chosen node or a rectangle, across frames and by node id.
 - [v5.2.1](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.1.md): Rectangle resize, crop cursor and ungroup resize fixes.
 - [v5.2.2](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.2.md): Dependency security upgrades.
 - [v5.3.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.3.0.md): Opt-in "fully enclosed" drag-selection.

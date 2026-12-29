@@ -1739,7 +1739,10 @@ with <code>null</code>.</p>
 </div>
 </div>
 <div class="paragraph">
-<p>The <code>onNodesChange</code> event is called when the selected nodes changed.</p>
+<p>The <code>onNodesChange</code> event is called when the selected nodes changed, by the user or through <code>setSelectedNodes</code>, <code>selectAll</code>, <code>selectNone</code> or <code>selectNodesByKey</code>.</p>
+</div>
+<div class="paragraph">
+<p>A change made from code is reported on the next frame, and only when the set of selected nodes differs from the last one reported, so a listener can set the selection without looping.</p>
 </div>
 </div>
 <div class="sect2">

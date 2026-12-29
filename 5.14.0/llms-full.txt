@@ -4288,6 +4288,27 @@ None.
 
 ---
 
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.0.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.0.0/
@@ -4382,55 +4403,6 @@ None.
 
 ---
 
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
-# v2.11.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.11.0/
-
-## 📐 Measure.
-
-**Release date:** December 15, 2025
-
-This release adds a way to measure on the canvas.
-
-## Changes
-
-### Measure Node and Action
-
-A new measure node and its action.
-
-[https://github.com/InditexTech/weavejs/issues/847](https://github.com/InditexTech/weavejs/issues/847)
-
-## Fixes
-
-- The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.12.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.12.0/
@@ -4491,30 +4463,6 @@ None.
 
 ---
 
-# v2.15.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.15.0/
-
-## 📡 User change events.
-
-**Release date:** January 19, 2026
-
-This release exposes the changes a user makes.
-
-## Changes
-
-### Event for Atomic User Changes
-
-An event sends the atomic changes performed by the user instance.
-
-[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.14.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.14.0/
@@ -4537,6 +4485,58 @@ The log level can be set per child logger.
 
 - The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
 - Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.11.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.11.0/
+
+## 📐 Measure.
+
+**Release date:** December 15, 2025
+
+This release adds a way to measure on the canvas.
+
+## Changes
+
+### Measure Node and Action
+
+A new measure node and its action.
+
+[https://github.com/InditexTech/weavejs/issues/847](https://github.com/InditexTech/weavejs/issues/847)
+
+## Fixes
+
+- The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.15.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.15.0/
+
+## 📡 User change events.
+
+**Release date:** January 19, 2026
+
+This release exposes the changes a user makes.
+
+## Changes
+
+### Event for Atomic User Changes
+
+An event sends the atomic changes performed by the user instance.
+
+[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
 
 ## Migration Steps
 
@@ -4736,36 +4736,6 @@ None.
 
 ---
 
-# v2.23.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.23.0/
-
-## ⚡ Performance.
-
-**Release date:** February 25, 2026
-
-This release improves performance.
-
-## Changes
-
-### Faster Selection
-
-Selection performance was improved.
-
-[https://github.com/InditexTech/weavejs/issues/937](https://github.com/InditexTech/weavejs/issues/937)
-
-### Faster Text Editing
-
-The text node is faster when editing.
-
-[https://github.com/InditexTech/weavejs/issues/938](https://github.com/InditexTech/weavejs/issues/938)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.22.0/
@@ -4802,6 +4772,36 @@ None.
 
 ---
 
+# v2.23.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.23.0/
+
+## ⚡ Performance.
+
+**Release date:** February 25, 2026
+
+This release improves performance.
+
+## Changes
+
+### Faster Selection
+
+Selection performance was improved.
+
+[https://github.com/InditexTech/weavejs/issues/937](https://github.com/InditexTech/weavejs/issues/937)
+
+### Faster Text Editing
+
+The text node is faster when editing.
+
+[https://github.com/InditexTech/weavejs/issues/938](https://github.com/InditexTech/weavejs/issues/938)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.3.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.3.0/
@@ -4826,30 +4826,6 @@ None.
 
 ---
 
-# v2.5.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.5.0/
-
-## 📋 Copy and paste images.
-
-**Release date:** November 19, 2025
-
-This release lets users copy and paste images to and from other applications.
-
-## Changes
-
-### Copy and Paste Images To and From External Applications
-
-Images can be copied from and pasted into the canvas from external applications.
-
-[https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.4.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.4.0/
@@ -4867,6 +4843,30 @@ This release adds a simpler tool for drawing lines.
 A new tool draws lines in a simpler way.
 
 [https://github.com/InditexTech/weavejs/issues/789](https://github.com/InditexTech/weavejs/issues/789)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.5.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/2.5.0/
+
+## 📋 Copy and paste images.
+
+**Release date:** November 19, 2025
+
+This release lets users copy and paste images to and from other applications.
+
+## Changes
+
+### Copy and Paste Images To and From External Applications
+
+Images can be copied from and pasted into the canvas from external applications.
+
+[https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
 
 ## Migration Steps
 
@@ -4954,6 +4954,93 @@ The Azure Web PubSub store no longer depends on `Buffer` in the browser.
 
 - Text editing position now accounts for the canvas parent offset from the window ([#827](https://github.com/InditexTech/weavejs/issues/827))
 - Cropping failed to activate ([#829](https://github.com/InditexTech/weavejs/issues/829))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.1.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.1.0/
+
+## 📝 A smarter text node.
+
+**Release date:** March 6, 2026
+
+This release reworks the layout and interaction of the text node.
+
+## Changes
+
+### Smart Layout and UX for the Text Node
+
+The text node has a new smart layout and an improved editing experience.
+
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.2.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.2.0/
+
+## 🖼️ Multi-image upload.
+
+**Release date:** March 16, 2026
+
+This release adds a tool to upload several images in one go and improves the Image Tool.
+
+## Changes
+
+### Tool to Upload Multiple Images
+
+A new tool lets users upload multiple images at once.
+
+[https://github.com/InditexTech/weavejs/issues/969](https://github.com/InditexTech/weavejs/issues/969)
+
+### Improved Image Tool API and UX
+
+The Image Tool API and its user experience were improved.
+
+[https://github.com/InditexTech/weavejs/issues/968](https://github.com/InditexTech/weavejs/issues/968)
+
+## Fixes
+
+- Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.3.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.3.0/
+
+## 📐 Angle lock when drawing strokes.
+
+**Release date:** March 18, 2026
+
+A small drawing improvement for stroke-based tools.
+
+## Changes
+
+### Lock on Angles While Holding Shift
+
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
+
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -5269,93 +5356,6 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v3.3.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.3.0/
-
-## 📐 Angle lock when drawing strokes.
-
-**Release date:** March 18, 2026
-
-A small drawing improvement for stroke-based tools.
-
-## Changes
-
-### Lock on Angles While Holding Shift
-
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
-
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
-
-## Migration Steps
-
-None.
-
----
-
-# v3.2.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.2.0/
-
-## 🖼️ Multi-image upload.
-
-**Release date:** March 16, 2026
-
-This release adds a tool to upload several images in one go and improves the Image Tool.
-
-## Changes
-
-### Tool to Upload Multiple Images
-
-A new tool lets users upload multiple images at once.
-
-[https://github.com/InditexTech/weavejs/issues/969](https://github.com/InditexTech/weavejs/issues/969)
-
-### Improved Image Tool API and UX
-
-The Image Tool API and its user experience were improved.
-
-[https://github.com/InditexTech/weavejs/issues/968](https://github.com/InditexTech/weavejs/issues/968)
-
-## Fixes
-
-- Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.1.0
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.1.0/
-
-## 📝 A smarter text node.
-
-**Release date:** March 6, 2026
-
-This release reworks the layout and interaction of the text node.
-
-## Changes
-
-### Smart Layout and UX for the Text Node
-
-The text node has a new smart layout and an improved editing experience.
-
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.4.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.4.0/
@@ -5449,26 +5449,6 @@ None.
 
 ---
 
-# v3.9.1
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.9.1/
-
-## 🔧 Azure Web PubSub client logging.
-
-**Release date:** May 13, 2026
-
-One cleanup.
-
-## Fixes
-
-- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.8.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.8.0/
@@ -5524,6 +5504,26 @@ A new API crops an image given the image and an element (bounding box).
 ## Fixes
 
 - Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.9.1
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/3.9.1/
+
+## 🔧 Azure Web PubSub client logging.
+
+**Release date:** May 13, 2026
+
+One cleanup.
+
+## Fixes
+
+- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
 
 ## Migration Steps
 
@@ -5652,31 +5652,6 @@ None.
 
 ---
 
-# v5.1.1
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.1.1/
-
-## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
-
-**Release date:** June 22, 2026
-
-Security and stability fixes for the stores.
-
-## Fixes
-
-- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
-- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
-
-## Security
-
-- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.1.0/
@@ -5704,6 +5679,31 @@ If your application worked around the old behaviour (for example by remapping ID
 
 > **Note**
 > The patch releases 5.1.1 to 5.1.5 contain fixes only. See the [Changelog](../../changelog/).
+
+---
+
+# v5.1.1
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.1.1/
+
+## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
+
+**Release date:** June 22, 2026
+
+Security and stability fixes for the stores.
+
+## Fixes
+
+- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
+- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
+
+## Security
+
+- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -5889,6 +5889,35 @@ No action is needed otherwise.
 
 ---
 
+# v5.13.0
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.13.0/
+
+## 🤖 Build with a coding agent
+
+**Release date:** December 2, 2026
+
+This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
+
+## Changes
+
+### An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
+
+- **Weave.js Docs MCP.** A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See [Weave.js Docs MCP](../../weave-docs-mcp/).
+- **Agent skills.** Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See [Use Weave.js with AI](../../use-with-ai/).
+- **Quickstart.** It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the [Quickstart](../../quickstart/).
+- **Docs.** The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
+
+Nothing in the SDK API changes, and the existing packages are unaffected.
+
+[https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.13.1
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.13.1/
@@ -5916,28 +5945,21 @@ Update every `@inditextech/weave-*` package to 5.13.1. If your backend pins `ws`
 
 ---
 
-# v5.13.0
+# v5.2.1
 
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.13.0/
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.2.1/
 
-## 🤖 Build with a coding agent
+## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
 
-**Release date:** December 2, 2026
+**Release date:** August 6, 2026
 
-This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
+Three interaction fixes.
 
-## Changes
+## Fixes
 
-### An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
-
-- **Weave.js Docs MCP.** A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See [Weave.js Docs MCP](../../weave-docs-mcp/).
-- **Agent skills.** Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See [Use Weave.js with AI](../../use-with-ai/).
-- **Quickstart.** It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the [Quickstart](../../quickstart/).
-- **Docs.** The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
-
-Nothing in the SDK API changes, and the existing packages are unaffected.
-
-[https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
+- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
+- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
+- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
 
 ## Migration Steps
 
@@ -6042,48 +6064,6 @@ None required. To let users rename frames, set `titleEdit: { enabled: true }` on
 
 ---
 
-# v5.2.2
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.2.2/
-
-## 🔧 Dependency security upgrades.
-
-**Release date:** September 2, 2026
-
-A dependency update.
-
-## Fixes
-
-- Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
-
-## Migration Steps
-
-None.
-
----
-
-# v5.2.1
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.2.1/
-
-## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
-
-**Release date:** August 6, 2026
-
-Three interaction fixes.
-
-## Fixes
-
-- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
-- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
-- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.3.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.3.0/
@@ -6118,6 +6098,26 @@ See [Nodes Selection](../../build/plugins/nodes-selection/).
 ## Migration Steps
 
 None. The default behaviour is unchanged.
+
+---
+
+# v5.2.2
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.2.2/
+
+## 🔧 Dependency security upgrades.
+
+**Release date:** September 2, 2026
+
+A dependency update.
+
+## Fixes
+
+- Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -6226,31 +6226,6 @@ Node event listeners were registered on every render and never removed on destro
 
 ---
 
-# v5.7.1
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.7.1/
-
-## 🔧 Text V2 fixes and dependency security updates.
-
-**Release date:** October 27, 2026
-
-Text editing fixes and a security update.
-
-## Fixes
-
-- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
-- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
-
-## Security
-
-- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.7.0
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.7.0/
@@ -6295,6 +6270,31 @@ None required. Rich text is opt-in through node configuration.
 
 > **Note**
 > 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
+
+---
+
+# v5.7.1
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/release-notes/5.7.1/
+
+## 🔧 Text V2 fixes and dependency security updates.
+
+**Release date:** October 27, 2026
+
+Text editing fixes and a security update.
+
+## Fixes
+
+- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
+- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
+
+## Security
+
+- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -6383,67 +6383,6 @@ See [Server-side rendering](../../build/server-side-rendering/).
 ## Migration Steps
 
 Register `WeaveStickyNoteNode` and `WeaveStickyNoteToolAction` to use sticky notes. No action is needed otherwise.
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.14.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
-
-```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
-};
-
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
-```
-
-## Props
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
 ---
 
@@ -6573,6 +6512,67 @@ const MyComponent = () => {
   return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
 };
 ```
+
+---
+
+# WeaveProvider
+
+Source: https://inditextech.github.io/weavejs/5.14.0/react/api-reference/providers/weave-provider/
+
+## Overview
+
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
+
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
+
+## Import
+
+```shell
+import { WeaveProvider } from "@inditextech/weave-react";
+```
+
+## types
+
+```ts
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
+```
+
+## Props
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
 ---
 
@@ -9009,932 +9009,6 @@ For `WeaveCommentsRendererPluginConfig<T>`:
 
 ---
 
-# Weave
-
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/weave/
-
-## Overview
-
-The [Weave](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/weave.ts) class is the central engine of the Weave.js ecosystem. It manages the entire collaborative canvas environment, coordinating the rendering of nodes, handling user interactions, dispatching actions, and orchestrating plugins—all while maintaining real-time synchronization through a connected store.
-
-Designed to be modular, scalable, and collaborative, the Weave class provides the foundation for building dynamic visual tools like whiteboards, diagram editors, and design platforms.
-
-### Core responsibilities
-
-- **State Management**: connects to a store (e.g., WebSocket, Azure Web PubSub) to load, sync, and manage the shared canvas state and awareness events across connected users.
-- **Canvas Rendering**: creates and manages the Stage, Layers, and Nodes hierarchy using the React Reconciler and Konva.js, maintaining a highly performant rendering loop.
-- **DX System**: registers the nodes (elements to render), plugins (power-up functionality) and actions (user workflows to handle interaction).
-
-Built on top of Yjs and SyncedStore, it acts as a bridge between the client-side Weave.js app and the remote backend, handling updates, awareness (presence), and document syncing with minimal setup.
-
-The Weave instance extends the [Emittery](https://www.npmjs.com/package/emittery) class.
-
-## Import
-
-```shell
-import { Weave } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-const instance = new Weave(weaveConfig: WeaveConfig, stageConfig: Konva.StageConfig);
-```
-
-## Parameters
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `weaveConfig.store` | `WeaveStoreBase` | Required |   | The store to use to handle the real-time shared-state events and communication |
-| `weaveConfig.renderer` | `WeaveRendererBase` | Required |   | The renderer to use to handle the real-time reconciliation of the shared state |
-| `weaveConfig.nodes` | `WeaveNodeBase[]` |   |   | An array that defines the Nodes instances to be registered on the instance |
-| `weaveConfig.actions` | `WeaveActionBase[]` |   |   | An array that defines the Actions instances to be registered on the instance |
-| `weaveConfig.plugins` | `WeavePluginBase[]` |   |   | An array that defines the Plugins instances to be registered on the instance |
-| `weaveConfig.fonts` | `WeaveFont[] \| WeaveFontsPreloadFunction` |   |   | An array of fonts to be registered and used on the instance, or a preload function that dynamically loads font families and returns the resolved fonts |
-| `weaveConfig.logger` | `WeaveLoggerConfig` |   |   | Weave logger configuration |
-| `weaveConfig.performance` | `WeavePerformanceConfig` |   |   | Weave performance fine-tunning configuration for the instance |
-| `weaveConfig.behaviors.axisLockThreshold` | `number` |   | `5` | Threshold (in px) to activate locking to axis when dragging and shift key pressed |
-| `stageConfig` | `Konva.StageConfig` | Required |   | An object defining the properties of the stage for the underlying Konva instance |
-
-## Methods
-
-### Instance management
-
-#### start
-
-```ts
-async start(): void
-```
-
-This method starts the Weave instance.
-
-#### getId
-
-```ts
-getId(): string
-```
-
-This method gets the id of the Weave instance.
-
-### Instance configuration
-
-#### setNodesDefaultConfiguration
-
-```ts
-setNodesDefaultConfiguration(config?: WeaveNodeConfiguration): void
-```
-
-This method set the Node default configuration properties.
-
-By default:
-
-```ts
-const WEAVE_TRANSFORMER_ANCHORS = {
-  ["TOP_LEFT"]: "top-left",
-  ["TOP_CENTER"]: "top-center",
-  ["TOP_RIGHT"]: "top-right",
-  ["MIDDLE_RIGHT"]: "middle-right",
-  ["MIDDLE_LEFT"]: "middle-left",
-  ["BOTTOM_LEFT"]: "bottom-left",
-  ["BOTTOM_CENTER"]: "bottom-center",
-  ["BOTTOM_RIGHT"]: "bottom-right",
-};
-
-const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
-  WEAVE_TRANSFORMER_ANCHORS,
-);
-
-const defaultNodeConfig: WeaveNodeConfiguration = {
-  transform: {
-    rotateEnabled: true,
-    resizeEnabled: true,
-    enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
-    borderStrokeWidth: 3,
-    padding: 0,
-  },
-};
-```
-
-### Events
-
-#### emitEvent
-
-```ts
-emitEvent<T>(event: string, payload: T): void
-```
-
-This method emits an event that can be listen to.
-
-#### addEventListener
-
-```ts
-addEventListener<T>(event: string, callback: (payload: T) => void): void
-```
-
-This method listen to an specific event emitted by the Weave instance.
-
-#### removeEventListener
-
-```ts
-removeEventListener<T>(event: string, callback: (payload: T) => void): void
-```
-
-This method remove an specific event listener previously instantiated on the Weave instance.
-
-### Logging
-
-#### getMainLogger
-
-```ts
-getMainLogger(): Logger
-```
-
-This method get’s the main logger child instance of the Weave instance.
-
-#### getChildLogger
-
-```ts
-getChildLogger(name: string): pino.Logger<never, boolean>
-```
-
-This method returns a new [Pino](https://www.npmjs.com/package/pino) child logger from the logging instance of the Weave instance.
-
-### Stage management
-
-#### getStage
-
-```ts
-getStage(): Stage
-```
-
-This method returns the current Stage of the Konva internals for the actual Weave instance.
-
-#### getMainLayer
-
-```ts
-getMainLayer(): Konva.Layer | undefined
-```
-
-This method returns the `mainLayer` Layer of the Konva internals for the actual Weave instance.
-
-#### getInstanceRecursive
-
-```ts
-getInstanceRecursive(
-  instance: Konva.Node,
-  filterInstanceType: string[] = []
-): Konva.Node
-```
-
-This method transverse the internal Konva instance nodes tree from the specified node instance, giving the ability to filter by an specific node. The found node is returned.
-
-#### getContainerNodes
-
-```ts
-getContainerNodes(): WeaveElementInstance[]
-```
-
-This method return all the containers nodes (i.e. frame nodes).
-
-### Actions management
-
-#### getActiveAction
-
-```ts
-getActiveAction(): string | undefined;
-```
-
-This method return the Action name of the active action, if no action is active `undefined` is returned.
-
-#### triggerAction
-
-```ts
-triggerAction<T>(actionName: string, params?: T): unknown
-```
-
-This method triggers a registered Action.
-
-#### getPropsAction
-
-```ts
-getPropsAction(actionName: string) {
-  return this.actionsManager.getPropsAction(actionName);
-}: WeaveElementAttributes
-```
-
-This method returns the current properties of a registered action.
-
-#### updatePropsAction
-
-```ts
-updatePropsAction(actionName: string, params: WeaveElementAttributes): void
-```
-
-This method updated the properties of a registered action.
-
-#### cancelAction
-
-```ts
-cancelAction(actionName: string): void
-```
-
-This method cancels the specified action if is active.
-
-### State management
-
-#### findNodeById
-
-```ts
-findNodeById(
-  tree: WeaveStateElement,
-  key: string,
-  parent: WeaveStateElement | null = null,
-  index = -1
-): {
-  node: WeaveStateElement | null;
-  parent: WeaveStateElement | null;
-  index: number;
-}
-```
-
-This method transverse the shared-state searching for a node with and id specified on the key property.
-
-#### findNodesByType
-
-```ts
-findNodesByType(
-  tree: WeaveStateElement,
-  nodeType: string
-): WeaveStateElement[]
-```
-
-This method transverse the shared-state searching for a node with an specific type.
-
-#### getNode
-
-```ts
-getNode(nodeKey: string): {
-  node: WeaveStateElement | null;
-  parent: WeaveStateElement | null;
-  index: number;
-}
-```
-
-This method gets a node by its key, the method returns the node, parent and index (relative) to its parent if found.
-
-#### addNode
-
-```ts
-addNode(
-  node: WeaveStateElement,
-  parentId = 'mainLayer',
-  index: number | undefined = undefined
-): void
-```
-
-This method adds a node to the shared-state, at the specified layer (parentId, being the `mainLayer` the default layer to add).
-
-You can also specify in which index (children array order) to put the node, and if you need it to just update the shared-state without refreshing the rendering life-cycle.
-
-#### updateNode
-
-```ts
-updateNode(node: WeaveStateElement): void
-```
-
-This method updates a node on the shared-state.
-
-If you need it to just update the shared-state without refreshing the rendering life-cycle.
-
-#### removeNode
-
-```ts
-removeNode(node: WeaveStateElement): void
-```
-
-This method removes a node from the shared-state.
-
-If you need it to just update the shared-state without refreshing the rendering life-cycle.
-
-#### removeNodes
-
-```ts
-removeNodes(nodes: WeaveStateElement[]): void
-```
-
-This method removes a list of nodes from the shared-state.
-
-#### moveNode
-
-```ts
-moveNode(node: WeaveStateElement, position: WeavePosition): void
-```
-
-This method moves the node position relative to its parent on the shared-state.
-
-If you need it to just update the shared-state without refreshing the rendering life-cycle.
-
-#### getElementsTree
-
-```ts
-getElementsTree(): WeaveStateElement[]
-```
-
-This method returns the children of the `mainLayer`. Useful to render a tree view of the elements in the canvas.
-
-#### isEmpty
-
-```ts
-isEmpty(): boolean
-```
-
-This method returns true if the mainLayer has no elements in it (its empty), false otherwise.
-
-### Z-Index management
-
-#### moveUp
-
-```ts
-moveUp(node: WeaveElementInstance): void
-```
-
-This method moves up the node one position on the z-axis. This mean the node is more close to the user as other nodes behind it.
-
-#### moveDown
-
-```ts
-moveDown(node: WeaveElementInstance): void
-```
-
-This method moves down the node one position on the z-axis. This mean the node is further to the user as other nodes in front of it.
-
-#### sendToBack
-
-```ts
-sendToBack(node: WeaveElementInstance | WeaveElementInstance[]): void
-```
-
-This method moves down the node to the back of the z-axis, being the further node from the user perspective.
-
-#### bringToFront
-
-```ts
-bringToFront(node: WeaveElementInstance | WeaveElementInstance[]): void
-```
-
-This method brings up the node to the front of the z-axis, being the closest node from the user perspective.
-
-### Group management
-
-#### group
-
-```ts
-group(nodes: WeaveStateElement[]): void
-```
-
-This method groups the nodes defined in a single unit, now all transformations or selections are made to the whole group instead of the nodes that the group contains.
-
-#### unGroup
-
-```ts
-unGroup(group: WeaveStateElement): void
-```
-
-This method un-groups the nodes defined in a group, this destroys the groups and now all nodes can be selected again. The nodes maintain their position, rotation and scale when the group is destroyed.
-
-### Image management
-
-#### flipImage
-
-```ts
-flipImage(node: Konva.Group, options: { axis: "horizontal" | "vertical" }): void
-```
-
-This method flips an image node on the given axis, `horizontal` toggles the `flipX` property of the node and `vertical` toggles `flipY`. Both axes are independent and composable, and calling it twice on the same axis restores the original orientation. Position, size, rotation and stacking order are not changed, and each call is a single undo / redo step.
-
-It has no effect while the image is being cropped, and it needs the [WeaveImageNode](../nodes/image/) registered, if not registered nothing is done. Equivalent to calling `flipImage` on the node handler, or `flipHorizontal` / `flipVertical` on the node instance.
-
-### Targeting management
-
-#### pointIntersectsContainerElement
-
-```ts
-pointIntersectsContainerElement(point?: Vector2d): Konva.Node | undefined
-```
-
-This method get the container element (i.e. a Frame) that intersect the provided point. If no point is provided the relative mouse position towards the Stage is used instead.
-
-#### getMousePointer
-
-```ts
-getMousePointer(point?: Vector2d): {
-  mousePoint: Vector2d;
-  container: Layer | Group | undefined;
-  measureContainer: Layer | Group | undefined;
-}
-```
-
-This method get the mouse pointer position relative to the canvas and its container layer. Used normally when the user clicks on the canvas and we want to know the point clicked relative ti the canvas and not to the viewport.
-
-#### getMousePointerRelativeToContainer
-
-```ts
-getMousePointerRelativeToContainer(container: Konva.Group | Konva.Layer): {
-  mousePoint: {
-      x: number;
-      y: number;
-  };
-  container: Layer | Group;
-}
-```
-
-This method get the mouse pointer position relative to a container layer. Used normally when the user clicks on a container (Layer, Frame) and we want to know the point clicked relative relative to that container.
-
-#### selectNodesByKey
-
-```ts
-selectNodesByKey(nodesIds: string[]): void
-```
-
-This method set selected the nodes ids passed as parameter. Must have registered the [WeaveNodesSelectionPlugin](../plugins/nodes-selection/), if not registered no selection is performed.
-
-### Clone nodes
-
-#### nodesToGroupSerialized
-
-```ts
-nodesToGroupSerialized(instancesToClone: Konva.Node[]): {
-  serializedNodes: WeaveStateElement[];
-  minPoint: Vector2d;
-} | undefined
-```
-
-This method maps a Konva node instances list to its serialized form (the one used on the shared-state). Also returns the minimum point for all the nodes on the list.
-
-#### cloneNodes
-
-```ts
-cloneNodes(
-  instancesToClone: Konva.Node[],
-  targetContainer: Konva.Layer | Konva.Group | undefined,
-  onPoint: Vector2d
-): void
-```
-
-This method clone the Konva nodes instances defined in the list to the target container defined on the point provided.
-
-### Fonts management
-
-#### getFonts
-
-```ts
-getFonts(): WeaveFont[]
-```
-
-This method return the Fonts available on the Weave instance.
-
-### Export management
-
-#### exportNodes
-
-```ts
-exportNodes(
-  nodes: WeaveElementInstance[],
-  boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
-  options: WeaveExportNodeOptions
-): Promise<HTMLImageElement>
-```
-
-This method exports the specified nodes as an image. You can define the exportation options and also define which nodes should be allowed on the bounding box calculations.
-
-#### exportArea
-
-```ts
-exportArea(
-    area: { x: number; y: number; width: number; height: number },
-  options: WeaveExportNodeOptions
-): Promise<HTMLImageElement>
-```
-
-This method exports the specified stage area as an image. Take into account that the area is defined as stage coordinates. You can also define the exportation options.
-
-#### exportNodesServerSide
-
-```ts
-exportNodesServerSide(
-  nodes: string[],
-  boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
-  options: WeaveExportNodesOptions
-): Promise<{
-    composites: { input: Buffer; left: number; top: number }[];
-    width: number;
-    height: number;
-  }>
-```
-
-This method exports the specified nodes on server-side. `nodes` are the IDs of the nodes to export, an empty array exports all the nodes of the main layer. You receive the final image width and height, and also the final image segments, the function renders using N segments in order to avoid OOM from the canvas side. With this information you can use a tool like [sharp](https://sharp.pixelplumbing.com/api-composite/) to composite the final image, and probably, and probably:
-
-- Zip it to send it to the client
-- Save it on blob storage and deliver the download URL to the client.
-
-#### exportAreaServerSide
-
-```ts
-exportAreaServerSide(
-  area: { x: number; y: number; width: number; height: number },
-  options: WeaveExportNodesOptions
-): Promise<{
-    composites: { input: Buffer; left: number; top: number }[];
-    width: number;
-    height: number;
-  }>
-```
-
-This method exports the specified area on server-side. Take into account that the area is defined as stage coordinates. You receive the final image width and height, and also the final image segments, the function renders using N segments in order to avoid OOM from the canvas side. With this information you can use a tool like [sharp](https://sharp.pixelplumbing.com/api-composite/) to composite the final image, and probably:
-
-- Zip it to send it to the client
-- Save it on blob storage and deliver the download URL to the client.
-
-### Lock / Unlock management
-
-#### allNodesLocked
-
-```ts
-allNodesLocked(nodes: Konva.Node[]): boolean
-```
-
-This method return true if all nodes provided are not locked.
-
-#### allNodesUnlocked
-
-```ts
-allNodesUnlocked(nodes: Konva.Node[]): boolean
-```
-
-This method return true if all nodes provided are locked.
-
-#### lockNode
-
-```ts
-lockNode(node: Konva.Node): void
-```
-
-This method locks the provided node, lock means to set an attribute named `locked` to `true` and in that state, the node cannot be selected, dragged or transformed.
-
-#### lockNodes
-
-```ts
-lockNodes(nodes: Konva.Node[]): void
-```
-
-This method locks the provided nodes, lock means to set an attribute named `locked` to `true` and in that state, the nodes cannot be selected, dragged or transformed.
-
-#### unlockNode
-
-```ts
-unlockNode(node: Konva.Node): void
-```
-
-This method unlocks the provided node, unlock means to set an attribute named `locked` to `false` and in that state, the node can be selected, dragged or transformed.
-
-#### unlockNodes
-
-```ts
-unlockNodes(nodes: Konva.Node[]): void
-```
-
-This method unlocks the provided nodes, unlock means to set an attribute named `locked` to `false` and in that state, the nodes can be selected, dragged or transformed.
-
-### Visibility management
-
-#### allNodesVisible
-
-```ts
-allNodesVisible(nodes: Konva.Node[]): boolean
-```
-
-This method return true if all nodes provided are visible.
-
-#### allNodesHidden
-
-```ts
-allNodesHidden(nodes: Konva.Node[]): boolean
-```
-
-This method return true if all nodes provided are not visible.
-
-#### hideNode
-
-```ts
-hideNode(node: Konva.Node): void
-```
-
-This method hides (makes it invisible) the provided node, hidden means to set an attribute named `visible` to `false` and in that state, the node is hidden (not visible) from the canvas.
-
-#### hideNodes
-
-```ts
-hideNodes(nodes: Konva.Node[]): void
-```
-
-This method hides (makes them invisible) the provided nodes, hidden means to set an attribute named `visible` to `false` and in that state, nodes are hidden (not visible) from the canvas.
-
-#### showNode
-
-```ts
-showNode(node: Konva.Node): void
-```
-
-This method shows (makes it visible) the provided node, show means to set an attribute named `visible` to `true` and in that state, the node is shown (visible) on the canvas.
-
-#### showNodes
-
-```ts
-showNodes(nodes: Konva.Node[]): void
-```
-
-This method shows (makes them visible) the provided nodes, show means to set an attribute named `visible` to `true` and in that state, nodes are shown (visible) on the canvas.
-
-### Async loading management
-
-#### asyncElementsLoaded
-
-```ts
-asyncElementsLoaded(): boolean
-```
-
-This method return true if all defined async elements have the `loaded` state.
-
-#### loadAsyncElement
-
-```ts
-loadAsyncElement(nodeId: string, type: string): void
-```
-
-This method defines the node defined by `nodeId` - the id of the element - and `type` - the node type - an async element to the `loading` state.
-
-#### resolveAsyncElement
-
-```ts
-resolveAsyncElement(nodeId: string, type: string): void
-```
-
-This method defines the node defined by `nodeId` - the id of the element - and `type` - the node type - an async element to the `loaded` state.
-
-### Hooks management
-
-#### registerHook
-
-```ts
-registerHook<T>(hookName: string, hook: (params: T) => void): void
-```
-
-This method register a hook, the `hookName` has the format `phaseName:instanceName`, so when registering multiple hooks of the same `phaseName` we can distinguish them by `instanceName`. `hook` is the code to execute when the hook is called.
-
-#### runPhaseHooks
-
-```ts
-runPhaseHooks<T>(
-  phaseName: string,
-  execution: (hook: (params: T) => void) => void
-): void
-```
-
-This method runs the `execution` callback, the callback receives the instance `hook` function registered for the hooks defined by `phaseName:instanceName`.
-
-#### getHook
-
-```ts
-getHook<T>(hookName: string): T | undefined
-```
-
-This method return a registered hook, the `hookName` has the format `phaseName:instanceName`. If the `hookName` is not registered Then it returns `undefined`.
-
-#### unregisterHook
-
-```ts
-unregisterHook(hookName: string): void
-```
-
-This method un-registers a hook, the `hookName` has the format `phaseName:instanceName`. If no hook by `hookName` is found then no actions are performed.
-
-### Mutex operations management
-
-#### acquireMutexLock
-
-```ts
-async acquireMutexLock(
-  { nodeIds, operation }: { nodeIds: string[]; operation: string },
-  action: () => void | Promise<void>
-): Promise<void>
-```
-
-This method is an utility that allows an user to perform a mutex set of actions defined by a function, automatically managing the call to `setMutexLock` before the defined function is called and calling `releaseMutexLock` after the function returns.
-
-#### setMutexLock
-
-```ts
-setMutexLock<T>({
-  nodeIds,
-  operation,
-  metadata,
-}: {
-  nodeIds: string[];
-  operation: string;
-  metadata?: T;
-}): boolean
-```
-
-This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. An user can only have a single lock at one time.
-
-If the lock is acquired then it returns `true` otherwise `false`.
-
-The lock id is the user id.
-
-#### releaseMutexLock
-
-```ts
-releaseMutexLock(): void
-```
-
-This method un-locks a user lock, if the user that calls this method has a lock, then this lock is released.
-
-#### getLockDetails
-
-```ts
-getLockDetails<T>(lockId: string): WeaveUserMutexLock<T> | undefined
-```
-
-This method returns the lock details if the lock specified exists.
-
-#### getNodeMutexLock
-
-```ts
-getNodeMutexLock<T>(nodeId: string): WeaveNodeMutexLock<T> | undefined
-```
-
-Internally Weave.js also manages a model of the nodes locked, this method returns the lock details of a particular node.
-
-## Events provided
-
-### onUserChange
-
-```ts
-export const WEAVE_NODE_CHANGE_TYPE = {
-  ['CREATE']: 'create',
-  ['UPDATE']: 'update',
-  ['DELETE']: 'delete',
-} as const;
-
-export type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
-export type WeaveNodeChangeType =
-  (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
-
-instance.addEventListener('onUserChange', (e: {
-  user: WeaveUser;
-  changeType: WeaveNodeChangeType;
-  node: WeaveStateElement;
-  parent: WeaveStateElement;
-}) => void);
-```
-
-The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
-
-## TypeScript types
-
-```ts
-export type WeaveFont = {
-  id: string;
-  name: string;
-  offsetY?: number;
-  supportedStyles?: WeaveFontStyle[];
-};
-
-export type WeaveFontFace = FontFaceDescriptors & {
-  source: string | BufferSource;
-};
-
-export type WeaveFontFamily = {
-  family: string;
-  fontFaces: WeaveFontFace[];
-  offset: { x: number; y: number };
-  supportedStyles: WeaveFontStyle[];
-};
-
-export type WeaveFontsPreloadFunction = (
-  loadFontsFamilies: (fontFamilies: WeaveFontFamily[]) => Promise<WeaveFont[]>
-) => Promise<WeaveFont[]>;
-
-export type WeaveElementInstance = Konva.Layer | Konva.Group | Konva.Shape;
-
-export declare type WeaveElementAttributes = {
-  [key: string]: any;
-  id?: string;
-  nodeType?: string;
-  children?: WeaveStateElement[];
-};
-
-export declare type WeaveStateElement = {
-  key: string;
-  type: string;
-  props: WeaveElementAttributes;
-};
-
-export type WeaveState = {
-  weave:
-    | {
-        key: "stage";
-        type: "stage";
-        props: {
-          [key: string]: unknown;
-          id: "stage";
-          children: WeaveStateElement[];
-        };
-      }
-    | Record<string, WeaveStateElement>;
-};
-
-export declare type WeaveAwarenessChange<K extends string, T> = {
-  [key in K]: T;
-};
-
-export declare interface WeaveStoreBase {
-  connect(): void;
-  disconnect(): void;
-  onAwarenessChange<K extends string, T>(
-    callback: (changes: WeaveAwarenessChange<K, T>[]) => void,
-  ): void;
-  setAwarenessInfo(field: string, value: unknown): void;
-}
-
-export declare interface WeaveNodeBase {
-  getNodeType(): string;
-  create(id: string, props: WeaveElementAttributes): WeaveStateElement;
-  onAdd?(nodeInstance: WeaveElementInstance): void;
-  onRender(props: WeaveElementAttributes): WeaveElementInstance;
-  onUpdate(
-    instance: WeaveElementInstance,
-    nextProps: WeaveElementAttributes
-  ): void;
-  onDestroy(instance: WeaveElementInstance): void;
-  serialize(instance: WeaveElementInstance): WeaveStateElement;
-  setupDefaultNodeAugmentation(node: Konva.Node): void;
-  setupDefaultNodeEvents(
-    node: Konva.Node,
-    { performScaleReset }: { performScaleReset: boolean }
-  ): void;
-  isNodeSelected(ele: Konva.Node): boolean;
-  lock(instance: Konva.Node): void;
-  unlock(instance: Konva.Node): void;
-  isLocked(instance: Konva.Node): boolean;
-  isSelecting(): boolean;
-  isPasting(): boolean;
-  getIsAsync(): boolean;
-}
-
-export declare interface WeaveActionBase {
-  onInit?(): void;
-  getName(): string;
-  hasAliases(): boolean;
-  getAliases(): string[];
-  trigger(cancelAction: () => void, params?: unknown): unknown;
-  onPropsChange?(): void;
-  cleanup?(): void;
-}
-
-export declare interface WeavePluginBase {
-  onInit?(): void;
-  onRender?(): void;
-  enable(): void;
-  disable(): void;
-  isEnabled(): boolean;
-}
-
-export type WeaveUndoRedoChange = {
-  canRedo: boolean;
-  canUndo: boolean;
-  redoStackLength: number;
-  undoStackLength: number;
-};
-
-export type WeaveLoggerConfig = {
-  disabled?: boolean;
-  level?: "debug" | "info" | "warn" | "error";
-};
-
-export declare type WeaveConfig = {
-  store: WeaveStoreBase;
-  nodes?: WeaveNodeBase[];
-  actions?: WeaveActionBase[];
-  plugins?: WeavePluginBase[];
-  fonts?: WeaveFont[] | WeaveFontsPreloadFunction;
-  callbacks?: WeaveCallbacks;
-  logger?: WeaveLoggerConfig;
-};
-```
-
----
-
 # WeaveConnectedUsersPlugin
 
 Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/connected-users/
@@ -11735,6 +10809,932 @@ For `WeaveUsersPointersPluginConfig`:
 | `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` |   | A function that returns the color (#RGB or #RGBA) to use to set the pointer background color. |
 | `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` |   | A function that returns the color (#RGB or #RGBA) to use to set the pointer foreground color. |
 | `ui` | `WeaveUserPointersUIProperties` |   | An object that defined the cursor properties (UI) |
+
+---
+
+# Weave
+
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/weave/
+
+## Overview
+
+The [Weave](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/weave.ts) class is the central engine of the Weave.js ecosystem. It manages the entire collaborative canvas environment, coordinating the rendering of nodes, handling user interactions, dispatching actions, and orchestrating plugins—all while maintaining real-time synchronization through a connected store.
+
+Designed to be modular, scalable, and collaborative, the Weave class provides the foundation for building dynamic visual tools like whiteboards, diagram editors, and design platforms.
+
+### Core responsibilities
+
+- **State Management**: connects to a store (e.g., WebSocket, Azure Web PubSub) to load, sync, and manage the shared canvas state and awareness events across connected users.
+- **Canvas Rendering**: creates and manages the Stage, Layers, and Nodes hierarchy using the React Reconciler and Konva.js, maintaining a highly performant rendering loop.
+- **DX System**: registers the nodes (elements to render), plugins (power-up functionality) and actions (user workflows to handle interaction).
+
+Built on top of Yjs and SyncedStore, it acts as a bridge between the client-side Weave.js app and the remote backend, handling updates, awareness (presence), and document syncing with minimal setup.
+
+The Weave instance extends the [Emittery](https://www.npmjs.com/package/emittery) class.
+
+## Import
+
+```shell
+import { Weave } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+const instance = new Weave(weaveConfig: WeaveConfig, stageConfig: Konva.StageConfig);
+```
+
+## Parameters
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `weaveConfig.store` | `WeaveStoreBase` | Required |   | The store to use to handle the real-time shared-state events and communication |
+| `weaveConfig.renderer` | `WeaveRendererBase` | Required |   | The renderer to use to handle the real-time reconciliation of the shared state |
+| `weaveConfig.nodes` | `WeaveNodeBase[]` |   |   | An array that defines the Nodes instances to be registered on the instance |
+| `weaveConfig.actions` | `WeaveActionBase[]` |   |   | An array that defines the Actions instances to be registered on the instance |
+| `weaveConfig.plugins` | `WeavePluginBase[]` |   |   | An array that defines the Plugins instances to be registered on the instance |
+| `weaveConfig.fonts` | `WeaveFont[] \| WeaveFontsPreloadFunction` |   |   | An array of fonts to be registered and used on the instance, or a preload function that dynamically loads font families and returns the resolved fonts |
+| `weaveConfig.logger` | `WeaveLoggerConfig` |   |   | Weave logger configuration |
+| `weaveConfig.performance` | `WeavePerformanceConfig` |   |   | Weave performance fine-tunning configuration for the instance |
+| `weaveConfig.behaviors.axisLockThreshold` | `number` |   | `5` | Threshold (in px) to activate locking to axis when dragging and shift key pressed |
+| `stageConfig` | `Konva.StageConfig` | Required |   | An object defining the properties of the stage for the underlying Konva instance |
+
+## Methods
+
+### Instance management
+
+#### start
+
+```ts
+async start(): void
+```
+
+This method starts the Weave instance.
+
+#### getId
+
+```ts
+getId(): string
+```
+
+This method gets the id of the Weave instance.
+
+### Instance configuration
+
+#### setNodesDefaultConfiguration
+
+```ts
+setNodesDefaultConfiguration(config?: WeaveNodeConfiguration): void
+```
+
+This method set the Node default configuration properties.
+
+By default:
+
+```ts
+const WEAVE_TRANSFORMER_ANCHORS = {
+  ["TOP_LEFT"]: "top-left",
+  ["TOP_CENTER"]: "top-center",
+  ["TOP_RIGHT"]: "top-right",
+  ["MIDDLE_RIGHT"]: "middle-right",
+  ["MIDDLE_LEFT"]: "middle-left",
+  ["BOTTOM_LEFT"]: "bottom-left",
+  ["BOTTOM_CENTER"]: "bottom-center",
+  ["BOTTOM_RIGHT"]: "bottom-right",
+};
+
+const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
+  WEAVE_TRANSFORMER_ANCHORS,
+);
+
+const defaultNodeConfig: WeaveNodeConfiguration = {
+  transform: {
+    rotateEnabled: true,
+    resizeEnabled: true,
+    enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
+    borderStrokeWidth: 3,
+    padding: 0,
+  },
+};
+```
+
+### Events
+
+#### emitEvent
+
+```ts
+emitEvent<T>(event: string, payload: T): void
+```
+
+This method emits an event that can be listen to.
+
+#### addEventListener
+
+```ts
+addEventListener<T>(event: string, callback: (payload: T) => void): void
+```
+
+This method listen to an specific event emitted by the Weave instance.
+
+#### removeEventListener
+
+```ts
+removeEventListener<T>(event: string, callback: (payload: T) => void): void
+```
+
+This method remove an specific event listener previously instantiated on the Weave instance.
+
+### Logging
+
+#### getMainLogger
+
+```ts
+getMainLogger(): Logger
+```
+
+This method get’s the main logger child instance of the Weave instance.
+
+#### getChildLogger
+
+```ts
+getChildLogger(name: string): pino.Logger<never, boolean>
+```
+
+This method returns a new [Pino](https://www.npmjs.com/package/pino) child logger from the logging instance of the Weave instance.
+
+### Stage management
+
+#### getStage
+
+```ts
+getStage(): Stage
+```
+
+This method returns the current Stage of the Konva internals for the actual Weave instance.
+
+#### getMainLayer
+
+```ts
+getMainLayer(): Konva.Layer | undefined
+```
+
+This method returns the `mainLayer` Layer of the Konva internals for the actual Weave instance.
+
+#### getInstanceRecursive
+
+```ts
+getInstanceRecursive(
+  instance: Konva.Node,
+  filterInstanceType: string[] = []
+): Konva.Node
+```
+
+This method transverse the internal Konva instance nodes tree from the specified node instance, giving the ability to filter by an specific node. The found node is returned.
+
+#### getContainerNodes
+
+```ts
+getContainerNodes(): WeaveElementInstance[]
+```
+
+This method return all the containers nodes (i.e. frame nodes).
+
+### Actions management
+
+#### getActiveAction
+
+```ts
+getActiveAction(): string | undefined;
+```
+
+This method return the Action name of the active action, if no action is active `undefined` is returned.
+
+#### triggerAction
+
+```ts
+triggerAction<T>(actionName: string, params?: T): unknown
+```
+
+This method triggers a registered Action.
+
+#### getPropsAction
+
+```ts
+getPropsAction(actionName: string) {
+  return this.actionsManager.getPropsAction(actionName);
+}: WeaveElementAttributes
+```
+
+This method returns the current properties of a registered action.
+
+#### updatePropsAction
+
+```ts
+updatePropsAction(actionName: string, params: WeaveElementAttributes): void
+```
+
+This method updated the properties of a registered action.
+
+#### cancelAction
+
+```ts
+cancelAction(actionName: string): void
+```
+
+This method cancels the specified action if is active.
+
+### State management
+
+#### findNodeById
+
+```ts
+findNodeById(
+  tree: WeaveStateElement,
+  key: string,
+  parent: WeaveStateElement | null = null,
+  index = -1
+): {
+  node: WeaveStateElement | null;
+  parent: WeaveStateElement | null;
+  index: number;
+}
+```
+
+This method transverse the shared-state searching for a node with and id specified on the key property.
+
+#### findNodesByType
+
+```ts
+findNodesByType(
+  tree: WeaveStateElement,
+  nodeType: string
+): WeaveStateElement[]
+```
+
+This method transverse the shared-state searching for a node with an specific type.
+
+#### getNode
+
+```ts
+getNode(nodeKey: string): {
+  node: WeaveStateElement | null;
+  parent: WeaveStateElement | null;
+  index: number;
+}
+```
+
+This method gets a node by its key, the method returns the node, parent and index (relative) to its parent if found.
+
+#### addNode
+
+```ts
+addNode(
+  node: WeaveStateElement,
+  parentId = 'mainLayer',
+  index: number | undefined = undefined
+): void
+```
+
+This method adds a node to the shared-state, at the specified layer (parentId, being the `mainLayer` the default layer to add).
+
+You can also specify in which index (children array order) to put the node, and if you need it to just update the shared-state without refreshing the rendering life-cycle.
+
+#### updateNode
+
+```ts
+updateNode(node: WeaveStateElement): void
+```
+
+This method updates a node on the shared-state.
+
+If you need it to just update the shared-state without refreshing the rendering life-cycle.
+
+#### removeNode
+
+```ts
+removeNode(node: WeaveStateElement): void
+```
+
+This method removes a node from the shared-state.
+
+If you need it to just update the shared-state without refreshing the rendering life-cycle.
+
+#### removeNodes
+
+```ts
+removeNodes(nodes: WeaveStateElement[]): void
+```
+
+This method removes a list of nodes from the shared-state.
+
+#### moveNode
+
+```ts
+moveNode(node: WeaveStateElement, position: WeavePosition): void
+```
+
+This method moves the node position relative to its parent on the shared-state.
+
+If you need it to just update the shared-state without refreshing the rendering life-cycle.
+
+#### getElementsTree
+
+```ts
+getElementsTree(): WeaveStateElement[]
+```
+
+This method returns the children of the `mainLayer`. Useful to render a tree view of the elements in the canvas.
+
+#### isEmpty
+
+```ts
+isEmpty(): boolean
+```
+
+This method returns true if the mainLayer has no elements in it (its empty), false otherwise.
+
+### Z-Index management
+
+#### moveUp
+
+```ts
+moveUp(node: WeaveElementInstance): void
+```
+
+This method moves up the node one position on the z-axis. This mean the node is more close to the user as other nodes behind it.
+
+#### moveDown
+
+```ts
+moveDown(node: WeaveElementInstance): void
+```
+
+This method moves down the node one position on the z-axis. This mean the node is further to the user as other nodes in front of it.
+
+#### sendToBack
+
+```ts
+sendToBack(node: WeaveElementInstance | WeaveElementInstance[]): void
+```
+
+This method moves down the node to the back of the z-axis, being the further node from the user perspective.
+
+#### bringToFront
+
+```ts
+bringToFront(node: WeaveElementInstance | WeaveElementInstance[]): void
+```
+
+This method brings up the node to the front of the z-axis, being the closest node from the user perspective.
+
+### Group management
+
+#### group
+
+```ts
+group(nodes: WeaveStateElement[]): void
+```
+
+This method groups the nodes defined in a single unit, now all transformations or selections are made to the whole group instead of the nodes that the group contains.
+
+#### unGroup
+
+```ts
+unGroup(group: WeaveStateElement): void
+```
+
+This method un-groups the nodes defined in a group, this destroys the groups and now all nodes can be selected again. The nodes maintain their position, rotation and scale when the group is destroyed.
+
+### Image management
+
+#### flipImage
+
+```ts
+flipImage(node: Konva.Group, options: { axis: "horizontal" | "vertical" }): void
+```
+
+This method flips an image node on the given axis, `horizontal` toggles the `flipX` property of the node and `vertical` toggles `flipY`. Both axes are independent and composable, and calling it twice on the same axis restores the original orientation. Position, size, rotation and stacking order are not changed, and each call is a single undo / redo step.
+
+It has no effect while the image is being cropped, and it needs the [WeaveImageNode](../nodes/image/) registered, if not registered nothing is done. Equivalent to calling `flipImage` on the node handler, or `flipHorizontal` / `flipVertical` on the node instance.
+
+### Targeting management
+
+#### pointIntersectsContainerElement
+
+```ts
+pointIntersectsContainerElement(point?: Vector2d): Konva.Node | undefined
+```
+
+This method get the container element (i.e. a Frame) that intersect the provided point. If no point is provided the relative mouse position towards the Stage is used instead.
+
+#### getMousePointer
+
+```ts
+getMousePointer(point?: Vector2d): {
+  mousePoint: Vector2d;
+  container: Layer | Group | undefined;
+  measureContainer: Layer | Group | undefined;
+}
+```
+
+This method get the mouse pointer position relative to the canvas and its container layer. Used normally when the user clicks on the canvas and we want to know the point clicked relative ti the canvas and not to the viewport.
+
+#### getMousePointerRelativeToContainer
+
+```ts
+getMousePointerRelativeToContainer(container: Konva.Group | Konva.Layer): {
+  mousePoint: {
+      x: number;
+      y: number;
+  };
+  container: Layer | Group;
+}
+```
+
+This method get the mouse pointer position relative to a container layer. Used normally when the user clicks on a container (Layer, Frame) and we want to know the point clicked relative relative to that container.
+
+#### selectNodesByKey
+
+```ts
+selectNodesByKey(nodesIds: string[]): void
+```
+
+This method set selected the nodes ids passed as parameter. Must have registered the [WeaveNodesSelectionPlugin](../plugins/nodes-selection/), if not registered no selection is performed.
+
+### Clone nodes
+
+#### nodesToGroupSerialized
+
+```ts
+nodesToGroupSerialized(instancesToClone: Konva.Node[]): {
+  serializedNodes: WeaveStateElement[];
+  minPoint: Vector2d;
+} | undefined
+```
+
+This method maps a Konva node instances list to its serialized form (the one used on the shared-state). Also returns the minimum point for all the nodes on the list.
+
+#### cloneNodes
+
+```ts
+cloneNodes(
+  instancesToClone: Konva.Node[],
+  targetContainer: Konva.Layer | Konva.Group | undefined,
+  onPoint: Vector2d
+): void
+```
+
+This method clone the Konva nodes instances defined in the list to the target container defined on the point provided.
+
+### Fonts management
+
+#### getFonts
+
+```ts
+getFonts(): WeaveFont[]
+```
+
+This method return the Fonts available on the Weave instance.
+
+### Export management
+
+#### exportNodes
+
+```ts
+exportNodes(
+  nodes: WeaveElementInstance[],
+  boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
+  options: WeaveExportNodeOptions
+): Promise<HTMLImageElement>
+```
+
+This method exports the specified nodes as an image. You can define the exportation options and also define which nodes should be allowed on the bounding box calculations.
+
+#### exportArea
+
+```ts
+exportArea(
+    area: { x: number; y: number; width: number; height: number },
+  options: WeaveExportNodeOptions
+): Promise<HTMLImageElement>
+```
+
+This method exports the specified stage area as an image. Take into account that the area is defined as stage coordinates. You can also define the exportation options.
+
+#### exportNodesServerSide
+
+```ts
+exportNodesServerSide(
+  nodes: string[],
+  boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
+  options: WeaveExportNodesOptions
+): Promise<{
+    composites: { input: Buffer; left: number; top: number }[];
+    width: number;
+    height: number;
+  }>
+```
+
+This method exports the specified nodes on server-side. `nodes` are the IDs of the nodes to export, an empty array exports all the nodes of the main layer. You receive the final image width and height, and also the final image segments, the function renders using N segments in order to avoid OOM from the canvas side. With this information you can use a tool like [sharp](https://sharp.pixelplumbing.com/api-composite/) to composite the final image, and probably, and probably:
+
+- Zip it to send it to the client
+- Save it on blob storage and deliver the download URL to the client.
+
+#### exportAreaServerSide
+
+```ts
+exportAreaServerSide(
+  area: { x: number; y: number; width: number; height: number },
+  options: WeaveExportNodesOptions
+): Promise<{
+    composites: { input: Buffer; left: number; top: number }[];
+    width: number;
+    height: number;
+  }>
+```
+
+This method exports the specified area on server-side. Take into account that the area is defined as stage coordinates. You receive the final image width and height, and also the final image segments, the function renders using N segments in order to avoid OOM from the canvas side. With this information you can use a tool like [sharp](https://sharp.pixelplumbing.com/api-composite/) to composite the final image, and probably:
+
+- Zip it to send it to the client
+- Save it on blob storage and deliver the download URL to the client.
+
+### Lock / Unlock management
+
+#### allNodesLocked
+
+```ts
+allNodesLocked(nodes: Konva.Node[]): boolean
+```
+
+This method return true if all nodes provided are not locked.
+
+#### allNodesUnlocked
+
+```ts
+allNodesUnlocked(nodes: Konva.Node[]): boolean
+```
+
+This method return true if all nodes provided are locked.
+
+#### lockNode
+
+```ts
+lockNode(node: Konva.Node): void
+```
+
+This method locks the provided node, lock means to set an attribute named `locked` to `true` and in that state, the node cannot be selected, dragged or transformed.
+
+#### lockNodes
+
+```ts
+lockNodes(nodes: Konva.Node[]): void
+```
+
+This method locks the provided nodes, lock means to set an attribute named `locked` to `true` and in that state, the nodes cannot be selected, dragged or transformed.
+
+#### unlockNode
+
+```ts
+unlockNode(node: Konva.Node): void
+```
+
+This method unlocks the provided node, unlock means to set an attribute named `locked` to `false` and in that state, the node can be selected, dragged or transformed.
+
+#### unlockNodes
+
+```ts
+unlockNodes(nodes: Konva.Node[]): void
+```
+
+This method unlocks the provided nodes, unlock means to set an attribute named `locked` to `false` and in that state, the nodes can be selected, dragged or transformed.
+
+### Visibility management
+
+#### allNodesVisible
+
+```ts
+allNodesVisible(nodes: Konva.Node[]): boolean
+```
+
+This method return true if all nodes provided are visible.
+
+#### allNodesHidden
+
+```ts
+allNodesHidden(nodes: Konva.Node[]): boolean
+```
+
+This method return true if all nodes provided are not visible.
+
+#### hideNode
+
+```ts
+hideNode(node: Konva.Node): void
+```
+
+This method hides (makes it invisible) the provided node, hidden means to set an attribute named `visible` to `false` and in that state, the node is hidden (not visible) from the canvas.
+
+#### hideNodes
+
+```ts
+hideNodes(nodes: Konva.Node[]): void
+```
+
+This method hides (makes them invisible) the provided nodes, hidden means to set an attribute named `visible` to `false` and in that state, nodes are hidden (not visible) from the canvas.
+
+#### showNode
+
+```ts
+showNode(node: Konva.Node): void
+```
+
+This method shows (makes it visible) the provided node, show means to set an attribute named `visible` to `true` and in that state, the node is shown (visible) on the canvas.
+
+#### showNodes
+
+```ts
+showNodes(nodes: Konva.Node[]): void
+```
+
+This method shows (makes them visible) the provided nodes, show means to set an attribute named `visible` to `true` and in that state, nodes are shown (visible) on the canvas.
+
+### Async loading management
+
+#### asyncElementsLoaded
+
+```ts
+asyncElementsLoaded(): boolean
+```
+
+This method return true if all defined async elements have the `loaded` state.
+
+#### loadAsyncElement
+
+```ts
+loadAsyncElement(nodeId: string, type: string): void
+```
+
+This method defines the node defined by `nodeId` - the id of the element - and `type` - the node type - an async element to the `loading` state.
+
+#### resolveAsyncElement
+
+```ts
+resolveAsyncElement(nodeId: string, type: string): void
+```
+
+This method defines the node defined by `nodeId` - the id of the element - and `type` - the node type - an async element to the `loaded` state.
+
+### Hooks management
+
+#### registerHook
+
+```ts
+registerHook<T>(hookName: string, hook: (params: T) => void): void
+```
+
+This method register a hook, the `hookName` has the format `phaseName:instanceName`, so when registering multiple hooks of the same `phaseName` we can distinguish them by `instanceName`. `hook` is the code to execute when the hook is called.
+
+#### runPhaseHooks
+
+```ts
+runPhaseHooks<T>(
+  phaseName: string,
+  execution: (hook: (params: T) => void) => void
+): void
+```
+
+This method runs the `execution` callback, the callback receives the instance `hook` function registered for the hooks defined by `phaseName:instanceName`.
+
+#### getHook
+
+```ts
+getHook<T>(hookName: string): T | undefined
+```
+
+This method return a registered hook, the `hookName` has the format `phaseName:instanceName`. If the `hookName` is not registered Then it returns `undefined`.
+
+#### unregisterHook
+
+```ts
+unregisterHook(hookName: string): void
+```
+
+This method un-registers a hook, the `hookName` has the format `phaseName:instanceName`. If no hook by `hookName` is found then no actions are performed.
+
+### Mutex operations management
+
+#### acquireMutexLock
+
+```ts
+async acquireMutexLock(
+  { nodeIds, operation }: { nodeIds: string[]; operation: string },
+  action: () => void | Promise<void>
+): Promise<void>
+```
+
+This method is an utility that allows an user to perform a mutex set of actions defined by a function, automatically managing the call to `setMutexLock` before the defined function is called and calling `releaseMutexLock` after the function returns.
+
+#### setMutexLock
+
+```ts
+setMutexLock<T>({
+  nodeIds,
+  operation,
+  metadata,
+}: {
+  nodeIds: string[];
+  operation: string;
+  metadata?: T;
+}): boolean
+```
+
+This method lock a set of nodes for a named operation for an undetermined time associated to an user. All other users cannot interact or use the defined nodes. Custom metadata can be passed for the lock operation. An user can only have a single lock at one time.
+
+If the lock is acquired then it returns `true` otherwise `false`.
+
+The lock id is the user id.
+
+#### releaseMutexLock
+
+```ts
+releaseMutexLock(): void
+```
+
+This method un-locks a user lock, if the user that calls this method has a lock, then this lock is released.
+
+#### getLockDetails
+
+```ts
+getLockDetails<T>(lockId: string): WeaveUserMutexLock<T> | undefined
+```
+
+This method returns the lock details if the lock specified exists.
+
+#### getNodeMutexLock
+
+```ts
+getNodeMutexLock<T>(nodeId: string): WeaveNodeMutexLock<T> | undefined
+```
+
+Internally Weave.js also manages a model of the nodes locked, this method returns the lock details of a particular node.
+
+## Events provided
+
+### onUserChange
+
+```ts
+export const WEAVE_NODE_CHANGE_TYPE = {
+  ['CREATE']: 'create',
+  ['UPDATE']: 'update',
+  ['DELETE']: 'delete',
+} as const;
+
+export type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
+export type WeaveNodeChangeType =
+  (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
+
+instance.addEventListener('onUserChange', (e: {
+  user: WeaveUser;
+  changeType: WeaveNodeChangeType;
+  node: WeaveStateElement;
+  parent: WeaveStateElement;
+}) => void);
+```
+
+The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
+
+## TypeScript types
+
+```ts
+export type WeaveFont = {
+  id: string;
+  name: string;
+  offsetY?: number;
+  supportedStyles?: WeaveFontStyle[];
+};
+
+export type WeaveFontFace = FontFaceDescriptors & {
+  source: string | BufferSource;
+};
+
+export type WeaveFontFamily = {
+  family: string;
+  fontFaces: WeaveFontFace[];
+  offset: { x: number; y: number };
+  supportedStyles: WeaveFontStyle[];
+};
+
+export type WeaveFontsPreloadFunction = (
+  loadFontsFamilies: (fontFamilies: WeaveFontFamily[]) => Promise<WeaveFont[]>
+) => Promise<WeaveFont[]>;
+
+export type WeaveElementInstance = Konva.Layer | Konva.Group | Konva.Shape;
+
+export declare type WeaveElementAttributes = {
+  [key: string]: any;
+  id?: string;
+  nodeType?: string;
+  children?: WeaveStateElement[];
+};
+
+export declare type WeaveStateElement = {
+  key: string;
+  type: string;
+  props: WeaveElementAttributes;
+};
+
+export type WeaveState = {
+  weave:
+    | {
+        key: "stage";
+        type: "stage";
+        props: {
+          [key: string]: unknown;
+          id: "stage";
+          children: WeaveStateElement[];
+        };
+      }
+    | Record<string, WeaveStateElement>;
+};
+
+export declare type WeaveAwarenessChange<K extends string, T> = {
+  [key in K]: T;
+};
+
+export declare interface WeaveStoreBase {
+  connect(): void;
+  disconnect(): void;
+  onAwarenessChange<K extends string, T>(
+    callback: (changes: WeaveAwarenessChange<K, T>[]) => void,
+  ): void;
+  setAwarenessInfo(field: string, value: unknown): void;
+}
+
+export declare interface WeaveNodeBase {
+  getNodeType(): string;
+  create(id: string, props: WeaveElementAttributes): WeaveStateElement;
+  onAdd?(nodeInstance: WeaveElementInstance): void;
+  onRender(props: WeaveElementAttributes): WeaveElementInstance;
+  onUpdate(
+    instance: WeaveElementInstance,
+    nextProps: WeaveElementAttributes
+  ): void;
+  onDestroy(instance: WeaveElementInstance): void;
+  serialize(instance: WeaveElementInstance): WeaveStateElement;
+  setupDefaultNodeAugmentation(node: Konva.Node): void;
+  setupDefaultNodeEvents(
+    node: Konva.Node,
+    { performScaleReset }: { performScaleReset: boolean }
+  ): void;
+  isNodeSelected(ele: Konva.Node): boolean;
+  lock(instance: Konva.Node): void;
+  unlock(instance: Konva.Node): void;
+  isLocked(instance: Konva.Node): boolean;
+  isSelecting(): boolean;
+  isPasting(): boolean;
+  getIsAsync(): boolean;
+}
+
+export declare interface WeaveActionBase {
+  onInit?(): void;
+  getName(): string;
+  hasAliases(): boolean;
+  getAliases(): string[];
+  trigger(cancelAction: () => void, params?: unknown): unknown;
+  onPropsChange?(): void;
+  cleanup?(): void;
+}
+
+export declare interface WeavePluginBase {
+  onInit?(): void;
+  onRender?(): void;
+  enable(): void;
+  disable(): void;
+  isEnabled(): boolean;
+}
+
+export type WeaveUndoRedoChange = {
+  canRedo: boolean;
+  canUndo: boolean;
+  redoStackLength: number;
+  undoStackLength: number;
+};
+
+export type WeaveLoggerConfig = {
+  disabled?: boolean;
+  level?: "debug" | "info" | "warn" | "error";
+};
+
+export declare type WeaveConfig = {
+  store: WeaveStoreBase;
+  nodes?: WeaveNodeBase[];
+  actions?: WeaveActionBase[];
+  plugins?: WeavePluginBase[];
+  fonts?: WeaveFont[] | WeaveFontsPreloadFunction;
+  callbacks?: WeaveCallbacks;
+  logger?: WeaveLoggerConfig;
+};
+```
 
 ---
 
@@ -15325,6 +15325,57 @@ With this callback you can trigger your own Context Menu UI.
 
 ---
 
+# Nodes Snapping
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/nodes-snapping/
+
+![A rectangle snaps to another with a red guide across the whole stage then a third rectangle snaps to equal spacing with the same distance shown in both gaps](../../../_images/plugins/nodes-snapping-poster-light.png)
+
+## Introduction
+
+This plugin adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. It helps users place elements with precision, improving layout consistency and visual structure.
+
+It’s especially useful in design tools, diagram editors, and any interface where visual alignment matters.
+
+## Dependencies
+
+This plugin needs also registered on the Weave instance the following:
+
+- [Nodes selection](../nodes-selection/) plugin.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesSnappingPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered the final user now can snap the nodes when moved or resized relative to other nodes or some guides like the center of the relative canvas.
+
+---
+
 # Nodes Selection
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/nodes-selection/
@@ -15375,57 +15426,6 @@ For more information check the [WeaveNodesSelectionPlugin](../../../../sdk/api-r
 ### Use the plugin
 
 Once the plugin is registered nodes are selectable.
-
----
-
-# Nodes Snapping
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/build/plugins/nodes-snapping/
-
-![A rectangle snaps to another with a red guide across the whole stage then a third rectangle snaps to equal spacing with the same distance shown in both gaps](../../../_images/plugins/nodes-snapping-poster-light.png)
-
-## Introduction
-
-This plugin adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. It helps users place elements with precision, improving layout consistency and visual structure.
-
-It’s especially useful in design tools, diagram editors, and any interface where visual alignment matters.
-
-## Dependencies
-
-This plugin needs also registered on the Weave instance the following:
-
-- [Nodes selection](../nodes-selection/) plugin.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesSnappingPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered the final user now can snap the nodes when moved or resized relative to other nodes or some guides like the center of the relative canvas.
 
 ---
 
@@ -17357,82 +17357,6 @@ When enabled the user can click / touch on an element and it will deleted.
 
 ---
 
-# Fit to Selection Tool
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/fit-to-selection-tool/
-
-![A sticky note is selected then Fit to selection is clicked and the view zooms in to fit it](../../../_images/actions/fit-to-selection-tool-poster-light.png)
-
-## Introduction
-
-This action automatically adjusts the zoom and position of the Stage to ensure all selected nodes fit neatly within the viewport. It’s perfect for focus the view on a selection.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following elements:
-
-- [Stage zoom](../../plugins/stage-zoom/) plugin
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveFitToSelectionToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveFitToSelectionToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("fitToSelectionTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyFitToSelectionToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("fitToSelectionTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Fit to Selection Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When triggered finds the zoom level necessary to fit all the nodes of the canvas in the viewport and center on them, so they can be entirely visible.
-
----
-
 # Frame Tool
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/frame-tool/
@@ -17527,6 +17451,82 @@ instance.triggerAction("frameTool", { title: "Moodboard", editTitleOnCreate: tru
 Once the frame is created and selected, an input opens over its title so the user can type the name. Nothing opens when title editing is not enabled on the node.
 
 This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
+# Fit to Selection Tool
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/actions/fit-to-selection-tool/
+
+![A sticky note is selected then Fit to selection is clicked and the view zooms in to fit it](../../../_images/actions/fit-to-selection-tool-poster-light.png)
+
+## Introduction
+
+This action automatically adjusts the zoom and position of the Stage to ensure all selected nodes fit neatly within the viewport. It’s perfect for focus the view on a selection.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Stage zoom](../../plugins/stage-zoom/) plugin
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveFitToSelectionToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveFitToSelectionToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("fitToSelectionTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyFitToSelectionToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("fitToSelectionTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Fit to Selection Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When triggered finds the zoom level necessary to fit all the nodes of the canvas in the viewport and center on them, so they can be entirely visible.
 
 ---
 
@@ -17956,6 +17956,89 @@ const MyZoomInToolTriggerComponent = () => {
 Finally a final user trigger the UI element that launches the action.
 
 When triggered increases the zoom level of the canvas by one step.
+
+---
+
+# Comment
+
+Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/comment/
+
+![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](../../../_images/nodes/comment-poster-light.png)
+
+The Comment node is a simple, versatile shape used to point to where an user added a comment to share with other peers, this node renders a shape that resembles an arrow pointing to some content on the stage.
+
+When clicked, a function is called in order to render an overlay with the comment information over a DOM node, on it anyone can deploy an UI / UX to:
+
+- Edit the comment content.
+- Render the comment replies.
+- Create a new reply.
+- Edit a reply.
+- Mark the comment as resolved.
+- Delete the comment
+
+> **Warning**
+> Not shareable thought the room state
+>
+> This node is intended and designed to be used standalone, it doesn’t support to be shared via the room state mechanism.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveCommentNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveCommentNode({ (1)
+      config: { (2)
+        model, // here you define some utils to work with your Entity model (3)
+        formatDate, // define how to format the dates rendered by Weave.js (4)
+        createComment, // a callback that is called when you need to render the create comment UI (5)
+        viewComment, // a callback that is called when you need to render the view comment UI (6)
+      } (7)
+    }), (8)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+| **2** | Added in this step. |
+| **3** | Added in this step. |
+| **4** | Added in this step. |
+| **5** | Added in this step. |
+| **6** | Added in this step. |
+| **7** | Added in this step. |
+| **8** | Added in this step. |
+
+### Author image
+
+By default the pin shows the initials of the author. To show the author’s photo instead, return its URL from the optional `getUserImage` function of the model. The initials are shown while the image loads and when it can’t be loaded or takes longer than `avatarLoadTimeoutMs` (10 seconds by default). The image server must allow cross-origin requests (see the `crossOrigin` option in the [Comment Node](../../../../sdk/api-reference/nodes/comment/) API).
+
+### UI configuration
+
+> **Note**
+> Check the [Comment Node](../../../../sdk/api-reference/nodes/comment/) API to know how it can be customized.
+>
+> Use the node
+>
+> Once the node is registered you can use
+>
+> - The [Comment tool](../../actions/comment-tool/) action to manage the comments of a room.
+> - The [Comments Renderer plugin](../../plugins/comments-renderer/) to render the comments on a special layer that is not shared using the room state mechanism.
+>
+> While the Comment nodes are rendered with the [Comments Renderer plugin](../../plugins/comments-renderer/), interaction with the node is handled here, so if you want to for example view the comment details, when the Comment node is clicked a callback function is called, so you can render your Comment UI in order to handle that comment.
 
 ---
 
@@ -21167,6 +21250,180 @@ The result is cached per font. If you register fonts after the first render, cal
 
 ---
 
+# WeaveTextNode
+
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/nodes/text/
+
+## Overview
+
+The [WeaveTextNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/text/text.ts) class represents a text element on the Weave.js canvas. It allows users to add editable or static text directly into the collaborative visual environment, making it essential for labels, annotations, titles, and descriptive content.
+
+Built on top of Konva’s [Text](https://konvajs.org/api/Konva.Text.html) class shape under the hood, the WeaveTextNode provides rich text customization, interaction handling, and real-time synchronization, ensuring that text content stays up-to-date across all connected users.
+
+Text are ideal for:
+
+- Adding titles, labels, and descriptions to diagrams or whiteboards.
+- Allowing users to comment or annotate visually inside collaborative spaces.
+- Enabling rich-text editing workflows inside a canvas tool.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `text`.
+
+## Import
+
+```shell
+import { WeaveTextNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveTextNode(params?: WeaveTextNodeParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodeTransformerProperties = Konva.TransformerConfig;
+
+type WeaveTextOutlineProperties =
+  | { enabled: true; color: string; width: number }
+  | { enabled: false };
+
+type WeaveTextEditionProperties = {
+  borderSize: number;
+};
+
+type WeaveTextCursorProperties = {
+  color: string;
+};
+
+type WeaveTextLinkProperties = {
+  defaultColor: string;
+  hoverColor: string;
+};
+
+type WeaveTextProperties = {
+  transform: WeaveNodeTransformerProperties;
+  outline: WeaveTextOutlineProperties;
+  edition: WeaveTextEditionProperties;
+  cursor: WeaveTextCursorProperties;
+  link: WeaveTextLinkProperties;
+};
+
+type WeaveTextNodeParams = {
+  config: Partial<WeaveTextProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveTextNodeParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveTextProperties>` | Required | Config parameters for the node. |
+
+For `WeaveTextProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `transform` | `object` |   | `check default values` | Setup the transform properties for the text (if can be resized, rotated, anchors, etc.). |
+| `outline` | `object` |   | `{ enabled: false }` | Setup an outline (stroke) around the text glyphs. |
+| `edition` | `object` |   | `{ borderSize: 2 }` | Border size, in pixels, of the overlay shown while editing the text in-place. |
+| `cursor` | `object` |   | `{ color: "#000000" }` | Caret colour used by the in-place text editor. |
+| `link` | `object` |   | `check default values` | Default and hover colours applied to a text node once it has a `link` set — see the "Hyperlinks" section below. |
+
+## Default values
+
+```ts
+const WEAVE_TRANSFORMER_ANCHORS = {
+  ["TOP_LEFT"]: "top-left",
+  ["TOP_CENTER"]: "top-center",
+  ["TOP_RIGHT"]: "top-right",
+  ["MIDDLE_RIGHT"]: "middle-right",
+  ["MIDDLE_LEFT"]: "middle-left",
+  ["BOTTOM_LEFT"]: "bottom-left",
+  ["BOTTOM_CENTER"]: "bottom-center",
+  ["BOTTOM_RIGHT"]: "bottom-right",
+};
+
+const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
+  WEAVE_TRANSFORMER_ANCHORS
+);
+
+const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
+  rotateEnabled: true,
+  resizeEnabled: true,
+  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
+  borderStrokeWidth: 3,
+  padding: 0,
+};
+
+const WEAVE_TEXT_NODE_DEFAULT_CONFIG: WeaveTextProperties = {
+  transform: WEAVE_DEFAULT_TRANSFORM_PROPERTIES,
+  outline: {
+    enabled: false,
+  },
+  cursor: {
+    color: "#000000",
+  },
+  edition: {
+    borderSize: 2,
+  },
+  link: {
+    defaultColor: "#1155ccff",
+    hoverColor: "#3d7be0ff",
+  },
+};
+```
+
+## Hyperlinks
+
+A text node can link its whole text to an external URL by setting its `link` attribute (a plain string, part of the node’s props like `fill` or `text`) to an absolute `http://` or `https://` URL — any other scheme (e.g. `javascript:`, `data:`) is rejected, both by the node’s zod schema and again defensively before the link is opened, since the value is user-authored content that other collaborators will click on.
+
+Behaviour while `link` is set (per-node, does not affect nodes without a link):
+
+- The text is always rendered underlined and coloured with `link.defaultColor`, regardless of the node’s own `fill`/`textDecoration`. The real values are captured once, the first time a link is applied, into two internal bookkeeping props — `linkPreviousFill` and `linkPreviousTextDecoration` — and restored from there whenever the link is removed or the node is re-serialized (e.g. after a resize, a drag, or exiting text-edit mode) while still linked, so they’re never lost to the forced link styling. These two props are managed automatically; don’t set them directly.
+- Hovering the text swaps its colour to `link.hoverColor` and the cursor to a pointer.
+- Clicking opens the URL in a new tab (`window.open(url`). Because a plain click on any node already means "select/drag it", opening the link uses two gestures layered on top of that, both working identically on mouse and touch: - Clicking/tapping a text node that is **already selected** opens its link (a first click on an unselected node still only selects it, same as any other node). - On desktop, holding Ctrl (or Cmd on macOS) while clicking opens the link immediately, whether or not the node was already selected.
+- Rich/partial-text linking is out of scope — the link always applies to the node’s entire text.
+
+### Methods
+
+#### getLink
+
+```ts
+getLink(nodeInstance: WeaveElementInstance): string | undefined
+```
+
+Returns the URL currently set on the given text node instance, or `undefined` if it has no link.
+
+#### setLink
+
+```ts
+setLink(nodeInstance: WeaveElementInstance, url: string): void
+```
+
+Sets (or replaces) the URL a text node links to. `url` must be an absolute `http://` or `https://` URL; any other value is a no-op.
+
+#### removeLink
+
+```ts
+removeLink(nodeInstance: WeaveElementInstance): void
+```
+
+Removes the link from a text node. The node’s original `fill`/`textDecoration` reappear immediately, since they were never altered while the link was set.
+
+## Native on-canvas editing
+
+`WeaveTextNode` edits through a DOM textarea overlay. For editing drawn natively on the canvas, use [WeaveTextV2Node](../text-v2/), a drop-in replacement that keeps the same node type.
+
+---
+
 # WeaveVideoNode
 
 Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/nodes/video/
@@ -21401,180 +21658,6 @@ getVideoSource(videoId: string): HTMLVideoElement | undefined
 ```
 
 Function that when is called returns video source for the defined node.
-
----
-
-# WeaveTextNode
-
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/nodes/text/
-
-## Overview
-
-The [WeaveTextNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/text/text.ts) class represents a text element on the Weave.js canvas. It allows users to add editable or static text directly into the collaborative visual environment, making it essential for labels, annotations, titles, and descriptive content.
-
-Built on top of Konva’s [Text](https://konvajs.org/api/Konva.Text.html) class shape under the hood, the WeaveTextNode provides rich text customization, interaction handling, and real-time synchronization, ensuring that text content stays up-to-date across all connected users.
-
-Text are ideal for:
-
-- Adding titles, labels, and descriptions to diagrams or whiteboards.
-- Allowing users to comment or annotate visually inside collaborative spaces.
-- Enabling rich-text editing workflows inside a canvas tool.
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `text`.
-
-## Import
-
-```shell
-import { WeaveTextNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveTextNode(params?: WeaveTextNodeParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodeTransformerProperties = Konva.TransformerConfig;
-
-type WeaveTextOutlineProperties =
-  | { enabled: true; color: string; width: number }
-  | { enabled: false };
-
-type WeaveTextEditionProperties = {
-  borderSize: number;
-};
-
-type WeaveTextCursorProperties = {
-  color: string;
-};
-
-type WeaveTextLinkProperties = {
-  defaultColor: string;
-  hoverColor: string;
-};
-
-type WeaveTextProperties = {
-  transform: WeaveNodeTransformerProperties;
-  outline: WeaveTextOutlineProperties;
-  edition: WeaveTextEditionProperties;
-  cursor: WeaveTextCursorProperties;
-  link: WeaveTextLinkProperties;
-};
-
-type WeaveTextNodeParams = {
-  config: Partial<WeaveTextProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveTextNodeParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveTextProperties>` | Required | Config parameters for the node. |
-
-For `WeaveTextProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `transform` | `object` |   | `check default values` | Setup the transform properties for the text (if can be resized, rotated, anchors, etc.). |
-| `outline` | `object` |   | `{ enabled: false }` | Setup an outline (stroke) around the text glyphs. |
-| `edition` | `object` |   | `{ borderSize: 2 }` | Border size, in pixels, of the overlay shown while editing the text in-place. |
-| `cursor` | `object` |   | `{ color: "#000000" }` | Caret colour used by the in-place text editor. |
-| `link` | `object` |   | `check default values` | Default and hover colours applied to a text node once it has a `link` set — see the "Hyperlinks" section below. |
-
-## Default values
-
-```ts
-const WEAVE_TRANSFORMER_ANCHORS = {
-  ["TOP_LEFT"]: "top-left",
-  ["TOP_CENTER"]: "top-center",
-  ["TOP_RIGHT"]: "top-right",
-  ["MIDDLE_RIGHT"]: "middle-right",
-  ["MIDDLE_LEFT"]: "middle-left",
-  ["BOTTOM_LEFT"]: "bottom-left",
-  ["BOTTOM_CENTER"]: "bottom-center",
-  ["BOTTOM_RIGHT"]: "bottom-right",
-};
-
-const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
-  WEAVE_TRANSFORMER_ANCHORS
-);
-
-const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
-  rotateEnabled: true,
-  resizeEnabled: true,
-  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
-  borderStrokeWidth: 3,
-  padding: 0,
-};
-
-const WEAVE_TEXT_NODE_DEFAULT_CONFIG: WeaveTextProperties = {
-  transform: WEAVE_DEFAULT_TRANSFORM_PROPERTIES,
-  outline: {
-    enabled: false,
-  },
-  cursor: {
-    color: "#000000",
-  },
-  edition: {
-    borderSize: 2,
-  },
-  link: {
-    defaultColor: "#1155ccff",
-    hoverColor: "#3d7be0ff",
-  },
-};
-```
-
-## Hyperlinks
-
-A text node can link its whole text to an external URL by setting its `link` attribute (a plain string, part of the node’s props like `fill` or `text`) to an absolute `http://` or `https://` URL — any other scheme (e.g. `javascript:`, `data:`) is rejected, both by the node’s zod schema and again defensively before the link is opened, since the value is user-authored content that other collaborators will click on.
-
-Behaviour while `link` is set (per-node, does not affect nodes without a link):
-
-- The text is always rendered underlined and coloured with `link.defaultColor`, regardless of the node’s own `fill`/`textDecoration`. The real values are captured once, the first time a link is applied, into two internal bookkeeping props — `linkPreviousFill` and `linkPreviousTextDecoration` — and restored from there whenever the link is removed or the node is re-serialized (e.g. after a resize, a drag, or exiting text-edit mode) while still linked, so they’re never lost to the forced link styling. These two props are managed automatically; don’t set them directly.
-- Hovering the text swaps its colour to `link.hoverColor` and the cursor to a pointer.
-- Clicking opens the URL in a new tab (`window.open(url`). Because a plain click on any node already means "select/drag it", opening the link uses two gestures layered on top of that, both working identically on mouse and touch: - Clicking/tapping a text node that is **already selected** opens its link (a first click on an unselected node still only selects it, same as any other node). - On desktop, holding Ctrl (or Cmd on macOS) while clicking opens the link immediately, whether or not the node was already selected.
-- Rich/partial-text linking is out of scope — the link always applies to the node’s entire text.
-
-### Methods
-
-#### getLink
-
-```ts
-getLink(nodeInstance: WeaveElementInstance): string | undefined
-```
-
-Returns the URL currently set on the given text node instance, or `undefined` if it has no link.
-
-#### setLink
-
-```ts
-setLink(nodeInstance: WeaveElementInstance, url: string): void
-```
-
-Sets (or replaces) the URL a text node links to. `url` must be an absolute `http://` or `https://` URL; any other value is a no-op.
-
-#### removeLink
-
-```ts
-removeLink(nodeInstance: WeaveElementInstance): void
-```
-
-Removes the link from a text node. The node’s original `fill`/`textDecoration` reappear immediately, since they were never altered while the link was set.
-
-## Native on-canvas editing
-
-`WeaveTextNode` edits through a DOM textarea overlay. For editing drawn natively on the canvas, use [WeaveTextV2Node](../text-v2/), a drop-in replacement that keeps the same node type.
 
 ---
 
@@ -21982,89 +22065,6 @@ When active the user will follow this steps:
 You can also press **Shift** to snap the line to a set of predefined angles.
 
 This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Comment
-
-Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/comment/
-
-![A comment pin on the canvas is clicked to open its thread and a reply is typed and posted](../../../_images/nodes/comment-poster-light.png)
-
-The Comment node is a simple, versatile shape used to point to where an user added a comment to share with other peers, this node renders a shape that resembles an arrow pointing to some content on the stage.
-
-When clicked, a function is called in order to render an overlay with the comment information over a DOM node, on it anyone can deploy an UI / UX to:
-
-- Edit the comment content.
-- Render the comment replies.
-- Create a new reply.
-- Edit a reply.
-- Mark the comment as resolved.
-- Delete the comment
-
-> **Warning**
-> Not shareable thought the room state
->
-> This node is intended and designed to be used standalone, it doesn’t support to be shared via the room state mechanism.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveCommentNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveCommentNode({ (1)
-      config: { (2)
-        model, // here you define some utils to work with your Entity model (3)
-        formatDate, // define how to format the dates rendered by Weave.js (4)
-        createComment, // a callback that is called when you need to render the create comment UI (5)
-        viewComment, // a callback that is called when you need to render the view comment UI (6)
-      } (7)
-    }), (8)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-| **2** | Added in this step. |
-| **3** | Added in this step. |
-| **4** | Added in this step. |
-| **5** | Added in this step. |
-| **6** | Added in this step. |
-| **7** | Added in this step. |
-| **8** | Added in this step. |
-
-### Author image
-
-By default the pin shows the initials of the author. To show the author’s photo instead, return its URL from the optional `getUserImage` function of the model. The initials are shown while the image loads and when it can’t be loaded or takes longer than `avatarLoadTimeoutMs` (10 seconds by default). The image server must allow cross-origin requests (see the `crossOrigin` option in the [Comment Node](../../../../sdk/api-reference/nodes/comment/) API).
-
-### UI configuration
-
-> **Note**
-> Check the [Comment Node](../../../../sdk/api-reference/nodes/comment/) API to know how it can be customized.
->
-> Use the node
->
-> Once the node is registered you can use
->
-> - The [Comment tool](../../actions/comment-tool/) action to manage the comments of a room.
-> - The [Comments Renderer plugin](../../plugins/comments-renderer/) to render the comments on a special layer that is not shared using the room state mechanism.
->
-> While the Comment nodes are rendered with the [Comments Renderer plugin](../../plugins/comments-renderer/), interaction with the node is handled here, so if you want to for example view the comment details, when the Comment node is clicked a callback function is called, so you can render your Comment UI in order to handle that comment.
 
 ---
 
@@ -25775,81 +25775,6 @@ We’ve prepared this simple diagram showcasing how the connectivity works on th
 
 ---
 
-# WeaveBrushLabPlugin
-
-Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/brush-lab/
-
-## Overview
-
-`WeaveBrushLabPlugin` helps tune the [brush tool](../../actions/brush-tool/) on real hardware. It listens to the brush tool, reports what the device sends, draws overlays of the captured samples and measures every stroke.
-
-The plugin is opt in. It lives in its own entry point, `@inditextech/weave-sdk/lab`, so applications that do not import it carry none of its code.
-
-> **Important**
-> The lab keeps everything it records **in memory only**. It never stores, uploads or downloads recordings, and it adds no node to the document. Ghosts and metrics are gone when the page is reloaded.
-
-## Import
-
-```ts
-import { WeaveBrushLabPlugin } from "@inditextech/weave-sdk/lab";
-
-const lab = new WeaveBrushLabPlugin({ maxGhosts: 5 });
-```
-
-Register it with the other plugins. The brush tool finds it by the name `brushLab`. While the plugin is enabled, strokes also save an `inputMeta` attribute that says which profile, preset and scenario drew them.
-
-## Methods
-
-| Method | Description |
-| --- | --- |
-| `enable()` / `disable()` | Turns the lab on or off. Off hides its layer and stops listening. |
-| `getDeviceReport()` | Pointer type, resolved profile, sample rate, samples per event, pressure range, tilt, predicted-event support, zoom, frames per second and warnings. |
-| `setOverlay(name` | Switches an overlay: `raw`, `stabilized`, `final` or `pressure`. |
-| `getLastMetrics()` | Metrics of the last stroke. |
-| `compareLast(scenarioId)` | Draws the last stroke as it was drawn (black) and again through the chosen brush (scenario id, red), labelled. Choosing another brush replaces the first. |
-| `clearGhosts()` | Forgets the kept strokes and removes the comparison. |
-| `setMaxGhosts(n)` | Number of strokes kept for ghosts, 5 by default. The oldest are dropped. |
-
-## Device report
-
-The report is built from pointer events. A `penReportsAsMouse` warning appears when a pointer that says it is a mouse sends pressure or tilt, as a pen does when the driver does not use the pointer API (for example Windows Ink off).
-
-## Overlays
-
-Overlays are drawn on a layer of the lab, not in the document.
-
-- **raw** one dot per sample the device reported, where it landed.
-- **stabilized** one dot per sample after stabilizing.
-- **final** the points kept after the stroke is finished.
-- **pressure** the pressure along the stroke.
-
-## Metrics
-
-After each stroke the plugin emits `onBrushLabMetrics` with:
-
-| Field | Meaning |
-| --- | --- |
-| `samples` | Samples reported by the device, predicted ones left out. |
-| `points` | Points kept after finishing. |
-| `droppedDuplicates` | Consecutive samples at the same position. |
-| `effectiveRateHz` | Samples per second. |
-| `jitter` | Mean distance of a raw sample from the line through its neighbours. |
-| `lag` | Mean distance between raw and stabilized samples. |
-| `movedOnFinish` | Largest distance a point moved when the stroke was finished. |
-| `widthRoughness` | Mean change of width between neighbouring points. |
-| `drawMs` | Time spent processing and finishing the stroke. |
-
-## Comparing brushes
-
-While enabled, the lab records the pointer events of every gesture itself, whatever brush is active: every coalesced sample of every event, with its time, in drawing coordinates. `compareLast()` replays the last gesture through the chosen brush: the capture it uses (all coalesced samples, or the last sample of each event), its minimum move, its stabilizer and its finishing step, and draws the resulting line. Each coalesced sample keeps its own time, as the brush reads it, and a stabilized stroke is completed where the pen was lifted when its `stabilizer.catchUpOnEnd` is on, as the brush does. Predicted samples are not replayed.
-
-> **Note**
-> Only positions are replayed. Width, pressure smoothing and the outline are not, so a comparison shows how each brush places and simplifies the line, not how it looks when drawn.
-
-The last `maxGhosts` recordings (5 by default) are kept in memory, the oldest are dropped, and the comparison is removed when the next stroke starts.
-
----
-
 # Text (native editing)
 
 Source: https://inditextech.github.io/weavejs/5.14.0/main/build/nodes/text-v2/
@@ -25979,3 +25904,78 @@ Notes:
 There is no size limit. When the serialized content passes `sizeWarning.threshold` (200000 characters by default) the `onTextSizeWarning` event is emitted, so your application can warn users or decide what to do.
 
 See [WeaveTextV2Node](../../../../sdk/api-reference/nodes/text-v2/) for the full reference: configuration, events and the content model.
+
+---
+
+# WeaveBrushLabPlugin
+
+Source: https://inditextech.github.io/weavejs/5.14.0/sdk/api-reference/plugins/brush-lab/
+
+## Overview
+
+`WeaveBrushLabPlugin` helps tune the [brush tool](../../actions/brush-tool/) on real hardware. It listens to the brush tool, reports what the device sends, draws overlays of the captured samples and measures every stroke.
+
+The plugin is opt in. It lives in its own entry point, `@inditextech/weave-sdk/lab`, so applications that do not import it carry none of its code.
+
+> **Important**
+> The lab keeps everything it records **in memory only**. It never stores, uploads or downloads recordings, and it adds no node to the document. Ghosts and metrics are gone when the page is reloaded.
+
+## Import
+
+```ts
+import { WeaveBrushLabPlugin } from "@inditextech/weave-sdk/lab";
+
+const lab = new WeaveBrushLabPlugin({ maxGhosts: 5 });
+```
+
+Register it with the other plugins. The brush tool finds it by the name `brushLab`. While the plugin is enabled, strokes also save an `inputMeta` attribute that says which profile, preset and scenario drew them.
+
+## Methods
+
+| Method | Description |
+| --- | --- |
+| `enable()` / `disable()` | Turns the lab on or off. Off hides its layer and stops listening. |
+| `getDeviceReport()` | Pointer type, resolved profile, sample rate, samples per event, pressure range, tilt, predicted-event support, zoom, frames per second and warnings. |
+| `setOverlay(name` | Switches an overlay: `raw`, `stabilized`, `final` or `pressure`. |
+| `getLastMetrics()` | Metrics of the last stroke. |
+| `compareLast(scenarioId)` | Draws the last stroke as it was drawn (black) and again through the chosen brush (scenario id, red), labelled. Choosing another brush replaces the first. |
+| `clearGhosts()` | Forgets the kept strokes and removes the comparison. |
+| `setMaxGhosts(n)` | Number of strokes kept for ghosts, 5 by default. The oldest are dropped. |
+
+## Device report
+
+The report is built from pointer events. A `penReportsAsMouse` warning appears when a pointer that says it is a mouse sends pressure or tilt, as a pen does when the driver does not use the pointer API (for example Windows Ink off).
+
+## Overlays
+
+Overlays are drawn on a layer of the lab, not in the document.
+
+- **raw** one dot per sample the device reported, where it landed.
+- **stabilized** one dot per sample after stabilizing.
+- **final** the points kept after the stroke is finished.
+- **pressure** the pressure along the stroke.
+
+## Metrics
+
+After each stroke the plugin emits `onBrushLabMetrics` with:
+
+| Field | Meaning |
+| --- | --- |
+| `samples` | Samples reported by the device, predicted ones left out. |
+| `points` | Points kept after finishing. |
+| `droppedDuplicates` | Consecutive samples at the same position. |
+| `effectiveRateHz` | Samples per second. |
+| `jitter` | Mean distance of a raw sample from the line through its neighbours. |
+| `lag` | Mean distance between raw and stabilized samples. |
+| `movedOnFinish` | Largest distance a point moved when the stroke was finished. |
+| `widthRoughness` | Mean change of width between neighbouring points. |
+| `drawMs` | Time spent processing and finishing the stroke. |
+
+## Comparing brushes
+
+While enabled, the lab records the pointer events of every gesture itself, whatever brush is active: every coalesced sample of every event, with its time, in drawing coordinates. `compareLast()` replays the last gesture through the chosen brush: the capture it uses (all coalesced samples, or the last sample of each event), its minimum move, its stabilizer and its finishing step, and draws the resulting line. Each coalesced sample keeps its own time, as the brush reads it, and a stabilized stroke is completed where the pen was lifted when its `stabilizer.catchUpOnEnd` is on, as the brush does. Predicted samples are not replayed.
+
+> **Note**
+> Only positions are replayed. Width, pressure smoothing and the outline are not, so a comparison shows how each brush places and simplifies the line, not how it looks when drawn.
+
+The last `maxGhosts` recordings (5 by default) are kept in memory, the oldest are dropped, and the comparison is removed when the next stroke starts.

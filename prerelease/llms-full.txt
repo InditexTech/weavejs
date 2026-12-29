@@ -6792,6 +6792,49 @@ See [Align Nodes Tool](../../build/actions/align-nodes-tool/) and [Persisted gui
 
 ---
 
+# v5.18.0
+
+Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.18.0/
+
+## Align to more than the selection
+
+**Release date:** TODO
+
+Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app calls align or listens to `onNodesChange`.
+
+## Changes
+
+### Align references
+
+The align action takes a `reference`: the selection, each node’s frame, a chosen node or a rectangle. ([#1339](https://github.com/InditexTech/weavejs/issues/1339))
+
+### Move as a block
+
+With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to the frame, the chosen node or the rectangle, and they keep their layout. The default, `'each'`, aligns every node on its own.
+
+### Align by node id
+
+`instance.alignNodes(ids, options)` and `instance.canAlignNodes(ids, options)` work without a selection, also server-side. The new `onNodesArranged` event reports what moved and what was skipped, and why.
+
+### Align preview
+
+`instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.
+
+## Fixes
+
+- **The multi-selection outline stays on its node:** it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. ([#1431](https://github.com/InditexTech/weavejs/issues/1431))
+
+## Behavior changes
+
+- **One node selected in a frame aligns to the frame.** Before, nothing moved.
+- **Nodes in different frames align to the same position inside their frames.** Before, nothing moved.
+- **`canAlignSelectedNodes()` returns `false`** with nothing selected, and with one node that is not in a frame. Before, `true`.
+- **`onNodesChange` is also emitted when the app sets the selection.** Check listeners that assume only the user changes it.
+
+See [Align Nodes Tool](../../build/actions/align-nodes-tool/).
+
+---
+
 # v5.2.1
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.2.1/
@@ -7143,6 +7186,10 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/
 What changed for users in each release, and how to upgrade. Every release gets a page, whatever its type: major, minor, patch or hotfix. The current major lists all of its versions. Earlier majors list their `.0.0` release, their minors with user-facing changes and their last patch; every other release is in the [Changelog](../changelog/).
 
 ## 5.x
+
+### [v5.18.0](5.18.0/)
+
+*Not released yet* — Align to a frame, a chosen node or a rectangle, across frames and by node id.
 
 ### [v5.17.0](5.17.0/)
 
@@ -7850,7 +7897,51 @@ This action enables users to align selected nodes vertically or horizontally.
 
 ## What align does
 
-The nodes line up on the left edge, centre, right edge, top edge, middle or bottom edge of the box that encloses them.
+The nodes line up on the left edge, centre, right edge, top edge, middle or bottom edge of a reference box, by default the box that encloses them.
+
+### What nodes align to
+
+The `reference` param says where the nodes go:
+
+| Reference | Result |
+| --- | --- |
+| None | The box of the selection. One node selected inside a frame aligns to that frame. |
+| `'selection'` | Always the box of the selection, so one node does not move. |
+| `'parent'` | Each node aligns to the frame that directly holds it. Nothing moves when a node is not directly inside a frame. |
+| `{ nodeId }` | The other nodes move to that one, which stays put. It must be one of the selected nodes and may be locked. |
+| `{ x, y, width, height }` | Each node aligns to that rectangle, in board coordinates. |
+
+```ts
+instance.triggerAction("alignNodesTool", {
+  alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+  reference: "parent",
+});
+```
+
+### Move as a block
+
+By default each node is aligned on its own (`moveAs: 'each'`), so several nodes can end up on top of each other. With `moveAs: 'block'` the box around them is aligned and they all move by the same amount, keeping their layout. For example, to center a set of cards in their frame:
+
+```ts
+instance.triggerAction("alignNodesTool", {
+  alignTo: ALIGN_NODES_ALIGN_TO.CENTER_HORIZONTAL,
+  reference: "parent",
+  moveAs: "block",
+});
+```
+
+| Reference | With `'block'` |
+| --- | --- |
+| `'parent'` | One block per frame, each inside its own frame. |
+| `{ nodeId }` | The other nodes move as a block to the chosen one, which stays put. Across frames, one block per frame. |
+| `{ x, y, width, height }` | One block. |
+| `'selection'` or none | With several nodes selected nothing moves (`block-needs-reference`): the box around them is already where the selection is. One node behaves as with `'each'`. |
+
+Nodes that stay in place (see below) do not move and do not count for the box of the block.
+
+### Across frames
+
+When the nodes are each directly inside a frame, in two or more frames, they get the same position inside their frames, and none leaves its frame. Positions count from the top-left corner of each frame, also when aligning right or bottom: with frames of different sizes use `'parent'` to reach the right edge of each one. This works with the selection or a chosen node as reference, not with a rectangle.
 
 ### Which nodes move
 
@@ -7864,8 +7955,10 @@ These nodes stay where they are, and do not count for the target edge:
 
 Nothing moves when:
 
-- Fewer than two nodes may move.
-- The nodes that may move are in different containers. They must all be on the open board, in the same frame or in the same group.
+- Fewer than two nodes may move and the reference is the selection or a chosen node.
+- The nodes that may move are in different containers, unless each is directly inside a frame or the reference is `'parent'`.
+- The chosen node is not selected, is hidden or is a connector, measure line or comment.
+- `moveAs` is `'block'`, the reference is the selection and several nodes are selected.
 - A selected node is busy or holds a busy node.
 
 ### How nodes are measured
@@ -7875,6 +7968,44 @@ Each node is measured by the box of its shape, without its stroke or shadow. A f
 ### Undo and collaboration
 
 One align is one undo step, apart from the changes made before and after it. Only the position of the moved nodes is written, so other changes to the same nodes, such as a new fill set by a teammate, are kept.
+
+### Align by id
+
+`alignNodes` aligns nodes without selecting them, also on a server. It returns the ids it moved, the ones it skipped and, when it did nothing, why. `canAlignNodes` answers the same question without moving anything.
+
+```ts
+const { moved, skipped, reason } = instance.alignNodes(["a", "b"], {
+  alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+});
+```
+
+Every align, from the action or from `alignNodes`, emits `onNodesArranged` with the same information:
+
+```ts
+instance.addEventListener("onNodesArranged", ({ moved, skipped, reason }) => {
+  // tell the user what stayed in place
+});
+```
+
+### Preview an align
+
+`previewAlignNodes` takes the same ids and options as `alignNodes` and returns what it would do, without changing the document. Use it to draw, when the user hovers a button, where each node will land, what it lines up with and what stays in place.
+
+```ts
+const { moves, targets, skipped, reason } = instance.previewAlignNodes(ids, {
+  alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+});
+
+for (const { id, from, to } of moves) {
+  drawGhost(to); // four corners, in board coordinates
+}
+```
+
+- `moves` lists only the nodes that would move, with the corners of the box align measures, now and after.
+- `targets` is what they line up with: the box of the selection, each frame involved, the chosen node or the rectangle. Across frames there is one copy of the target in each frame, with its `frameId`.
+- `skipped` and `reason` are what `alignNodes` would return.
+
+All corners are in board coordinates. They are not screen pixels: apply the stage zoom and position to draw over the canvas. Inside a rotated frame the boxes are rotated too, so draw them as polygons.
 
 ## Dependencies
 
@@ -7943,7 +8074,7 @@ const MyAlignNodesToolTriggerComponent = () => {
 
 ### Disable the controls
 
-Use `canAlignSelectedNodes()` to disable the align controls. It returns `false` when two or more nodes are selected and align would move nothing.
+Use `canAlignSelectedNodes()` to disable the align controls. It returns `true` only when align could move one of the selected nodes, so `false` with nothing selected, or with one node that is not in a frame. Pass `{ reference, moveAs }` to check other options.
 
 ```ts
 import { WeaveAlignNodesToolAction } from "@inditextech/weave-sdk";
@@ -14956,7 +15087,15 @@ type WeaveAlignNodesToolActionAlignTo =
 type WeaveAlignNodesToolActionTriggerParams = {
   alignTo: WeaveAlignNodesToolActionAlignTo;
   triggerSelectionTool?: boolean;
+  reference?: WeaveArrangeReference;
+  moveAs?: "each" | "block";
 };
+
+type WeaveArrangeReference =
+  | "selection"
+  | "parent"
+  | { nodeId: string }
+  | { x: number; y: number; width: number; height: number };
 ```
 
 ## Constants
@@ -14984,16 +15123,21 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 | --- | --- | --- | --- |
 | `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. Without it, or without params, nothing moves. |
 | `triggerSelectionTool` | `boolean` | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`. |
+| `reference` | `WeaveArrangeReference` | Optional | What the nodes align to. See [What nodes align to](../../../../main/build/actions/align-nodes-tool/#what-nodes-align-to). |
+| `moveAs` | `each` | Optional | Whether each node is aligned on its own or all move together. Defaults to `"each"`. See [Move as a block](../../../../main/build/actions/align-nodes-tool/#move-as-a-block). |
 
 ## Methods
 
 ### canAlignSelectedNodes
 
 ```ts
-canAlignSelectedNodes(): boolean;
+canAlignSelectedNodes(options?: {
+  reference?: WeaveArrangeReference;
+  moveAs?: "each" | "block";
+}): boolean;
 ```
 
-Returns `false` when two or more nodes are selected and align would move nothing: fewer than two of them may move, they are in different containers or one of them is busy. With no node or one node selected it returns `true`.
+Returns `true` when align with those options could move one of the selected nodes. Nodes that are already aligned count as movable.
 
 ---
 
@@ -23467,7 +23611,9 @@ The `onSelectionState` event is called when the user is selecting (true) or not 
 onNodesChange: WeaveNodesSelectionPluginOnNodesChangeEvent;
 ```
 
-The `onNodesChange` event is called when the selected nodes changed.
+The `onNodesChange` event is called when the selected nodes changed, by the user or through `setSelectedNodes`, `selectAll`, `selectNone` or `selectNodesByKey`.
+
+A change made from code is reported on the next frame, and only when the set of selected nodes differs from the last one reported, so a listener can set the selection without looping.
 
 ### onStageSelection
 
@@ -25671,6 +25817,85 @@ bringToFront(node: WeaveElementInstance | WeaveElementInstance[]): void
 ```
 
 This method brings up the node to the front of the z-axis, being the closest node from the user perspective.
+
+### Arrange management
+
+#### alignNodes
+
+```ts
+alignNodes(
+  nodeIds: string[],
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
+): WeaveArrangeResult
+```
+
+Aligns nodes by id, without a selection, as [the align action](../actions/align-nodes-tool/) does. With `moveAs: "block"` the box around the nodes is aligned and they move together, see [Move as a block](../../../main/build/actions/align-nodes-tool/#move-as-a-block); the default is `"each"`. All moves are one undo step. It emits `onNodesArranged`, whose payload is the result plus `operation: 'align'`.
+
+```ts
+type WeaveArrangeResult = {
+  moved: string[];
+  skipped: {
+    id: string;
+    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user";
+  }[];
+  reason?:
+    | "busy"
+    | "invalid-reference"
+    | "block-needs-reference"
+    | "not-enough-nodes"
+    | "different-containers"
+    | "not-in-frame"
+    | "no-direction";
+};
+```
+
+`reason` is set when nothing could be done. `fixed-type` means a connector, measure line or comment.
+
+#### canAlignNodes
+
+```ts
+canAlignNodes(
+  nodeIds: string[],
+  options?: { reference?: WeaveArrangeReference; moveAs?: "each" | "block" }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+```
+
+Whether `alignNodes` could move one of the nodes, without writing anything.
+
+#### previewAlignNodes
+
+```ts
+previewAlignNodes(
+  nodeIds: string[],
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
+): WeaveAlignPreview
+```
+
+What `alignNodes` would do with the same arguments. It does not change the document, adds no undo step and does not emit `onNodesArranged`. A document change still waiting for the next frame is drawn first, as `alignNodes` does, so `onStateChange` can be emitted during the call.
+
+```ts
+type WeaveAlignPreview = {
+  moves: { id: string; from: Vector2d[]; to: Vector2d[] }[];
+  targets: {
+    type: "selection" | "frame" | "node" | "rect";
+    nodeId?: string; // the frame or the chosen node
+    frameId?: string; // across frames, the frame of this copy of the target
+    corners: Vector2d[];
+  }[];
+  skipped: WeaveArrangeResult["skipped"];
+  reason?: WeaveArrangeResult["reason"];
+};
+```
+
+Each list of corners is in board coordinates, in the order top-left, top-right, bottom-right and bottom-left of the space the boxes are compared in: the board, or a frame, which may be rotated. `moves` and `targets` are empty when `reason` is set.
 
 ### Group management
 

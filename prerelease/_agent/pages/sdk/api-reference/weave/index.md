@@ -383,6 +383,85 @@ bringToFront(node: WeaveElementInstance | WeaveElementInstance[]): void
 
 This method brings up the node to the front of the z-axis, being the closest node from the user perspective.
 
+### Arrange management
+
+#### alignNodes
+
+```ts
+alignNodes(
+  nodeIds: string[],
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
+): WeaveArrangeResult
+```
+
+Aligns nodes by id, without a selection, as [the align action](../actions/align-nodes-tool.md) does. With `moveAs: "block"` the box around the nodes is aligned and they move together, see [Move as a block](../../../main/build/actions/align-nodes-tool.md#move-as-a-block); the default is `"each"`. All moves are one undo step. It emits `onNodesArranged`, whose payload is the result plus `operation: 'align'`.
+
+```ts
+type WeaveArrangeResult = {
+  moved: string[];
+  skipped: {
+    id: string;
+    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user";
+  }[];
+  reason?:
+    | "busy"
+    | "invalid-reference"
+    | "block-needs-reference"
+    | "not-enough-nodes"
+    | "different-containers"
+    | "not-in-frame"
+    | "no-direction";
+};
+```
+
+`reason` is set when nothing could be done. `fixed-type` means a connector, measure line or comment.
+
+#### canAlignNodes
+
+```ts
+canAlignNodes(
+  nodeIds: string[],
+  options?: { reference?: WeaveArrangeReference; moveAs?: "each" | "block" }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+```
+
+Whether `alignNodes` could move one of the nodes, without writing anything.
+
+#### previewAlignNodes
+
+```ts
+previewAlignNodes(
+  nodeIds: string[],
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
+): WeaveAlignPreview
+```
+
+What `alignNodes` would do with the same arguments. It does not change the document, adds no undo step and does not emit `onNodesArranged`. A document change still waiting for the next frame is drawn first, as `alignNodes` does, so `onStateChange` can be emitted during the call.
+
+```ts
+type WeaveAlignPreview = {
+  moves: { id: string; from: Vector2d[]; to: Vector2d[] }[];
+  targets: {
+    type: "selection" | "frame" | "node" | "rect";
+    nodeId?: string; // the frame or the chosen node
+    frameId?: string; // across frames, the frame of this copy of the target
+    corners: Vector2d[];
+  }[];
+  skipped: WeaveArrangeResult["skipped"];
+  reason?: WeaveArrangeResult["reason"];
+};
+```
+
+Each list of corners is in board coordinates, in the order top-left, top-right, bottom-right and bottom-left of the space the boxes are compared in: the board, or a frame, which may be rotated. `moves` and `targets` are empty when `reason` is set.
+
 ### Group management
 
 #### group
