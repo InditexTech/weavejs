@@ -1771,10 +1771,10 @@ clears them.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">persistence.enabled</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">SnappingManagerPersistenceConfig</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">boolean</code></p></td>
 <td class="tableblock halign-left valign-top"></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">true</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if the guides need to be persisted.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">false</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Defines if the guides need to be persisted, see <a href="#persisted-guides">Persisted guides</a>.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">movement.delta</code></p></td>
@@ -1813,6 +1813,40 @@ clears them.</p>
 </tr>
 </tbody>
 </table></div></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="persisted-guides"><a class="anchor" href="#persisted-guides"></a>Persisted guides</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>With <code>persistence.enabled</code> set to <code>true</code>, the guides created with <code>persist: true</code> are stored in the
+room metadata, under <code>guides</code>, with one list per container, and every user of the room gets them. A
+list stays in the metadata, empty, after its last guide is deleted.</p>
+</div>
+<div class="paragraph">
+<p>Several users can add, move and delete guides at the same time:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Guides added at the same moment are all kept.</p>
+</li>
+<li>
+<p>A change to a guide does not revert a change made to a different guide.</p>
+</li>
+<li>
+<p>When one user deletes a guide while another moves it, the guide stays deleted.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A guide with <code>persist: false</code> stays with the user who created it until it is removed or its frame is
+deleted.</p>
+</div>
+<div class="paragraph">
+<p>Users of an SDK version earlier than 5.17.0 read and write the same guides, but their saves can still
+replace changes made at the same moment.</p>
+</div>
 </div>
 </div>
 </article>

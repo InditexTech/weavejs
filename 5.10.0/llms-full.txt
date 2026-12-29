@@ -4412,368 +4412,6 @@ An instance is on the server when `window` is not defined, and `weave.isServerSi
 
 ---
 
-# Set up the backend
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/manual-installation/backend/
-
-In this guide, you will learn how to set up the backend infrastructure for a collaborative application using Weave.js.
-
-To make the backend functional, you will set up a Next.js [custom server](https://nextjs.org/docs/14/pages/building-your-application/configuring/custom-server) to later integrate Weave.js Websockets store.
-
-The store manages shared state, client networking, persistence, and awareness events.
-
-## Prerequisites
-
-Before you begin, ensure that you have completed the [manual installation](../) guide up to the *"Set up the backend project"* step.
-
-## Step by step
-
-To set up Weave.js backend over our Next.js project (on a single artifact), follow these steps:
-
-### 1. Install Weave.js SDK
-
-From the project root folder, install the **Weave.js SDK** by executing the following command:
-
-```shell
-npm install @inditextech/weave-sdk
-```
-
-### 2. Install Weave.js Store
-
-From the project root folder, install the **Weave.js Store** by executing the following command:
-
-```shell
-npm install @inditextech/weave-store-websockets ws
-```
-
-This example uses the WebSockets store.
-
-### 3. Set up the Next.js custom server
-
-To have a frontend and backend on the same artifact on top of Next.js you will implement a [custom server](https://nextjs.org/docs/14/pages/building-your-application/configuring/custom-server) on Next.js and the necessary Weave.js backend logic.
-
-> **Warning**
-> Not recommended for production
->
-> For production environments, you should consider using a separate backend server to handle the Weave.js backend logic.
->
-> For more details, refer to the [backend showcase implementation](https://github.com/InditexTech/weavejs-backend).
-
-#### Dependencies installation
-
-Install the necessary dependencies for the custom server with the following commands:
-
-- Dependencies needed on runtime:
-
-```shell
-npm install cross-env express
-```
-
-- Dependencies only needed on the local development environment or build time:
-
-```shell
-npm install -D tsx nodemon @types/express
-```
-
-#### TypeScript configuration
-
-> **Note**
-> Nodemon
->
-> This section uses [nodemon](https://www.npmjs.com/package/nodemon), a tool that helps to automatically start the underlying Node.js application when a file changes.
-
-Set up the transpilation of the server files from TypeScript
-
-Create a `nodemon.json` file on the project root with:
-
-nodemon.json
-
-```json
-{
-  "watch": ["**/*.{ts,tsx}", "next.config.mjs", "persistence.ts", "server.ts"],
-  "ignore": ["node_modules/**/*"],
-  "exec": "tsx server.ts",
-  "ext": "js ts"
-}
-```
-
-#### Next.js configuration
-
-Set up the Next.js configuration:
-
-- Create a `next.config.mjs` file in the project root with: next.config.mjs ```json // SPDX-FileCopyrightText: 2026 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.) // // SPDX-License-Identifier: Apache-2.0 /** @type {import('next').NextConfig} */ const nextConfig = { reactStrictMode: false, experimental: { serverComponentsExternalPackages: ['yjs'] }, } export default nextConfig ```
-
-#### Custom server logic
-
-> **Note**
-> Express
->
-> This section uses [Express](https://expressjs.com), a web framework for Node.js, as the underlying server for the custom server.
-
-Define the custom server logic by creating a file named `server.ts` in the project root with:
-
-server.ts
-
-```ts
-import express, { Request, Response } from "express";
-import next from "next";
-
-const port = parseInt(process.env.PORT || "3000", 10);
-const dev = process.env.NODE_ENV !== "production";
-const app = next({ dev });
-const handle = app.getRequestHandler();
-
-app.prepare().then(() => {
-  const app = express();
-
-  app.get("/{*splat}", (req: Request, res: Response) => {
-    return handle(req, res);
-  });
-
-  const server = app.listen(port, (err: Error | undefined) => {
-    if (err) throw err;
-    console.log(
-      `> Server listening at http://localhost:${port} as ${
-        dev ? "development" : process.env.NODE_ENV
-      }`
-    );
-  });
-});
-```
-
-#### Custom server tooling
-
-To properly use the custom server both locally and during the build process, update the dependent scripts in your `package.json`, specifically `dev`, `build`, and `start`.
-
-Change the scripts definitions with:
-
-```json
-{
-  ...
-  "scripts": {
-    ...
-    "dev": "next dev --turbo", (1)
-    "dev": "nodemon", (2)
-    "build": "next build", (3)
-    "build": "next build && tsc --project tsconfig.server.json", (4)
-    "start": "next start", (5)
-    "start": "cross-env NODE_ENV=production node dist/server.js", (6)
-    ...
-  },
-  ...
-}
-```
-
-| **1** | Removed in this step. |
-| --- | --- |
-| **2** | Added in this step. |
-| **3** | Removed in this step. |
-| **4** | Added in this step. |
-| **5** | Removed in this step. |
-| **6** | Added in this step. |
-
-Finally, test that the Next.js project keeps starting with the new custom server configuration.
-
-From the project root folder, run the following command:
-
-```shell
-npm run dev
-```
-
-Navigate to `http://localhost:3000` in a browser. You should still see the Next.js default application running and the console should have no errors at all.
-
-### 4. Integrate Weave.js into the backend
-
-Now that the Next.js custom server is completely set up, add the necessary Weave.js backend logic. Use the [Websockets store](../../build/stores/websockets-store/) library (`@inditextech/weave-store-websockets`).
-
-You need to:
-
-- Define how to handle the persistence of the shared-state.
-- Instantiate the [WeaveWebsocketsServer](../../../store-websockets/api-reference/server/weave-websockets-server/) class from the library `@inditextech/weave-store-websockets` and configure it.
-
-#### Set up the shared-state persistence handlers
-
-Define the persistence logic for the shared-state. For this example, use the file system as our persistence layer.
-
-Create a folder named `weave` on the project root. Inside create a `persistence.ts` file with:
-
-persistence.ts
-
-```ts
-// SPDX-FileCopyrightText: 2026 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
-//
-// SPDX-License-Identifier: Apache-2.0
-
-import path from 'path' (1)
-import fs from 'fs/promises' (1)
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-export const fetchRoom = async (docName: string) => {
-  try {
-    const roomsFolder = path.join(__dirname, 'rooms')
-    const roomsFile = path.join(roomsFolder, docName)
-
-    const roomsFileCheck = path.resolve(roomsFolder, docName)
-    if (!roomsFileCheck.startsWith(path.resolve(roomsFolder))) {
-      throw new Error('Path escape detected')
-    }
-
-    return await fs.readFile(roomsFile)
-  } catch (e) {
-    console.error(e)
-    return null
-  }
-} (2)
-
-export const persistRoom = async (docName: string, actualState: Uint8Array<ArrayBufferLike>) => {
-  try {
-    const roomsFolder = path.join(__dirname, 'rooms')
-
-    let folderExists = false
-    try {
-      await fs.access(roomsFolder)
-      folderExists = true
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    } catch {
-      folderExists = false
-    }
-
-    if (!folderExists) {
-      await fs.mkdir(roomsFolder, { recursive: true })
-    }
-
-    const roomsFile = path.join(roomsFolder, docName)
-    await fs.writeFile(roomsFile, actualState)
-  } catch (ex) {
-    console.error(ex)
-  }
-} (3)
-```
-
-Changes explanation:
-
-| **1** | Import necessary Node.js dependencies to handle the file system. |
-| --- | --- |
-| **2** | `fetchRoom` function fetches a previously saved shared-state of a room by its ID from the file system. |
-| **3** | `persistRoom` function persists the shared-state of a room by its ID onto the file system. |
-
-#### Set up the Weave.js Websockets store
-
-Finally, set up the Weave.js store handler using the WebSockets transport.
-
-In `server.ts`, replace the contents with the following to integrate the `@inditextech/weave-store-websockets` store handler:
-
-server.ts
-
-```ts
-import { IncomingMessage } from "http";
-import express, { Request, Response } from "express";
-import next from "next";
-import { WeaveWebsocketsServer } from "@inditextech/weave-store-websockets/server"; (1)
-import { fetchRoom, persistRoom } from "./weave/persistence"; (2)
-
-const VALID_ROOM_WEBSOCKET_URL = /\/rooms\/(.*)\/connect/; (3)
-
-const port = parseInt(process.env.PORT || "3000", 10);
-const dev = process.env.NODE_ENV !== "production";
-const app = next({ dev });
-const handle = app.getRequestHandler();
-
-app.prepare().then(() => {
-  const app = express();
-
-  app.get("/{*splat}", (req: Request, res: Response) => {
-    return handle(req, res);
-  });
-
-  app.get("/api/rooms/:roomId", async (req: Request, res: Response) => { (4)
-    const buffer = await fetchRoom(req.params.roomId);
-
-    if (!buffer) {
-      return res.status(404).send("Room not found");
-    }
-
-    res.setHeader("Content-Type", "application/octet-stream");
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename="${req.params.roomId}"`
-    );
-
-    res.setHeader("Content-Type", "image/png");
-    res.send(buffer);
-  });
-
-  app.listen(port, (err: Error | undefined) => {
-  const server = app.listen(port, (err: Error | undefined) => {
-    if (err) throw err;
-    console.log(
-      `> Server listening at http://localhost:${port} as ${
-        dev ? "development" : process.env.NODE_ENV
-      }`
-    );
-  }); (5)
-
-  const weaveWebsocketsServerConfig = {
-    performUpgrade: async (request: IncomingMessage) => {
-      return VALID_ROOM_WEBSOCKET_URL.test(request.url ?? "");
-    }, (7)
-    extractRoomId: (request: IncomingMessage) => {
-      const match = request.url?.match(VALID_ROOM_WEBSOCKET_URL);
-      if (match) {
-        return match[1];
-      }
-      return undefined;
-    }, (8)
-    fetchRoom, (9)
-    persistRoom, (10)
-  }; (6)
-
-  const wss = new WeaveWebsocketsServer(weaveWebsocketsServerConfig); (11)
-
-  wss.handleUpgrade(server); (12)
-});
-```
-
-Changes explanation:
-
-| **1** | Import **Weave.js** Websockets store dependency. |
-| --- | --- |
-| **2** | Import persistence handlers previously defined. |
-| **3** | Define a regex to identify the **Weave.js** Websockets connection URI. |
-| **4** | Define an endpoint to fetch the initial content of a room. |
-| **5** | Extract the underlying HTTP server. |
-| **6** | Define the configuration for the [WeaveWebsocketsServer](../../../store-websockets/api-reference/server/weave-websockets-server/) class. |
-| **7** | Define the property `performUpgrade`, this indicates which URIs are valid for the Websocket upgrade protocol (upgrade from HTTP to WEBSOCKETS). |
-| **8** | Define the property `extractRoomId`, this indicates how to extract the room ID from the Websocket connection URI. |
-| **9** | Use the previous `fetchRoom` function for persistence management. |
-| **10** | Use the previous `persistRoom` function for persistence management. |
-| **11** | Instantiate the [WeaveWebsocketsServer](../../../store-websockets/api-reference/server/weave-websockets-server/) class. |
-| **12** | Attach the **Weave.js** Websockets server to the HTTP server. |
-
-### Verify the backend setup
-
-Finally, test that the project keeps starting with the changes made to the custom server.
-
-From the project root folder, run the following command:
-
-```shell
-npm run dev
-```
-
-Navigate to `http://localhost:3000` in a browser.
-
-You should still see the Next.js default application running and the console should have no errors at all.
-
-### Next steps
-
-[Set up the frontend](../frontend/) of the application.
-
----
-
 # v1.0.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.0.0/
@@ -4841,27 +4479,6 @@ We’re excited to see what you build with **Weave.js 1.0**.
 
 ---
 
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v1.3.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.0/
@@ -4879,6 +4496,27 @@ This release improves the feedback shown when several nodes are selected.
 Multi-selection feedback was improved.
 
 [https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
+
+## Migration Steps
+
+None.
+
+---
+
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
 
 ## Migration Steps
 
@@ -5038,35 +4676,6 @@ None.
 
 ---
 
-# v2.14.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
-
-## 🪵 Per-logger log levels.
-
-**Release date:** January 15, 2026
-
-This release makes logging easier to tune and fixes collaboration issues.
-
-## Changes
-
-### Log Level per Child Logger
-
-The log level can be set per child logger.
-
-[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
-
-## Fixes
-
-- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
-- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.13.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.13.0/
@@ -5090,6 +4699,35 @@ A mechanism avoids clashes when several users handle or edit the same element.
 A new plugin tracks users present in the room.
 
 [https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.14.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
+
+## 🪵 Per-logger log levels.
+
+**Release date:** January 15, 2026
+
+This release makes logging easier to tune and fixes collaboration issues.
+
+## Changes
+
+### Log Level per Child Logger
+
+The log level can be set per child logger.
+
+[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
+
+## Fixes
+
+- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
+- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
 
 ## Migration Steps
 
@@ -6469,6 +6107,26 @@ None. The default behaviour is unchanged.
 
 ---
 
+# v5.4.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.4.1/
+
+## 🔧 Brush tool pressure smoothing and performance.
+
+**Release date:** September 16, 2026
+
+One brush tool fix.
+
+## Fixes
+
+- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.4.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.4.0/
@@ -6495,26 +6153,6 @@ None.
 
 > **Note**
 > 5.4.1 contains a brush tool fix only (pressure smoothing, stroke accuracy and drawing performance). See the [Changelog](../../changelog/).
-
----
-
-# v5.4.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.4.1/
-
-## 🔧 Brush tool pressure smoothing and performance.
-
-**Release date:** September 16, 2026
-
-One brush tool fix.
-
-## Fixes
-
-- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -6734,180 +6372,365 @@ Register `WeaveStickyNoteNode` and `WeaveStickyNoteToolAction` to use sticky not
 
 ---
 
-# Manual installation
+# Set up the backend
 
-Source: https://inditextech.github.io/weavejs/5.10.0/main/manual-installation/
+Source: https://inditextech.github.io/weavejs/5.10.0/main/manual-installation/backend/
 
-In this guide, you will manually integrate Weave.js into a [Next.js](https://nextjs.org/docs) application. You can reference the [complete sample project](https://github.com/InditexTech/weavejs/tree/main/docs/manual-installation) in the Weave.js repository as you follow along.
+In this guide, you will learn how to set up the backend infrastructure for a collaborative application using Weave.js.
 
-> **Note**
-> Why Next.js?
->
-> Next.js is used in this quickstart to simplify the process by combining the frontend and backend into a single artifact. It’s a widely adopted framework built on React.
->
-> For instructions on setting up Weave.js with separate artifacts, refer to our showcase implementations:
->
-> - [Backend](https://github.com/InditexTech/weavejs-backend)
-> - [Frontend](https://github.com/InditexTech/weavejs-frontend)
+To make the backend functional, you will set up a Next.js [custom server](https://nextjs.org/docs/14/pages/building-your-application/configuring/custom-server) to later integrate Weave.js Websockets store.
+
+The store manages shared state, client networking, persistence, and awareness events.
 
 ## Prerequisites
 
-Before you begin, ensure that you meet the [requirements](../requirements/).
-
-> **Note**
-> Next.js version used
->
-> Weave.js is not compatible with React 19, which is included in Next.js 15. For this reason, this guide uses **Next.js 14**.
+Before you begin, ensure that you have completed the [manual installation](../) guide up to the *"Set up the backend project"* step.
 
 ## Step by step
 
-### Set up your project
+To set up Weave.js backend over our Next.js project (on a single artifact), follow these steps:
 
-To have a Weave.js project running, follow these steps:
+### 1. Install Weave.js SDK
 
-#### 1. Install Next.js
-
-If you don’t have a Next.js 14 project already, start by creating a new one. Run the following command, and when prompted, accept all the default values:
+From the project root folder, install the **Weave.js SDK** by executing the following command:
 
 ```shell
-npx create-next-app@next-14
+npm install @inditextech/weave-sdk
 ```
 
-When finished, navigate to the app folder and:
+### 2. Install Weave.js Store
 
-- Delete the `node_modules` folder.
-- Delete the `package-lock.json` file.
-
-Update add the following on the the `package.json` file:
-
-- Add the `type` property and set it to `module`:
-
-```json
-{
-  ...
-  "type": "module",
-  ...
-}
-```
-
-- Add the `overrides` section to the `package.json` file in order to force the use of React `18.2.0` version:
-
-```json
-{
-  ...
-  "devDependencies": {
-    ...
-  },
-  "overrides": {
-    "react": "18.2.0",
-    "react-dom": "18.2.0"
-  }
-}
-```
-
-- Set strict dependencies for `react` and `react-dom` to version `18.2.0`, and version `18.3.7` for`@types/react` and `@types/react-dom` as follows:
-
-```json
-{
-  ...
-  "dependencies": {
-    ...
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    ...
-  },
-  "devDependencies": {
-    ...
-    "@types/react": "18.3.7",
-    "@types/react-dom": "18.3.7",
-    ...
-  },
-  ...
-}
-``
-
-Now execute a new install of the dependencies:
+From the project root folder, install the **Weave.js Store** by executing the following command:
 
 ```shell
-npm install
+npm install @inditextech/weave-store-websockets ws
 ```
 
-Set `"baseUrl": "."` in `tsconfig.json` to simplify module imports:
+This example uses the WebSockets store.
 
-```json
-{
-  "compilerOptions": {
-    "baseUrl": ".",
-    // ...
-}
-```
+### 3. Set up the Next.js custom server
 
-Navigate to the project folder and start the development server by running the following command:
-
-```shell
-npm run dev
-```
-
-Open `http://localhost:3000` in your browser to see the Next.js base app.
+To have a frontend and backend on the same artifact on top of Next.js you will implement a [custom server](https://nextjs.org/docs/14/pages/building-your-application/configuring/custom-server) on Next.js and the necessary Weave.js backend logic.
 
 > **Warning**
-> Failed to load images
+> Not recommended for production
 >
-> Some images in the default Next.js template may not load correctly. You can safely ignore this issue since it is specific to the template and does not impact the functionality of Weave.js.
+> For production environments, you should consider using a separate backend server to handle the Weave.js backend logic.
+>
+> For more details, refer to the [backend showcase implementation](https://github.com/InditexTech/weavejs-backend).
 
-### 2. Set up the backend
+#### Dependencies installation
 
-Follow the steps to [set up the backend](backend/) of the application.
+Install the necessary dependencies for the custom server with the following commands:
 
-### 3. Set up the frontend
+- Dependencies needed on runtime:
 
-Follow the steps to [set up the frontend](frontend/) of the application.
+```shell
+npm install cross-env express
+```
 
-### 4. Run the project
+- Dependencies only needed on the local development environment or build time:
 
-If you have completed all the previous steps, you should have a working project.
+```shell
+npm install -D tsx nodemon @types/express
+```
 
-To run the project, use the following command:
+#### TypeScript configuration
+
+> **Note**
+> Nodemon
+>
+> This section uses [nodemon](https://www.npmjs.com/package/nodemon), a tool that helps to automatically start the underlying Node.js application when a file changes.
+
+Set up the transpilation of the server files from TypeScript
+
+Create a `nodemon.json` file on the project root with:
+
+nodemon.json
+
+```json
+{
+  "watch": ["**/*.{ts,tsx}", "next.config.mjs", "persistence.ts", "server.ts"],
+  "ignore": ["node_modules/**/*"],
+  "exec": "tsx server.ts",
+  "ext": "js ts"
+}
+```
+
+#### Next.js configuration
+
+Set up the Next.js configuration:
+
+- Create a `next.config.mjs` file in the project root with: next.config.mjs ```json // SPDX-FileCopyrightText: 2026 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.) // // SPDX-License-Identifier: Apache-2.0 /** @type {import('next').NextConfig} */ const nextConfig = { reactStrictMode: false, experimental: { serverComponentsExternalPackages: ['yjs'] }, } export default nextConfig ```
+
+#### Custom server logic
+
+> **Note**
+> Express
+>
+> This section uses [Express](https://expressjs.com), a web framework for Node.js, as the underlying server for the custom server.
+
+Define the custom server logic by creating a file named `server.ts` in the project root with:
+
+server.ts
+
+```ts
+import express, { Request, Response } from "express";
+import next from "next";
+
+const port = parseInt(process.env.PORT || "3000", 10);
+const dev = process.env.NODE_ENV !== "production";
+const app = next({ dev });
+const handle = app.getRequestHandler();
+
+app.prepare().then(() => {
+  const app = express();
+
+  app.get("/{*splat}", (req: Request, res: Response) => {
+    return handle(req, res);
+  });
+
+  const server = app.listen(port, (err: Error | undefined) => {
+    if (err) throw err;
+    console.log(
+      `> Server listening at http://localhost:${port} as ${
+        dev ? "development" : process.env.NODE_ENV
+      }`
+    );
+  });
+});
+```
+
+#### Custom server tooling
+
+To properly use the custom server both locally and during the build process, update the dependent scripts in your `package.json`, specifically `dev`, `build`, and `start`.
+
+Change the scripts definitions with:
+
+```json
+{
+  ...
+  "scripts": {
+    ...
+    "dev": "next dev --turbo", (1)
+    "dev": "nodemon", (2)
+    "build": "next build", (3)
+    "build": "next build && tsc --project tsconfig.server.json", (4)
+    "start": "next start", (5)
+    "start": "cross-env NODE_ENV=production node dist/server.js", (6)
+    ...
+  },
+  ...
+}
+```
+
+| **1** | Removed in this step. |
+| --- | --- |
+| **2** | Added in this step. |
+| **3** | Removed in this step. |
+| **4** | Added in this step. |
+| **5** | Removed in this step. |
+| **6** | Added in this step. |
+
+Finally, test that the Next.js project keeps starting with the new custom server configuration.
+
+From the project root folder, run the following command:
 
 ```shell
 npm run dev
 ```
 
-In a browser, navigate to `http://localhost:3000`.
+Navigate to `http://localhost:3000` in a browser. You should still see the Next.js default application running and the console should have no errors at all.
 
-You will see the **Enter Room** page:
+### 4. Integrate Weave.js into the backend
 
-![Enter room page](../_images/enter-room-manual.png)
+Now that the Next.js custom server is completely set up, add the necessary Weave.js backend logic. Use the [Websockets store](../../build/stores/websockets-store/) library (`@inditextech/weave-store-websockets`).
 
-On it, enter a *room name* and your *username*, then click on the **ENTER THE ROOM** button.
+You need to:
 
-Once the **Room** loads, you can:
+- Define how to handle the persistence of the shared-state.
+- Instantiate the [WeaveWebsocketsServer](../../../store-websockets/api-reference/server/weave-websockets-server/) class from the library `@inditextech/weave-store-websockets` and configure it.
 
-![Room page](../_images/room.png)
+#### Set up the shared-state persistence handlers
 
-- View the collaborative canvas.
-- Zoom and pan the canvas.
-- Create a simple node, such as a [Rectangle](../build/nodes/rectangle/).
+Define the persistence logic for the shared-state. For this example, use the file system as our persistence layer.
 
-Next, try opening another tab. Use a different username and the same room name and make some changes. In the first tab, you should see the changes made by this new user.
+Create a folder named `weave` on the project root. Inside create a `persistence.ts` file with:
 
-Congratulations! You have a working Weave.js application.
+persistence.ts
 
-## Next steps
+```ts
+// SPDX-FileCopyrightText: 2026 INDUSTRIA DE DISEÑO TEXTIL S.A. (INDITEX S.A.)
+//
+// SPDX-License-Identifier: Apache-2.0
 
-Now that you’ve completed the quickstart, you’re ready to dive deeper into Weave.js and unlock its full potential. Here are some of our recommended next steps:
+import path from 'path' (1)
+import fs from 'fs/promises' (1)
+import { dirname } from 'path'
+import { fileURLToPath } from 'url'
 
-### Explore the building blocks
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
-To learn how to build modular and interactive tools, explore how Weave.js is structured under the hood and get familiar with core concepts like:
+export const fetchRoom = async (docName: string) => {
+  try {
+    const roomsFolder = path.join(__dirname, 'rooms')
+    const roomsFile = path.join(roomsFolder, docName)
 
-- [Nodes](../build/nodes/)
-- [Plugins](../build/plugins/)
-- [Actions](../build/actions/)
+    const roomsFileCheck = path.resolve(roomsFolder, docName)
+    if (!roomsFileCheck.startsWith(path.resolve(roomsFolder))) {
+      throw new Error('Path escape detected')
+    }
 
-### Review the API Reference
+    return await fs.readFile(roomsFile)
+  } catch (e) {
+    console.error(e)
+    return null
+  }
+} (2)
 
-Dive into [API reference](../../sdk/) to explore all available methods, utilities, and configuration options. This is your go-to resource as you start building more advanced features.
+export const persistRoom = async (docName: string, actualState: Uint8Array<ArrayBufferLike>) => {
+  try {
+    const roomsFolder = path.join(__dirname, 'rooms')
+
+    let folderExists = false
+    try {
+      await fs.access(roomsFolder)
+      folderExists = true
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch {
+      folderExists = false
+    }
+
+    if (!folderExists) {
+      await fs.mkdir(roomsFolder, { recursive: true })
+    }
+
+    const roomsFile = path.join(roomsFolder, docName)
+    await fs.writeFile(roomsFile, actualState)
+  } catch (ex) {
+    console.error(ex)
+  }
+} (3)
+```
+
+Changes explanation:
+
+| **1** | Import necessary Node.js dependencies to handle the file system. |
+| --- | --- |
+| **2** | `fetchRoom` function fetches a previously saved shared-state of a room by its ID from the file system. |
+| **3** | `persistRoom` function persists the shared-state of a room by its ID onto the file system. |
+
+#### Set up the Weave.js Websockets store
+
+Finally, set up the Weave.js store handler using the WebSockets transport.
+
+In `server.ts`, replace the contents with the following to integrate the `@inditextech/weave-store-websockets` store handler:
+
+server.ts
+
+```ts
+import { IncomingMessage } from "http";
+import express, { Request, Response } from "express";
+import next from "next";
+import { WeaveWebsocketsServer } from "@inditextech/weave-store-websockets/server"; (1)
+import { fetchRoom, persistRoom } from "./weave/persistence"; (2)
+
+const VALID_ROOM_WEBSOCKET_URL = /\/rooms\/(.*)\/connect/; (3)
+
+const port = parseInt(process.env.PORT || "3000", 10);
+const dev = process.env.NODE_ENV !== "production";
+const app = next({ dev });
+const handle = app.getRequestHandler();
+
+app.prepare().then(() => {
+  const app = express();
+
+  app.get("/{*splat}", (req: Request, res: Response) => {
+    return handle(req, res);
+  });
+
+  app.get("/api/rooms/:roomId", async (req: Request, res: Response) => { (4)
+    const buffer = await fetchRoom(req.params.roomId);
+
+    if (!buffer) {
+      return res.status(404).send("Room not found");
+    }
+
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${req.params.roomId}"`
+    );
+
+    res.setHeader("Content-Type", "image/png");
+    res.send(buffer);
+  });
+
+  app.listen(port, (err: Error | undefined) => {
+  const server = app.listen(port, (err: Error | undefined) => {
+    if (err) throw err;
+    console.log(
+      `> Server listening at http://localhost:${port} as ${
+        dev ? "development" : process.env.NODE_ENV
+      }`
+    );
+  }); (5)
+
+  const weaveWebsocketsServerConfig = {
+    performUpgrade: async (request: IncomingMessage) => {
+      return VALID_ROOM_WEBSOCKET_URL.test(request.url ?? "");
+    }, (7)
+    extractRoomId: (request: IncomingMessage) => {
+      const match = request.url?.match(VALID_ROOM_WEBSOCKET_URL);
+      if (match) {
+        return match[1];
+      }
+      return undefined;
+    }, (8)
+    fetchRoom, (9)
+    persistRoom, (10)
+  }; (6)
+
+  const wss = new WeaveWebsocketsServer(weaveWebsocketsServerConfig); (11)
+
+  wss.handleUpgrade(server); (12)
+});
+```
+
+Changes explanation:
+
+| **1** | Import **Weave.js** Websockets store dependency. |
+| --- | --- |
+| **2** | Import persistence handlers previously defined. |
+| **3** | Define a regex to identify the **Weave.js** Websockets connection URI. |
+| **4** | Define an endpoint to fetch the initial content of a room. |
+| **5** | Extract the underlying HTTP server. |
+| **6** | Define the configuration for the [WeaveWebsocketsServer](../../../store-websockets/api-reference/server/weave-websockets-server/) class. |
+| **7** | Define the property `performUpgrade`, this indicates which URIs are valid for the Websocket upgrade protocol (upgrade from HTTP to WEBSOCKETS). |
+| **8** | Define the property `extractRoomId`, this indicates how to extract the room ID from the Websocket connection URI. |
+| **9** | Use the previous `fetchRoom` function for persistence management. |
+| **10** | Use the previous `persistRoom` function for persistence management. |
+| **11** | Instantiate the [WeaveWebsocketsServer](../../../store-websockets/api-reference/server/weave-websockets-server/) class. |
+| **12** | Attach the **Weave.js** Websockets server to the HTTP server. |
+
+### Verify the backend setup
+
+Finally, test that the project keeps starting with the changes made to the custom server.
+
+From the project root folder, run the following command:
+
+```shell
+npm run dev
+```
+
+Navigate to `http://localhost:3000` in a browser.
+
+You should still see the Next.js default application running and the console should have no errors at all.
+
+### Next steps
+
+[Set up the frontend](../frontend/) of the application.
 
 ---
 
@@ -7353,6 +7176,183 @@ What changed for users in each release, and how to upgrade. Every release gets a
 ### [v1.0.0](1.0.0/)
 
 *October 17, 2025* — Initial stable release of Weave.js
+
+---
+
+# Manual installation
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/manual-installation/
+
+In this guide, you will manually integrate Weave.js into a [Next.js](https://nextjs.org/docs) application. You can reference the [complete sample project](https://github.com/InditexTech/weavejs/tree/main/docs/manual-installation) in the Weave.js repository as you follow along.
+
+> **Note**
+> Why Next.js?
+>
+> Next.js is used in this quickstart to simplify the process by combining the frontend and backend into a single artifact. It’s a widely adopted framework built on React.
+>
+> For instructions on setting up Weave.js with separate artifacts, refer to our showcase implementations:
+>
+> - [Backend](https://github.com/InditexTech/weavejs-backend)
+> - [Frontend](https://github.com/InditexTech/weavejs-frontend)
+
+## Prerequisites
+
+Before you begin, ensure that you meet the [requirements](../requirements/).
+
+> **Note**
+> Next.js version used
+>
+> Weave.js is not compatible with React 19, which is included in Next.js 15. For this reason, this guide uses **Next.js 14**.
+
+## Step by step
+
+### Set up your project
+
+To have a Weave.js project running, follow these steps:
+
+#### 1. Install Next.js
+
+If you don’t have a Next.js 14 project already, start by creating a new one. Run the following command, and when prompted, accept all the default values:
+
+```shell
+npx create-next-app@next-14
+```
+
+When finished, navigate to the app folder and:
+
+- Delete the `node_modules` folder.
+- Delete the `package-lock.json` file.
+
+Update add the following on the the `package.json` file:
+
+- Add the `type` property and set it to `module`:
+
+```json
+{
+  ...
+  "type": "module",
+  ...
+}
+```
+
+- Add the `overrides` section to the `package.json` file in order to force the use of React `18.2.0` version:
+
+```json
+{
+  ...
+  "devDependencies": {
+    ...
+  },
+  "overrides": {
+    "react": "18.2.0",
+    "react-dom": "18.2.0"
+  }
+}
+```
+
+- Set strict dependencies for `react` and `react-dom` to version `18.2.0`, and version `18.3.7` for`@types/react` and `@types/react-dom` as follows:
+
+```json
+{
+  ...
+  "dependencies": {
+    ...
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    ...
+  },
+  "devDependencies": {
+    ...
+    "@types/react": "18.3.7",
+    "@types/react-dom": "18.3.7",
+    ...
+  },
+  ...
+}
+``
+
+Now execute a new install of the dependencies:
+
+```shell
+npm install
+```
+
+Set `"baseUrl": "."` in `tsconfig.json` to simplify module imports:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    // ...
+}
+```
+
+Navigate to the project folder and start the development server by running the following command:
+
+```shell
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser to see the Next.js base app.
+
+> **Warning**
+> Failed to load images
+>
+> Some images in the default Next.js template may not load correctly. You can safely ignore this issue since it is specific to the template and does not impact the functionality of Weave.js.
+
+### 2. Set up the backend
+
+Follow the steps to [set up the backend](backend/) of the application.
+
+### 3. Set up the frontend
+
+Follow the steps to [set up the frontend](frontend/) of the application.
+
+### 4. Run the project
+
+If you have completed all the previous steps, you should have a working project.
+
+To run the project, use the following command:
+
+```shell
+npm run dev
+```
+
+In a browser, navigate to `http://localhost:3000`.
+
+You will see the **Enter Room** page:
+
+![Enter room page](../_images/enter-room-manual.png)
+
+On it, enter a *room name* and your *username*, then click on the **ENTER THE ROOM** button.
+
+Once the **Room** loads, you can:
+
+![Room page](../_images/room.png)
+
+- View the collaborative canvas.
+- Zoom and pan the canvas.
+- Create a simple node, such as a [Rectangle](../build/nodes/rectangle/).
+
+Next, try opening another tab. Use a different username and the same room name and make some changes. In the first tab, you should see the changes made by this new user.
+
+Congratulations! You have a working Weave.js application.
+
+## Next steps
+
+Now that you’ve completed the quickstart, you’re ready to dive deeper into Weave.js and unlock its full potential. Here are some of our recommended next steps:
+
+### Explore the building blocks
+
+To learn how to build modular and interactive tools, explore how Weave.js is structured under the hood and get familiar with core concepts like:
+
+- [Nodes](../build/nodes/)
+- [Plugins](../build/plugins/)
+- [Actions](../build/actions/)
+
+### Review the API Reference
+
+Dive into [API reference](../../sdk/) to explore all available methods, utilities, and configuration options. This is your go-to resource as you start building more advanced features.
 
 ---
 
@@ -11993,49 +11993,6 @@ See [WeaveTextV2Node](../../../../sdk/api-reference/nodes/text-v2/) for the full
 
 ---
 
-# Video
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/nodes/video/
-
-![A video node on the canvas is selected then played and its progress bar advances](../../../_images/nodes/video-poster-light.png)
-
-The Video Node allows you to render and play videos directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, and [Konva Animation](https://konvajs.org/api/Konva.Animation.html) it supports properties play, pause and progress tracking.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveVideoNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveVideoNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Video Tool](../../actions/video-tool/) that allows users to add Video (one-by-one) nodes to the application.
-
----
-
 # Comments Renderer
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/comments-renderer/
@@ -12098,6 +12055,49 @@ Once the plugin is registered you have an API to control when to render the comm
 
 - `setComments(comments: T[]): void`: this function sets the comments to render, based on your Entity model.
 - `render(): void`: this function is the one that renders the comments on the room stage, call it whenever the comments changed.
+
+---
+
+# Video
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/nodes/video/
+
+![A video node on the canvas is selected then played and its progress bar advances](../../../_images/nodes/video-poster-light.png)
+
+The Video Node allows you to render and play videos directly onto the canvas. Built on top of Konva’s [Image](https://konvajs.org/api/Konva.Image.html) shape, and [Konva Animation](https://konvajs.org/api/Konva.Animation.html) it supports properties play, pause and progress tracking.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveVideoNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveVideoNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Video Tool](../../actions/video-tool/) that allows users to add Video (one-by-one) nodes to the application.
 
 ---
 
@@ -12185,6 +12185,68 @@ With this callback you can save this information on the UI state and render acco
 
 ---
 
+# Copy &amp; Paste Nodes
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/copy-paste-nodes/
+
+![A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor](../../../_images/plugins/copy-paste-nodes-poster-light.png)
+
+## Introduction
+
+This plugin enables users to copy & paste selected nodes.
+
+Using familiar keyboard shortcuts like Ctrl / Cmd + C and Ctrl / Cmd + V, or through options in a context-menu. It preserves node structure, styles, and metadata, allowing for quick reuse and layout iteration.
+
+Supports multi-node copy & copy & paste between tabs. It integrates seamlessly with the selection and action systems, making it a natural part of the collaborative editing workflow.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveCopyPasteNodesPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveCopyPasteNodesPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered final users can now copy & paste nodes freely, but the copy & paste mus be triggered using the API provided by the plugin.
+
+#### Public API
+
+- To copy just select a node (or nodes), and trigger the `copy()` function: ```ts const copyPastePlugin = this.instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); if (copyPastePlugin) { await copyPastePlugin.copy(); } ```
+- To paste, after copy something to the clipboard just trigger the `paste()` function: ```ts const copyPastePlugin = this.instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); if (copyPastePlugin) { copyPastePlugin.paste(); } ```
+
+To learn more check the [WeaveCopyPasteNodesPlugin](../../../../sdk/api-reference/plugins/copy-paste-nodes/) plugin.
+
+#### Events
+
+You can also add some listeners with the [Weave](../../../../sdk/api-reference/weave/) instance [Events API](../../../../sdk/api-reference/weave/#events) that listen to the following provided events:
+
+- `onCopy`: triggers when an user copy something onto the clipboard. ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnCopyEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnCopyEvent>( "onCopy", () => { console.log("copy operation performed"); } ); ```
+- `onPaste`: triggers when an user paste something from the clipboard onto the stage. ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnPasteEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteEvent>( "onPaste", () => { console.log("paste operation performed"); } ); ```
+- `onPasteExternal`: triggers when an user paste something from external sources (not from the same application). You receive an object as parameter with: **`position`: a `Vector2d` element, that represents the position on the stage that user pasted.** `item`: a `ClipboardItem` structure with the elements on the clipboard. + ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnPasteExternalEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteExternalEvent>( "onPasteExternal", ({ position, item }) => { console.log("external paste operation performed"); console.log("you're responsible to add something external to the app."); } ); ```
+
+---
+
 # Context Menu
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/context-menu/
@@ -12260,68 +12322,6 @@ instance.addEventListener<WeaveConnectedUsersChangeEvent>(
 ```
 
 With this callback you can trigger your own Context Menu UI.
-
----
-
-# Copy &amp; Paste Nodes
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/copy-paste-nodes/
-
-![A rectangle is selected and copied with Control C then the cursor moves and Control V pastes the copy with its top left corner at the cursor](../../../_images/plugins/copy-paste-nodes-poster-light.png)
-
-## Introduction
-
-This plugin enables users to copy & paste selected nodes.
-
-Using familiar keyboard shortcuts like Ctrl / Cmd + C and Ctrl / Cmd + V, or through options in a context-menu. It preserves node structure, styles, and metadata, allowing for quick reuse and layout iteration.
-
-Supports multi-node copy & copy & paste between tabs. It integrates seamlessly with the selection and action systems, making it a natural part of the collaborative editing workflow.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveCopyPasteNodesPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveCopyPasteNodesPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered final users can now copy & paste nodes freely, but the copy & paste mus be triggered using the API provided by the plugin.
-
-#### Public API
-
-- To copy just select a node (or nodes), and trigger the `copy()` function: ```ts const copyPastePlugin = this.instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); if (copyPastePlugin) { await copyPastePlugin.copy(); } ```
-- To paste, after copy something to the clipboard just trigger the `paste()` function: ```ts const copyPastePlugin = this.instance.getPlugin<WeaveCopyPasteNodesPlugin>("copyPasteNodes"); if (copyPastePlugin) { copyPastePlugin.paste(); } ```
-
-To learn more check the [WeaveCopyPasteNodesPlugin](../../../../sdk/api-reference/plugins/copy-paste-nodes/) plugin.
-
-#### Events
-
-You can also add some listeners with the [Weave](../../../../sdk/api-reference/weave/) instance [Events API](../../../../sdk/api-reference/weave/#events) that listen to the following provided events:
-
-- `onCopy`: triggers when an user copy something onto the clipboard. ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnCopyEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnCopyEvent>( "onCopy", () => { console.log("copy operation performed"); } ); ```
-- `onPaste`: triggers when an user paste something from the clipboard onto the stage. ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnPasteEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteEvent>( "onPaste", () => { console.log("paste operation performed"); } ); ```
-- `onPasteExternal`: triggers when an user paste something from external sources (not from the same application). You receive an object as parameter with: **`position`: a `Vector2d` element, that represents the position on the stage that user pasted.** `item`: a `ClipboardItem` structure with the elements on the clipboard. + ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnPasteExternalEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteExternalEvent>( "onPasteExternal", ({ position, item }) => { console.log("external paste operation performed"); console.log("you're responsible to add something external to the app."); } ); ```
 
 ---
 
@@ -14398,119 +14398,6 @@ new WeaveArrowToolAction();
 
 ---
 
-# WeaveCommentToolAction
-
-Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/comment-tool/
-
-## Overview
-
-The [WeaveCommentToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/comment-tool/comment-tool.ts) class that allows users to create comments on a particular position (x,y) of the stage.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `commentTool`.
-
-## Import
-
-```shell
-import { WeaveCommentToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveCommentToolAction<T>(params: WeaveCommentToolActionParams<T>);
-```
-
-## TypeScript types
-
-```ts
-type WeaveCommentToolActionStateKeys = keyof typeof WEAVE_COMMENT_TOOL_STATE;
-type WeaveCommentToolActionState =
-  (typeof WEAVE_COMMENT_TOOL_STATE)[WeaveCommentToolActionStateKeys];
-
-type WeaveCommentToolStyle = {
-  cursor: {
-    add: string;
-    block: string;
-  };
-};
-
-type WeaveCommentToolModel<T> = {
-  getCreateModel: () => DeepPartial<T>;
-};
-
-type WeaveCommentToolActionConfig<T> = {
-  style: WeaveCommentToolStyle;
-  getUser: () => WeaveUser;
-  getUserBackgroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  getUserForegroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  model: WeaveCommentToolModel<T>;
-};
-
-type WeaveCommentToolActionParams<T> = {
-  config: Pick<
-    WeaveCommentToolActionConfig<T>,
-    "model" | "getUser" | "getUserBackgroundColor" | "getUserForegroundColor"
-  > &
-    DeepPartial<Pick<WeaveCommentToolActionConfig<T>, "style">>;
-};
-```
-
-## Constants
-
-```ts
-const WEAVE_COMMENT_TOOL_ACTION_NAME = "commentTool";
-const WEAVE_COMMENT_TOOL_LAYER_NAME = "commentsLayer";
-
-const WEAVE_COMMENT_TOOL_STATE = {
-  ["IDLE"]: "idle",
-  ["ADDING"]: "adding",
-  ["SELECTED_POSITION"]: "selectedPosition",
-  ["CREATING_COMMENT"]: "creatingComment",
-  ["ADDED"]: "added",
-} as const;
-```
-
-## Parameters
-
-For `WeaveBrushToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Pick<WeaveCommentToolActionConfig<T>` | Required | Config parameters for the tool. |
-
-For `Pick<WeaveCommentToolActionConfig<T>, 'model' | 'getUser' | 'getUserBackgroundColor' | 'getUserForegroundColor'> & DeepPartial<Pick<WeaveCommentToolActionConfig<T>, 'style'>>`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style` | `WeaveCommentToolStyle` |   | `check default values` | Defines the tool style properties. |
-| `model` | `WeaveCommentToolModel<T>` | Required |   | Setup the Entity model |
-| `getUser` | `() ⇒ WeaveUser` | Required |   | A function that return the actual user model |
-| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user background color base on its model. |
-| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user foreground color base on its model. |
-
-## Default values
-
-```ts
-const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
-  style: {
-    cursor: {
-      add: "crosshair",
-      block: "not-allowed",
-    },
-  },
-};
-```
-
----
-
 # Brush tuning
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/brush-tuning/
@@ -14721,6 +14608,119 @@ brush.applyScenario(
 | `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
 | `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
 | `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
+
+---
+
+# WeaveCommentToolAction
+
+Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/actions/comment-tool/
+
+## Overview
+
+The [WeaveCommentToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/comment-tool/comment-tool.ts) class that allows users to create comments on a particular position (x,y) of the stage.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `commentTool`.
+
+## Import
+
+```shell
+import { WeaveCommentToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveCommentToolAction<T>(params: WeaveCommentToolActionParams<T>);
+```
+
+## TypeScript types
+
+```ts
+type WeaveCommentToolActionStateKeys = keyof typeof WEAVE_COMMENT_TOOL_STATE;
+type WeaveCommentToolActionState =
+  (typeof WEAVE_COMMENT_TOOL_STATE)[WeaveCommentToolActionStateKeys];
+
+type WeaveCommentToolStyle = {
+  cursor: {
+    add: string;
+    block: string;
+  };
+};
+
+type WeaveCommentToolModel<T> = {
+  getCreateModel: () => DeepPartial<T>;
+};
+
+type WeaveCommentToolActionConfig<T> = {
+  style: WeaveCommentToolStyle;
+  getUser: () => WeaveUser;
+  getUserBackgroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  getUserForegroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  model: WeaveCommentToolModel<T>;
+};
+
+type WeaveCommentToolActionParams<T> = {
+  config: Pick<
+    WeaveCommentToolActionConfig<T>,
+    "model" | "getUser" | "getUserBackgroundColor" | "getUserForegroundColor"
+  > &
+    DeepPartial<Pick<WeaveCommentToolActionConfig<T>, "style">>;
+};
+```
+
+## Constants
+
+```ts
+const WEAVE_COMMENT_TOOL_ACTION_NAME = "commentTool";
+const WEAVE_COMMENT_TOOL_LAYER_NAME = "commentsLayer";
+
+const WEAVE_COMMENT_TOOL_STATE = {
+  ["IDLE"]: "idle",
+  ["ADDING"]: "adding",
+  ["SELECTED_POSITION"]: "selectedPosition",
+  ["CREATING_COMMENT"]: "creatingComment",
+  ["ADDED"]: "added",
+} as const;
+```
+
+## Parameters
+
+For `WeaveBrushToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Pick<WeaveCommentToolActionConfig<T>` | Required | Config parameters for the tool. |
+
+For `Pick<WeaveCommentToolActionConfig<T>, 'model' | 'getUser' | 'getUserBackgroundColor' | 'getUserForegroundColor'> & DeepPartial<Pick<WeaveCommentToolActionConfig<T>, 'style'>>`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style` | `WeaveCommentToolStyle` |   | `check default values` | Defines the tool style properties. |
+| `model` | `WeaveCommentToolModel<T>` | Required |   | Setup the Entity model |
+| `getUser` | `() ⇒ WeaveUser` | Required |   | A function that return the actual user model |
+| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user background color base on its model. |
+| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required |   | A function that is called to define a user foreground color base on its model. |
+
+## Default values
+
+```ts
+const WEAVE_COMMENT_TOOL_DEFAULT_CONFIG = {
+  style: {
+    cursor: {
+      add: "crosshair",
+      block: "not-allowed",
+    },
+  },
+};
+```
 
 ---
 
