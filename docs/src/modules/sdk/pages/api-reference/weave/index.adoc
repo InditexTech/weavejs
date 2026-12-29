@@ -437,6 +437,52 @@ bringToFront(node: WeaveElementInstance | WeaveElementInstance[]): void
 
 This method brings up the node to the front of the z-axis, being the closest node from the user perspective.
 
+=== Arrange management
+
+==== alignNodes
+
+[source,ts]
+----
+alignNodes(
+  nodeIds: string[],
+  options: { alignTo: WeaveAlignNodesToolActionAlignTo; reference?: WeaveArrangeReference }
+): WeaveArrangeResult
+----
+
+Aligns nodes by id, without a selection, as xref:sdk:api-reference/actions/align-nodes-tool.adoc[the align action] does. All moves are one undo step. It emits `onNodesArranged`, whose payload is the result plus `operation: 'align'`.
+
+[source,ts]
+----
+type WeaveArrangeResult = {
+  moved: string[];
+  skipped: {
+    id: string;
+    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user";
+  }[];
+  reason?:
+    | "busy"
+    | "invalid-reference"
+    | "not-enough-nodes"
+    | "different-containers"
+    | "not-in-frame"
+    | "no-direction";
+};
+----
+
+`reason` is set when nothing could be done. `fixed-type` means a connector, measure line or comment.
+
+==== canAlignNodes
+
+[source,ts]
+----
+canAlignNodes(
+  nodeIds: string[],
+  options?: { reference?: WeaveArrangeReference }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+----
+
+Whether `alignNodes` could move one of the nodes, without writing anything.
+
 === Group management
 
 ==== group
