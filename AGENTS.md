@@ -287,6 +287,7 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/*` | unreleased (5.18.0) |
 | sdk:api-reference/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/{constants,types,stage-rulers}.ts` | unreleased (5.18.0) |
 | main:build/plugins/stage-rulers.adoc (demo) | `docs/demos/src/demos/stage-rulers/*`; behavior shown follows `code/packages/sdk/src/plugins/stage-rulers/` | docs site only, not tied to a release |
+| sdk:api-reference/weave/index.adoc (`exportNodes` / `exportArea` return formats, rejection, area in container pixels) | `code/packages/sdk/src/weave.ts`, `code/packages/sdk/src/managers/export/export.ts` | unreleased (5.18.0) |
 | main:release-notes/5.16.0.adoc | hand-written from PRs #1370, #1409, #1411, #1412, #1413 and #1415 | unreleased (5.16.0) |
 | main:release-notes/5.15.0.adoc | `code/CHANGELOG.md` (`[5.15.0]` section), hand-written from its PRs | released in 5.15.0 |
 | main:build/actions/measure-tool.adoc and sdk:api-reference/actions/measure-tool.adoc (snapping, `Shift` and `Cmd`/`Ctrl`, `three-click` mode) | `code/packages/sdk/src/actions/measure-tool/{measure-tool,types,constants}.ts`, `code/packages/sdk/src/nodes/measure/{snapping,snap-session}.ts` | unreleased (5.17.0) |

@@ -290,6 +290,7 @@ export class WeaveExportManager {
     const mainLayer = stage.findOne('#mainLayer') as Konva.Layer;
 
     if (!mainLayer) {
+      stage.destroy();
       throw new Error('Main layer not found');
     }
 
@@ -338,9 +339,12 @@ export class WeaveExportManager {
       backgroundColor = WEAVE_EXPORT_BACKGROUND_COLOR,
     } = options;
 
+    // an area is given in pixels of the stage container, so the pan is undone
+    const pan = exportArea ? { x: stage.x(), y: stage.y() } : { x: 0, y: 0 };
+
     const unscaledBounds = {
-      x: bounds.x / scaleX,
-      y: bounds.y / scaleY,
+      x: (bounds.x - pan.x) / scaleX,
+      y: (bounds.y - pan.y) / scaleY,
       width: bounds.width / scaleX,
       height: bounds.height / scaleY,
     };
@@ -358,6 +362,7 @@ export class WeaveExportManager {
 
     if (exportArea) {
       mainLayer.add(background);
+      background.moveToBottom();
     } else {
       exportGroup.add(background);
 
@@ -420,289 +425,156 @@ export class WeaveExportManager {
     }
   }
 
-  exportNodesAsImage(
+  // the returned canvas does not depend on the stage clone, which is released here
+  private renderNodes(
+    nodes: WeaveElementInstance[],
+    boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
+    options: WeaveExportNodesOptions
+  ): HTMLCanvasElement {
+    const {
+      stage,
+      mainLayer,
+      originalScale: { scaleX, scaleY },
+    } = this.cloneStageForExport();
+
+    try {
+      const { pixelRatio, backgroundRect, exportGroup } =
+        this.setupNodesForExport({
+          nodes,
+          boundingNodes,
+          stage,
+          mainLayer,
+          scaleX,
+          scaleY,
+          options,
+        });
+
+      return exportGroup.toCanvas({
+        x: Math.round(backgroundRect.x),
+        y: Math.round(backgroundRect.y),
+        width: Math.round(backgroundRect.width),
+        height: Math.round(backgroundRect.height),
+        pixelRatio,
+      });
+    } finally {
+      stage.destroy();
+    }
+  }
+
+  private renderArea(
+    area: { x: number; y: number; width: number; height: number },
+    options: WeaveExportNodesOptions
+  ): HTMLCanvasElement {
+    const {
+      stage,
+      mainLayer,
+      originalScale: { scaleX, scaleY },
+    } = this.cloneStageForExport();
+
+    try {
+      const { pixelRatio } = this.setupForExport({
+        nodes: [],
+        bounds: area,
+        stage,
+        mainLayer,
+        scaleX,
+        scaleY,
+        options,
+        exportArea: true,
+      });
+
+      return stage.toCanvas({
+        x: area.x,
+        y: area.y,
+        width: area.width,
+        height: area.height,
+        pixelRatio,
+      });
+    } finally {
+      stage.destroy();
+    }
+  }
+
+  private canvasToImage(
+    canvas: HTMLCanvasElement,
+    { format = WEAVE_EXPORT_FORMATS.PNG, quality = 1 }: WeaveExportNodesOptions
+  ): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const image = Konva.Util.createImageElement();
+      image.onload = () => resolve(image);
+      image.onerror = () =>
+        reject(new Error('Failed to load the exported image'));
+      // throws, and so rejects, when the canvas cannot be read
+      image.src = canvas.toDataURL(format, quality);
+    });
+  }
+
+  private canvasToBlob(
+    canvas: HTMLCanvasElement,
+    { format = WEAVE_EXPORT_FORMATS.PNG, quality = 1 }: WeaveExportNodesOptions
+  ): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new Error('Failed to generate image blob'));
+            return;
+          }
+          resolve(blob);
+        },
+        format,
+        quality
+      );
+    });
+  }
+
+  async exportNodesAsImage(
     nodes: WeaveElementInstance[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
     options: WeaveExportNodesOptions
   ): Promise<HTMLImageElement> {
-    return new Promise((resolve) => {
-      const { format = WEAVE_EXPORT_FORMATS.PNG } = options;
-
-      const {
-        stage,
-        mainLayer,
-        originalScale: { scaleX, scaleY },
-      } = this.cloneStageForExport();
-
-      if (mainLayer) {
-        const {
-          pixelRatio: finalPixelRatio,
-          backgroundRect,
-          exportGroup,
-        } = this.setupNodesForExport({
-          nodes,
-          boundingNodes,
-          stage,
-          mainLayer,
-          scaleX,
-          scaleY,
-          options,
-        });
-
-        void exportGroup.toImage({
-          x: Math.round(backgroundRect.x),
-          y: Math.round(backgroundRect.y),
-          width: Math.round(backgroundRect.width),
-          height: Math.round(backgroundRect.height),
-          mimeType: format,
-          pixelRatio: finalPixelRatio,
-          quality: options.quality ?? 1,
-          callback: (img: HTMLImageElement) => {
-            exportGroup.destroy();
-
-            stage.destroy();
-
-            resolve(img);
-          },
-        });
-      }
-    });
+    const canvas = this.renderNodes(nodes, boundingNodes, options);
+    return await this.canvasToImage(canvas, options);
   }
 
-  exportNodesAsBlob(
+  async exportNodesAsBlob(
     nodes: WeaveElementInstance[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
     options: WeaveExportNodesOptions
   ): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-      const { format = WEAVE_EXPORT_FORMATS.PNG } = options;
-
-      const {
-        stage,
-        mainLayer,
-        originalScale: { scaleX, scaleY },
-      } = this.cloneStageForExport();
-
-      if (mainLayer) {
-        const {
-          pixelRatio: finalPixelRatio,
-          backgroundRect,
-          exportGroup,
-        } = this.setupNodesForExport({
-          nodes,
-          boundingNodes,
-          stage,
-          mainLayer,
-          scaleX,
-          scaleY,
-          options,
-        });
-
-        void exportGroup.toBlob({
-          x: Math.round(backgroundRect.x),
-          y: Math.round(backgroundRect.y),
-          width: Math.round(backgroundRect.width),
-          height: Math.round(backgroundRect.height),
-          mimeType: format,
-          pixelRatio: finalPixelRatio,
-          quality: options.quality ?? 1,
-          callback: (blob: Blob | null) => {
-            exportGroup.destroy();
-
-            stage.destroy();
-
-            if (!blob) {
-              reject(new Error('Failed to generate image blob'));
-              return;
-            }
-            resolve(blob);
-          },
-        });
-      }
-    });
+    const canvas = this.renderNodes(nodes, boundingNodes, options);
+    return await this.canvasToBlob(canvas, options);
   }
 
-  exportNodesAsCanvas(
+  async exportNodesAsCanvas(
     nodes: WeaveElementInstance[],
     boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
     options: WeaveExportNodesOptions
   ): Promise<HTMLCanvasElement> {
-    return new Promise((resolve) => {
-      const { format = WEAVE_EXPORT_FORMATS.PNG } = options;
-
-      const {
-        stage,
-        mainLayer,
-        originalScale: { scaleX, scaleY },
-      } = this.cloneStageForExport();
-
-      if (mainLayer) {
-        const {
-          pixelRatio: finalPixelRatio,
-          backgroundRect,
-          exportGroup,
-        } = this.setupNodesForExport({
-          nodes,
-          boundingNodes,
-          stage,
-          mainLayer,
-          scaleX,
-          scaleY,
-          options,
-        });
-
-        exportGroup.toCanvas({
-          x: Math.round(backgroundRect.x),
-          y: Math.round(backgroundRect.y),
-          width: Math.round(backgroundRect.width),
-          height: Math.round(backgroundRect.height),
-          mimeType: format,
-          pixelRatio: finalPixelRatio,
-          quality: options.quality ?? 1,
-          callback: (canvas: HTMLCanvasElement) => {
-            exportGroup.destroy();
-
-            stage.destroy();
-
-            resolve(canvas);
-          },
-        });
-      }
-    });
+    return this.renderNodes(nodes, boundingNodes, options);
   }
 
-  exportAreaAsImage(
+  async exportAreaAsImage(
     area: { x: number; y: number; width: number; height: number },
     options: WeaveExportNodesOptions
   ): Promise<HTMLImageElement> {
-    return new Promise((resolve) => {
-      const { format = WEAVE_EXPORT_FORMATS.PNG } = options;
-
-      const {
-        stage,
-        mainLayer,
-        originalScale: { scaleX, scaleY },
-      } = this.cloneStageForExport();
-
-      if (mainLayer) {
-        const { pixelRatio: finalPixelRatio } = this.setupForExport({
-          nodes: [],
-          bounds: area,
-          stage,
-          mainLayer,
-          scaleX,
-          scaleY,
-          options,
-          exportArea: true,
-        });
-
-        void stage.toImage({
-          x: area.x,
-          y: area.y,
-          width: area.width,
-          height: area.height,
-          mimeType: format,
-          pixelRatio: finalPixelRatio,
-          quality: options.quality ?? 1,
-          callback: (img) => {
-            stage.destroy();
-
-            resolve(img);
-          },
-        });
-      }
-    });
+    const canvas = this.renderArea(area, options);
+    return await this.canvasToImage(canvas, options);
   }
 
-  exportAreaAsBlob(
+  async exportAreaAsBlob(
     area: { x: number; y: number; width: number; height: number },
     options: WeaveExportNodesOptions
   ): Promise<Blob> {
-    return new Promise((resolve, reject) => {
-      const { format = WEAVE_EXPORT_FORMATS.PNG } = options;
-
-      const {
-        stage,
-        mainLayer,
-        originalScale: { scaleX, scaleY },
-      } = this.cloneStageForExport();
-
-      if (mainLayer) {
-        const { pixelRatio: finalPixelRatio } = this.setupForExport({
-          nodes: [],
-          bounds: area,
-          stage,
-          mainLayer,
-          scaleX,
-          scaleY,
-          options,
-          exportArea: true,
-        });
-
-        void stage.toBlob({
-          x: area.x,
-          y: area.y,
-          width: area.width,
-          height: area.height,
-          mimeType: format,
-          pixelRatio: finalPixelRatio,
-          quality: options.quality ?? 1,
-          callback: (blob: Blob | null) => {
-            stage.destroy();
-
-            if (!blob) {
-              reject(new Error('Failed to generate image blob'));
-              return;
-            }
-
-            resolve(blob);
-          },
-        });
-      }
-    });
+    const canvas = this.renderArea(area, options);
+    return await this.canvasToBlob(canvas, options);
   }
 
-  exportAreaAsCanvas(
+  async exportAreaAsCanvas(
     area: { x: number; y: number; width: number; height: number },
     options: WeaveExportNodesOptions
   ): Promise<HTMLCanvasElement> {
-    return new Promise((resolve) => {
-      const { format = WEAVE_EXPORT_FORMATS.PNG } = options;
-
-      const {
-        stage,
-        mainLayer,
-        originalScale: { scaleX, scaleY },
-      } = this.cloneStageForExport();
-
-      if (mainLayer) {
-        const { pixelRatio: finalPixelRatio } = this.setupForExport({
-          nodes: [],
-          bounds: area,
-          stage,
-          mainLayer,
-          scaleX,
-          scaleY,
-          options,
-          exportArea: true,
-        });
-
-        stage.toCanvas({
-          x: area.x,
-          y: area.y,
-          width: area.width,
-          height: area.height,
-          mimeType: format,
-          pixelRatio: finalPixelRatio,
-          quality: options.quality ?? 1,
-          callback: (canvas: HTMLCanvasElement) => {
-            stage.destroy();
-
-            resolve(canvas);
-          },
-        });
-      }
-    });
+    return this.renderArea(area, options);
   }
 
   async exportNodesServerSide(
