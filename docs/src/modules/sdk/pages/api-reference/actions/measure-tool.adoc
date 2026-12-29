@@ -36,7 +36,10 @@ type WeaveMeasureToolActionStateKeys = keyof typeof MEASURE_TOOL_STATE;
 type WeaveMeasureToolActionState =
   (typeof MEASURE_TOOL_STATE)[WeaveMeasureToolActionStateKeys];
 
+type WeaveMeasureToolMode = "two-click" | "three-click";
+
 type WeaveMeasureToolProperties = {
+  mode: WeaveMeasureToolMode;
   style: {
     stroke: string;
   };
@@ -64,6 +67,7 @@ For `WeaveMeasureToolActionProperties`:
 |===
 | Property | Type | Required | Default | Description
 
+| mono:[mode] | mono:[WeaveMeasureToolMode] |  | mono:[two-click] | `two-click` creates the measure on the second point, `three-click` then lets the user place it away from the measured points
 | mono:[style.stroke] | mono:[string] |  | mono:[#FF3366] | Color for the crosshair cursor
 |===
 
@@ -72,6 +76,7 @@ For `WeaveMeasureToolActionProperties`:
 [source,ts]
 ----
 const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
+  mode: "two-click",
   style: {
     stroke: "#FF3366",
   },

@@ -76,5 +76,33 @@ When active the user can follow this steps:
 * *Click* on the canvas again, it will define the end point for the measure.
 
 Then the measure node is added to the canvas as a fully functional node.
+A second click on the start point is ignored.
+
+=== Snapping and keys
+
+Each point snaps, within 5 screen px, to the corners of the nodes and to the endpoints of other
+measures. With the xref:main:build/plugins/nodes-snapping.adoc[Nodes Snapping] plugin registered it
+also snaps to the edges and centers of the nodes and to the visible custom and static guides.
+
+[cols="1,3"]
+|===
+| Key | While held
+
+| `Shift` | Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it.
+| `Cmd` or `Ctrl` | Ignores node corners, edges and centers. Custom and static guides still apply. On macOS use `Cmd`, `Ctrl` + click opens the context menu.
+|===
+
+Snapping can be disabled, or its tolerance changed, in the
+xref:sdk:api-reference/nodes/measure.adoc[Measure node configuration].
+
+=== Three-click mode
+
+[source,ts]
+----
+new WeaveMeasureToolAction({ config: { mode: "three-click" } });
+----
+
+After the two points the measure follows the pointer: *click* a third time to place it on either
+side of the measured points. Hold `Shift` to move it in steps of 10 canvas px.
 This action integrates seamlessly with Weave.js's real-time state system,
 ensuring the new element appears instantly for all connected users.
