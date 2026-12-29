@@ -53,6 +53,7 @@
 * xref:sdk:api-reference/actions/index.adoc[Actions]
 ** xref:sdk:api-reference/actions/action.adoc[WeaveAction]
 ** xref:sdk:api-reference/actions/align-nodes-tool.adoc[WeaveAlignNodesToolAction]
+** xref:sdk:api-reference/actions/distribute-nodes-tool.adoc[WeaveDistributeNodesToolAction]
 ** xref:sdk:api-reference/actions/brush-tool.adoc[WeaveBrushToolAction]
 ** xref:sdk:api-reference/actions/brush-tuning.adoc[Brush tuning]
 ** xref:sdk:api-reference/actions/comment-tool.adoc[WeaveCommentToolAction]

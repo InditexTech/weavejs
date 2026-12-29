@@ -1,0 +1,123 @@
+= Distribute Nodes Tool
+:description: Space the selected nodes evenly or by an exact amount
+:page-kind: guide
+:page-symbols: WeaveDistributeNodesToolAction
+:page-since: 5.18.0
+
+== Introduction
+
+This action spaces the selected nodes horizontally or vertically. Nodes move only along the chosen `axis`.
+
+[source,ts]
+----
+instance.triggerAction("distributeNodesTool", {
+  axis: DISTRIBUTE_NODES_AXIS.HORIZONTAL,
+});
+----
+
+== What distribute does
+
+The node that starts first and the one that ends last stay, and the others are placed between them, in the order of their current positions. It needs at least three nodes. A node that starts first and also ends last stays, and the others are spread among themselves.
+
+=== Modes
+
+The `mode` param says what is made equal:
+
+[cols="1,3"]
+|===
+| Mode | What is equal
+
+| `'gaps'` (default)
+| The space between neighbors.
+| `'centers'`
+| The distance between centers.
+| `'starts'`
+| The distance between left edges, or top edges.
+| `'ends'`
+| The distance between right edges, or bottom edges.
+|===
+
+When the nodes are too big to have equal gaps without overlapping, their centers are spaced evenly instead.
+
+=== Exact gap
+
+With `gap`, the node that starts first stays and each of the others starts that far after the previous one ends. Two nodes are enough, and a negative gap overlaps them. It only works with `'gaps'`. Nodes can end up outside their frame or group.
+
+[source,ts]
+----
+instance.triggerAction("distributeNodesTool", {
+  axis: DISTRIBUTE_NODES_AXIS.VERTICAL,
+  gap: 24,
+});
+----
+
+=== Spread over a frame
+
+With `reference: 'parent'` the first node goes against the left or top side of its frame and the last against the right or bottom side, with the others between them. Two nodes are enough. With a `gap`, the first node goes against the start of the frame and the rest follow.
+
+=== Nodes in several frames
+
+When the nodes are each directly inside a frame, in two or more frames, each frame's nodes are distributed among themselves, along the axes of that frame. A frame with too few nodes is left as it is.
+
+=== Which nodes move
+
+As with xref:main:build/actions/align-nodes-tool.adoc#which-nodes-move[align], a selected frame or group moves as one node, and connectors, measure lines, comments, locked and hidden nodes and nodes another user is editing stay where they are and are not counted. Nodes are measured as for align.
+
+Nothing moves when:
+
+* Too few nodes may move: three, or two with a `gap` or `'parent'`.
+* The nodes that may move are in different containers, unless each is directly inside a frame.
+* The reference is `'parent'` and a node is not directly inside a frame.
+* A `gap` is not a number, or comes with another mode.
+* A selected node is busy or holds a busy node.
+
+=== Undo and collaboration
+
+One distribute is one undo step that writes only the position of the moved nodes. Nodes already distributed are not written.
+
+=== Distribute by id
+
+`distributeNodes` distributes nodes without selecting them, also on a server. `canDistributeNodes` tells whether it could move anything, and `previewDistributeNodes` returns what it would do, without changing the document, in the same shape as xref:main:build/actions/align-nodes-tool.adoc#preview-an-align[the align preview].
+
+[source,ts]
+----
+const { moves, targets, skipped, reason } = instance.previewDistributeNodes(
+  ids,
+  { axis: DISTRIBUTE_NODES_AXIS.HORIZONTAL }
+);
+----
+
+The targets are the room the nodes take once spread, or each frame with `'parent'`. Every distribute emits `onNodesArranged` with `operation: 'distribute'`.
+
+== Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+* xref:main:build/plugins/nodes-selection.adoc[Nodes selection] plugin
+
+== Usage
+
+Register the action on the xref:sdk:api-reference/weave/index.adoc[Weave] class instance:
+
+[source,ts]
+----
+import { WeaveDistributeNodesToolAction } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveDistributeNodesToolAction(),
+  ]
+})
+----
+
+Then trigger it from the UI. Without an `axis`, nothing moves. Use `canDistributeSelectedNodes()` to disable the controls, passing `{ reference, gap }` when you use them:
+
+[source,ts]
+----
+const distribute =
+  instance.getActionHandler<WeaveDistributeNodesToolAction>("distributeNodesTool");
+
+const enabled = distribute?.canDistributeSelectedNodes() ?? false;
+----

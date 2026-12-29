@@ -1,13 +1,17 @@
 = v5.18.0
-:description: Align to a frame, a chosen node or a rectangle, across frames and by node id.
+:description: Distribute nodes, and align to a frame, a chosen node or a rectangle, across frames and by node id.
 
-== Align to more than the selection
+== Distribute, and align to more than the selection
 
 *Release date:* TODO
 
-Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app calls align or listens to `onNodesChange`.
+The new distribute action spaces nodes evenly or by an exact amount. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app calls align or listens to `onNodesChange`.
 
 == Changes
+
+=== Distribute
+
+The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, or an exact `gap`, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
 
 === Align references
 
@@ -34,6 +38,7 @@ With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to
 * *One node selected in a frame aligns to the frame.* Before, nothing moved.
 * *Nodes in different frames align to the same position inside their frames.* Before, nothing moved.
 * *`canAlignSelectedNodes()` returns `false`* with nothing selected, and with one node that is not in a frame. Before, `true`.
+* *`onNodesArranged` also reports distributes.* Check `operation` before assuming an align.
 * *`onNodesChange` is also emitted when the app sets the selection.* Check listeners that assume only the user changes it.
 
 See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool].
