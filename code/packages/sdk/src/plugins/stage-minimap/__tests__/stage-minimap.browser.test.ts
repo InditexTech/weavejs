@@ -39,6 +39,7 @@ describe('stage minimap picture', () => {
 
     // content (0..400 x 0..300) and view (1200..2000 x 900..1500)
     await waitFor(() => isRed(harness.pixel(20, 15)));
+    expect(harness.picture().visible()).toBe(true);
   });
 
   it('does not show temporary shapes or comments', async () => {

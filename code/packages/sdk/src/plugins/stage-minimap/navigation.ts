@@ -81,7 +81,7 @@ export const setupMinimapNavigation = (
   };
 
   const end = (event: PointerEvent, cancelled: boolean) => {
-    if (!press || event.pointerId !== press.pointerId) return;
+    if (event.pointerId !== press?.pointerId) return;
 
     const released = press;
     press = undefined;
@@ -145,7 +145,7 @@ export const setupMinimapNavigation = (
   element.addEventListener(
     'pointermove',
     (event) => {
-      if (!press || event.pointerId !== press.pointerId) return;
+      if (event.pointerId !== press?.pointerId) return;
 
       const point = mapPoint(event);
       const distance = Math.hypot(

@@ -19,6 +19,7 @@ describe('stage minimap lifecycle', () => {
     harness.plugin.onInit();
 
     await waitFor(() => harness.picture()?.visible() === true);
+    expect(harness.mapContainer.children).toHaveLength(1);
   });
 
   it('appears once its container exists', async () => {

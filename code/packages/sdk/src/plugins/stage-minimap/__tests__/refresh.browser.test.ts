@@ -71,6 +71,7 @@ describe('stage minimap refresh', () => {
 
     harness.emit('onAsyncElementChange');
     await waitFor(() => image() !== first);
+    expect(image()).toBeDefined();
   });
 
   it('shows no content once the board is emptied', async () => {
@@ -80,7 +81,8 @@ describe('stage minimap refresh', () => {
     harness.emit('onRender');
     await waitFor(() => harness.picture().visible() === false);
 
-    expect(harness.pixel(50, 37)[3]).toBe(0);
+    // the map repaints on the next animation frame
+    await waitFor(() => harness.pixel(50, 37)[3] === 0);
     expect(harness.outline().width()).toBeGreaterThan(0);
   });
 });
