@@ -89,6 +89,27 @@ instance.addEventListener("onNodesArranged", ({ moved, skipped, reason }) => {
 });
 ----
 
+=== Preview an align
+
+`previewAlignNodes` takes the same ids and options as `alignNodes` and returns what it would do, without changing the document. Use it to draw, when the user hovers a button, where each node will land, what it lines up with and what stays in place.
+
+[source,ts]
+----
+const { moves, targets, skipped, reason } = instance.previewAlignNodes(ids, {
+  alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+});
+
+for (const { id, from, to } of moves) {
+  drawGhost(to); // four corners, in board coordinates
+}
+----
+
+* `moves` lists only the nodes that would move, with the corners of the box align measures, now and after.
+* `targets` is what they line up with: the box of the selection, each frame involved, the chosen node or the rectangle. Across frames there is one copy of the target in each frame, with its `frameId`.
+* `skipped` and `reason` are what `alignNodes` would return.
+
+All corners are in board coordinates. They are not screen pixels: apply the stage zoom and position to draw over the canvas. Inside a rotated frame the boxes are rotated too, so draw them as polygons.
+
 == Dependencies
 
 This action needs registered on the Weave instance the following elements:

@@ -25,3 +25,8 @@
 - [x] 4.3 Run both renderers in a real browser: each reference, across frames, one undo step and a selection set from code
 - [ ] 4.4 Try a local build in the showcase and confirm no lockfile mentions `localhost`
 - [x] 4.5 Propose an agent eval run for the new API (never run it without confirmation), open a sub-issue of #1339 and a PR that closes it without a release label
+
+## 5. Preview
+
+- [x] 5.1 Add `previewAlignNodes` on the shared plan and moves, with its types and exports; verify preview boxes match `alignNodes` for every reference and direction, with frames, rotation, skips and refusals
+- [x] 5.2 Update the align build guide, instance API page, 5.18.0 release notes and `AGENTS.md` ledger; verify the pages with the local docs playbook

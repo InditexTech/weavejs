@@ -11,6 +11,7 @@ Align only lines nodes up with each other. It does nothing for one node in a fra
 - With no reference, nodes in two or more frames align to the same position inside each frame. Nothing leaves its frame.
 - New instance methods `alignNodes(ids, options)` and `canAlignNodes(ids, options)`, which need no selection and work server-side.
 - New event `onNodesArranged`, with the nodes moved and the nodes skipped and why.
+- New instance method `previewAlignNodes(ids, options)`, so an app can show the result before aligning.
 - `onNodesChange` is also emitted when the selection is set from code.
 - **Behaviour change:** selections that moved nothing now move (one node in a frame, nodes in several frames).
 - **Behaviour change:** `canAlignSelectedNodes()` returns `false` with no selection, and with one node unless it is in a frame.

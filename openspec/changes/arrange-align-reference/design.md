@@ -25,6 +25,10 @@
 
 **Default reference is not `'selection'`.** No reference means: one selected node in a frame aligns to it, anything else aligns to the selection. "One selected node" counts the selection after dropping nodes inside selected containers, not the movable ones, so a locked node never turns a selection align into a frame align.
 
+**The preview is the same plan and moves, not applied.** `previewAlignNodes` and `alignNodes` share `plan`, the refusal and `getMoves`; the preview turns each box and target into corners in board coordinates. It flushes the pending render as align does, or it could measure an outdated canvas. Corners, not x/y/width/height, because boxes compared inside a rotated frame are rotated on the board. Across frames each target is repeated per frame, so the app never converts between frames.
+
+**Nodes are found with one walk of the canvas.** A lookup per id grows with the selection times the board, too slow for a preview on hover.
+
 **Refusal and skip reasons are string unions.** Skipped: `not-found`, `locked`, `hidden`, `fixed-type`, `held-by-user`. Refused: `busy`, `not-enough-nodes`, `different-containers`, `invalid-reference`, `no-direction`.
 
 **Selection events compare ids.** The code-facing selection methods schedule one check per animation frame and emit only if the selected ids differ from the last announced ones. Existing explicit `triggerSelectedNodesEvent` calls keep emitting always. Alternative: emit on every call; loops apps that set the selection in the handler and fires for internal clear-and-restore.

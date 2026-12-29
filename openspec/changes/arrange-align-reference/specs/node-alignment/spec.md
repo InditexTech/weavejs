@@ -76,6 +76,29 @@ Each align, by the action or by `alignNodes`, SHALL emit `onNodesArranged` once,
 - **WHEN** two unlocked and one locked node are aligned
 - **THEN** the event lists the moved nodes and the locked one as skipped because it is locked
 
+### Requirement: Align preview
+The instance SHALL offer `previewAlignNodes(ids, options)`, which SHALL return the nodes `alignNodes` would move with the same arguments, the box of each now and after, what they would be aligned to, and the same skipped nodes and refusal reason. All corners SHALL be in board coordinates. It SHALL NOT change the document, add an undo step or emit `onNodesArranged`, and SHALL use the current content of the shared document.
+
+#### Scenario: Preview matches align
+- **WHEN** nodes are previewed and then aligned with the same options
+- **THEN** the same nodes move, from and to the previewed boxes
+
+#### Scenario: Rotated frame
+- **WHEN** nodes in a rotated frame are previewed
+- **THEN** the corners follow the rotation of the frame on the board
+
+#### Scenario: Targets across frames
+- **WHEN** one node in each of two frames is previewed
+- **THEN** the target is returned once for each frame, with the frame it applies in
+
+#### Scenario: Refused
+- **WHEN** align would be refused
+- **THEN** the preview has no moves and no targets, and gives the same reason and skipped nodes
+
+#### Scenario: Nothing written
+- **WHEN** a preview is requested
+- **THEN** the document and the undo history do not change and no arrange event is emitted
+
 ## MODIFIED Requirements
 
 ### Requirement: Align the selection

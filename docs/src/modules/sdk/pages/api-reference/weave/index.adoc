@@ -483,6 +483,35 @@ canAlignNodes(
 
 Whether `alignNodes` could move one of the nodes, without writing anything.
 
+==== previewAlignNodes
+
+[source,ts]
+----
+previewAlignNodes(
+  nodeIds: string[],
+  options: { alignTo: WeaveAlignNodesToolActionAlignTo; reference?: WeaveArrangeReference }
+): WeaveAlignPreview
+----
+
+What `alignNodes` would do with the same arguments. It does not change the document, adds no undo step and does not emit `onNodesArranged`. A document change still waiting for the next frame is drawn first, as `alignNodes` does, so `onStateChange` can be emitted during the call.
+
+[source,ts]
+----
+type WeaveAlignPreview = {
+  moves: { id: string; from: Vector2d[]; to: Vector2d[] }[];
+  targets: {
+    type: "selection" | "frame" | "node" | "rect";
+    nodeId?: string; // the frame or the chosen node
+    frameId?: string; // across frames, the frame of this copy of the target
+    corners: Vector2d[];
+  }[];
+  skipped: WeaveArrangeResult["skipped"];
+  reason?: WeaveArrangeResult["reason"];
+};
+----
+
+Each list of corners is in board coordinates, in the order top-left, top-right, bottom-right and bottom-left of the space the boxes are compared in: the board, or a frame, which may be rotated. `moves` and `targets` are empty when `reason` is set.
+
 === Group management
 
 ==== group
