@@ -29,25 +29,27 @@ const ALIGNMENTS: Record<
 const TOLERANCE = 1e-6;
 
 /**
- * Moves that line boxes up on an edge or the centre of the box enclosing them.
- * A box already there gets no move, and neither does any box for an unknown
+ * Moves that line boxes up on an edge or the centre of `target`, by default the
+ * box enclosing them. A box already there gets no move, and neither does any box for an unknown
  * alignment.
  */
 export function getAlignMoves(
   boxes: BoundingBox[],
-  alignTo: WeaveAlignNodesToolActionAlignTo
+  alignTo: WeaveAlignNodesToolActionAlignTo,
+  target?: BoundingBox
 ): ArrangeMove[] {
   const alignment = ALIGNMENTS[alignTo];
   if (!alignment) return [];
 
   const { axis, anchor } = alignment;
   const size = axis === 'x' ? 'width' : 'height';
-  const min = Math.min(...boxes.map((box) => box[axis]));
-  const max = Math.max(...boxes.map((box) => box[axis] + box[size]));
-  const target = min + (max - min) * anchor;
+  const reference = target ? [target] : boxes;
+  const min = Math.min(...reference.map((box) => box[axis]));
+  const max = Math.max(...reference.map((box) => box[axis] + box[size]));
+  const line = min + (max - min) * anchor;
 
   return boxes.flatMap((box, index) => {
-    const offset = target - (box[axis] + box[size] * anchor);
+    const offset = line - (box[axis] + box[size] * anchor);
     if (Math.abs(offset) < TOLERANCE) return [];
 
     return [{ index, delta: { x: 0, y: 0, [axis]: offset } }];

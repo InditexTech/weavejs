@@ -6,9 +6,11 @@ import Konva from 'konva';
 import type { Vector2d } from 'konva/lib/types';
 import type { BoundingBox } from '@inditextech/weave-types';
 import type { Weave } from '@/weave';
+import { ALIGN_NODES_ALIGN_TO } from '@/actions/align-nodes-tool/constants';
 import type { WeaveAlignNodesToolActionAlignTo } from '@/actions/align-nodes-tool/types';
 import { WEAVE_COMMENT_NODE_TYPE } from '@/nodes/comment/constants';
 import { WEAVE_CONNECTOR_NODE_TYPE } from '@/nodes/connector/constants';
+import { WEAVE_FRAME_NODE_TYPE } from '@/nodes/frame/constants';
 import { WEAVE_MEASURE_NODE_TYPE } from '@/nodes/measure/constants';
 import { getAlignMoves } from '@/utils/arrange';
 import { holdsBusy } from '@/utils/busy';
@@ -19,6 +21,64 @@ const FIXED_NODE_TYPES: string[] = [
   WEAVE_CONNECTOR_NODE_TYPE,
   WEAVE_MEASURE_NODE_TYPE,
 ];
+
+/**
+ * What nodes are aligned to: the box enclosing them, the frame that holds each
+ * one, one of the nodes, which stays put, or a rectangle in board coordinates.
+ */
+export type WeaveArrangeReference =
+  | 'selection'
+  | 'parent'
+  | { nodeId: string }
+  | BoundingBox;
+
+export type WeaveArrangeSkipReason =
+  | 'not-found'
+  | 'locked'
+  | 'hidden'
+  | 'fixed-type'
+  | 'held-by-user';
+
+export type WeaveArrangeRefusal =
+  | 'busy'
+  | 'invalid-reference'
+  | 'not-enough-nodes'
+  | 'different-containers'
+  | 'not-in-frame'
+  | 'no-direction';
+
+export type WeaveArrangeSkipped = {
+  id: string;
+  reason: WeaveArrangeSkipReason;
+};
+
+export type WeaveArrangeResult = {
+  /** Ids of the nodes that changed position. */
+  moved: string[];
+  skipped: WeaveArrangeSkipped[];
+  /** Why the whole operation did nothing. */
+  reason?: WeaveArrangeRefusal;
+};
+
+export type WeaveNodesArrangedEvent = WeaveArrangeResult & {
+  operation: 'align';
+};
+
+export type WeaveAlignNodesOptions = {
+  alignTo: WeaveAlignNodesToolActionAlignTo;
+  reference?: WeaveArrangeReference;
+};
+
+export type WeaveArrangePlan = {
+  reason?: WeaveArrangeRefusal;
+  skipped: WeaveArrangeSkipped[];
+  /** Nodes that may move. */
+  units: Konva.Node[];
+  anchor?: Konva.Node;
+  target: 'selection' | 'parent' | 'anchor' | BoundingBox;
+  /** Whether boxes are compared inside each node's own frame. */
+  inFrames: boolean;
+};
 
 type NodeMove = { node: Konva.Node; delta: Vector2d };
 
@@ -31,45 +91,200 @@ export class WeaveArrangeManager {
 
   align(
     selectedNodes: Konva.Node[],
-    alignTo: WeaveAlignNodesToolActionAlignTo
-  ): void {
+    { alignTo, reference }: WeaveAlignNodesOptions
+  ): WeaveArrangeResult {
     // measure what the document holds, not what the last frame drew
     this.instance.getStore().flushPendingRender();
 
-    const units = this.getUnits(selectedNodes);
-    if (!units) return;
-
-    const moves = getAlignMoves(
-      units.map((unit) => this.getBox(unit)),
-      alignTo
-    );
-
-    this.move(moves.map(({ index, delta }) => ({ node: units[index], delta })));
+    return this.apply(this.plan(selectedNodes, reference), alignTo);
   }
 
-  /**
-   * The nodes an arrange operation works on for a selection, or `null` when it
-   * must move nothing: a node is busy, or fewer than two nodes of one same
-   * container may move.
-   */
-  getUnits(selectedNodes: Konva.Node[]): Konva.Node[] | null {
-    const nodes = new Set(this.getRealNodes(selectedNodes));
+  alignNodes(
+    nodeIds: string[],
+    { alignTo, reference }: WeaveAlignNodesOptions
+  ): WeaveArrangeResult {
+    this.instance.getStore().flushPendingRender();
 
-    if ([...nodes].some((node) => holdsBusy(this.instance, node))) return null;
+    const { nodes, missing } = this.findNodes(nodeIds);
+    const plan = this.plan(nodes, reference);
+    plan.skipped.unshift(...missing);
+
+    return this.apply(plan, alignTo);
+  }
+
+  canAlignNodes(
+    nodeIds: string[],
+    reference?: WeaveArrangeReference
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    const { reason } = this.plan(this.findNodes(nodeIds).nodes, reference);
+
+    return reason ? { ok: false, reason } : { ok: true };
+  }
+
+  /** What aligning the nodes would work on. Writes and draws nothing. */
+  plan(
+    selectedNodes: Konva.Node[],
+    reference?: WeaveArrangeReference
+  ): WeaveArrangePlan {
+    const nodes = new Set(this.getRealNodes(selectedNodes));
+    const plan: WeaveArrangePlan = {
+      skipped: [],
+      units: [],
+      target: 'selection',
+      inFrames: false,
+    };
+
+    if ([...nodes].some((node) => holdsBusy(this.instance, node))) {
+      return { ...plan, reason: 'busy' };
+    }
 
     // a node inside a selected container moves with it
-    const units = [...nodes].filter((node) => {
-      const containers = this.getContainers(node);
-      return (
-        !containers.some((container) => nodes.has(container)) &&
-        this.canMove(node, containers)
-      );
+    const selected = [...nodes].filter(
+      (node) =>
+        !this.getContainers(node).some((container) => nodes.has(container))
+    );
+
+    let anchor: Konva.Node | undefined;
+    if (typeof reference === 'object' && 'nodeId' in reference) {
+      anchor = selected.find((node) => node.getAttrs().id === reference.nodeId);
+      // a locked node or one another user holds can be aligned to
+      const skip = anchor && this.getSkipReason(anchor);
+      if (!anchor || skip === 'hidden' || skip === 'fixed-type') {
+        return { ...plan, reason: 'invalid-reference' };
+      }
+      plan.anchor = anchor;
+      plan.target = 'anchor';
+    } else if (typeof reference === 'object') {
+      const { x, y, width, height } = reference;
+      if (![x, y, width, height].every(Number.isFinite)) {
+        return { ...plan, reason: 'invalid-reference' };
+      }
+      plan.target = reference;
+    } else if (
+      reference === 'parent' ||
+      // one node selected inside a frame aligns to it
+      (!reference && selected.length === 1 && this.getFrame(selected[0]))
+    ) {
+      plan.target = 'parent';
+    } else if (reference && reference !== 'selection') {
+      return { ...plan, reason: 'invalid-reference' };
+    }
+
+    for (const node of selected) {
+      if (node === anchor) continue;
+
+      const reason = this.getSkipReason(node);
+      if (reason) {
+        plan.skipped.push({ id: node.getAttrs().id ?? '', reason });
+      } else {
+        plan.units.push(node);
+      }
+    }
+
+    const needed = plan.target === 'selection' ? 2 : 1;
+    if (plan.units.length < needed) {
+      return { ...plan, reason: 'not-enough-nodes' };
+    }
+
+    const compared = anchor ? [anchor, ...plan.units] : plan.units;
+    const inFrame = compared.every((node) => this.getFrame(node));
+
+    if (plan.target === 'parent') {
+      return inFrame
+        ? { ...plan, inFrames: true }
+        : { ...plan, reason: 'not-in-frame' };
+    }
+
+    const container = compared[0].getParent();
+    if (compared.every((node) => node.getParent() === container)) return plan;
+
+    // a board rectangle cannot be read inside each frame
+    const comparable = plan.target === 'selection' || plan.target === 'anchor';
+
+    return inFrame && comparable
+      ? { ...plan, inFrames: true }
+      : { ...plan, reason: 'different-containers' };
+  }
+
+  private apply(
+    plan: WeaveArrangePlan,
+    alignTo: WeaveAlignNodesToolActionAlignTo
+  ): WeaveArrangeResult {
+    const known = Object.values(ALIGN_NODES_ALIGN_TO).includes(alignTo);
+    const reason = known ? plan.reason : 'no-direction';
+    const moves = reason ? [] : this.getMoves(plan, alignTo);
+
+    this.move(moves, plan.inFrames);
+
+    const result: WeaveArrangeResult = {
+      moved: moves.map(({ node }) => node.getAttrs().id ?? ''),
+      skipped: plan.skipped,
+      ...(reason && { reason }),
+    };
+
+    this.instance.emitEvent<WeaveNodesArrangedEvent>('onNodesArranged', {
+      operation: 'align',
+      ...result,
     });
 
-    if (units.length < 2) return null;
+    return result;
+  }
 
-    const container = units[0].getParent();
-    return units.every((unit) => unit.getParent() === container) ? units : null;
+  private getMoves(
+    { units, anchor, target, inFrames }: WeaveArrangePlan,
+    alignTo: WeaveAlignNodesToolActionAlignTo
+  ): NodeMove[] {
+    const space = (node: Konva.Node) =>
+      inFrames ? node.getParent()! : this.instance.getStage();
+    const boxes = units.map((unit) => this.getBox(unit, space(unit)));
+
+    if (target === 'parent') {
+      return units.flatMap((node, index) => {
+        const { frameWidth, frameHeight } = this.getFrame(node)!.getAttrs();
+        const frame = {
+          x: 0,
+          y: 0,
+          width: frameWidth,
+          height: frameHeight,
+        };
+
+        return getAlignMoves([boxes[index]], alignTo, frame).map(
+          ({ delta }) => ({ node, delta })
+        );
+      });
+    }
+
+    let box: BoundingBox | undefined;
+    if (target === 'anchor') {
+      box = this.getBox(anchor!, space(anchor!));
+    } else if (target !== 'selection') {
+      box = target;
+    }
+
+    return getAlignMoves(boxes, alignTo, box).map(({ index, delta }) => ({
+      node: units[index],
+      delta,
+    }));
+  }
+
+  private findNodes(nodeIds: string[]): {
+    nodes: Konva.Node[];
+    missing: WeaveArrangeSkipped[];
+  } {
+    const stage = this.instance.getStage();
+    const nodes: Konva.Node[] = [];
+    const missing: WeaveArrangeSkipped[] = [];
+
+    for (const id of nodeIds) {
+      const node = stage.findOne(`#${id}`);
+      if (node?.getAttrs().nodeType || node?.getAttrs().nodeId) {
+        nodes.push(node);
+      } else {
+        missing.push({ id, reason: 'not-found' });
+      }
+    }
+
+    return { nodes, missing };
   }
 
   // a selected frame can be represented by its selection area
@@ -91,17 +306,27 @@ export class WeaveArrangeManager {
     return containers;
   }
 
-  private canMove(node: Konva.Node, containers: Konva.Node[]): boolean {
+  private getSkipReason(node: Konva.Node): WeaveArrangeSkipReason | null {
+    const containers = this.getContainers(node);
     const { nodeType, locked } = node.getAttrs();
 
-    return (
-      !FIXED_NODE_TYPES.includes(nodeType) &&
-      !locked &&
-      [node, ...containers].every(
-        (item) => item.getAttrs().visible !== false
-      ) &&
-      !this.isHeldByAnotherUser(node, containers)
-    );
+    if (FIXED_NODE_TYPES.includes(nodeType)) return 'fixed-type';
+    if ([node, ...containers].some((item) => item.getAttrs().visible === false))
+      return 'hidden';
+    if (locked) return 'locked';
+    if (this.isHeldByAnotherUser(node, containers)) return 'held-by-user';
+
+    return null;
+  }
+
+  // the frame that directly holds the node
+  private getFrame(node: Konva.Node): Konva.Node | null {
+    const parent = node.getParent();
+    const { id, nodeId } = parent?.getAttrs() ?? {};
+    if (!nodeId || id !== `${nodeId}-group-internal`) return null;
+
+    const frame = parent!.getParent();
+    return frame?.getAttrs().nodeType === WEAVE_FRAME_NODE_TYPE ? frame : null;
   }
 
   // moving a container also moves the nodes inside it
@@ -121,16 +346,22 @@ export class WeaveArrangeManager {
     });
   }
 
-  // the box of the node's shape, in stage coordinates
-  private getBox(node: Konva.Node): BoundingBox {
-    const points = node.getSnapPoints();
+  // the box of the node's shape, in the coordinates of `space`
+  private getBox(node: Konva.Node, space: Konva.Container): BoundingBox {
+    const stage = this.instance.getStage();
+    let points = node.getSnapPoints();
     // a node can opt out of snapping and still be aligned
     if (!points.length) {
       return node.getClientRect({
-        relativeTo: this.instance.getStage(),
+        relativeTo: space,
         skipStroke: true,
         skipShadow: true,
       });
+    }
+
+    if (space !== stage) {
+      const toSpace = space.getAbsoluteTransform(stage).copy().invert();
+      points = points.map((point) => toSpace.point(point));
     }
 
     const xs = points.map((point) => point.x);
@@ -141,7 +372,8 @@ export class WeaveArrangeManager {
     return { x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y };
   }
 
-  private move(moves: NodeMove[]): void {
+  // `delta` is in board coordinates unless the boxes were compared in frames
+  private move(moves: NodeMove[], inFrames: boolean): void {
     if (!moves.length) return;
 
     const stage = this.instance.getStage();
@@ -150,17 +382,18 @@ export class WeaveArrangeManager {
     store.stopUndoCapture();
     this.instance.stateTransactional(() => {
       for (const { node, delta } of moves) {
-        const toContainer = node
-          .getParent()!
-          .getAbsoluteTransform(stage)
-          .copy()
-          .invert();
-        const from = toContainer.point({ x: 0, y: 0 });
-        const to = toContainer.point(delta);
-        const position = {
-          x: node.x() + to.x - from.x,
-          y: node.y() + to.y - from.y,
-        };
+        let local = delta;
+        if (!inFrames) {
+          const toContainer = node
+            .getParent()!
+            .getAbsoluteTransform(stage)
+            .copy()
+            .invert();
+          const from = toContainer.point({ x: 0, y: 0 });
+          const to = toContainer.point(delta);
+          local = { x: to.x - from.x, y: to.y - from.y };
+        }
+        const position = { x: node.x() + local.x, y: node.y() + local.y };
 
         node.position(position);
         this.instance.updateNodePositionNT(node.getAttrs().id ?? '', position);

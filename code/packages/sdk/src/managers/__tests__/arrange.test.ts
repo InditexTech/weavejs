@@ -19,8 +19,13 @@ beforeEach(() => {
   arrange = new WeaveArrangeManager(t.weave);
 });
 
+const unitsOf = (nodes: Parameters<typeof arrange.plan>[0]) => {
+  const plan = arrange.plan(nodes, 'selection');
+  return plan.reason ? null : plan.units;
+};
+
 const units = (...ids: string[]) =>
-  arrange.getUnits(t.select(...ids))?.map((node) => node.getAttrs().id) ?? null;
+  unitsOf(t.select(...ids))?.map((node) => node.getAttrs().id) ?? null;
 
 describe('the nodes an arrange operation works on', () => {
   beforeEach(() => {
@@ -43,7 +48,7 @@ describe('the nodes an arrange operation works on', () => {
     const gone = t.add.rect('gone');
     gone.remove();
 
-    expect(arrange.getUnits([t.node('a'), t.node('b'), gone])?.length).toBe(2);
+    expect(unitsOf([t.node('a'), t.node('b'), gone])?.length).toBe(2);
   });
 
   it('leaves out a node whose frame is selected', () => {
@@ -134,11 +139,11 @@ describe('the nodes an arrange operation works on', () => {
     expect(units('a', 'b', 'inside')).toBeNull();
   });
 
-  it('refuses nodes of two frames', () => {
+  it('compares nodes of two frames inside their frames', () => {
     t.add.frame('f2', { x: 400 });
     t.add.rect('elsewhere', {}, 'f2');
 
-    expect(units('inside', 'elsewhere')).toBeNull();
+    expect(arrange.plan(t.select('inside', 'elsewhere')).inFrames).toBe(true);
   });
 
   it('needs two nodes that may move', () => {
@@ -164,7 +169,7 @@ describe('align', () => {
     t.select('a', 'b');
     const before = { a: t.box('a'), b: t.box('b') };
 
-    arrange.align(t.select('a', 'b'), 'left-horizontal');
+    arrange.align(t.select('a', 'b'), { alignTo: 'left-horizontal' });
 
     const left = Math.min(before.a.x, before.b.x);
     for (const id of ['a', 'b'] as const) {
@@ -181,7 +186,7 @@ describe('align', () => {
     t.add.rectangle('r', { x: 100, strokeWidth: 20, stroke: '#000' });
     t.add.stickyNote('s', { x: 300, y: 200 });
 
-    arrange.align(t.select('r', 's'), 'left-horizontal');
+    arrange.align(t.select('r', 's'), { alignTo: 'left-horizontal' });
 
     expect(t.node('s').x()).toBeCloseTo(100);
     expect(t.node('r').x()).toBeCloseTo(100);
@@ -191,7 +196,7 @@ describe('align', () => {
     t.add.frame('f', { x: 0, y: 200 });
     t.add.rectangle('r', { x: 400, y: 500 });
 
-    arrange.align(t.select('f', 'r'), 'top-vertical');
+    arrange.align(t.select('f', 'r'), { alignTo: 'top-vertical' });
 
     expect(t.node('r').y()).toBeCloseTo(200);
     expect(t.node('f').y()).toBeCloseTo(200);
@@ -202,7 +207,7 @@ describe('align', () => {
     custom.getSnapPoints = () => [];
     t.add.rect('other', { x: 30, y: 50 });
 
-    arrange.align(t.select('custom', 'other'), 'left-horizontal');
+    arrange.align(t.select('custom', 'other'), { alignTo: 'left-horizontal' });
 
     expect(t.stored('custom').x).toBeCloseTo(30);
     expect(t.stored('other').x).toBe(30);
@@ -215,7 +220,7 @@ describe('align', () => {
     const ink = t.node('s').getClientRect({ relativeTo: t.stage });
     expect(ink.x).toBeLessThan(99);
 
-    arrange.align(t.select('s', 'r'), 'left-horizontal');
+    arrange.align(t.select('s', 'r'), { alignTo: 'left-horizontal' });
 
     expect(t.node('s').x()).toBeCloseTo(100 - (ink.x - 40));
     expect(t.node('r').x()).toBeCloseTo(40);

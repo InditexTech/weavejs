@@ -30,6 +30,25 @@ describe('getAlignMoves', () => {
     );
   });
 
+  // target box: x 0..1000, y 500..900
+  it.each([
+    ['left-horizontal', 'x', [-10, -50, -210]],
+    ['center-horizontal', 'x', [440, 440, 240]],
+    ['right-horizontal', 'x', [890, 930, 690]],
+    ['top-vertical', 'y', [480, 400, 440]],
+    ['center-vertical', 'y', [660, 540, 600]],
+    ['bottom-vertical', 'y', [840, 680, 760]],
+  ] as const)('aligns %s to a target box', (alignTo, axis, offsets) => {
+    const target = { x: 0, y: 500, width: 1000, height: 400 };
+
+    expect(getAlignMoves(boxes, alignTo, target)).toEqual(
+      offsets.map((offset, index) => ({
+        index,
+        delta: { x: 0, y: 0, [axis]: offset },
+      }))
+    );
+  });
+
   it('drops the moves under 1e-6', () => {
     const almost = [
       { x: 0.1 + 0.2, y: 0, width: 1, height: 1 },

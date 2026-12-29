@@ -76,6 +76,9 @@ export class WeaveNodesSelectionPlugin
   private _activeGroupContext: string | null = null;
   private _armedDragNode: Konva.Node | null = null;
   private _armedDragPointerId: number | null = null;
+  // ids of the selection the app was last told about
+  private announcedSelection = '';
+  private selectionCheckPending = false;
 
   onRender = undefined;
 
@@ -393,14 +396,6 @@ export class WeaveNodesSelectionPlugin
 
   triggerSelectedNodesEvent(): void {
     const tr = this.transformerCtrl.getTransformer();
-    const selectedNodes: WeaveSelection[] = tr.getNodes().map((node) => {
-      const nodeType = node.getAttr('nodeType');
-      const nodeHandler = this.instance.getNodeHandler<WeaveNode>(nodeType);
-      return {
-        instance: node as Konva.Shape | Konva.Group,
-        node: nodeHandler?.serialize(node as Konva.Shape | Konva.Group),
-      };
-    });
 
     const usersSelectionPlugin =
       this.instance.getPlugin<WeaveUsersSelectionPlugin>(
@@ -413,11 +408,39 @@ export class WeaveNodesSelectionPlugin
       });
     }
 
+    this.announceSelection();
+  }
+
+  private getSelectionKey(): string {
+    return this.getSelectedNodes()
+      .map((node) => node.getAttrs().id)
+      .sort()
+      .join();
+  }
+
+  private announceSelection(): void {
+    const selectedNodes = this.getSelectedNodesExtended();
+    this.announcedSelection = this.getSelectionKey();
+
     requestAnimationFrame(() => {
       this.instance.emitEvent<WeaveNodesSelectionPluginOnNodesChangeEvent>(
         'onNodesChange',
         selectedNodes
       );
+    });
+  }
+
+  // a selection set from code is announced once per frame, and only when it
+  // differs from the last one, so a listener that sets it again does not loop
+  private checkSelectionChange(): void {
+    if (this.selectionCheckPending) return;
+    this.selectionCheckPending = true;
+
+    requestAnimationFrame(() => {
+      this.selectionCheckPending = false;
+      if (this.getSelectionKey() !== this.announcedSelection) {
+        this.announceSelection();
+      }
     });
   }
 
@@ -667,6 +690,8 @@ export class WeaveNodesSelectionPlugin
         usersSelectionPlugin.sendSelectionAwarenessInfo(tr);
       });
     }
+
+    this.checkSelectionChange();
   }
 
   getSelectedNodes() {
@@ -697,12 +722,14 @@ export class WeaveNodesSelectionPlugin
         .nodes(
           mainLayer.getChildren().filter((node) => !isBusy(this.instance, node))
         );
+      this.checkSelectionChange();
     }
   }
 
   selectNone(): void {
     this.transformerCtrl.getTransformer().nodes([]);
     this.instance.emitEvent('onSelectionSet');
+    this.checkSelectionChange();
   }
 
   enable(): void {

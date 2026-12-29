@@ -211,6 +211,15 @@ export * from './actions/export-stage-tool/types';
 export { WeaveExportNodesToolAction } from './actions/export-nodes-tool/export-nodes-tool';
 export * from './actions/export-nodes-tool/types';
 export { WeaveAlignNodesToolAction } from './actions/align-nodes-tool/align-nodes-tool';
+export type {
+  WeaveAlignNodesOptions,
+  WeaveArrangeReference,
+  WeaveArrangeRefusal,
+  WeaveArrangeResult,
+  WeaveArrangeSkipped,
+  WeaveArrangeSkipReason,
+  WeaveNodesArrangedEvent,
+} from './managers/arrange';
 export * from './actions/align-nodes-tool/constants';
 export * from './actions/align-nodes-tool/types';
 export { WeaveCommentToolAction } from './actions/comment-tool/comment-tool';

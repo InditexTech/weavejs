@@ -4,7 +4,7 @@
 
 // @vitest-environment jsdom
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 vi.mock('@/weave', () => ({ Weave: class Weave {} }));
 vi.mock('lodash/throttle', () => ({
@@ -1336,5 +1336,120 @@ describe('WeaveNodesSelectionPlugin busy nodes', () => {
     plugin.removeSelectedNodes();
 
     expect(weave.removeNodes).not.toHaveBeenCalled();
+  });
+});
+
+describe('onNodesChange for a selection set from code', () => {
+  const setup = () => {
+    const { plugin, weave } = makePlugin();
+    plugin.onInit!();
+    Object.assign(weave, { getBusyNodeIds: () => [] });
+
+    // the transformer keeps what it is given, as Konva's does
+    const tr = plugin.getTransformer();
+    let selected: Konva.Node[] = [];
+    vi.mocked(tr.nodes).mockImplementation(((nodes?: Konva.Node[]) =>
+      nodes ? (selected = nodes) : selected) as never);
+    vi.mocked(tr.setNodes).mockImplementation(((nodes: Konva.Node[]) => {
+      selected = nodes;
+    }) as never);
+    vi.mocked(tr.getNodes).mockImplementation(() => selected);
+
+    const a = makeKonvaNode({ id: 'a' }) as unknown as Konva.Node;
+    const b = makeKonvaNode({ id: 'b' }) as unknown as Konva.Node;
+    const announced = () =>
+      weave.emitEvent.mock.calls
+        .filter(([name]) => name === 'onNodesChange')
+        .map(([, nodes]) =>
+          (nodes as { instance: Konva.Node }[]).map(
+            (node) => node.instance.getAttrs().id
+          )
+        );
+    const frame = () => vi.advanceTimersByTime(100);
+
+    return { plugin, weave, a, b, announced, frame };
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('is emitted once with the selected nodes', () => {
+    const { plugin, a, b, announced, frame } = setup();
+
+    plugin.setSelectedNodes([a, b]);
+    frame();
+
+    expect(announced()).toEqual([['a', 'b']]);
+  });
+
+  it('is emitted when the selection is cleared', () => {
+    const { plugin, a, announced, frame } = setup();
+    plugin.setSelectedNodes([a]);
+    frame();
+
+    plugin.selectNone();
+    frame();
+
+    expect(announced()).toEqual([['a'], []]);
+  });
+
+  it('is emitted for selectAll', () => {
+    const { plugin, weave, a, b, announced, frame } = setup();
+    weave.getMainLayer().getChildren.mockReturnValue([a, b]);
+
+    plugin.selectAll();
+    frame();
+
+    expect(announced()).toEqual([['a', 'b']]);
+  });
+
+  it('does not loop when a listener sets the same selection', () => {
+    const { plugin, weave, a, b, announced, frame } = setup();
+    weave.emitEvent.mockImplementation(() => {
+      plugin.setSelectedNodes([b, a]);
+    });
+
+    plugin.setSelectedNodes([a, b]);
+    frame();
+    frame();
+
+    expect(announced()).toHaveLength(1);
+  });
+
+  it('is not emitted for a selection cleared and restored at once', () => {
+    const { plugin, a, announced, frame } = setup();
+    plugin.setSelectedNodes([a]);
+    frame();
+
+    plugin.selectNone();
+    plugin.setSelectedNodes([a]);
+    frame();
+
+    expect(announced()).toHaveLength(1);
+  });
+
+  it('is emitted once when the app also asks for it', () => {
+    const { plugin, a, announced, frame } = setup();
+
+    plugin.setSelectedNodes([a]);
+    plugin.triggerSelectedNodesEvent();
+    frame();
+
+    expect(announced()).toHaveLength(1);
+  });
+
+  it('is still emitted every time it is asked for', () => {
+    const { plugin, a, announced, frame } = setup();
+    plugin.setSelectedNodes([a]);
+    frame();
+
+    plugin.triggerSelectedNodesEvent();
+    frame();
+
+    expect(announced()).toHaveLength(2);
   });
 });
