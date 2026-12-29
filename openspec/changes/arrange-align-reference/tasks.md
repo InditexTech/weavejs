@@ -24,4 +24,4 @@
 - [x] 4.2 Add `release-notes/5.18.0.adoc` with its nav and index entries, including the outline fix of #1431; verify the docs build
 - [x] 4.3 Run both renderers in a real browser: each reference, across frames, one undo step and a selection set from code
 - [ ] 4.4 Try a local build in the showcase and confirm no lockfile mentions `localhost`
-- [ ] 4.5 Propose an agent eval run for the new API (never run it without confirmation), open a sub-issue of #1339 and a PR that closes it without a release label
+- [x] 4.5 Propose an agent eval run for the new API (never run it without confirmation), open a sub-issue of #1339 and a PR that closes it without a release label
