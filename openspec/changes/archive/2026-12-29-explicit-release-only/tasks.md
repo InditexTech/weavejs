@@ -18,5 +18,5 @@
 
 - [x] 3.1 Verify `grep -rn "skip-release" .github CONTRIBUTING.md` returns nothing
 - [ ] 3.2 Confirm the workflows are not overwritten by an organization template sync
-- [ ] 3.3 Merge with the `skip-release` label and a linked `internal` issue; verify the release job is skipped
-- [ ] 3.4 Delete the `skip-release` label on GitHub; verify `gh label list` no longer shows it
+- [x] 3.3 Merge with the `skip-release` label and a linked `internal` issue; verify the release job is skipped
+- [x] 3.4 Delete the `skip-release` label on GitHub; verify `gh label list` no longer shows it
