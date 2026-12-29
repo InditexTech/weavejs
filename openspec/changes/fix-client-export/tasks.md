@@ -22,4 +22,4 @@
 ## 5. Integration
 
 - [x] 5.1 Run lint, type check, build and both test suites of the SDK; verify all pass
-- [ ] 5.2 Open the pull request with `Closes #1441` and `Closes #1443`; verify both issues are linked
+- [x] 5.2 Open the pull request with `Closes #1441` and `Closes #1443`; verify both issues are linked
