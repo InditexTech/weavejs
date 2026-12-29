@@ -355,7 +355,11 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.toPoint = point;
 
     if (this.config.mode !== 'three-click') {
-      this.createMeasure({ separation: 0, orientation: -1 });
+      this.createMeasure({
+        separation: this.config.separation,
+        orientation:
+          this.snapSession?.getOutwardOrientation(this.fromPoint, point) ?? -1,
+      });
       return;
     }
 

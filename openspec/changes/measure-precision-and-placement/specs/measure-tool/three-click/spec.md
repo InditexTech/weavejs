@@ -11,7 +11,11 @@ The measure tool SHALL accept a `mode` of `two-click` or `three-click` in its co
 
 #### Scenario: Default mode
 - **WHEN** no mode is configured and the user clicks two points
-- **THEN** the measure is created with no separation
+- **THEN** the measure is created with the configured separation, 20 scene px by default
+
+#### Scenario: Measuring the side of a node
+- **WHEN** both points are on the same side of a node, in either click order
+- **THEN** the measure line is outside the node
 
 ### Requirement: Three clicks place the measure
 In `three-click` mode, after the two points the tool SHALL show the whole measure following the pointer, and the third click SHALL create it. The line of the measure SHALL pass through the pointer, on the side of the measured segment where the pointer is.

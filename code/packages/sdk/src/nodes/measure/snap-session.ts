@@ -9,6 +9,7 @@ import { WEAVE_NODES_SNAPPING_PLUGIN_KEY } from '@/plugins/nodes-snapping/consta
 import type { WeavePointSnapGuide } from '@/plugins/nodes-snapping/types';
 import { containerOverCursor, getVisibleNodesInViewport } from '@/utils/utils';
 import { resolveMeasurePoint } from './snapping';
+import { outwardOrientation } from './geometry';
 import type { WeaveMeasureInteractionConfig } from './types';
 import { WEAVE_MEASURE_SNAP_MARKER_NAME } from './constants';
 
@@ -67,6 +68,20 @@ export class WeaveMeasureSnapSession {
     this.showGuides(result.guides);
 
     return result.point;
+  }
+
+  /**
+   * Which way to move a measure so it does not cover the node whose side it
+   * measures, or `undefined` when it measures none.
+   */
+  getOutwardOrientation(from: Point, to: Point): 1 | -1 | undefined {
+    for (const node of this.candidates?.nodes ?? []) {
+      const orientation = outwardOrientation(from, to, node.getSnapPoints());
+      if (orientation !== undefined) {
+        return orientation;
+      }
+    }
+    return undefined;
   }
 
   clear(): void {

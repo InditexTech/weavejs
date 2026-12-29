@@ -22,8 +22,7 @@ const resolve = (
   params: Partial<Parameters<typeof resolveMeasurePoint>[0]> & {
     pointer: { x: number; y: number };
   }
-) =>
-  resolveMeasurePoint({ corners: [], guides: [], tolerance: 5, ...params });
+) => resolveMeasurePoint({ corners: [], guides: [], tolerance: 5, ...params });
 
 describe('resolveMeasurePoint', () => {
   it('takes both coordinates of the nearest corner', () => {

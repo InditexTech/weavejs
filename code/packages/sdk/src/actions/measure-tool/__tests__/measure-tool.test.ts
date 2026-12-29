@@ -57,7 +57,7 @@ vi.mock('@/utils/utils', () => ({
 }));
 vi.mock('@/nodes/measure/snap-session', () => ({
   WeaveMeasureSnapSession: vi.fn().mockImplementation(function () {
-    return { resolve: (point: unknown) => point, clear: vi.fn() };
+    return { resolve: (point: unknown) => point, getOutwardOrientation: vi.fn(), clear: vi.fn() };
   }),
 }));
 
@@ -511,7 +511,7 @@ describe('WeaveMeasureToolAction', () => {
       triggerAction();
     });
 
-    it('10.1 creates a measure with no separation on the main layer', () => {
+    it('10.1 creates a measure with the default gap on the main layer', () => {
       click(10, 10);
       click(110, 10);
       expect(mockWeave._nodeHandler.create).toHaveBeenCalledWith(
@@ -519,7 +519,7 @@ describe('WeaveMeasureToolAction', () => {
         expect.objectContaining({
           fromPoint: { x: 10, y: 10 },
           toPoint: { x: 110, y: 10 },
-          separation: 0,
+          separation: 20,
           orientation: -1,
         })
       );

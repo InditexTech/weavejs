@@ -30,6 +30,27 @@ the frame. This is checked when the measure is created, when one of its handles 
 when it is flipped. Moving or resizing a frame does not check it again, and a measure inside a
 group stays in the group.
 
+== Appearance
+
+By default a measure is a solid line with a tick at each end and its distance in a filled box. All of
+it is configured in the `style` of the xref:sdk:api-reference/nodes/measure.adoc[Measure node]. For
+the look of earlier versions (dashed line, dots and plain text):
+
+[source,ts]
+----
+new WeaveMeasureNode({
+  config: {
+    style: {
+      separationLine: { dash: [] },
+      ends: { type: "dot" },
+      label: { enabled: false },
+      text: { padding: 10, fontSize: 14, fontFamily: "monospace", fill: "#FF3366" },
+      measureLine: { dash: [4, 4], strokeWidth: 1 },
+    },
+  },
+});
+----
+
 == Usage
 
 === Import the Node

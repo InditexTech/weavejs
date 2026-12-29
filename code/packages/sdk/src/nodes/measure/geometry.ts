@@ -16,12 +16,18 @@ export type MeasureLayoutParams = {
   separationPadding: number;
   /** Gap between the measure line and its text. */
   textPadding: number;
+  /** Space between a measured point and the start of its extension line. */
+  extensionGap?: number;
+  /** `above` keeps the line unbroken and the text beside it. */
+  textPosition?: 'inline' | 'above';
 };
 
 export type MeasureLayout = {
   angle: number;
   distance: number;
   textFits: boolean;
+  fromStart: Point;
+  toStart: Point;
   fromTip: Point;
   toTip: Point;
   fromDot: Point;
@@ -81,6 +87,8 @@ export const getMeasureLayout = ({
   textSize,
   separationPadding,
   textPadding,
+  extensionGap = 0,
+  textPosition = 'inline',
 }: MeasureLayoutParams): MeasureLayout => {
   const normal = normalOf(from, to);
   const tipDistance = (separation + separationPadding) * orientation;
@@ -90,7 +98,9 @@ export const getMeasureLayout = ({
   const distance = distanceBetween(from, to);
   const textFits = textSize.width <= distanceBetween(fromDot, toDot);
 
-  const gap = textFits ? textSize.width / 2 + textPadding : 0;
+  const above = textPosition === 'above';
+  const startDistance = Math.min(extensionGap, separation) * orientation;
+  const gap = textFits && !above ? textSize.width / 2 + textPadding : 0;
   const length = distanceBetween(fromDot, toDot);
   const direction =
     length === 0
@@ -104,17 +114,25 @@ export const getMeasureLayout = ({
     angle: measureAngle(from, to),
     distance,
     textFits,
+    fromStart: offsetPoint(from, normal, startDistance),
+    toStart: offsetPoint(to, normal, startDistance),
     fromTip: offsetPoint(from, normal, tipDistance),
     toTip: offsetPoint(to, normal, tipDistance),
     fromDot,
     toDot,
-    text: textFits
-      ? middle
-      : offsetPoint(
+    text: !textFits
+      ? offsetPoint(
           middle,
           normal,
           (textSize.height + separationPadding) * orientation
-        ),
+        )
+      : above
+      ? offsetPoint(
+          middle,
+          normal,
+          (textSize.height / 2 + textPadding) * orientation
+        )
+      : middle,
     leftEnd: offsetPoint(middle, direction, -gap),
     rightEnd: offsetPoint(middle, direction, gap),
   };
@@ -157,4 +175,33 @@ export const getMeasureBoundsPoints = (
     ...dots,
     ...textCorners,
   ];
+};
+
+const isOnSegment = (point: Point, start: Point, end: Point): boolean =>
+  distanceBetween(start, point) +
+    distanceBetween(point, end) -
+    distanceBetween(start, end) <
+  0.01;
+
+/**
+ * Orientation that puts a measure outside the rectangle given by `corners`, or
+ * `undefined` when `from` and `to` are not on the same side of it.
+ */
+export const outwardOrientation = (
+  from: Point,
+  to: Point,
+  corners: Point[]
+): 1 | -1 | undefined => {
+  if (corners.length !== 4) {
+    return undefined;
+  }
+  const onSide = corners.some((start, index) => {
+    const end = corners[(index + 1) % 4];
+    return isOnSegment(from, start, end) && isOnSegment(to, start, end);
+  });
+  if (!onSide) {
+    return undefined;
+  }
+  const inside = signedDistance(from, to, midPoint(corners[0], corners[2]));
+  return inside > 0 ? -1 : 1;
 };

@@ -333,9 +333,9 @@ describe('measure container', () => {
     const { handler, frame } = setup();
     frame('f', frameArea);
 
-    expect(
-      handler.findContainer(props([50, 30], [350, 30], 60))?.id()
-    ).toBe('mainLayer');
+    expect(handler.findContainer(props([50, 30], [350, 30], 60))?.id()).toBe(
+      'mainLayer'
+    );
   });
 
   it('is the main layer for a measure along the frame edge', () => {
@@ -408,7 +408,7 @@ describe('editing a measure', () => {
     expect(operations).toEqual(['begin', 'remove', 'add', 'end']);
     const [state, parentId] = instance.addNodeNT.mock.calls[0] as unknown as [
       { props: Record<string, unknown> },
-      string,
+      string
     ];
     expect(parentId).toBe('mainLayer');
     expect(state.props.fromPoint).toEqual({ x: 150, y: 200 });
@@ -563,9 +563,75 @@ describe('editing a measure', () => {
     const node = measure({});
     const { separation } = handles(node);
 
-    // the handle sits 21 beyond the measure line
-    drag(separation, { x: 50, y: -(42 + 21) }, { shiftKey: true });
+    // the handle sits 30 beyond the measure line
+    drag(separation, { x: 50, y: -(42 + 30) }, { shiftKey: true });
 
     expect(node.getAttrs().separation).toBe(expected);
+  });
+});
+
+describe('measure style', () => {
+  const shapes = (config?: Parameters<typeof setup>[0]) => {
+    const { measure } = setup(config);
+    const node = measure({});
+    return {
+      node,
+      find: <T extends Konva.Node>(name: string) =>
+        node.findOne(`#${name}-measure-1`) as T,
+    };
+  };
+
+  it('puts the text in a box of the line color by default', () => {
+    const { node, find } = shapes();
+    const box = find<Konva.Rect>('measureLabel');
+
+    expect(box.fill()).toBe('#FF3366');
+    expect([box.width(), box.height()]).toEqual([62, 20]);
+    expect(box.position()).toEqual(find('measureText').position());
+    expect(node.getChildren().indexOf(box)).toBeLessThan(
+      node.getChildren().indexOf(find<Konva.Text>('measureText'))
+    );
+    expect(find<Konva.Line>('lineLeft').points()).toEqual([0, -20, 19, -20]);
+  });
+
+  it('follows the colors an application already overrides', () => {
+    const { find } = shapes({
+      config: {
+        style: {
+          measureLine: { stroke: 'blue' },
+          intersectionCircle: { fill: 'green' },
+        },
+      },
+    });
+
+    expect(find<Konva.Rect>('measureLabel').fill()).toBe('blue');
+    expect(find<Konva.Line>('fromCircle').stroke()).toBe('green');
+  });
+
+  it.each([
+    ['arrow', Konva.Line, 180],
+    ['dot', Konva.Circle, 180],
+  ] as const)('draws %s ends', (type, shape, rotation) => {
+    const { find } = shapes({ config: { style: { ends: { type } } } });
+
+    expect(find('fromCircle')).toBeInstanceOf(shape);
+    expect(find('toCircle').rotation()).toBe(rotation);
+  });
+
+  it('can drop the box, keep the line whole and leave a gap', () => {
+    const { find } = shapes({
+      config: {
+        style: {
+          label: { enabled: false },
+          text: { position: 'above' },
+          separationLine: { gap: 4 },
+        },
+      },
+    });
+
+    expect(find('measureLabel')).toBeUndefined();
+    expect(find<Konva.Line>('lineLeft').points()).toEqual([0, -20, 50, -20]);
+    expect(find('measureText').y()).toBe(-33);
+    expect(find<Konva.Line>('linePerpFrom').points()).toEqual([0, -4, 0, -20]);
   });
 });

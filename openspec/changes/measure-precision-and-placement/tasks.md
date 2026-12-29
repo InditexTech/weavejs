@@ -38,3 +38,9 @@
 
 - [x] 7.1 Run the SDK tests, type check, lint and build in `code/`; verify all pass
 - [x] 7.2 Try both modes in a running app (`npm run publish:local`), with zoom, a rotated node and a frame, including undo with two users; verify against the four specs
+
+## 8. Follow-ups from testing
+
+- [x] 8.1 Mark the snapped point on guide snaps; verify tests
+- [x] 8.2 Start two-click measures outside the measured node with a configurable `separation`; verify tests for the four sides
+- [x] 8.3 New default look, configurable ends, box, text position and extension gap; verify tests, docs and a browser check

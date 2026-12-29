@@ -17,6 +17,11 @@ export type WeaveMeasureToolProperties = {
    * lets the user place it away from the measured points.
    */
   mode: WeaveMeasureToolMode;
+  /**
+   * Canvas pixels between the measured points and the measure line in
+   * `two-click` mode.
+   */
+  separation: number;
   style: {
     stroke: string;
   };

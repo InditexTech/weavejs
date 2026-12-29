@@ -20,6 +20,7 @@ import type {
   WeaveMeasureNodeParams,
   WeaveMeasureNodeProperties,
   WeaveMeasureInteractionConfig,
+  WeaveMeasureEndType,
 } from './types';
 import { mergeExceptArrays } from '@/utils/utils';
 import { WEAVE_NODE_CHANGE_TYPE } from '@inditextech/weave-types';
@@ -180,8 +181,8 @@ export class WeaveMeasureNode extends WeaveNode {
     });
     const {
       measureLine,
-      intersectionCircle,
       separationLine,
+      label,
       text: textConfig,
     } = this.config.style;
 
@@ -197,12 +198,30 @@ export class WeaveMeasureNode extends WeaveNode {
         strokeWidth: separationLine.strokeWidth,
         dash: separationLine.dash,
       });
-    const dot = (name: string) =>
-      new Konva.Circle({
+    const { type: endType, size: endSize, fill: endFill } = this.getEndStyle();
+    const end = (name: string) => {
+      if (endType === 'dot') {
+        return new Konva.Circle({
+          ...shared(name),
+          radius: endSize,
+          fill: endFill,
+        });
+      }
+      if (endType === 'arrow') {
+        return new Konva.Line({
+          ...shared(name),
+          points: [0, 0, endSize, -endSize / 3, endSize, endSize / 3],
+          closed: true,
+          fill: endFill,
+        });
+      }
+      return new Konva.Line({
         ...shared(name),
-        radius: intersectionCircle.radius,
-        fill: intersectionCircle.fill,
+        points: [0, -endSize / 2, 0, endSize / 2],
+        stroke: endFill,
+        strokeWidth: measureLine.strokeWidth,
       });
+    };
     const line = (name: string) =>
       new Konva.Line({
         ...shared(name),
@@ -214,8 +233,8 @@ export class WeaveMeasureNode extends WeaveNode {
     measure.add(
       extensionLine('linePerpFrom'),
       extensionLine('linePerpTo'),
-      dot('fromCircle'),
-      dot('toCircle'),
+      end('fromCircle'),
+      end('toCircle'),
       new Konva.Text({
         ...shared('measureText'),
         fontFamily: textConfig.fontFamily,
@@ -227,6 +246,20 @@ export class WeaveMeasureNode extends WeaveNode {
       line('lineLeft'),
       line('lineRight')
     );
+
+    if (label.enabled) {
+      const fill = label.fill ?? measureLine.stroke;
+      const box = new Konva.Rect({
+        ...shared('measureLabel'),
+        fill,
+        stroke: label.stroke ?? fill,
+        strokeWidth: label.strokeWidth,
+        cornerRadius: label.cornerRadius,
+      });
+      measure.add(box);
+      // above the lines, below the text
+      measure.findOne(`#measureText-${props.id}`)!.moveToTop();
+    }
 
     this.applyLayout(measure, props);
 
@@ -243,6 +276,38 @@ export class WeaveMeasureNode extends WeaveNode {
     return `${(distance / unitPerPixel).toFixed(2)} ${unit}`;
   }
 
+  private getEndStyle(): {
+    type: WeaveMeasureEndType;
+    size: number;
+    fill: string;
+  } {
+    const { ends, intersectionCircle } = this.config.style;
+    const defaultSizes = {
+      tick: 9,
+      arrow: 8,
+      dot: intersectionCircle.radius,
+    };
+    return {
+      type: ends.type,
+      size: ends.size ?? defaultSizes[ends.type],
+      fill: ends.fill ?? intersectionCircle.fill,
+    };
+  }
+
+  /** Size of the text together with its box. */
+  private getTextBoxSize(textSize: { width: number; height: number }): {
+    width: number;
+    height: number;
+  } {
+    const { enabled, paddingX, paddingY } = this.config.style.label;
+    return enabled
+      ? {
+          width: textSize.width + paddingX * 2,
+          height: textSize.height + paddingY * 2,
+        }
+      : { width: textSize.width, height: textSize.height };
+  }
+
   private getLayoutParams(
     props: WeaveElementAttributes,
     textSize: { width: number; height: number }
@@ -252,9 +317,16 @@ export class WeaveMeasureNode extends WeaveNode {
       to: props.toPoint as Vector2d,
       separation: props.separation ?? 100,
       orientation: props.orientation ?? -1,
-      textSize,
+      textSize: this.getTextBoxSize(textSize),
       separationPadding: this.config.style.separationLine.padding,
-      textPadding: this.config.style.text.padding,
+      // a box covers the line by itself, it needs no extra gap
+      textPadding:
+        this.config.style.label.enabled &&
+        this.config.style.text.position === 'inline'
+          ? 0
+          : this.config.style.text.padding,
+      extensionGap: this.config.style.separationLine.gap,
+      textPosition: this.config.style.text.position,
     };
   }
 
@@ -273,10 +345,21 @@ export class WeaveMeasureNode extends WeaveNode {
     const to = props.toPoint as Vector2d;
     const segment = (a: Vector2d, b: Vector2d) => [a.x, a.y, b.x, b.y];
 
-    find<Konva.Line>('linePerpFrom')?.points(segment(from, layout.fromTip));
-    find<Konva.Line>('linePerpTo')?.points(segment(to, layout.toTip));
-    find<Konva.Circle>('fromCircle')?.position(layout.fromDot);
-    find<Konva.Circle>('toCircle')?.position(layout.toDot);
+    find<Konva.Line>('linePerpFrom')?.points(
+      segment(layout.fromStart, layout.fromTip)
+    );
+    find<Konva.Line>('linePerpTo')?.points(
+      segment(layout.toStart, layout.toTip)
+    );
+    // ticks and arrows follow the line, from the first point to the second
+    const heading = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+    for (const [name, position, rotation] of [
+      ['fromCircle', layout.fromDot, heading],
+      ['toCircle', layout.toDot, heading + 180],
+    ] as const) {
+      find<Konva.Shape>(name)?.position(position);
+      find<Konva.Shape>(name)?.rotation(rotation);
+    }
     find<Konva.Line>('lineLeft')?.points(
       segment(layout.fromDot, layout.leftEnd)
     );
@@ -289,6 +372,16 @@ export class WeaveMeasureNode extends WeaveNode {
     measureText.position(layout.text);
     measureText.offsetX(textSize.width / 2);
     measureText.offsetY(textSize.height / 2);
+
+    const box = this.getTextBoxSize(textSize);
+    find<Konva.Rect>('measureLabel')?.setAttrs({
+      ...layout.text,
+      rotation: layout.angle,
+      width: box.width,
+      height: box.height,
+      offsetX: box.width / 2,
+      offsetY: box.height / 2,
+    });
   }
 
   private getSeparationHandle(node: Konva.Group) {
@@ -297,12 +390,13 @@ export class WeaveMeasureNode extends WeaveNode {
     ) as Konva.Text;
     const textSize = measureText.measureSize(measureText.text());
     const params = this.getLayoutParams(node.getAttrs(), textSize);
+    const { height } = this.getTextBoxSize(textSize);
     const { textFits, angle } = getMeasureLayout(params);
     const multiplier = textFits
       ? this.config.style.handler.spaceSeparationMultiplier
       : this.config.style.handler.noSpaceSeparationMultiplier;
     /** Distance of the handle beyond the measure line. */
-    const offset = multiplier * textSize.height;
+    const offset = multiplier * height;
     const position = offsetPoint(
       midPoint(params.from, params.to),
       normalOf(params.from, params.to),
@@ -735,7 +829,9 @@ export class WeaveMeasureNode extends WeaveNode {
           },
           textSize
         ),
-        this.config.style.intersectionCircle.radius
+        this.getEndStyle().type === 'dot'
+          ? this.getEndStyle().size
+          : this.getEndStyle().size / 2
       );
       const margin = 0.01;
       return points.every(

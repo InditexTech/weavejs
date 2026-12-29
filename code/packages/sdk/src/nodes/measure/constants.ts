@@ -20,14 +20,26 @@ export const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
     separationLine: {
       padding: 0,
       strokeWidth: 1,
-      dash: [],
+      dash: [3, 3],
       stroke: '#FF3366',
+      gap: 0,
+    },
+    ends: {
+      type: 'tick',
+    },
+    label: {
+      enabled: true,
+      strokeWidth: 1,
+      cornerRadius: 4,
+      paddingX: 6,
+      paddingY: 3,
     },
     text: {
-      padding: 10,
-      fontSize: 14,
-      fontFamily: 'monospace',
-      fill: '#FF3366',
+      position: 'inline',
+      padding: 6,
+      fontSize: 12,
+      fontFamily: 'sans-serif',
+      fill: '#FFFFFF',
     },
     intersectionCircle: {
       radius: 3,
@@ -35,8 +47,8 @@ export const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
     },
     measureLine: {
       stroke: '#FF3366',
-      dash: [4, 4],
-      strokeWidth: 1,
+      dash: [],
+      strokeWidth: 1.5,
     },
     handler: {
       noSpaceSeparationMultiplier: 2.5,

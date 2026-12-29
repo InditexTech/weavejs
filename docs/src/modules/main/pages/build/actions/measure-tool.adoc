@@ -78,6 +78,9 @@ When active the user can follow this steps:
 Then the measure node is added to the canvas as a fully functional node.
 A second click on the start point is ignored.
 
+The measure line is placed 20 canvas px away from the two points, set by the `separation` option.
+When both points are on the same side of a node, it goes outside that node.
+
 === Snapping and keys
 
 Each point snaps, within 5 screen px, to the corners of the nodes and to the endpoints of other

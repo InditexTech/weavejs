@@ -8,6 +8,7 @@ import {
   getMeasureLayout,
   measureAngle,
   normalOf,
+  outwardOrientation,
   signedDistance,
 } from '../geometry';
 
@@ -69,5 +70,39 @@ describe('measure geometry', () => {
 
     expect(Math.min(...points.map((p) => p.y))).toBeCloseTo(-107);
     expect(Math.min(...points.map((p) => p.x))).toBeCloseTo(-3);
+  });
+});
+
+describe('outwardOrientation', () => {
+  const corners = [
+    { x: 0, y: 0 },
+    { x: 400, y: 0 },
+    { x: 400, y: 300 },
+    { x: 0, y: 300 },
+  ];
+
+  it.each([
+    ['top', 0, 1, -100],
+    ['right', 1, 2, 100],
+    ['bottom', 2, 3, 100],
+    ['left', 3, 0, -100],
+  ])('moves a measure of the %s side away', (side, a, b, expected) => {
+    for (const [from, to] of [
+      [corners[a], corners[b]],
+      [corners[b], corners[a]],
+    ]) {
+      const { fromDot } = getMeasureLayout({
+        ...params,
+        from,
+        to,
+        orientation: outwardOrientation(from, to, corners)!,
+      });
+      const axis = side === 'top' || side === 'bottom' ? 'y' : 'x';
+      expect(fromDot[axis] - from[axis]).toBeCloseTo(expected);
+    }
+  });
+
+  it('has no side for points across the rectangle', () => {
+    expect(outwardOrientation(corners[0], corners[2], corners)).toBeUndefined();
   });
 });
