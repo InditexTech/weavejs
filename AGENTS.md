@@ -198,7 +198,7 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/stores/index.adoc (demo) | `docs/demos/src/demos/stores-index/*`; behavior shown follows `code/packages/store-websockets/`, `code/packages/store-azure-web-pubsub/`, `code/packages/store-standalone/` | docs site only, not tied to a release |
 | main:build/actions/move-tool.adoc (demo) | `docs/demos/src/demos/move-tool/*`; behavior shown follows `code/packages/sdk/src/actions/move-tool/move-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/selection-tool.adoc (demo) | `docs/demos/src/demos/selection-tool/*`; behavior shown follows `code/packages/sdk/src/actions/selection-tool/selection-tool.ts` | docs site only, not tied to a release |
-| main:build/actions/align-nodes-tool.adoc (demo) | `docs/demos/src/demos/align-nodes-tool/*`; behavior shown follows `code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts` | docs site only, not tied to a release |
+| main:build/actions/align-nodes-tool.adoc (demo) | `docs/demos/src/demos/align-nodes-tool/*`; behavior shown follows `code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts`, `code/packages/sdk/src/managers/arrange.ts` | docs site only, not tied to a release |
 | main:build/actions/fit-to-screen-tool.adoc (demo) | `docs/demos/src/demos/fit-to-screen-tool/*`; behavior shown follows `code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/fit-to-selection-tool.adoc (demo) | `docs/demos/src/demos/fit-to-selection-tool/*`; behavior shown follows `code/packages/sdk/src/actions/fit-to-selection-tool/fit-to-selection-tool.ts` | docs site only, not tied to a release |
 | main:build/actions/zoom-in-tool.adoc (demo) | `docs/demos/src/demos/zoom-in-tool/*`; behavior shown follows `code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts` | docs site only, not tied to a release |
@@ -252,6 +252,8 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | showcase pointers (main:quickstart.adoc, main:build/index.adoc, main:build/stores/index.adoc, main:build/stores/websockets-store.adoc, main:build/server-side-rendering.adoc, ROOT:index.adoc) | manual: links to the `weavejs-frontend` and `weavejs-backend` showcase repositories, which replaced the removed `create-weave-*-app` generators | released in 5.14.0 |
 | main:add-to-existing-app.adoc | `docs/src/modules/main/examples/quickstart/*`, `code/packages/sdk/src/weave.ts`, `code/packages/store-standalone/src/store-standalone.ts` | released in 5.14.0 |
 | main:weave-docs-mcp.adoc and main:quickstart.adoc (Docs MCP setup tabs, shared partial `weave-docs-mcp-setup.adoc`) | `code/packages/weave-mcp/README.md`, `code/packages/weave-mcp/src/*` | released in 5.14.0 |
+| main:build/actions/align-nodes-tool.adoc (what moves, measuring, undo, `canAlignSelectedNodes`) | `code/packages/sdk/src/actions/align-nodes-tool/*`, `code/packages/sdk/src/managers/arrange.ts`, `code/packages/sdk/src/utils/arrange.ts` | unreleased (5.17.0) |
+| sdk:api-reference/actions/align-nodes-tool.adoc (optional params, `canAlignSelectedNodes`) | `code/packages/sdk/src/actions/align-nodes-tool/{align-nodes-tool,types}.ts` | unreleased (5.17.0) |
 | sdk:api-reference/nodes/comment.adoc (author image, `getUserImage`, `crossOrigin`) | `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts` | released in 5.14.0 |
 | main:build/nodes/comment.adoc (author image) | `code/packages/sdk/src/nodes/comment/{types,constants,comment}.ts` | released in 5.14.0 |
 | main:build/actions/frame-tool.adoc (single-click creation, selection, `onAddedFrame` payload) | `code/packages/sdk/src/actions/frame-tool/{frame-tool,types}.ts` | released in 5.14.0 |
@@ -281,6 +283,7 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/nodes/image.adoc (loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | sdk:api-reference/nodes/image.adoc (`style.loading`, loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | main:build/nodes/image.adoc (loading effects demo) | `docs/demos/src/demos/image-loading/*`; behavior shown follows `code/packages/sdk/src/nodes/image/loading.ts` | docs site only, not tied to a release |
+| main:release-notes/5.17.0.adoc | hand-written from issue #1339; only covers align so far, headline and date left as TODO | unreleased (5.17.0) |
 | main:release-notes/5.16.0.adoc | hand-written from PRs #1370, #1409, #1411, #1412, #1413 and #1415 | unreleased (5.16.0) |
 | main:release-notes/5.15.0.adoc | `code/CHANGELOG.md` (`[5.15.0]` section), hand-written from its PRs | released in 5.15.0 |
 | main:build/actions/measure-tool.adoc and sdk:api-reference/actions/measure-tool.adoc (snapping, `Shift` and `Cmd`/`Ctrl`, `three-click` mode) | `code/packages/sdk/src/actions/measure-tool/{measure-tool,types,constants}.ts`, `code/packages/sdk/src/nodes/measure/{snapping,snap-session}.ts` | unreleased (5.17.0) |
