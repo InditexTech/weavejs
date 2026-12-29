@@ -12,6 +12,7 @@ import {
   WEAVE_NODE_POSITION,
 } from '@inditextech/weave-types';
 import Konva from 'konva';
+import type { Vector2d } from 'konva/lib/types';
 import * as Y from 'yjs';
 import {
   WEAVE_TRANSIENT_STATE_PROPS,
@@ -335,6 +336,29 @@ export class WeaveStateManager {
     for (const node of nodes) {
       this.updateNode(node);
     }
+  }
+
+  // Unlike updateNode, the other props keep whatever the document holds, so a
+  // change that is not on the canvas yet is not reverted.
+  updateNodePosition(key: string, position: Vector2d): void {
+    const doc = this.instance.getStore().getDocument();
+
+    const { node: yjsNode } = this.findYjsNodeById(doc.getMap('weave'), key);
+    if (!yjsNode) {
+      const msg = `Node with key [${key}] doesn't exists, cannot move it`;
+      this.logger.warn({ key, position }, msg);
+      return;
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const yjsProps = yjsNode.get('props') as Y.Map<any>;
+    for (const axis of ['x', 'y'] as const) {
+      if (yjsProps.get(axis) !== position[axis]) {
+        yjsProps.set(axis, position[axis]);
+      }
+    }
+
+    this.instance.emitEvent('onNodeUpdated', yjsNode.toJSON());
   }
 
   stateTransactional(callback: () => void, origin?: string): void {

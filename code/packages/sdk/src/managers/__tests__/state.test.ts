@@ -573,6 +573,77 @@ describe('WeaveStateManager', () => {
     });
   });
 
+  describe('updateNodePosition', () => {
+    let element: Y.Map<unknown>;
+
+    const written = () => {
+      const keys: string[] = [];
+      (element.get('props') as Y.Map<unknown>).observe((event) => {
+        keys.push(...event.keysChanged);
+      });
+      return keys;
+    };
+
+    beforeEach(() => {
+      buildYjsRoot(doc);
+      element = addChildToRoot(doc, {
+        key: 'f1',
+        type: 'frame',
+        props: {
+          x: 1,
+          y: 2,
+          fill: 'red',
+          children: [
+            { key: 'r1', type: 'rect', props: { x: 5, children: [] } },
+          ],
+        },
+      });
+    });
+
+    it('writes only x and y and keeps every other prop', () => {
+      const keys = written();
+
+      manager.updateNodePosition('f1', { x: 10, y: 20 });
+
+      expect(keys).toEqual(['x', 'y']);
+      expect(manager.getNode('f1').node?.props).toMatchObject({
+        x: 10,
+        y: 20,
+        fill: 'red',
+      });
+      expect(manager.getNode('r1').node?.props.x).toBe(5);
+    });
+
+    it('leaves a coordinate that does not change unwritten', () => {
+      const keys = written();
+
+      manager.updateNodePosition('f1', { x: 10, y: 2 });
+
+      expect(keys).toEqual(['x']);
+    });
+
+    it('emits one update event with the node as stored', () => {
+      manager.updateNodePosition('f1', { x: 10, y: 20 });
+
+      expect(mockWeave.emitEvent).toHaveBeenCalledTimes(1);
+      expect(mockWeave.emitEvent).toHaveBeenCalledWith(
+        'onNodeUpdated',
+        expect.objectContaining({
+          key: 'f1',
+          type: 'frame',
+          props: expect.objectContaining({ x: 10, y: 20, fill: 'red' }),
+        })
+      );
+    });
+
+    it('does nothing for a node that is not in the document', () => {
+      manager.updateNodePosition('missing', { x: 10, y: 20 });
+
+      expect(mockWeave.emitEvent).not.toHaveBeenCalled();
+      expect(mockWeave._logger.warn).toHaveBeenCalled();
+    });
+  });
+
   // ─── Suite 11: stateTransactional ───────────────────────────────────────
 
   describe('stateTransactional', () => {

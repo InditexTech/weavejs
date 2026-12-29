@@ -4,7 +4,7 @@
 
 // @vitest-environment jsdom
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as Y from 'yjs';
 import { WeaveStore } from '../store';
 import type { WeaveStoreOptions } from '@inditextech/weave-types';
@@ -371,5 +371,111 @@ describe('document changes are notified', () => {
     const { instance, document } = setup();
     document.transact(() => {});
     expect(instance.notifyDocumentChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('undo step boundary', () => {
+  function setup(supportsUndo: boolean) {
+    const store = new TestStore(makeConfig(), 'testStore', supportsUndo);
+    store.register(makeMockInstance() as never);
+    store.setup();
+    const document = store.getDocument();
+    const weave = document.getMap('weave');
+    const change = (key: string) =>
+      document.transact(() => weave.set(key, 1), 'user-1');
+    const undone = () => {
+      const keys = [...weave.keys()];
+      store.undoStateStep();
+      return keys.filter((key) => !weave.has(key));
+    };
+
+    return { store, change, undone };
+  }
+
+  it('keeps the changes around it in their own steps', () => {
+    const { store, change, undone } = setup(true);
+
+    change('before');
+    store.stopUndoCapture();
+    change('write');
+    store.stopUndoCapture();
+    change('after');
+
+    expect(undone()).toEqual(['after']);
+    expect(undone()).toEqual(['write']);
+    expect(undone()).toEqual(['before']);
+  });
+
+  it('is needed, as changes close in time are one step', () => {
+    const { change, undone } = setup(true);
+
+    change('before');
+    change('write');
+
+    expect(undone()).toEqual(['before', 'write']);
+  });
+
+  it('does nothing without an undo manager', () => {
+    const { store } = setup(false);
+
+    expect(() => store.stopUndoCapture()).not.toThrow();
+  });
+});
+
+describe('flushPendingRender', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function setup() {
+    vi.useFakeTimers();
+    const instance = {
+      ...makeMockInstance(),
+      notifyDocumentChange: vi.fn(),
+    };
+    const store = new TestStore(makeConfig());
+    store.register(instance as never);
+    store.setup();
+    const weave = store.getDocument().getMap('weave');
+    // the first content is the load of the room
+    weave.set('stage', 'loaded');
+
+    return { instance, store, weave };
+  }
+
+  it('renders the pending change at once and only once', () => {
+    const { instance, store, weave } = setup();
+    weave.set('a', 1);
+    expect(instance.render).not.toHaveBeenCalled();
+
+    store.flushPendingRender();
+
+    expect(instance.render).toHaveBeenCalledTimes(1);
+    expect(instance.emitEvent).toHaveBeenCalledWith(
+      'onStateChange',
+      expect.objectContaining({ weave: expect.objectContaining({ a: 1 }) })
+    );
+
+    vi.runAllTimers();
+    expect(instance.render).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing when no render is pending', () => {
+    const { instance, store } = setup();
+
+    store.flushPendingRender();
+
+    expect(instance.render).not.toHaveBeenCalled();
+  });
+
+  it('schedules again for the change after a flush', () => {
+    const { instance, store, weave } = setup();
+    weave.set('a', 1);
+    store.flushPendingRender();
+
+    weave.set('b', 2);
+    vi.runAllTimers();
+
+    expect(instance.render).toHaveBeenCalledTimes(2);
   });
 });
