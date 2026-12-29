@@ -28,6 +28,6 @@
 ## 6. Integration checks
 
 - [x] 6.1 Run `npm run test`, `npm run types:check` and `npm run lint` in `code/packages/sdk`, and the tests of both renderer packages, and verify all pass
-- [ ] 6.2 Try a local build in the showcase (`CONTRIBUTING.md`, "Testing a build in another repository") and verify align in a rotated group, one undo step and a mixed selection, then confirm no lockfile mentions `localhost`
+- [x] 6.2 Try a local build in the showcase (`CONTRIBUTING.md`, "Testing a build in another repository") and verify align in a rotated group, one undo step and a mixed selection, then confirm no lockfile mentions `localhost`
 - [x] 6.3 Propose an agent eval run if `docs/agents/issue-tracker.md` calls for one, and verify none is run without the user's confirmation
 - [x] 6.4 Ask the user before creating the sub-issue of #1339, and verify the PR closes it
