@@ -283,6 +283,11 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | main:build/nodes/image.adoc (loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | sdk:api-reference/nodes/image.adoc (`style.loading`, loading effects) | `code/packages/sdk/src/nodes/image/{loading,image,types,constants}.ts` | unreleased (5.16.0) |
 | main:build/nodes/image.adoc (loading effects demo) | `docs/demos/src/demos/image-loading/*`; behavior shown follows `code/packages/sdk/src/nodes/image/loading.ts` | docs site only, not tied to a release |
+| main:build/actions/align-nodes-tool.adoc and sdk:api-reference/actions/align-nodes-tool.adoc (references, across frames, align by id, `moveAs`) | `code/packages/sdk/src/managers/arrange.ts`, `code/packages/sdk/src/actions/align-nodes-tool/*` | unreleased (5.18.0) |
+| main:build/actions/align-nodes-tool.adoc and sdk:api-reference/weave/index.adoc (`previewAlignNodes`) | `code/packages/sdk/src/managers/arrange.ts`, `code/packages/sdk/src/weave.ts` | unreleased (5.18.0) |
+| sdk:api-reference/weave/index.adoc (`alignNodes`, `canAlignNodes`, `onNodesArranged`) | `code/packages/sdk/src/weave.ts`, `code/packages/sdk/src/managers/arrange.ts` | unreleased (5.18.0) |
+| sdk:api-reference/plugins/nodes-selection.adoc (`onNodesChange` for selections set from code) | `code/packages/sdk/src/plugins/nodes-selection/nodes-selection.ts` | unreleased (5.18.0) |
+| main:release-notes/5.18.0.adoc | hand-written from issues #1339 and #1431; date left as TODO | unreleased (5.18.0) |
 | main:release-notes/5.17.0.adoc | hand-written from issues #1339, #1421 and #1422; covers align and concurrent edits so far, headline and date left as TODO | unreleased (5.17.0) |
 | main:build/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/*` | unreleased (5.18.0) |
 | sdk:api-reference/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/{constants,types,stage-rulers}.ts` | unreleased (5.18.0) |

@@ -49,6 +49,15 @@ import type { WeaveDuplicateNodeOptions } from './managers/cloning.types';
 import { WeaveFontsManager } from './managers/fonts';
 import { WeaveZIndexManager } from './managers/zindex';
 import { WeaveStateManager } from './managers/state';
+import {
+  WeaveArrangeManager,
+  type WeaveAlignNodesOptions,
+  type WeaveAlignPreview,
+  type WeaveArrangeMoveAs,
+  type WeaveArrangeReference,
+  type WeaveArrangeRefusal,
+  type WeaveArrangeResult,
+} from './managers/arrange';
 import { WeaveRegisterManager } from './managers/register';
 import { WeaveSetupManager } from './managers/setup';
 import { WeaveStageManager } from './managers/stage';
@@ -1331,6 +1340,58 @@ export class Weave {
    */
   updateNodePositionNT(nodeId: string, position: Vector2d): void {
     this.stateManager.updateNodePosition(nodeId, position);
+  }
+
+  /**
+   * Aligns nodes by id, as the align action does with a selection. It needs no
+   * selection, so it also works server-side. All moves are one undo step.
+   *
+   * @param nodeIds - Ids of the nodes to align.
+   * @param options - Where to align to, and the reference.
+   * @returns The ids moved, the nodes skipped and, when nothing could be done,
+   *   why.
+   */
+  alignNodes(
+    nodeIds: string[],
+    options: WeaveAlignNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeManager(this).alignNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `alignNodes` with these nodes and options could move one of them.
+   * Nothing is written.
+   */
+  canAlignNodes(
+    nodeIds: string[],
+    options?: {
+      reference?: WeaveArrangeReference;
+      moveAs?: WeaveArrangeMoveAs;
+    }
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeManager(this).canAlignNodes(
+      nodeIds,
+      options?.reference,
+      options?.moveAs
+    );
+  }
+
+  /**
+   * What `alignNodes` would do with these nodes, to show it before doing it.
+   * The shared document is not changed. A document change still waiting to be
+   * drawn is drawn first, so the preview matches what align would measure.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - Where to align to, and the reference.
+   * @returns The boxes of the nodes that would move, now and after, what they
+   *   would be aligned to, the nodes skipped and, when align would do nothing
+   *   at all, why.
+   */
+  previewAlignNodes(
+    nodeIds: string[],
+    options: WeaveAlignNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeManager(this).previewAlignNodes(nodeIds, options);
   }
 
   /**
