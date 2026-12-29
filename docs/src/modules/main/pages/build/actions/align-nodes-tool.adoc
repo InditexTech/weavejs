@@ -40,6 +40,35 @@ instance.triggerAction("alignNodesTool", {
 });
 ----
 
+=== Move as a block
+
+By default each node is aligned on its own (`moveAs: 'each'`), so several nodes can end up on top of each other. With `moveAs: 'block'` the box around them is aligned and they all move by the same amount, keeping their layout. For example, to center a set of cards in their frame:
+
+[source,ts]
+----
+instance.triggerAction("alignNodesTool", {
+  alignTo: ALIGN_NODES_ALIGN_TO.CENTER_HORIZONTAL,
+  reference: "parent",
+  moveAs: "block",
+});
+----
+
+[cols="1,3"]
+|===
+| Reference | With `'block'`
+
+| `'parent'`
+| One block per frame, each inside its own frame.
+| `{ nodeId }`
+| The other nodes move as a block to the chosen one, which stays put. Across frames, one block per frame.
+| `{ x, y, width, height }`
+| One block.
+| `'selection'` or none
+| With several nodes selected nothing moves (`block-needs-reference`): the box around them is already where the selection is. One node behaves as with `'each'`.
+|===
+
+Nodes that stay in place (see below) do not move and do not count for the box of the block.
+
 === Across frames
 
 When the nodes are each directly inside a frame, in two or more frames, they get the same position inside their frames, and none leaves its frame. Positions count from the top-left corner of each frame, also when aligning right or bottom: with frames of different sizes use `'parent'` to reach the right edge of each one. This works with the selection or a chosen node as reference, not with a rectangle.
@@ -59,6 +88,7 @@ Nothing moves when:
 * Fewer than two nodes may move and the reference is the selection or a chosen node.
 * The nodes that may move are in different containers, unless each is directly inside a frame or the reference is `'parent'`.
 * The chosen node is not selected, is hidden or is a connector, measure line or comment.
+* `moveAs` is `'block'`, the reference is the selection and several nodes are selected.
 * A selected node is busy or holds a busy node.
 
 === How nodes are measured
@@ -175,7 +205,7 @@ const MyAlignNodesToolTriggerComponent = () => {
 ----
 
 === Disable the controls
-Use `canAlignSelectedNodes()` to disable the align controls. It returns `true` only when align could move one of the selected nodes, so `false` with nothing selected, or with one node that is not in a frame. Pass `{ reference }` to check a reference.
+Use `canAlignSelectedNodes()` to disable the align controls. It returns `true` only when align could move one of the selected nodes, so `false` with nothing selected, or with one node that is not in a frame. Pass `{ reference, moveAs }` to check other options.
 
 [source,ts]
 ----

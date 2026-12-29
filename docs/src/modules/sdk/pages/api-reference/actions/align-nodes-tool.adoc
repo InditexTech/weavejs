@@ -41,6 +41,7 @@ type WeaveAlignNodesToolActionTriggerParams = {
   alignTo: WeaveAlignNodesToolActionAlignTo;
   triggerSelectionTool?: boolean;
   reference?: WeaveArrangeReference;
+  moveAs?: "each" | "block";
 };
 
 type WeaveArrangeReference =
@@ -80,6 +81,7 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 | mono:[alignTo] | mono:[WeaveAlignNodesToolActionAlignTo] | label:green[Required] | The alignment value for the nodes. Without it, or without params, nothing moves.
 | mono:[triggerSelectionTool] | mono:[boolean] | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`.
 | mono:[reference] | mono:[WeaveArrangeReference] | Optional | What the nodes align to. See xref:main:build/actions/align-nodes-tool.adoc#what-nodes-align-to[What nodes align to].
+| mono:[moveAs] | mono:["each" \| "block"] | Optional | Whether each node is aligned on its own or all move together. Defaults to `"each"`. See xref:main:build/actions/align-nodes-tool.adoc#move-as-a-block[Move as a block].
 |===
 
 == Methods
@@ -88,7 +90,10 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 
 [source,ts]
 ----
-canAlignSelectedNodes(options?: { reference?: WeaveArrangeReference }): boolean;
+canAlignSelectedNodes(options?: {
+  reference?: WeaveArrangeReference;
+  moveAs?: "each" | "block";
+}): boolean;
 ----
 
-Returns `true` when align with that reference could move one of the selected nodes. Nodes that are already aligned count as movable.
+Returns `true` when align with those options could move one of the selected nodes. Nodes that are already aligned count as movable.

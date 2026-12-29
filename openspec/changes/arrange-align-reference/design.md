@@ -29,7 +29,9 @@
 
 **Nodes are found with one walk of the canvas.** A lookup per id grows with the selection times the board, too slow for a preview on hover.
 
-**Refusal and skip reasons are string unions.** Skipped: `not-found`, `locked`, `hidden`, `fixed-type`, `held-by-user`. Refused: `busy`, `not-enough-nodes`, `different-containers`, `invalid-reference`, `no-direction`.
+**A block is a group of units that share one delta.** `getMoves` aligns the box of each group to the target: a group is one node with `'each'`, and the nodes of one space with `'block'`, so both modes run the same geometry and the preview needs nothing new. A block with the selection as reference has its own refusal, `block-needs-reference`, so an app can tell it from a bad reference.
+
+**Refusal and skip reasons are string unions.** Skipped: `not-found`, `locked`, `hidden`, `fixed-type`, `held-by-user`. Refused: `busy`, `not-enough-nodes`, `block-needs-reference`, `different-containers`, `invalid-reference`, `no-direction`.
 
 **Selection events compare ids.** The code-facing selection methods schedule one check per animation frame and emit only if the selected ids differ from the last announced ones. Existing explicit `triggerSelectedNodesEvent` calls keep emitting always. Alternative: emit on every call; loops apps that set the selection in the handler and fires for internal clear-and-restore.
 

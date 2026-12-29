@@ -8,6 +8,7 @@ Align only lines nodes up with each other. It does nothing for one node in a fra
 
 - Align takes a **reference**: the box of the selection, the frame of each node (`'parent'`), a selected node that stays put (`{ nodeId }`) or a rectangle in board coordinates.
 - With no reference, one node selected inside a frame aligns to that frame.
+- `moveAs: 'block'` aligns several nodes as one, keeping their layout; `'each'`, the default, aligns every node on its own.
 - With no reference, nodes in two or more frames align to the same position inside each frame. Nothing leaves its frame.
 - New instance methods `alignNodes(ids, options)` and `canAlignNodes(ids, options)`, which need no selection and work server-side.
 - New event `onNodesArranged`, with the nodes moved and the nodes skipped and why.

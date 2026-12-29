@@ -30,3 +30,8 @@
 
 - [x] 5.1 Add `previewAlignNodes` on the shared plan and moves, with its types and exports; verify preview boxes match `alignNodes` for every reference and direction, with frames, rotation, skips and refusals
 - [x] 5.2 Update the align build guide, instance API page, 5.18.0 release notes and `AGENTS.md` ledger; verify the pages with the local docs playbook
+
+## 6. Block
+
+- [x] 6.1 Add `moveAs` to the action, `alignNodes`, `canAlignNodes`, `canAlignSelectedNodes` and `previewAlignNodes`; verify each reference rule, rotation, skipped nodes, undo and preview against the result
+- [x] 6.2 Update the align build guide, API pages, 5.18.0 release notes and `AGENTS.md` ledger; verify the pages with the local docs playbook

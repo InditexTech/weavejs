@@ -445,11 +445,15 @@ This method brings up the node to the front of the z-axis, being the closest nod
 ----
 alignNodes(
   nodeIds: string[],
-  options: { alignTo: WeaveAlignNodesToolActionAlignTo; reference?: WeaveArrangeReference }
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
 ): WeaveArrangeResult
 ----
 
-Aligns nodes by id, without a selection, as xref:sdk:api-reference/actions/align-nodes-tool.adoc[the align action] does. All moves are one undo step. It emits `onNodesArranged`, whose payload is the result plus `operation: 'align'`.
+Aligns nodes by id, without a selection, as xref:sdk:api-reference/actions/align-nodes-tool.adoc[the align action] does. With `moveAs: "block"` the box around the nodes is aligned and they move together, see xref:main:build/actions/align-nodes-tool.adoc#move-as-a-block[Move as a block]; the default is `"each"`. All moves are one undo step. It emits `onNodesArranged`, whose payload is the result plus `operation: 'align'`.
 
 [source,ts]
 ----
@@ -462,6 +466,7 @@ type WeaveArrangeResult = {
   reason?:
     | "busy"
     | "invalid-reference"
+    | "block-needs-reference"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -477,7 +482,7 @@ type WeaveArrangeResult = {
 ----
 canAlignNodes(
   nodeIds: string[],
-  options?: { reference?: WeaveArrangeReference }
+  options?: { reference?: WeaveArrangeReference; moveAs?: "each" | "block" }
 ): { ok: boolean; reason?: WeaveArrangeRefusal }
 ----
 
@@ -489,7 +494,11 @@ Whether `alignNodes` could move one of the nodes, without writing anything.
 ----
 previewAlignNodes(
   nodeIds: string[],
-  options: { alignTo: WeaveAlignNodesToolActionAlignTo; reference?: WeaveArrangeReference }
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
 ): WeaveAlignPreview
 ----
 

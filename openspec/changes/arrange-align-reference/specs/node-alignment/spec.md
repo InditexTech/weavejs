@@ -99,6 +99,29 @@ The instance SHALL offer `previewAlignNodes(ids, options)`, which SHALL return t
 - **WHEN** a preview is requested
 - **THEN** the document and the undo history do not change and no arrange event is emitted
 
+### Requirement: Align as a block
+Align, the preview and the availability checks SHALL accept `moveAs`, `'each'` by default. With `'block'` the system SHALL align the box enclosing the nodes that may move and SHALL move all of them by the same amount: one block per frame with `'parent'` or across frames, and one block otherwise. With a chosen node, that node SHALL stay. When two or more nodes are selected and the reference is the selection or none, the system SHALL move nothing and give the reason `block-needs-reference`. One selected node SHALL behave as with `'each'`. Nodes that stay in place SHALL NOT count towards the box of the block.
+
+#### Scenario: Centre cards in a frame
+- **WHEN** two nodes in one frame are aligned to the horizontal centre of their parent as a block
+- **THEN** the box around them is centred in the frame and the distance between them does not change
+
+#### Scenario: Two frames
+- **WHEN** nodes in two frames are aligned to their parents as a block
+- **THEN** the nodes of each frame move together inside that frame
+
+#### Scenario: Chosen node
+- **WHEN** three nodes are aligned to one of them as a block
+- **THEN** the other two move together and the chosen one stays
+
+#### Scenario: Selection as reference
+- **WHEN** two nodes are aligned as a block with no reference
+- **THEN** nothing moves and the reason is `block-needs-reference`
+
+#### Scenario: Locked node
+- **WHEN** a block includes a locked node
+- **THEN** that node stays and does not count towards the box of the block
+
 ## MODIFIED Requirements
 
 ### Requirement: Align the selection
