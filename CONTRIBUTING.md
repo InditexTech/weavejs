@@ -174,11 +174,10 @@ npm trusted publishing cannot create a package, so a package added under `code/p
   - Issues labelled `internal` or `kind/internal` (for example tracking issues like "Release docs X") get no entry, and an issue already listed in an earlier release is not listed again. Both are shown in the report.
   - To change the wording of an entry, edit the issue title; to change its section, change the issue labels.
   - Releases up to 5.7.1 keep their hand-written changelog sections as history. From the next release on, the generated output is the source of truth.
-  - The `Changelog / Linked issue` check reports the entries the PR will generate, and fails if the PR has no linked issue and no `skip-release` label. Dependabot PRs are exempt.
+  - The `Changelog / Linked issue` check reports the entries the PR will generate, and fails if the PR has no linked issue. Dependabot PRs are exempt. A change with no changelog entry (chores, CI) links an issue labelled `internal`.
 
-- On the PR, depending on your change add one of the following labels:
+- Releases are explicit. Merging a PR publishes nothing unless it has one of the following labels. The release then includes everything merged since the previous one. Only maintainers can add labels, and they must add them before the merge. An administrator can also release by hand, running the publish workflow with the `release` action.
 
-  - `skip-release`: when this PR is merged no release will be performed, and the PR does not need a linked issue. The entries of the issues it does close go into the next release. Only maintainers can add labels.
   - `release-type/major`: when this PR is merged a major release will be performed.
   - `release-type/minor`: when this PR is merged a minor release will be performed.
   - `release-type/patch`: when this PR is merged a patch release will be performed.

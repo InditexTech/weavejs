@@ -6,6 +6,8 @@
 
 Any pull request `labeled` to `main` branch about `code` path with `release-type/` or `release-preview` labels.
 
+Merging publishes a release only when the pull request has a `release-type/*` label; `release-preview` alone only previews.
+
 ## Where does it run?
 
 `ubuntu-24.04` GitHub infrastructure.

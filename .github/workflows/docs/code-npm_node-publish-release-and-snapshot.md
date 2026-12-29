@@ -5,7 +5,7 @@
 ## Triggers
 
 - A manual dispatch (`workflow_dispatch`) with `ACTION=snapshot` (snapshot job). `BASELINE` selects the branch to build from. npm trusted publishing rejects OIDC tokens from `issue_comment` events, so the former `/publish-snapshot` comment trigger was removed.
-- Any `closed` pull request to `main` branch on `code` path, if no `skip-release` label AND if a `release-type/*` label is added if using Gitflow development flow (release job).
+- A merged pull request to `main` or `main-*` that changes the `code` path and has a `release-type/*` label (release job). Without the label nothing is released, in any development flow.
 - A manual dispatch (`workflow_dispatch`) with `ACTION=release` (default) (release job).
 
 ## Where does it run?
