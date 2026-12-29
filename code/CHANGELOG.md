@@ -13,6 +13,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.17.0] - 2026-12-29
+
+### Added
+
+- [#1322](https://github.com/InditexTech/weavejs/issues/1322) Measure tool: snap to node corners and guides, Shift to lock angles and step the offset, and an optional three-click mode
+
+### Fixed
+
+- [#1421](https://github.com/InditexTech/weavejs/issues/1421) Guides added or deleted by two users at the same time can be lost or come back
+- [#1422](https://github.com/InditexTech/weavejs/issues/1422) Moving a node while someone else edits its text or points can lose their edit
+- [#1423](https://github.com/InditexTech/weavejs/issues/1423) Align lines up nodes by their shape, skips locked and hidden nodes and is one undo step
+- [#1418](https://github.com/InditexTech/weavejs/issues/1418) Guide tool blocks Enter and saves guides in the wrong position
+
 ## [5.16.0] - 2026-12-28
 
 ### Added
@@ -2097,7 +2110,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.16.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.17.0...HEAD
+
+[5.17.0]: https://github.com/InditexTech/weavejs/compare/5.16.0...5.17.0
 
 [5.16.0]: https://github.com/InditexTech/weavejs/compare/5.15.0...5.16.0
 
