@@ -413,8 +413,8 @@ export class WeaveNodesSelectionPlugin
 
   private getSelectionKey(): string {
     return this.getSelectedNodes()
-      .map((node) => node.getAttrs().id)
-      .sort()
+      .map((node) => node.getAttrs().id ?? '')
+      .sort((a, b) => a.localeCompare(b))
       .join();
   }
 

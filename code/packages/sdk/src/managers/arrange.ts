@@ -16,11 +16,11 @@ import { getAlignMoves } from '@/utils/arrange';
 import { holdsBusy } from '@/utils/busy';
 
 // their place comes from what they are attached to or were placed on
-const FIXED_NODE_TYPES: string[] = [
+const FIXED_NODE_TYPES = new Set<string>([
   WEAVE_COMMENT_NODE_TYPE,
   WEAVE_CONNECTOR_NODE_TYPE,
   WEAVE_MEASURE_NODE_TYPE,
-];
+]);
 
 /**
  * What nodes are aligned to: the box enclosing them, the frame that holds each
@@ -144,34 +144,12 @@ export class WeaveArrangeManager {
         !this.getContainers(node).some((container) => nodes.has(container))
     );
 
-    let anchor: Konva.Node | undefined;
-    if (typeof reference === 'object' && 'nodeId' in reference) {
-      anchor = selected.find((node) => node.getAttrs().id === reference.nodeId);
-      // a locked node or one another user holds can be aligned to
-      const skip = anchor && this.getSkipReason(anchor);
-      if (!anchor || skip === 'hidden' || skip === 'fixed-type') {
-        return { ...plan, reason: 'invalid-reference' };
-      }
-      plan.anchor = anchor;
-      plan.target = 'anchor';
-    } else if (typeof reference === 'object') {
-      const { x, y, width, height } = reference;
-      if (![x, y, width, height].every(Number.isFinite)) {
-        return { ...plan, reason: 'invalid-reference' };
-      }
-      plan.target = reference;
-    } else if (
-      reference === 'parent' ||
-      // one node selected inside a frame aligns to it
-      (!reference && selected.length === 1 && this.getFrame(selected[0]))
-    ) {
-      plan.target = 'parent';
-    } else if (reference && reference !== 'selection') {
-      return { ...plan, reason: 'invalid-reference' };
-    }
+    const resolved = this.resolveTarget(selected, reference);
+    if (!resolved) return { ...plan, reason: 'invalid-reference' };
+    Object.assign(plan, resolved);
 
     for (const node of selected) {
-      if (node === anchor) continue;
+      if (node === plan.anchor) continue;
 
       const reason = this.getSkipReason(node);
       if (reason) {
@@ -186,24 +164,79 @@ export class WeaveArrangeManager {
       return { ...plan, reason: 'not-enough-nodes' };
     }
 
-    const compared = anchor ? [anchor, ...plan.units] : plan.units;
-    const inFrame = compared.every((node) => this.getFrame(node));
+    return { ...plan, ...this.compareIn(plan) };
+  }
 
-    if (plan.target === 'parent') {
-      return inFrame
-        ? { ...plan, inFrames: true }
-        : { ...plan, reason: 'not-in-frame' };
+  // what the reference stands for, or `null` when it cannot be used
+  private resolveTarget(
+    selected: Konva.Node[],
+    reference?: WeaveArrangeReference
+  ): Pick<WeaveArrangePlan, 'target' | 'anchor'> | null {
+    if (typeof reference === 'object') {
+      return 'nodeId' in reference
+        ? this.resolveAnchor(selected, reference.nodeId)
+        : this.resolveRect(reference);
+    }
+
+    // one node selected inside a frame aligns to it
+    const loneInFrame =
+      !reference && selected.length === 1 && !!this.getFrame(selected[0]);
+    if (reference === 'parent' || loneInFrame) return { target: 'parent' };
+
+    return !reference || reference === 'selection'
+      ? { target: 'selection' }
+      : null;
+  }
+
+  private resolveAnchor(
+    selected: Konva.Node[],
+    nodeId: string
+  ): Pick<WeaveArrangePlan, 'target' | 'anchor'> | null {
+    const anchor = selected.find((node) => node.getAttrs().id === nodeId);
+    if (!anchor) return null;
+
+    // a locked node or one another user holds can be aligned to
+    const skip = this.getSkipReason(anchor);
+
+    return skip === 'hidden' || skip === 'fixed-type'
+      ? null
+      : { target: 'anchor', anchor };
+  }
+
+  private resolveRect(
+    rect: BoundingBox
+  ): Pick<WeaveArrangePlan, 'target'> | null {
+    const { x, y, width, height } = rect;
+
+    return [x, y, width, height].every(Number.isFinite)
+      ? { target: rect }
+      : null;
+  }
+
+  // whether the nodes can be compared, and in which coordinates
+  private compareIn({
+    units,
+    anchor,
+    target,
+  }: WeaveArrangePlan): Pick<WeaveArrangePlan, 'inFrames' | 'reason'> {
+    const compared = anchor ? [anchor, ...units] : units;
+    const inFrames = compared.every((node) => this.getFrame(node));
+
+    if (target === 'parent') {
+      return inFrames ? { inFrames } : { inFrames, reason: 'not-in-frame' };
     }
 
     const container = compared[0].getParent();
-    if (compared.every((node) => node.getParent() === container)) return plan;
+    if (compared.every((node) => node.getParent() === container)) {
+      return { inFrames: false };
+    }
 
     // a board rectangle cannot be read inside each frame
-    const comparable = plan.target === 'selection' || plan.target === 'anchor';
+    const comparable = target === 'selection' || target === 'anchor';
 
-    return inFrame && comparable
-      ? { ...plan, inFrames: true }
-      : { ...plan, reason: 'different-containers' };
+    return inFrames && comparable
+      ? { inFrames }
+      : { inFrames: false, reason: 'different-containers' };
   }
 
   private apply(
@@ -310,7 +343,7 @@ export class WeaveArrangeManager {
     const containers = this.getContainers(node);
     const { nodeType, locked } = node.getAttrs();
 
-    if (FIXED_NODE_TYPES.includes(nodeType)) return 'fixed-type';
+    if (FIXED_NODE_TYPES.has(nodeType)) return 'fixed-type';
     if ([node, ...containers].some((item) => item.getAttrs().visible === false))
       return 'hidden';
     if (locked) return 'locked';
