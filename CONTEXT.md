@@ -18,6 +18,8 @@ Domain language for contributors. The user-facing counterparts are the docs glos
 
 **Stage**: The root node of the canvas tree that structures layers and elements.
 
+**Layout unit**: A node an arrange operation (align) moves as one piece: a selected node, or a selected frame or group with everything in it. Connectors, measure lines, comments, locked or hidden nodes and nodes another user is editing are never layout units. The units of one operation share one container: the open board, one frame or one group.
+
 **CRDT**: The conflict-free replicated data type model (Yjs) underlying real-time sync.
 
 **Agent artifacts**: The Markdown pages, chunks, manifest and page index the docs build publishes under `_agent/` for coding agents.

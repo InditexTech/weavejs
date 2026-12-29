@@ -5,6 +5,7 @@
 import Emittery from 'emittery';
 import { Hookable } from 'hookable';
 import Konva from 'konva';
+import type { Vector2d } from 'konva/lib/types';
 import { v4 as uuidv4 } from 'uuid';
 import pino, { type Logger } from 'pino';
 import {
@@ -1318,6 +1319,18 @@ export class Weave {
 
       this.addEventListener('onNodeRenderedUpdated', handleSendEvent);
     }
+  }
+
+  /**
+   * Writes only the position of a node to the shared state, without opening a
+   * transaction.
+   *
+   * @internal
+   * @param nodeId - Id of the node.
+   * @param position - The position in its container.
+   */
+  updateNodePositionNT(nodeId: string, position: Vector2d): void {
+    this.stateManager.updateNodePosition(nodeId, position);
   }
 
   /**

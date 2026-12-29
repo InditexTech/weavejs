@@ -8,7 +8,7 @@
 - **Chrome:** none. Crop to the toolbar and a corner of the canvas. Every node is shown whole, none cut by an edge.
 - **Scene:** `AlignNodesToolScene` (`weave-ui/scenes`) (marquee-select three nodes, then align them).
 - **Cursor:** kit cursor, `real` style with `ripple`; the canvas carries `data-cursor="crosshair"` while the tool is active.
-- **Behavior source:** `code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts (`alignToLeftHorizontal` and the other alignments)`
+- **Behavior source:** `code/packages/sdk/src/managers/arrange.ts` and `code/packages/sdk/src/utils/arrange.ts`, called by `code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts`
 
 ## Story
 
