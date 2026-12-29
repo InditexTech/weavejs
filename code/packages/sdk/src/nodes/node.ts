@@ -178,6 +178,20 @@ export const augmentKonvaNodeClass = (
   Konva.Node.prototype.getNodeAnchors = function () {
     return [];
   };
+  Konva.Node.prototype.getSnapPoints = function () {
+    const { x, y, width, height } = this.getClientRect({
+      skipTransform: true,
+      skipStroke: true,
+      skipShadow: true,
+    });
+    const transform = this.getAbsoluteTransform(this.getStage() ?? undefined);
+    return [
+      { x, y },
+      { x: x + width, y },
+      { x: x + width, y: y + height },
+      { x, y: y + height },
+    ].map((point) => transform.point(point));
+  };
   Konva.Node.prototype.lockMutex = function () {};
   Konva.Node.prototype.releaseMutex = function () {};
   Konva.Node.prototype.getNodeMinSize = function () {

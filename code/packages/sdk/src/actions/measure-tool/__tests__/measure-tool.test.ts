@@ -52,9 +52,13 @@ vi.mock('konva', () => ({
   default: { Group: MockGroup, Line: MockLine, Circle: MockCircle },
 }));
 vi.mock('uuid', () => ({ v4: vi.fn().mockReturnValue('test-uuid') }));
-vi.mock('@/index', () => ({
+vi.mock('@/utils/utils', () => ({
   mergeExceptArrays: vi.fn((a: Record<string, unknown>, b: Record<string, unknown>) => ({ ...a, ...b })),
-  moveNodeToContainer: vi.fn(),
+}));
+vi.mock('@/nodes/measure/snap-session', () => ({
+  WeaveMeasureSnapSession: vi.fn().mockImplementation(function () {
+    return { resolve: (point: unknown) => point, clear: vi.fn() };
+  }),
 }));
 
 if (typeof (globalThis as Record<string, unknown>)['window'] === 'undefined') {
@@ -65,7 +69,6 @@ import { type R } from '../../__tests__/shared/action.test-helpers';
 import { WeaveMeasureToolAction } from '../measure-tool';
 import { MEASURE_TOOL_ACTION_NAME, MEASURE_TOOL_STATE } from '../constants';
 import { SELECTION_TOOL_ACTION_NAME } from '../../selection-tool/constants';
-import { moveNodeToContainer } from '@/index';
 
 function makeMockWeave() {
   const windowHandlers: Record<string, (e?: unknown) => void> = {};
@@ -87,6 +90,7 @@ function makeMockWeave() {
 
   const mainLayer = {
     findOne: vi.fn().mockReturnValue(mockFoundNode),
+    id: vi.fn().mockReturnValue('mainLayer'),
   };
 
   const utilityLayer = { add: vi.fn(), batchDraw: vi.fn() };
@@ -116,6 +120,13 @@ function makeMockWeave() {
 
   const nodeHandler = {
     create: vi.fn().mockReturnValue({ id: 'test-uuid' }),
+    getInteractionConfig: vi.fn().mockReturnValue({
+      snapping: { enabled: true, tolerance: 5 },
+      separationStep: 10,
+    }),
+    findContainer: vi.fn().mockReturnValue(undefined),
+    createPreview: vi.fn().mockReturnValue({ destroy: vi.fn() }),
+    updatePreview: vi.fn(),
   };
 
   return {
@@ -209,12 +220,11 @@ describe('WeaveMeasureToolAction', () => {
       expect((action as unknown as R)['initialized']).toBe(false);
       expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.IDLE);
       expect((action as unknown as R)['measureId']).toBeNull();
-      expect((action as unknown as R)['container']).toBeUndefined();
-      expect((action as unknown as R)['clickPoint']).toBeNull();
+      expect((action as unknown as R)['fromPoint']).toBeNull();
+      expect((action as unknown as R)['toPoint']).toBeNull();
       expect((action as unknown as R)['crosshairCursor']).toBeNull();
       expect((action as unknown as R)['firstPoint']).toBeNull();
       expect((action as unknown as R)['measureLine']).toBeNull();
-      expect((action as unknown as R)['measureContainer']).toBeUndefined();
     });
 
     it('1.4 onPropsChange is undefined', () => {
@@ -400,24 +410,44 @@ describe('WeaveMeasureToolAction', () => {
       expect(mockWeave._stageContainer.style.cursor).toBe('none');
     });
 
-    it('7.3 state=SET_TO + measureLine + firstPoint → measureLine.points updated + setCursor', () => {
-      const mockLine = MockLine.mock.results[0]?.value as ReturnType<typeof MockLine>;
-      const mockCircle = { x: vi.fn().mockReturnValue(50), y: vi.fn().mockReturnValue(75), moveToTop: vi.fn(), destroy: vi.fn() };
-      (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_TO;
-      (action as unknown as R)['measureLine'] = mockLine;
-      (action as unknown as R)['firstPoint'] = mockCircle;
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
+    it('7.3 state=SET_TO → the preview line follows the pointer', () => {
+      mockWeave._stageHandlers['pointerclick']?.();
+      const mockLine = MockLine.mock.results.at(-1)?.value as ReturnType<typeof MockLine>;
       mockWeave._stageHandlers['pointermove']?.();
-      expect(mockLine.points).toHaveBeenCalledWith([0, 0, expect.any(Number), expect.any(Number)]);
+      // stage pointer {100,200}, line at {10,20}
+      expect(mockLine.points).toHaveBeenCalledWith([0, 0, 90, 180]);
       expect(mockWeave._stageContainer.style.cursor).toBe('none');
     });
+  });
 
-    it('7.4 state=SET_TO + no measureLine → defineFinalPoint returns {0,0} (no lines update)', () => {
-      (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_TO;
-      (action as unknown as R)['measureLine'] = null;
-      (action as unknown as R)['firstPoint'] = null;
-      expect(() => mockWeave._stageHandlers['pointermove']?.()).not.toThrow();
-      expect(mockWeave._stageContainer.style.cursor).toBe('none');
+  // ── Suite 7b: modifiers without moving ────────────────────────────────────────
+  describe('Suite 7b: modifiers without moving', () => {
+    it('7b.1 pressing and releasing a modifier updates the preview', () => {
+      triggerAction();
+      mockWeave._stageHandlers['pointerclick']?.();
+      mockWeave._stageHandlers['pointermove']?.();
+      const resolve = vi.fn((point: unknown) => point);
+      (action as unknown as R)['snapSession'] = { resolve, clear: vi.fn() };
+
+      capturedKeydownHandler?.({ code: 'ShiftLeft', key: 'Shift', shiftKey: true } as KeyboardEvent);
+      expect(resolve).toHaveBeenLastCalledWith(
+        { x: 100, y: 200 },
+        expect.objectContaining({ shift: true, bypass: false, anchor: { x: 100, y: 200 } })
+      );
+
+      capturedKeydownHandler?.({ code: 'MetaLeft', key: 'Meta', metaKey: true } as KeyboardEvent);
+      expect(resolve).toHaveBeenLastCalledWith(
+        { x: 100, y: 200 },
+        expect.objectContaining({ shift: false, bypass: true })
+      );
+    });
+
+    it('7b.2 cancelling clears the snap marker and guides', () => {
+      triggerAction();
+      const clear = vi.fn();
+      (action as unknown as R)['snapSession'] = { resolve: vi.fn(), clear };
+      action.cleanup();
+      expect(clear).toHaveBeenCalled();
     });
   });
 
@@ -439,14 +469,9 @@ describe('WeaveMeasureToolAction', () => {
       expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.SET_TO);
     });
 
-    it('8.3 state=SET_TO → handleSetTo called (state→FINISHED)', () => {
+    it('8.3 state=SET_TO → measure created (state→FINISHED)', () => {
       (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_TO;
-      // Need firstPoint set for handleSetTo to proceed
-      (action as unknown as R)['firstPoint'] = MockCircle.mock.results[0]?.value ?? {
-        x: vi.fn().mockReturnValue(50),
-        y: vi.fn().mockReturnValue(75),
-        destroy: vi.fn(),
-      };
+      (action as unknown as R)['fromPoint'] = { x: 0, y: 0 };
       mockWeave._stageHandlers['pointerclick']?.();
       expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.FINISHED);
     });
@@ -456,218 +481,158 @@ describe('WeaveMeasureToolAction', () => {
   describe('Suite 9: handleSetFrom', () => {
     beforeEach(() => {
       triggerAction();
-      (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_FROM;
     });
 
-    it('9.1 MockCircle created with correct shape attrs', () => {
+    it('9.1 marks the first point', () => {
       MockCircle.mockClear();
       mockWeave._stageHandlers['pointerclick']?.();
       expect(MockCircle).toHaveBeenCalledWith(
-        expect.objectContaining({ radius: 6, fill: '#FFFFFF', stroke: '#000000' })
+        expect.objectContaining({ x: 100, y: 200, radius: 6 })
       );
-    });
-
-    it('9.2 MockLine (measureLine) created with correct attrs', () => {
-      const initialLineCalls = MockLine.mock.calls.length;
-      mockWeave._stageHandlers['pointerclick']?.();
-      expect(MockLine.mock.calls.length).toBeGreaterThan(initialLineCalls);
-    });
-
-    it('9.3 both firstPoint and measureLine added to utilityLayer', () => {
-      const addCount = (mockWeave._utilityLayer.add as ReturnType<typeof vi.fn>).mock.calls.length;
-      mockWeave._stageHandlers['pointerclick']?.();
-      expect((mockWeave._utilityLayer.add as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(addCount);
-    });
-
-    it('9.4 state → SET_TO after handleSetFrom', () => {
-      mockWeave._stageHandlers['pointerclick']?.();
+      expect(mockWeave._utilityLayer.add).toHaveBeenCalledTimes(3);
       expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.SET_TO);
     });
 
-    it('9.5 clickPoint null (getRelativePointerPosition returns null) → ?? 0 fallback for Circle x/y', () => {
-      MockCircle.mockClear();
+    it('9.2 no pointer position → the origin', () => {
       mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
       mockWeave._stageHandlers['pointerclick']?.();
-      expect(MockCircle).toHaveBeenCalledWith(
-        expect.objectContaining({ x: 0, y: 0 })
-      );
+      expect((action as unknown as R)['fromPoint']).toEqual({ x: 0, y: 0 });
     });
   });
 
-  // ── Suite 10: handleSetTo ─────────────────────────────────────────────────────
-  describe('Suite 10: handleSetTo', () => {
-    function setupHandleSetTo() {
-      triggerAction();
-      (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_TO;
-      const firstPoint = {
-        x: vi.fn().mockReturnValue(50),
-        y: vi.fn().mockReturnValue(75),
-        moveToTop: vi.fn(),
-        destroy: vi.fn(),
-      };
-      (action as unknown as R)['firstPoint'] = firstPoint;
-      return firstPoint;
-    }
+  // ── Suite 10: second point ────────────────────────────────────────────────────
+  describe('Suite 10: second point', () => {
+    const click = (x: number, y: number, evt?: Record<string, unknown>) => {
+      mockWeave._stage.getRelativePointerPosition.mockReturnValue({ x, y });
+      mockWeave._stageHandlers['pointerclick']?.(evt ? { evt } : undefined);
+    };
 
-    it('10.1 nodeHandler null → no measureId, no addNode', () => {
-      setupHandleSetTo();
-      mockWeave.getNodeHandler.mockReturnValue(null);
-      mockWeave._stageHandlers['pointerclick']?.();
-      expect(mockWeave.addNode).not.toHaveBeenCalled();
-      expect((action as unknown as R)['measureId']).toBeNull();
-    });
-
-    it('10.2 firstPoint null → no addNode (nodeHandler present)', () => {
-      triggerAction();
-      (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_TO;
-      (action as unknown as R)['firstPoint'] = null;
-      mockWeave._stageHandlers['pointerclick']?.();
-      expect(mockWeave.addNode).not.toHaveBeenCalled();
-    });
-
-    it('10.3 nodeHandler + firstPoint → create(), addNode(), state=FINISHED', () => {
-      setupHandleSetTo();
-      mockWeave._stageHandlers['pointerclick']?.();
-      expect(mockWeave._nodeHandler.create).toHaveBeenCalled();
-      expect(mockWeave.addNode).toHaveBeenCalledWith(expect.any(Object), 'mainLayer');
-      expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.FINISHED);
-    });
-
-    it('10.4 addOnceEventListener callback: child.id ≠ measureId → cancelAction NOT called', () => {
-      setupHandleSetTo();
-      mockWeave._stageHandlers['pointerclick']?.();
-      const cancelFn = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
-      cancelFn.mockClear();
-      const child = { getAttrs: vi.fn().mockReturnValue({ id: 'other-id' }) };
-      mockWeave._onceHandlers['onNodeRenderedAdded']?.(child);
-      expect(cancelFn).not.toHaveBeenCalled();
-    });
-
-    it('10.5 callback: child.id === measureId + measureContainer undefined → cancelAction', () => {
-      setupHandleSetTo();
-      (action as unknown as R)['measureContainer'] = undefined;
-      mockWeave._stageHandlers['pointerclick']?.();
-      const cancelFn = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
-      cancelFn.mockClear();
-      const child = { getAttrs: vi.fn().mockReturnValue({ id: 'test-uuid' }) };
-      mockWeave._onceHandlers['onNodeRenderedAdded']?.(child);
-      expect(cancelFn).toHaveBeenCalled();
-      expect(moveNodeToContainer).not.toHaveBeenCalled();
-    });
-
-    it("10.6 callback: measureContainer.id() === 'mainLayer' → cancelAction (no move)", () => {
-      setupHandleSetTo();
-      mockWeave._measureContainer.id.mockReturnValue('mainLayer');
-      mockWeave.getMousePointer.mockReturnValue({
-        mousePoint: { x: 50, y: 75 },
-        container: mockWeave._measureContainer,
-        measureContainer: mockWeave._measureContainer,
-      });
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      mockWeave._stageHandlers['pointerclick']?.();
-      const cancelFn = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
-      cancelFn.mockClear();
-      const child = { getAttrs: vi.fn().mockReturnValue({ id: 'test-uuid' }) };
-      mockWeave._onceHandlers['onNodeRenderedAdded']?.(child);
-      expect(cancelFn).toHaveBeenCalled();
-      expect(moveNodeToContainer).not.toHaveBeenCalled();
-    });
-
-    it("10.7 callback: measureContainer defined + id≠'mainLayer' + nodeId undefined + nodeInstance found → moveNodeToContainer", () => {
-      setupHandleSetTo();
-      mockWeave._measureContainer.id.mockReturnValue('containerX');
-      mockWeave._measureContainer.getAttrs.mockReturnValue({ id: 'containerX', nodeId: undefined });
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      mockWeave._stageHandlers['pointerclick']?.();
-      const cancelFn = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
-      cancelFn.mockClear();
-      const child = { getAttrs: vi.fn().mockReturnValue({ id: 'test-uuid' }) };
-      mockWeave._onceHandlers['onNodeRenderedAdded']?.(child);
-      expect(moveNodeToContainer).toHaveBeenCalled();
-    });
-
-    it('10.8 callback: nodeId defined → realContainer = stage.findOne(nodeId) → moveNodeToContainer', () => {
-      setupHandleSetTo();
-      mockWeave._measureContainer.id.mockReturnValue('containerX');
-      mockWeave._measureContainer.getAttrs.mockReturnValue({ id: 'containerX', nodeId: 'parent-container' });
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      mockWeave._stageHandlers['pointerclick']?.();
-      const cancelFn = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
-      cancelFn.mockClear();
-      const child = { getAttrs: vi.fn().mockReturnValue({ id: 'test-uuid' }) };
-      mockWeave._onceHandlers['onNodeRenderedAdded']?.(child);
-      expect(mockWeave._stage.findOne).toHaveBeenCalledWith('#parent-container');
-      expect(moveNodeToContainer).toHaveBeenCalled();
-    });
-
-    it('10.9 callback: nodeInstance null → moveNodeToContainer NOT called', () => {
-      setupHandleSetTo();
-      mockWeave._measureContainer.id.mockReturnValue('containerX');
-      mockWeave._measureContainer.getAttrs.mockReturnValue({ id: 'containerX', nodeId: undefined });
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      mockWeave._mainLayer.findOne.mockReturnValue(null);
-      mockWeave._stageHandlers['pointerclick']?.();
-      const cancelFn = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
-      cancelFn.mockClear();
-      (moveNodeToContainer as ReturnType<typeof vi.fn>).mockClear();
-      const child = { getAttrs: vi.fn().mockReturnValue({ id: 'test-uuid' }) };
-      mockWeave._onceHandlers['onNodeRenderedAdded']?.(child);
-      expect(moveNodeToContainer).not.toHaveBeenCalled();
-      expect(cancelFn).toHaveBeenCalled();
-    });
-
-    it('10.10 clickPoint null → toPoint uses ?? 0 fallback', () => {
-      setupHandleSetTo();
-      mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
-      mockWeave._stageHandlers['pointerclick']?.();
-      const createArgs = (mockWeave._nodeHandler.create as ReturnType<typeof vi.fn>).mock.calls[0][1];
-      expect(createArgs.toPoint).toEqual({ x: 0, y: 0 });
-    });
-  });
-
-  // ── Suite 11: defineFinalPoint ────────────────────────────────────────────────
-  describe('Suite 11: defineFinalPoint', () => {
     beforeEach(() => {
       triggerAction();
     });
 
-    it('11.1 measureLine null → returns {x:0, y:0}', () => {
-      (action as unknown as R)['measureLine'] = null;
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      const result = (action as unknown as R)['defineFinalPoint']() as { x: number; y: number };
-      expect(result).toEqual({ x: 0, y: 0 });
+    it('10.1 creates a measure with no separation on the main layer', () => {
+      click(10, 10);
+      click(110, 10);
+      expect(mockWeave._nodeHandler.create).toHaveBeenCalledWith(
+        'test-uuid',
+        expect.objectContaining({
+          fromPoint: { x: 10, y: 10 },
+          toPoint: { x: 110, y: 10 },
+          separation: 0,
+          orientation: -1,
+        })
+      );
+      expect(mockWeave.addNode).toHaveBeenCalledWith(expect.any(Object), 'mainLayer');
     });
 
-    it('11.2 measureContainer undefined → returns {x:0, y:0}', () => {
-      (action as unknown as R)['measureLine'] = MockLine.mock.results[0]?.value;
-      (action as unknown as R)['measureContainer'] = undefined;
-      const result = (action as unknown as R)['defineFinalPoint']() as { x: number; y: number };
-      expect(result).toEqual({ x: 0, y: 0 });
+    it('10.2 a second click on the first point is ignored', () => {
+      click(10, 10);
+      click(10.5, 10);
+      expect(mockWeave.addNode).not.toHaveBeenCalled();
+      expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.SET_TO);
     });
 
-    it('11.3 both set → calculated value (mouseX - lineX) * scaleX', () => {
-      const mockLine = MockLine.mock.results[0]?.value as ReturnType<typeof MockLine>;
-      // mockLine.x() = 10, mockLine.y() = 20 (from factory)
-      // stage.getRelativePointerPosition() = {x:100, y:200}
-      // scaleX() = 1, scaleY() = 1
-      // pos.x = (100 - 10) * 1 = 90
-      // pos.y = (200 - 20) * 1 = 180
-      (action as unknown as R)['measureLine'] = mockLine;
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      const result = (action as unknown as R)['defineFinalPoint']() as { x: number; y: number };
-      expect(result.x).toBe(90);
-      expect(result.y).toBe(180);
+    it('10.3 adds it to the container that holds it, in local points', () => {
+      const container = {
+        id: () => 'frame-1',
+        getAbsoluteTransform: () => ({
+          copy: () => ({
+            invert: () => ({
+              point: (p: { x: number; y: number }) => ({ x: p.x - 5, y: p.y - 5 }),
+            }),
+          }),
+        }),
+      };
+      mockWeave._nodeHandler.findContainer.mockReturnValue(container);
+      click(10, 10);
+      click(110, 10);
+      expect(mockWeave._nodeHandler.create).toHaveBeenCalledWith(
+        'test-uuid',
+        expect.objectContaining({
+          fromPoint: { x: 5, y: 5 },
+          toPoint: { x: 105, y: 5 },
+        })
+      );
+      expect(mockWeave.addNode).toHaveBeenCalledWith(expect.any(Object), 'frame-1');
     });
 
-    it('11.4 realMousePoint null → ?? 0 fallback', () => {
-      const mockLine = MockLine.mock.results[0]?.value as ReturnType<typeof MockLine>;
-      mockWeave._stage.getRelativePointerPosition.mockReturnValue(null);
-      (action as unknown as R)['measureLine'] = mockLine;
-      (action as unknown as R)['measureContainer'] = mockWeave._measureContainer;
-      const result = (action as unknown as R)['defineFinalPoint']() as { x: number; y: number };
-      // pos.x = (0 - 10) * 1 = -10, pos.y = (0 - 20) * 1 = -20
-      expect(result.x).toBe(-10);
-      expect(result.y).toBe(-20);
+    it('10.4 cancels the action once the measure is rendered', () => {
+      click(10, 10);
+      click(110, 10);
+      const cancel = (action as unknown as R)['cancelAction'] as ReturnType<typeof vi.fn>;
+      mockWeave._instanceHandlers['onNodeRenderedAdded']?.({ getAttrs: () => ({ id: 'other' }) });
+      expect(cancel).not.toHaveBeenCalled();
+      mockWeave._instanceHandlers['onNodeRenderedAdded']?.({ getAttrs: () => ({ id: 'test-uuid' }) });
+      expect(cancel).toHaveBeenCalled();
+    });
+
+    it('10.5 no node handler → nothing is added', () => {
+      mockWeave.getNodeHandler.mockReturnValue(null);
+      click(10, 10);
+      click(110, 10);
+      expect(mockWeave.addNode).not.toHaveBeenCalled();
+    });
+  });
+
+  // ── Suite 11: three-click mode ────────────────────────────────────────────────
+  describe('Suite 11: three-click mode', () => {
+    const at = (event: string, x: number, y: number, evt?: Record<string, unknown>) => {
+      mockWeave._stage.getRelativePointerPosition.mockReturnValue({ x, y });
+      mockWeave._stageHandlers[event]?.(evt ? { evt } : undefined);
+    };
+    const created = () => mockWeave._nodeHandler.create.mock.calls[0]?.[1];
+
+    beforeEach(() => {
+      (action as unknown as R)['config'] = { mode: 'three-click', style: { stroke: '#FF3366' } };
+      triggerAction();
+      at('pointerclick', 0, 0);
+      at('pointerclick', 100, 0);
+    });
+
+    it('11.1 the second click only previews', () => {
+      expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.SET_OFFSET);
+      expect(mockWeave._nodeHandler.createPreview).toHaveBeenCalled();
+      expect(mockWeave.addNode).not.toHaveBeenCalled();
+    });
+
+    it('11.2 the preview follows the pointer', () => {
+      at('pointermove', 50, 40);
+      expect(mockWeave._nodeHandler.updatePreview).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ separation: 40, orientation: 1 })
+      );
+    });
+
+    it('11.3 places the measure below the segment', () => {
+      at('pointerclick', 50, 40);
+      expect(created()).toMatchObject({ separation: 40, orientation: 1 });
+    });
+
+    it('11.4 places the measure above the segment', () => {
+      at('pointerclick', 50, -40);
+      expect(created()).toMatchObject({ separation: 40, orientation: -1 });
+    });
+
+    it('11.5 Shift steps the separation', () => {
+      at('pointerclick', 50, 27, { shiftKey: true });
+      expect(created()).toMatchObject({ separation: 30 });
+    });
+
+    it('11.6 Shift steps the separation by the configured step', () => {
+      mockWeave._nodeHandler.getInteractionConfig.mockReturnValue({
+        snapping: { enabled: true, tolerance: 5 },
+        separationStep: 25,
+      });
+      at('pointerclick', 50, 40, { shiftKey: true });
+      expect(created()).toMatchObject({ separation: 50 });
+    });
+
+    it('11.7 cancelling leaves no preview', () => {
+      const preview = mockWeave._nodeHandler.createPreview.mock.results[0].value;
+      action.cleanup();
+      expect(preview.destroy).toHaveBeenCalled();
+      expect(mockWeave.addNode).not.toHaveBeenCalled();
     });
   });
 
@@ -764,14 +729,12 @@ describe('WeaveMeasureToolAction', () => {
 
     it('13.12 all fields reset after cleanup', () => {
       (action as unknown as R)['measureId'] = 'test-uuid';
-      (action as unknown as R)['container'] = {};
-      (action as unknown as R)['clickPoint'] = { x: 1, y: 2 };
+      (action as unknown as R)['fromPoint'] = { x: 1, y: 2 };
       (action as unknown as R)['state'] = MEASURE_TOOL_STATE.SET_TO;
       action.cleanup();
       expect((action as unknown as R)['initialCursor']).toBeNull();
       expect((action as unknown as R)['measureId']).toBeNull();
-      expect((action as unknown as R)['container']).toBeUndefined();
-      expect((action as unknown as R)['clickPoint']).toBeNull();
+      expect((action as unknown as R)['fromPoint']).toBeNull();
       expect((action as unknown as R)['firstPoint']).toBeNull();
       expect((action as unknown as R)['measureLine']).toBeNull();
       expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.IDLE);

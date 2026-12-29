@@ -60,6 +60,16 @@ export type SnapPoint = {
   kind: GuideKind;
 };
 
+/** A guide line in stage coordinates, used to snap a single point. */
+export type WeavePointSnapGuide = {
+  orientation: GuideOrientation;
+  value: number;
+  kind: 'static' | 'custom';
+  guideId: string;
+  /** True for the edges and centers of nodes. */
+  fromNode: boolean;
+};
+
 export type SnapMatch = {
   orientation: GuideOrientation;
   guideId: string;

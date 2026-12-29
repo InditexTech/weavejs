@@ -9,7 +9,14 @@ export type WeaveMeasureToolActionStateKeys = keyof typeof MEASURE_TOOL_STATE;
 export type WeaveMeasureToolActionState =
   (typeof MEASURE_TOOL_STATE)[WeaveMeasureToolActionStateKeys];
 
+export type WeaveMeasureToolMode = 'two-click' | 'three-click';
+
 export type WeaveMeasureToolProperties = {
+  /**
+   * `two-click` creates the measure on the second point, `three-click` then
+   * lets the user place it away from the measured points.
+   */
+  mode: WeaveMeasureToolMode;
   style: {
     stroke: string;
   };

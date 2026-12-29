@@ -253,6 +253,16 @@ describe('WeaveFrameNode', () => {
     it('3.5 has at least 4 direct children', () => {
       expect(frame.getChildren().length).toBeGreaterThanOrEqual(4);
     });
+
+    it('3.6 snap points are the corners of the body, not of the title', () => {
+      const { frameWidth, frameHeight } = frame.getAttrs();
+      expect(frame.getSnapPoints()).toEqual([
+        { x: frame.x(), y: frame.y() },
+        { x: frame.x() + frameWidth, y: frame.y() },
+        { x: frame.x() + frameWidth, y: frame.y() + frameHeight },
+        { x: frame.x(), y: frame.y() + frameHeight },
+      ]);
+    });
   });
 
   // -------------------------------------------------------------------------

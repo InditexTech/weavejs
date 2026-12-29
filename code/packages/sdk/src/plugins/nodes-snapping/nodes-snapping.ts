@@ -12,6 +12,7 @@ import type {
   Guide,
   GuideOrientation,
   SnapMatch,
+  WeavePointSnapGuide,
   WeaveNodesSnappingPluginConfig,
   WeaveNodesSnappingPluginParams,
 } from './types';
@@ -26,7 +27,7 @@ import { getVisibleNodes, mergeExceptArrays } from '@/utils/utils';
 import type { Weave } from '@/weave';
 import type { WeaveNodesSelectionPlugin } from '../nodes-selection/nodes-selection';
 import { WEAVE_NODES_SELECTION_KEY } from '../nodes-selection/constants';
-import { getNodeRect, getNodesRect } from './utils';
+import { getNodeRect, getNodesRect, getRectGuides } from './utils';
 
 export class WeaveNodesSnappingPlugin extends WeavePlugin {
   config!: WeaveNodesSnappingPluginConfig;
@@ -806,6 +807,115 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
 
   disable(): void {
     this.enabled = false;
+  }
+
+  /**
+   * Returns the guides a single point can snap to, in stage coordinates: the
+   * edges and centers of `nodes` (measures and nodes without snap points are
+   * left out) and the visible custom and static guides of `containerIds`.
+   * Guides of rotated containers are not returned.
+   *
+   * @param params - `nodes` and/or `containerIds` to read guides from.
+   * @returns The guides.
+   */
+  getPointSnapGuides({
+    nodes = [],
+    containerIds = [],
+  }: {
+    nodes?: Konva.Node[];
+    containerIds?: string[];
+  }): WeavePointSnapGuide[] {
+    const guides: WeavePointSnapGuide[] = [];
+
+    for (const node of nodes) {
+      const points =
+        node.getAttrs().nodeType === 'measure' ? [] : node.getSnapPoints();
+      if (points.length === 0) {
+        continue;
+      }
+      const xs = points.map((p) => p.x);
+      const ys = points.map((p) => p.y);
+      const rect = {
+        x: Math.min(...xs),
+        y: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+      };
+      for (const guide of getRectGuides(rect, node.id(), 'mainLayer')) {
+        guides.push({
+          orientation: guide.orientation,
+          value: guide.value,
+          kind: 'static',
+          guideId: guide.guideId,
+          fromNode: true,
+        });
+      }
+    }
+
+    const stage = this.instance.getStage();
+    const manager = this.snappingManagerCustomGuides;
+
+    for (const containerId of containerIds) {
+      if (!manager?.isCustomGuidesVisible(containerId)) {
+        continue;
+      }
+      const container =
+        containerId === this.instance.getMainLayer()?.id()
+          ? undefined
+          : stage.findOne(`#${containerId}`);
+      const transform = container?.getAbsoluteTransform(stage);
+      if (container && container.getAbsoluteRotation() !== 0) {
+        continue;
+      }
+      const containerGuides = [
+        ...manager.getCustomGuides(containerId),
+        ...(this.config.getStaticGuides?.({
+          instance: this.instance,
+          containerId,
+        }) ?? []),
+      ];
+      for (const guide of containerGuides) {
+        const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
+        const local = vertical
+          ? { x: guide.value, y: 0 }
+          : { x: 0, y: guide.value };
+        const point = transform?.point(local) ?? local;
+        guides.push({
+          orientation: guide.orientation,
+          value: vertical ? point.x : point.y,
+          kind: guide.kind === 'custom' ? 'custom' : 'static',
+          guideId: guide.guideId,
+          fromNode: false,
+        });
+      }
+    }
+
+    return guides;
+  }
+
+  /**
+   * Highlights guides returned by {@link getPointSnapGuides}, replacing the
+   * ones shown before. An empty list clears them.
+   *
+   * @param guides - The guides to show.
+   */
+  showPointSnapGuides(guides: WeavePointSnapGuide[]): void {
+    const mainLayer = this.instance.getMainLayer();
+    this.snappingManagerGuides.clearSnapGuides();
+    if (!mainLayer) {
+      return;
+    }
+    for (const guide of guides) {
+      this.snappingManagerGuides.renderSnapGuides(mainLayer, {
+        orientation: guide.orientation,
+        guideId: guide.guideId,
+        containerId: 'mainLayer',
+        guide: guide.value,
+        offset: 0,
+        diff: 0,
+        kind: guide.kind,
+      });
+    }
   }
 
   async copyContainerGuidesToClipboard(containerId: string) {

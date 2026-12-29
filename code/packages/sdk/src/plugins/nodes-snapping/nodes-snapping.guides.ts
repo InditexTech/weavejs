@@ -16,7 +16,7 @@ import type {
 import Konva from 'konva';
 import { WeaveNodesSnappingCustomGuides } from './nodes-snapping.custom-guides';
 import type { Weave } from '@/weave';
-import { applySnap, getNodeRect, getNodesRect } from './utils';
+import { applySnap, getNodeRect, getNodesRect, getRectGuides } from './utils';
 import type { BoundingBox } from '@inditextech/weave-types';
 
 export class WeaveNodesSnappingGuides {
@@ -389,52 +389,12 @@ export class WeaveNodesSnappingGuides {
       if (draggedNodes.includes(node)) continue;
       if (!node.isVisible()) continue;
 
-      const rect = getNodeRect(node, relativeTo);
-      const id = node.id();
-
       guides.push(
-        {
-          orientation: GUIDE_ORIENTATION.VERTICAL,
-          kind: GUIDE_KIND.STATIC,
-          value: rect.x,
-          guideId: id,
-          containerId: relativeTo.id(),
-        },
-        {
-          orientation: GUIDE_ORIENTATION.VERTICAL,
-          kind: GUIDE_KIND.STATIC,
-          value: rect.x + rect.width / 2,
-          guideId: id,
-          containerId: relativeTo.id(),
-        },
-        {
-          orientation: GUIDE_ORIENTATION.VERTICAL,
-          kind: GUIDE_KIND.STATIC,
-          value: rect.x + rect.width,
-          guideId: id,
-          containerId: relativeTo.id(),
-        },
-        {
-          orientation: GUIDE_ORIENTATION.HORIZONTAL,
-          kind: GUIDE_KIND.STATIC,
-          value: rect.y,
-          guideId: id,
-          containerId: relativeTo.id(),
-        },
-        {
-          orientation: GUIDE_ORIENTATION.HORIZONTAL,
-          kind: GUIDE_KIND.STATIC,
-          value: rect.y + rect.height / 2,
-          guideId: id,
-          containerId: relativeTo.id(),
-        },
-        {
-          orientation: GUIDE_ORIENTATION.HORIZONTAL,
-          kind: GUIDE_KIND.STATIC,
-          value: rect.y + rect.height,
-          guideId: id,
-          containerId: relativeTo.id(),
-        }
+        ...getRectGuides(
+          getNodeRect(node, relativeTo),
+          node.id(),
+          relativeTo.id()
+        )
       );
     }
 

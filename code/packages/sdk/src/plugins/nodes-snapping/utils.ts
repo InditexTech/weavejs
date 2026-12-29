@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Konva from 'konva';
-import type { SnapResult } from './types';
+import type { Guide, SnapResult } from './types';
+import { GUIDE_KIND, GUIDE_ORIENTATION } from './constants';
 import type { BoundingBox } from '@inditextech/weave-types';
 
 export const roundNumber = (value: number): number => Math.round(value * 2) / 2; // rounds to the nearest 0.5
@@ -60,4 +61,27 @@ export const getNodesRect = (
     width: maxX - minX,
     height: maxY - minY,
   };
+};
+
+/** Guides along the edges and through the center of a rectangle. */
+export const getRectGuides = (
+  rect: BoundingBox,
+  guideId: string,
+  containerId: string
+): Guide[] => {
+  const guide = (orientation: 'H' | 'V', value: number): Guide => ({
+    orientation,
+    kind: GUIDE_KIND.STATIC,
+    value,
+    guideId,
+    containerId,
+  });
+  return [
+    guide(GUIDE_ORIENTATION.VERTICAL, rect.x),
+    guide(GUIDE_ORIENTATION.VERTICAL, rect.x + rect.width / 2),
+    guide(GUIDE_ORIENTATION.VERTICAL, rect.x + rect.width),
+    guide(GUIDE_ORIENTATION.HORIZONTAL, rect.y),
+    guide(GUIDE_ORIENTATION.HORIZONTAL, rect.y + rect.height / 2),
+    guide(GUIDE_ORIENTATION.HORIZONTAL, rect.y + rect.height),
+  ];
 };

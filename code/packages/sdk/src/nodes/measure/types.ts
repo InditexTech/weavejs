@@ -4,7 +4,18 @@
 
 import type { DeepPartial } from '@inditextech/weave-types';
 
+export type WeaveMeasureInteractionConfig = {
+  snapping: {
+    enabled: boolean;
+    /** Screen pixels. */
+    tolerance: number;
+  };
+  /** Canvas pixels the separation moves by while `Shift` is held. */
+  separationStep: number;
+};
+
 export type WeaveMeasureNodeProperties = {
+  interaction: WeaveMeasureInteractionConfig;
   style: {
     separationLine: {
       padding: number;

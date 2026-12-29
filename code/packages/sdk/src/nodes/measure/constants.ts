@@ -6,7 +6,16 @@ import type { WeaveMeasureNodeProperties } from './types';
 
 export const WEAVE_MEASURE_NODE_TYPE = 'measure';
 
+export const WEAVE_MEASURE_SNAP_MARKER_NAME = 'measureSnapMarker';
+
 export const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
+  interaction: {
+    snapping: {
+      enabled: true,
+      tolerance: 5,
+    },
+    separationStep: 10,
+  },
   style: {
     separationLine: {
       padding: 0,

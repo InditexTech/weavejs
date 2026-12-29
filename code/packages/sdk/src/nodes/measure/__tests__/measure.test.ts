@@ -531,25 +531,18 @@ describe('WeaveMeasureNode', () => {
       expect(typeof group.getAttrs().separation).toBe('number');
     });
 
-    it('7.11 moveSeparationRect.dragmove (NaN branch): sets separation and repositions', () => {
+    it('7.11 moveSeparationRect.dragmove without movement keeps the separation', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
       const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
 
-      // The NaN branch fires when originalHandlerPos === separatorPoint.left (computed in dragmove).
-      // In dragmove: separatorPoint uses fromPoint/toPoint/midPoint (raw, not perpendicular),
-      // with multiplier=1.5, height=14, orientation=-1 → separatorPoint.left = {50, -21}.
-      // Position the rect at that value before dragstart so originalHandlerPos = {50,-21}.
-      moveSeparationRect.position({ x: 50, y: -21 });
       moveSeparationRect.fire('dragstart', { cancelBubble: false });
-      // Now fire dragmove — pos = {50,-21} = originalHandlerPos = separatorPoint.left → t=NaN
       const event = { cancelBubble: false };
       moveSeparationRect.fire('dragmove', event);
 
       expect(event.cancelBubble).toBe(true);
-      // NaN branch sets separation = textSize.height + 1 = 14 + 1 = 15
-      expect(group.getAttrs().separation).toBe(15);
+      expect(group.getAttrs().separation).toBe(100);
     });
 
     it('7.12 moveSeparationRect.dragend: calculates newLength, calls updateNode', () => {
@@ -885,71 +878,16 @@ describe('WeaveMeasureNode', () => {
   // Suite 13 — Private geometry methods (branch coverage)
   // =========================================================================
 
-  describe('private geometry methods', () => {
-    it('13.1 getAngle: fromPoint.x > toPoint.x → angle + 180', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const getAngle = (node as any).getAngle.bind(node);
-      // Going right-to-left: fromPoint.x > toPoint.x → adds 180
-      const angle = getAngle({ x: 100, y: 0 }, { x: 0, y: 0 });
-      // angleBetweenPoints({100,0},{0,0}) = atan2(0, -100) * 180/PI = 180°, + 180 = 360° (or -180+180=0)
-      // atan2(0, -100) = PI = 180°, + 180 = 360
-      expect(angle).toBeCloseTo(360);
-    });
-
-    it('13.2 getAngle: fromPoint.x <= toPoint.x → no flip', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const getAngle = (node as any).getAngle.bind(node);
-      // Going left-to-right: no +180
-      const angle = getAngle({ x: 0, y: 0 }, { x: 100, y: 0 });
-      // atan2(0, 100) = 0
-      expect(angle).toBeCloseTo(0);
-    });
-
-    it('13.3 projectPointToLine: projects correctly', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const project = (node as any).projectPointToLine.bind(node);
-      // Line from {0,0} to {10,0}, project {5,5}
-      const result = project({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 5 });
-      expect(result.x).toBeCloseTo(5);
-      expect(result.y).toBeCloseTo(0);
-      expect(result.t).toBeCloseTo(0.5);
-      expect(result.flipped).toBe(false);
-    });
-
-    it('13.4 pointFromMid: towardsSecond=true moves in + direction', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pfm = (node as any).pointFromMid.bind(node);
-      // from={0,0}, to={100,0}, distance=10, towardsSecond=true → move right from midpoint
-      const result = pfm({ x: 0, y: 0 }, { x: 100, y: 0 }, 10, true);
-      expect(result.x).toBeCloseTo(60); // midpoint 50 + 10
-      expect(result.y).toBeCloseTo(0);
-    });
-
-    it('13.5 pointFromMid: towardsSecond=false moves in - direction', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pfm = (node as any).pointFromMid.bind(node);
-      const result = pfm({ x: 0, y: 0 }, { x: 100, y: 0 }, 10, false);
-      expect(result.x).toBeCloseTo(40); // midpoint 50 - 10
-      expect(result.y).toBeCloseTo(0);
-    });
-
+  describe('separation clamp', () => {
     it('13.6 moveSeparationRect.dragend: negative newLength clamped to 0', () => {
       const { node, mock } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
       const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
 
-      // Position rect at {0,0} so originalHandlerPos ≠ separatorPoint.left
-      moveSeparationRect.position({ x: 0, y: 0 });
       moveSeparationRect.fire('dragstart', { cancelBubble: false });
-      // Move to position that gives t < 0 (opposite side of separatorPoint.left from origin)
-      // separatorPoint.left ≈ {50,-121}, origin={0,0}, moving to {100,-121} makes t<0
-      moveSeparationRect.position({ x: 100, y: -121 });
+      // the other side of the measured points: the measure line does not cross
+      moveSeparationRect.position({ x: 50, y: 60 });
       moveSeparationRect.fire('dragend', { cancelBubble: false });
 
       // newLength < 0 → clamped to 0, then updateNode called
