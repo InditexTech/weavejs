@@ -47,6 +47,7 @@ function makeStage() {
     toBlob: vi.fn(),
     toCanvas: vi.fn(),
     clone: vi.fn(),
+    getLayers: vi.fn().mockReturnValue([]),
     destroy: vi.fn(),
   };
 }
@@ -372,6 +373,19 @@ describe('WeaveExportManager', () => {
   });
 
   // ── exportAreaAsBlob ───────────────────────────────────────────────────────
+
+  describe('overlay layers', () => {
+    it('leaves them out of the exported image', async () => {
+      const overlay = { getAttr: () => true, destroy: vi.fn() };
+      const content = { getAttr: () => undefined, destroy: vi.fn() };
+      clonedStage.getLayers.mockReturnValue([content, overlay]);
+
+      await manager.exportAreaAsImage({ x: 0, y: 0, width: 10, height: 10 }, {});
+
+      expect(overlay.destroy).toHaveBeenCalled();
+      expect(content.destroy).not.toHaveBeenCalled();
+    });
+  });
 
   describe('exportAreaAsBlob', () => {
     const area = { x: 10, y: 20, width: 100, height: 200 };

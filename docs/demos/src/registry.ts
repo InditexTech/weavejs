@@ -6,6 +6,7 @@ import type { DemoModule } from './types'
 
 // One lazy chunk per demo. Keys are the `data-demo` values used in pages.
 export const demos: Record<string, () => Promise<DemoModule>> = {
+  'stage-rulers': () => import('./demos/stage-rulers/stage-rulers'),
   'image-loading': () => import('./demos/image-loading/image-loading'),
   'stores-index': () => import('./demos/stores-index/stores-index'),
   'standalone-store': () => import('./demos/standalone-store/standalone-store'),

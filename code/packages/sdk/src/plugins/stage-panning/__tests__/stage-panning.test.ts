@@ -544,6 +544,7 @@ describe('WeaveStagePanningPlugin - pointermove', () => {
           value = v;
         }),
         batchDraw: vi.fn(),
+        getAttr: () => undefined,
       };
     };
     const on = makeLayer(true);
@@ -897,6 +898,7 @@ describe('WeaveStagePanningPlugin - dragstart edge directions', () => {
       }),
       draw: vi.fn(),
       batchDraw: vi.fn(),
+      getAttr: () => undefined,
     };
     stage.getLayers.mockReturnValue([layer]);
     stage.getPointerPosition.mockReturnValue({ x: 990, y: 400 });

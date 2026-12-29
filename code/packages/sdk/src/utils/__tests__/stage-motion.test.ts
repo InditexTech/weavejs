@@ -40,6 +40,7 @@ function makeLayer(listening: boolean, pixelRatio = 2) {
     batchDraw: vi.fn(),
     draw: vi.fn(),
     getChildren: () => children,
+    getAttr: (): boolean | undefined => undefined,
   };
 }
 
@@ -74,6 +75,18 @@ describe('stage motion', () => {
     endStageMotion(stage, 'panning');
     expect(layer.canvas.pixelRatio).toBe(2);
     expect(getFullPixelRatio(layer.canvas as never)).toBe(2);
+  });
+
+  it('keeps the resolution of overlay layers', () => {
+    const overlay = makeLayer(false, 2);
+    overlay.getAttr = () => true;
+    const stage = makeStage([overlay]);
+
+    beginStageMotion(stage, 'panning', OPTIONS);
+    expect(overlay.canvas.pixelRatio).toBe(2);
+
+    endStageMotion(stage, 'panning');
+    expect(overlay.canvas.setPixelRatio).not.toHaveBeenCalled();
   });
 
   it('redraws right away when the resolution changes, so the cleared canvas is never shown', () => {

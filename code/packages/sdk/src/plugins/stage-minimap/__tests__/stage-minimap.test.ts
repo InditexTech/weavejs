@@ -94,6 +94,7 @@ function makeStage(opts: {
     on: vi.fn(),
     toCanvas: vi.fn().mockReturnValue({}),
     setAttr: vi.fn(),
+    getLayers: vi.fn().mockReturnValue([]),
   };
 }
 
@@ -696,6 +697,38 @@ describe('WeaveStageMinimapPlugin — showLayers() / hideLayers()', () => {
     const plugin = await initPlugin({ selectionLayer: null, gridLayer: null, commentsLayer: null });
     // @ts-expect-error — calling private method
     expect(() => plugin.showLayers()).not.toThrow();
+  });
+});
+
+describe('WeaveStageMinimapPlugin — overlay layers', () => {
+  beforeEach(() => { stubImageGlobals(); });
+  afterEach(() => { teardownImageGlobals(); vi.clearAllMocks(); document.body.innerHTML = ''; });
+
+  const overlayLayer = (visible: boolean) => ({
+    getAttr: () => true,
+    visible: () => visible,
+    show: vi.fn(),
+    hide: vi.fn(),
+  });
+
+  it('hides them only while the minimap is drawn', async () => {
+    const shown = overlayLayer(true);
+    const hidden = overlayLayer(false);
+    const stage = makeStage();
+    stage.getLayers.mockReturnValue([shown, hidden]);
+    const steps: string[] = [];
+    shown.hide.mockImplementation(() => steps.push('hide'));
+    stage.toCanvas.mockImplementation(() => steps.push('draw'));
+    shown.show.mockImplementation(() => steps.push('show'));
+
+    const { plugin } = makePlugin({ stage });
+    await plugin.setupMinimap();
+    steps.length = 0;
+    // @ts-expect-error — calling private method
+    await plugin.updateMinimapContent();
+
+    expect(steps).toEqual(['hide', 'draw', 'show']);
+    expect(hidden.show).not.toHaveBeenCalled();
   });
 });
 

@@ -45,6 +45,7 @@
 ** xref:sdk:api-reference/plugins/stage-minimap.adoc[WeaveStageMinimapPlugin]
 ** xref:sdk:api-reference/plugins/stage-panning.adoc[WeaveStagePanningPlugin]
 ** xref:sdk:api-reference/plugins/stage-resize.adoc[WeaveStageResizePlugin]
+** xref:sdk:api-reference/plugins/stage-rulers.adoc[WeaveStageRulersPlugin]
 ** xref:sdk:api-reference/plugins/stage-zoom.adoc[WeaveStageZoomPlugin]
 ** xref:sdk:api-reference/plugins/users-pointers.adoc[WeaveUsersPointersPlugin]
 ** xref:sdk:api-reference/plugins/users-presence.adoc[WeaveUsersPresencePlugin]
