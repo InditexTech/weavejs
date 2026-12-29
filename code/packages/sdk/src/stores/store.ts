@@ -136,6 +136,19 @@ export abstract class WeaveStore implements WeaveStoreBase {
     clearTimeout(pending.id);
   }
 
+  /**
+   * Runs now the render that a document change scheduled for the next frame,
+   * so the canvas is up to date when this returns.
+   *
+   * @internal
+   */
+  flushPendingRender(): void {
+    if (this._pendingRender === null) return;
+
+    this.cancelPendingRender();
+    this.emitPendingChanges();
+  }
+
   restartDocument(): void {
     this.document?.destroy();
     this.latestState = {
@@ -256,52 +269,47 @@ export abstract class WeaveStore implements WeaveStoreBase {
       // arriving within the same frame (e.g. stroke drawing, multi-node drag)
       // produce only one React state update and one canvas repaint.
       if (this._pendingRender === null) {
-        this.scheduleRender(() => {
-          this._pendingRender = null;
-
-          const latestState = this.state;
-
-          this.instance.emitEvent<WeaveStoreOnStateMetadataChangeEvent>(
-            'onStateMetadataChange',
-            latestState.weaveMetadata
-          );
-
-          this.instance.emitEvent<WeaveStoreOnStateChangeEvent>(
-            'onStateChange',
-            latestState
-          );
-
-          const nodesSelectionPlugin =
-            this.instance.getPlugin<WeaveNodesSelectionPlugin>(
-              'nodesSelection'
-            );
-
-          if (
-            this.isRoomLoaded &&
-            nodesSelectionPlugin?.getSelectedNodes().length === 1
-          ) {
-            const selectedNode = nodesSelectionPlugin.getSelectedNodes()[0];
-            const nodeInfo = this.instance.getNode(
-              selectedNode.getAttrs().id ?? ''
-            );
-
-            if (nodeInfo && nodeInfo.node) {
-              this.instance.emitEvent<WeaveStoreOnNodeChangeEvent>(
-                'onNodeChange',
-                {
-                  instance: selectedNode,
-                  node: JSON.parse(JSON.stringify(nodeInfo.node)),
-                }
-              );
-            }
-          }
-
-          if (this.isRoomLoaded && !isEmpty(latestState.weave)) {
-            this.instance.render();
-          }
-        });
+        this.scheduleRender(() => this.emitPendingChanges());
       }
     });
+  }
+
+  private emitPendingChanges(): void {
+    this._pendingRender = null;
+
+    const latestState = this.state;
+
+    this.instance.emitEvent<WeaveStoreOnStateMetadataChangeEvent>(
+      'onStateMetadataChange',
+      latestState.weaveMetadata
+    );
+
+    this.instance.emitEvent<WeaveStoreOnStateChangeEvent>(
+      'onStateChange',
+      latestState
+    );
+
+    const nodesSelectionPlugin =
+      this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
+
+    if (
+      this.isRoomLoaded &&
+      nodesSelectionPlugin?.getSelectedNodes().length === 1
+    ) {
+      const selectedNode = nodesSelectionPlugin.getSelectedNodes()[0];
+      const nodeInfo = this.instance.getNode(selectedNode.getAttrs().id ?? '');
+
+      if (nodeInfo && nodeInfo.node) {
+        this.instance.emitEvent<WeaveStoreOnNodeChangeEvent>('onNodeChange', {
+          instance: selectedNode,
+          node: JSON.parse(JSON.stringify(nodeInfo.node)),
+        });
+      }
+    }
+
+    if (this.isRoomLoaded && !isEmpty(latestState.weave)) {
+      this.instance.render();
+    }
   }
 
   canUndoStateStep(): boolean {
@@ -318,6 +326,14 @@ export abstract class WeaveStore implements WeaveStoreBase {
     }
 
     return this.undoManager.canRedo();
+  }
+
+  /**
+   * Closes the current undo step, so the changes made before and after this
+   * call are undone separately. Does nothing without an undo manager.
+   */
+  stopUndoCapture(): void {
+    this.undoManager?.stopCapturing();
   }
 
   undoStateStep(): void {

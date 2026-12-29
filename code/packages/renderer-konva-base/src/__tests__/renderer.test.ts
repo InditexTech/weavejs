@@ -190,6 +190,29 @@ describe('2 — render', () => {
     vi.spyOn(SIMPLE_RECONCILER, 'createInstance').mockReturnValue(undefined);
     expect(() => renderer.render()).not.toThrow();
   });
+
+  // flushing the pending render before an align relies on this
+  it('2.8 has the new state on the canvas when it returns', () => {
+    const state = (x: number): WeaveState =>
+      ({
+        weave: makeStateEl('root', 'stage', {}, [
+          makeStateEl('rect1', 'rect', { x }),
+        ]),
+        weaveMetadata: {},
+      }) as WeaveState;
+    const rect = new Konva.Rect({ id: 'rect1', x: 1 });
+    mockWeave._stage._nodes.set('rect1', rect);
+    mockWeave.getNodeHandler.mockReturnValue({
+      onUpdate: (instance: Konva.Node, props: Record<string, unknown>) =>
+        instance.setAttrs({ x: props.x }),
+    });
+    (renderer as unknown as { actualState: WeaveState }).actualState = state(1);
+    mockWeave._store.getState.mockReturnValue(state(50));
+
+    renderer.render();
+
+    expect(rect.x()).toBe(50);
+  });
 });
 
 // ============================================================================
