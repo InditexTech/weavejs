@@ -130,22 +130,27 @@ export type WeaveNodesSnappingPluginConfig = {
   style: SnappingManagerStyle;
   targetDistanceStyle: GuideDistanceToTargetInfoStyle;
   getStaticGuides?: WeaveGetStaticGuidesFunction;
+  staticGuidesVisibility: StaticGuidesVisibility;
+};
+
+export type SnappingManagerLineStyle = {
+  stroke: string;
+  strokeWidth: number;
+  opacity: number;
+  dash?: number[];
+  lineCap?: 'butt' | 'round' | 'square';
 };
 
 export type SnappingManagerKindStyle = {
-  default: {
-    stroke: string;
-    strokeWidth: number;
-    opacity: number;
-    dash?: number[];
-  };
-  selected: {
-    stroke: string;
-    strokeWidth: number;
-    opacity: number;
-    dash?: number[];
-  };
+  default: SnappingManagerLineStyle;
+  selected: SnappingManagerLineStyle;
+  /** A guide under the pointer. Defaults to `default`. */
+  hover?: SnappingManagerLineStyle;
+  /** The line shown while something snaps to it. Defaults to `selected`. */
+  snap?: SnappingManagerLineStyle;
 };
+
+export type StaticGuidesVisibility = 'always' | 'while-dragging';
 
 export type GuideKindOnlyCustomOrStatic = Exclude<
   GuideKind,
@@ -175,6 +180,7 @@ export type WeaveNodesSnappingCustomGuidesConfig = {
     instance: Weave;
     containerId: string;
   }) => Guide[];
+  staticGuidesVisibility?: StaticGuidesVisibility;
 };
 
 export type GuideDistanceToTargetInfoParams = {

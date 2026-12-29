@@ -160,6 +160,7 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
         style: this.config.style,
         targetDistanceStyle: this.config.targetDistanceStyle,
         getStaticGuides: this.config.getStaticGuides,
+        staticGuidesVisibility: this.config.staticGuidesVisibility,
       }
     );
     this.snappingManagerCustomGuides.initialize();

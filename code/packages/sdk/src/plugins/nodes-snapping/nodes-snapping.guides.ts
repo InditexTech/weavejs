@@ -223,6 +223,8 @@ export class WeaveNodesSnappingGuides {
     const visible = this.getVisibleStageRect(container);
 
     const snapKind = snap.kind as GuideKindOnlyCustomOrStatic;
+    const style =
+      this.config.style[snapKind].snap ?? this.config.style[snapKind].selected;
 
     if (snap.orientation === GUIDE_ORIENTATION.VERTICAL) {
       let value = snap.guide;
@@ -259,13 +261,10 @@ export class WeaveNodesSnappingGuides {
         new Konva.Line({
           name: GUIDE_NAME,
           points: [value, visible.y, value, visible.y + visible.height],
-          stroke: this.config.style[snapKind].selected.stroke,
-          strokeWidth:
-            this.config.style[snapKind].selected.strokeWidth / stage.scaleX(), // keeps it thin on zoom
-          dash: this.config.style[snapKind].selected.dash?.map(
-            (d) => d / stage.scaleX()
-          ),
-          opacity: this.config.style[snapKind].selected.opacity,
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth / stage.scaleX(), // keeps it thin on zoom
+          dash: style.dash?.map((d) => d / stage.scaleX()),
+          opacity: style.opacity,
           listening: false,
         })
       );
@@ -292,13 +291,10 @@ export class WeaveNodesSnappingGuides {
         new Konva.Line({
           name: GUIDE_NAME,
           points: [visible.x, value, visible.x + visible.width, value],
-          stroke: this.config.style[snapKind].selected.stroke,
-          strokeWidth:
-            this.config.style[snapKind].selected.strokeWidth / stage.scaleX(), // keeps it thin on zoom
-          dash: this.config.style[snapKind].selected.dash?.map(
-            (d) => d / stage.scaleX()
-          ),
-          opacity: this.config.style[snapKind].selected.opacity,
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth / stage.scaleX(), // keeps it thin on zoom
+          dash: style.dash?.map((d) => d / stage.scaleX()),
+          opacity: style.opacity,
           listening: false,
         })
       );

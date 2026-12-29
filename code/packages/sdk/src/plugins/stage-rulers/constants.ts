@@ -25,7 +25,7 @@ export const WEAVE_STAGE_RULERS_DEFAULT_STYLE: WeaveStageRulersStyle = {
     width: 1,
     majorLength: 8,
     minorLength: 4,
-    origin: { color: '#ff746c' },
+    origin: { color: '#9a9ea7' },
   },
   labels: {
     color: '#70747d',
@@ -47,10 +47,10 @@ export const WEAVE_STAGE_RULERS_DEFAULT_STYLE: WeaveStageRulersStyle = {
     },
   },
   hover: {
-    tickColor: '#ff3b30',
+    tickColor: '#3c3f46',
     label: {
       color: '#ffffff',
-      background: '#ff3b30',
+      background: '#3c3f46',
       fontSize: 10,
       radius: 3,
       padding: 3,

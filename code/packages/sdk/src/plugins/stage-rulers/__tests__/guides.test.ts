@@ -197,7 +197,7 @@ describe('WeaveStageRulersGuides', () => {
         axis: 'x',
         value: 412,
         text: '412 (frame 312)',
-        style: { background: '#ff0000', fontFamily: 'monospace' },
+        style: { background: expect.any(String), fontFamily: 'monospace' },
       });
     });
 

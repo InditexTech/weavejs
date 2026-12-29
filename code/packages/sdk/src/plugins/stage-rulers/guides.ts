@@ -167,7 +167,7 @@ export class WeaveStageRulersGuides {
       value,
       text: `${this.formatLabel(value, axis)}${frame}`,
       style: {
-        background: style.tag.background ?? String(background.fill),
+        background: style.tag.background ?? snapping.config.style.custom.default.stroke,
         color: style.tag.color ?? String(text.fill),
         fontFamily: style.tag.fontFamily ?? String(text.fontFamily),
         fontSize: style.tag.fontSize ?? Number(text.fontSize),
