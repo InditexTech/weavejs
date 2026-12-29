@@ -213,6 +213,9 @@ export * from './actions/export-nodes-tool/types';
 export { WeaveAlignNodesToolAction } from './actions/align-nodes-tool/align-nodes-tool';
 export type {
   WeaveAlignNodesOptions,
+  WeaveAlignPreview,
+  WeaveAlignPreviewMove,
+  WeaveAlignPreviewTarget,
   WeaveArrangeReference,
   WeaveArrangeRefusal,
   WeaveArrangeResult,

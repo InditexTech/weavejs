@@ -52,6 +52,7 @@ import { WeaveStateManager } from './managers/state';
 import {
   WeaveArrangeManager,
   type WeaveAlignNodesOptions,
+  type WeaveAlignPreview,
   type WeaveArrangeReference,
   type WeaveArrangeRefusal,
   type WeaveArrangeResult,
@@ -1368,6 +1369,24 @@ export class Weave {
       nodeIds,
       options?.reference
     );
+  }
+
+  /**
+   * What `alignNodes` would do with these nodes, to show it before doing it.
+   * The shared document is not changed. A document change still waiting to be
+   * drawn is drawn first, so the preview matches what align would measure.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - Where to align to, and the reference.
+   * @returns The boxes of the nodes that would move, now and after, what they
+   *   would be aligned to, the nodes skipped and, when align would do nothing
+   *   at all, why.
+   */
+  previewAlignNodes(
+    nodeIds: string[],
+    options: WeaveAlignNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeManager(this).previewAlignNodes(nodeIds, options);
   }
 
   /**
