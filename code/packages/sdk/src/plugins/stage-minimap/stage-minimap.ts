@@ -6,29 +6,60 @@ import Konva from 'konva';
 import { WeavePlugin } from '@/plugins/plugin';
 import {
   STAGE_MINIMAP_DEFAULT_CONFIG,
+  STAGE_MINIMAP_REFRESH_MS,
+  STAGE_MINIMAP_RETRY_MS,
   WEAVE_STAGE_MINIMAP_KEY,
 } from './constants';
 import type {
   WeaveStageMinimapPluginConfig,
   WeaveStageMinimapPluginParams,
 } from './types';
-import throttle from 'lodash/throttle';
 import { mergeExceptArrays } from '@/utils/utils';
+import { isStageMoving } from '@/utils/stage-motion';
 import {
-  DEFAULT_THROTTLE_MS,
-  WEAVE_LOW_QUALITY_RENDER_ATTR,
-} from '@/constants';
+  fitTransform,
+  toMap,
+  unionBoxes,
+  type Box,
+  type MapTransform,
+} from './geometry';
+import { renderMinimapPicture, type MinimapPicture } from './render';
+import { setupMinimapNavigation } from './navigation';
+
+type Minimap = {
+  element: HTMLElement;
+  createdElement: boolean;
+  stage: Konva.Stage;
+  layer: Konva.Layer;
+  picture: Konva.Image;
+  outline: Konva.Rect;
+  controller: AbortController;
+};
+
+const STAGE_VIEW_EVENTS = [
+  'xChange',
+  'yChange',
+  'scaleXChange',
+  'scaleYChange',
+  'widthChange',
+  'heightChange',
+]
+  .map((event) => `${event}.weaveMinimap`)
+  .join(' ');
 
 export class WeaveStageMinimapPlugin extends WeavePlugin {
   getLayerName = undefined;
   initLayer = undefined;
   private readonly config: WeaveStageMinimapPluginConfig;
-  private minimapStage!: Konva.Stage;
-  private minimapLayer!: Konva.Layer;
-  private minimapStageImage!: Konva.Image;
-  private minimapViewportReference!: Konva.Rect;
-  private initialized!: boolean;
-  private offscreenWorker: Worker | null = null;
+  private minimap: Minimap | undefined;
+  private attached = false;
+  private content: MinimapPicture | undefined;
+  private dirty = false;
+  private lastDraw = -Infinity;
+  private drawTimer: ReturnType<typeof setTimeout> | undefined;
+  private viewFrame: number | undefined;
+  private heldTransform: MapTransform | undefined;
+  private readonly pointers = new Set<number>();
 
   constructor(params: WeaveStageMinimapPluginParams) {
     super();
@@ -37,267 +68,303 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
       STAGE_MINIMAP_DEFAULT_CONFIG,
       params.config
     );
-
-    this.initialize();
-  }
-
-  initialize(): void {
-    this.initialized = false;
   }
 
   getName(): string {
     return WEAVE_STAGE_MINIMAP_KEY;
   }
 
-  async setupMinimap() {
-    if (this.initialized) return;
+  onInit(): void {
+    if (this.instance.isServerSide() || this.attached) return;
 
-    const container: HTMLElement = this.config.getContainer();
-
-    if (!container) return;
-
-    let preview = document.getElementById(this.config.id);
-
-    const windowAspectRatio = window.innerWidth / window.innerHeight;
-
-    if (!preview) {
-      preview = document.createElement('div');
-      preview.id = this.config.id;
-      preview.style.width = `${this.config.width}px`;
-      preview.style.height = `${Math.round(
-        this.config.width / windowAspectRatio
-      )}px`;
-      container.appendChild(preview);
-    }
-
-    this.minimapStage = new Konva.Stage({
-      id: 'minimap',
-      container: this.config.id,
-      width: this.config.width,
-      height: Math.round(this.config.width / windowAspectRatio),
-    });
-
-    const mainLayer = this.instance.getMainLayer();
-
-    if (mainLayer) {
-      this.initialized = true;
-
-      // Setup preview stage
-      this.minimapLayer = new Konva.Layer();
-      this.minimapStage.add(this.minimapLayer);
-
-      this.minimapViewportReference = new Konva.Rect({
-        ...this.config.style.viewportReference,
-        id: 'minimapViewportReference',
-        listening: false,
-      });
-      this.minimapLayer.add(this.minimapViewportReference);
-
-      await this.updateMinimapContent();
-      this.updateMinimapViewportReference();
-    }
-
-    const stage = this.instance.getStage();
-    stage.on(
-      'dragmove wheel dragend scaleXChange scaleYChange xChange yChange',
-      () => {
-        this.updateMinimapViewportReference();
-      }
+    this.attached = true;
+    this.instance.addEventListener('onRender', this.handleContentChange);
+    this.instance.addEventListener(
+      'onAsyncElementChange',
+      this.handleContentChange
     );
-  }
+    // aborted when the instance is destroyed or switches room
+    this.instance
+      .getEventsController()
+      .signal.addEventListener('abort', this.cleanup, { once: true });
 
-  private async updateMinimapContent() {
-    const stage = this.instance.getStage();
-    const mainLayer = this.instance.getMainLayer();
-
-    if (!mainLayer) return;
-
-    const box = mainLayer.getClientRect({
-      skipShadow: true,
-      skipStroke: true,
-    });
-
-    if (box.width === 0 || box.height === 0) return;
-
-    this.hideLayers();
-
-    // the minimap does not need the full resolution of the images
-    stage.setAttr(WEAVE_LOW_QUALITY_RENDER_ATTR, true);
-    let stageCanvas: HTMLCanvasElement;
-    try {
-      stageCanvas = stage.toCanvas({
-        pixelRatio: 1 / stage.scaleX(),
-        x: box.x,
-        y: box.y,
-        width: box.width,
-        height: box.height,
-      });
-    } finally {
-      stage.setAttr(WEAVE_LOW_QUALITY_RENDER_ATTR, false);
-    }
-    const imageBitmap = await createImageBitmap(stageCanvas);
-
-    this.showLayers();
-    this.offscreenWorker?.postMessage({ bitmap: imageBitmap }, [imageBitmap]); // transfer
-  }
-
-  private updateMinimapViewportReference() {
-    const stage = this.instance.getStage();
-    const mainLayer = this.instance.getMainLayer();
-
-    if (!mainLayer) return;
-
-    const box = mainLayer.getClientRect({
-      relativeTo: stage,
-      skipShadow: true,
-      skipStroke: true,
-    });
-
-    if (box.width === 0 || box.height === 0) return;
-
-    const width = this.minimapStage?.width();
-    const height = this.minimapStage?.height();
-
-    const fitScale = Math.min(width / box.width, height / box.height);
-    const centerOffset = {
-      x: (width - box.width * fitScale) / 2,
-      y: (height - box.height * fitScale) / 2,
-    };
-
-    const sX = stage.scaleX() ?? 1;
-    const sY = stage.scaleY() ?? 1;
-    const x = stage.x();
-    const y = stage.y();
-
-    const visible = {
-      x: -x / sX,
-      y: -y / sY,
-      width: stage.width() / sX,
-      height: stage.height() / sY,
-    };
-
-    const realX = (visible.x - box.x) * fitScale + centerOffset.x;
-    const realY = (visible.y - box.y) * fitScale + centerOffset.y;
-    const realWidth = visible.width * fitScale;
-    const realHeight = visible.height * fitScale;
-
-    this.minimapViewportReference?.setAttrs({
-      x: realX,
-      y: realY,
-      width: realWidth,
-      height: realHeight,
-    });
+    this.setup();
   }
 
   onRender(): void {
-    void this.setupMinimap();
-  }
-
-  onInit(): void {
-    const throttledUpdateMinimap = throttle(async () => {
-      await this.updateMinimapContent();
-      this.updateMinimapViewportReference();
-    }, DEFAULT_THROTTLE_MS);
-
-    this.instance.addEventListener('onStateChange', throttledUpdateMinimap);
-
-    this.instance.addEventListener('onRender', throttledUpdateMinimap);
-
-    if (this.instance.isServerSide()) {
-      return;
-    }
-
-    const workerPath = new URL('./stage-minimap.worker.js', import.meta.url);
-    this.offscreenWorker = new Worker(workerPath, {
-      type: 'module',
-    });
-
-    this.offscreenWorker.onmessage = (e) => {
-      const width = e.data.width;
-      const height = e.data.height;
-
-      const blob = new Blob([e.data.buffer], { type: 'image/png' });
-      const url = URL.createObjectURL(blob);
-
-      const actualImage = this.minimapStage.findOne('#minimapStageImage');
-      if (actualImage) {
-        actualImage.destroy();
-      }
-
-      const fitScale = Math.min(
-        (this.minimapStage.width() - this.config.fitToContentPadding * 2) /
-          width,
-        (this.minimapStage.height() - this.config.fitToContentPadding * 2) /
-          height
-      );
-
-      const realWidth =
-        (width + this.config.fitToContentPadding * 2) * fitScale;
-      const realHeight =
-        (height + this.config.fitToContentPadding * 2) * fitScale;
-
-      const centerOffset = {
-        x: (this.minimapStage.width() - realWidth) / 2,
-        y: (this.minimapStage.height() - realHeight) / 2,
-      };
-
-      const image = Konva.Util.createImageElement();
-      image.src = url;
-
-      this.minimapStageImage = new Konva.Image({
-        id: 'minimapStageImage',
-        image: image,
-        x: centerOffset.x,
-        y: centerOffset.y,
-        width,
-        height,
-        scaleX: fitScale,
-        scaleY: fitScale,
-        listening: false,
-      });
-      this.minimapLayer.add(this.minimapStageImage);
-      this.minimapStageImage.moveToBottom();
-      this.updateMinimapViewportReference();
-    };
-  }
-
-  private showLayers() {
-    const selectionLayer = this.instance.getSelectionLayer();
-    const gridLayer = this.instance.getGridLayer();
-    const commentsLayer = this.instance.getCommentsLayer();
-
-    if (selectionLayer) {
-      selectionLayer.show();
-    }
-    if (gridLayer) {
-      gridLayer.show();
-    }
-    if (commentsLayer) {
-      commentsLayer.show();
-    }
-  }
-
-  private hideLayers() {
-    const selectionLayer = this.instance.getSelectionLayer();
-    const gridLayer = this.instance.getGridLayer();
-    const commentsLayer = this.instance.getCommentsLayer();
-
-    if (selectionLayer) {
-      selectionLayer.hide();
-    }
-    if (gridLayer) {
-      gridLayer.hide();
-    }
-    if (commentsLayer) {
-      commentsLayer.hide();
-    }
+    if (this.attached) this.setup();
   }
 
   enable(): void {
     this.enabled = true;
+
+    if (!this.minimap) return;
+
+    this.minimap.element.style.display = '';
+    this.handleViewChange();
+    this.handleContentChange();
   }
 
   disable(): void {
     this.enabled = false;
+
+    clearTimeout(this.drawTimer);
+    this.drawTimer = undefined;
+
+    if (this.minimap) {
+      this.minimap.element.style.display = 'none';
+    }
   }
+
+  private readonly handleContentChange = () => {
+    this.setup();
+    this.dirty = true;
+    this.scheduleDraw();
+  };
+
+  private setup() {
+    if (this.minimap || !this.attached) return;
+
+    const container: HTMLElement | undefined = this.config.getContainer();
+    if (!container || !this.instance.getMainLayer()) return;
+
+    let element = document.getElementById(this.config.id);
+    const createdElement = !element;
+
+    if (!element) {
+      element = document.createElement('div');
+      element.id = this.config.id;
+      container.appendChild(element);
+    }
+
+    const stage = new Konva.Stage({
+      id: 'minimap',
+      container: element as HTMLDivElement,
+      width: this.config.width,
+      height: this.config.width,
+    });
+    const layer = new Konva.Layer({ listening: false });
+    stage.add(layer);
+
+    const picture = new Konva.Image({
+      id: 'minimapStageImage',
+      image: undefined,
+      visible: false,
+    });
+    const outline = new Konva.Rect({
+      ...this.config.style.viewportReference,
+      id: 'minimapViewportReference',
+    });
+    layer.add(picture, outline);
+
+    const controller = new AbortController();
+    this.minimap = {
+      element,
+      createdElement,
+      stage,
+      layer,
+      picture,
+      outline,
+      controller,
+    };
+
+    if (!this.enabled) {
+      element.style.display = 'none';
+    }
+
+    this.watchPointers(controller.signal);
+    setupMinimapNavigation(element, this.instance, {
+      signal: controller.signal,
+      isEnabled: () => this.enabled,
+      getTransform: () => this.getTransform(),
+      getView: () => this.getView(),
+      getMapWidth: () => stage.width(),
+      hold: (transform) => {
+        this.heldTransform = transform;
+        this.handleViewChange();
+      },
+    });
+
+    this.instance.getStage().on(STAGE_VIEW_EVENTS, this.handleViewChange);
+
+    this.resize();
+    this.placeView();
+    this.dirty = true;
+    this.scheduleDraw();
+  }
+
+  // a pointer held down on the board means it is being worked on
+  private watchPointers(signal: AbortSignal) {
+    const container = this.instance.getStage().container();
+    const release = (event: PointerEvent) =>
+      this.pointers.delete(event.pointerId);
+
+    container.addEventListener(
+      'pointerdown',
+      (event) => this.pointers.add(event.pointerId),
+      { capture: true, signal }
+    );
+    window.addEventListener('pointerup', release, { capture: true, signal });
+    window.addEventListener('pointercancel', release, {
+      capture: true,
+      signal,
+    });
+    window.addEventListener('blur', () => this.pointers.clear(), { signal });
+  }
+
+  private isBoardStill(): boolean {
+    return (
+      this.pointers.size === 0 &&
+      !this.heldTransform &&
+      !Konva.isDragging() &&
+      !isStageMoving(this.instance.getStage())
+    );
+  }
+
+  private scheduleDraw(delay?: number) {
+    if (!this.enabled || !this.minimap || this.drawTimer !== undefined) return;
+
+    this.drawTimer = setTimeout(() => {
+      this.drawTimer = undefined;
+
+      if (!this.dirty) return;
+
+      if (!this.isBoardStill()) {
+        this.scheduleDraw(STAGE_MINIMAP_RETRY_MS);
+        return;
+      }
+
+      this.draw();
+    }, delay ?? Math.max(0, this.lastDraw + STAGE_MINIMAP_REFRESH_MS - performance.now()));
+  }
+
+  private draw() {
+    const { minimap } = this;
+    if (!minimap) return;
+
+    this.dirty = false;
+    this.lastDraw = performance.now();
+
+    try {
+      this.content = renderMinimapPicture(
+        this.instance,
+        minimap.stage.size(),
+        this.config.fitToContentPadding,
+        window.devicePixelRatio || 1
+      );
+    } catch (error) {
+      this.getLogger().error({ error }, 'Could not draw the minimap');
+      return;
+    }
+
+    minimap.picture.image(this.content?.canvas);
+    minimap.picture.visible(!!this.content);
+    this.placeView();
+  }
+
+  // the visible area of the board, in board coordinates
+  private getView(): Box {
+    const stage = this.instance.getStage();
+    const scaleX = stage.scaleX() || 1;
+    const scaleY = stage.scaleY() || 1;
+
+    return {
+      x: -stage.x() / scaleX,
+      y: -stage.y() / scaleY,
+      width: stage.width() / scaleX,
+      height: stage.height() / scaleY,
+    };
+  }
+
+  private getTransform(): MapTransform {
+    if (this.heldTransform) return this.heldTransform;
+
+    const view = this.getView();
+
+    return fitTransform(
+      this.content ? unionBoxes(this.content.box, view) : view,
+      this.minimap!.stage.size(),
+      this.config.fitToContentPadding
+    );
+  }
+
+  private readonly handleViewChange = () => {
+    if (this.viewFrame !== undefined) return;
+
+    this.viewFrame = requestAnimationFrame(() => {
+      this.viewFrame = undefined;
+
+      if (!this.minimap || !this.enabled) return;
+
+      if (this.resize()) {
+        this.dirty = true;
+        this.scheduleDraw();
+      }
+      this.placeView();
+    });
+  };
+
+  // the map has the aspect ratio of the board view
+  private resize(): boolean {
+    const { element, stage } = this.minimap!;
+    const board = this.instance.getStage();
+    const ratio =
+      board.width() > 0 && board.height() > 0
+        ? board.height() / board.width()
+        : 9 / 16;
+    const width = this.config.width;
+    const height = Math.max(1, Math.round(width * ratio));
+
+    if (stage.height() === height && element.style.height) return false;
+
+    element.style.width = `${width}px`;
+    element.style.height = `${height}px`;
+    stage.size({ width, height });
+
+    return true;
+  }
+
+  private placeView() {
+    const { minimap, content } = this;
+    if (!minimap) return;
+
+    const transform = this.getTransform();
+
+    if (content) {
+      minimap.picture.setAttrs(toMap(content.box, transform));
+    }
+    minimap.outline.setAttrs(toMap(this.getView(), transform));
+  }
+
+  private readonly cleanup = () => {
+    this.instance.removeEventListener('onRender', this.handleContentChange);
+    this.instance.removeEventListener(
+      'onAsyncElementChange',
+      this.handleContentChange
+    );
+
+    clearTimeout(this.drawTimer);
+    this.drawTimer = undefined;
+    if (this.viewFrame !== undefined) {
+      cancelAnimationFrame(this.viewFrame);
+      this.viewFrame = undefined;
+    }
+
+    if (this.minimap) {
+      const { element, createdElement, stage, controller } = this.minimap;
+      controller.abort();
+      // on switch room the board stage may already be destroyed
+      this.instance.getStage()?.off('.weaveMinimap');
+      stage.destroy();
+      if (createdElement) element.remove();
+      this.minimap = undefined;
+    }
+
+    this.content = undefined;
+    this.heldTransform = undefined;
+    this.pointers.clear();
+    this.dirty = false;
+    this.lastDraw = -Infinity;
+    this.attached = false;
+  };
 }

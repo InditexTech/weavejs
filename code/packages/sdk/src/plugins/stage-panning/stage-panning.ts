@@ -467,6 +467,16 @@ export class WeaveStagePanningPlugin extends WeavePlugin {
     );
   }
 
+  /**
+   * Returns how the stage is drawn while it moves, so that other ways of moving
+   * it behave like panning.
+   *
+   * @returns The performance configuration of the plugin.
+   */
+  getPerformanceConfig(): WeaveStagePanningPluginConfig['performance'] {
+    return this.config.performance;
+  }
+
   isPanning(): boolean {
     return this.panning;
   }

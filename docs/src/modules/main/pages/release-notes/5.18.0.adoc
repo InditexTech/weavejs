@@ -1,0 +1,21 @@
+= v5.18.0
+:description: A stage minimap that stays fast on large boards and lets users move around from it.
+
+== A faster minimap you can navigate with
+
+*Release date:* TODO
+
+The stage minimap no longer gets slower as the board grows, and users can now click or drag it to move the view.
+
+== Minimap
+
+* *Fast on large boards:* the map is drawn at its own size, so its cost no longer grows with the size of the board. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
+* *Navigation:* click the map to jump, or drag the outline to move the view.
+* *Fixes:* the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, `disable()` works, it no longer needs the zoom or resize plugin, and it cleans up after `destroy()` and `switchRoom()`.
+
+See xref:main:build/plugins/stage-minimap.adoc[Stage minimap].
+
+== Behavior changes
+
+* *Minimap size and margin:* the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
+* *Minimap content:* when the view is larger than the board or far from it, the map zooms out to show both.

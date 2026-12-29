@@ -6,6 +6,10 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
+=== xref:main:release-notes/5.18.0.adoc[v5.18.0]
+
+_Not released yet_ — A stage minimap that stays fast on large boards and lets users move around from it.
+
 === xref:main:release-notes/5.17.0.adoc[v5.17.0]
 
 _Not released yet_ — Align moves only what it should, lines nodes up by their shape and is one undo step.

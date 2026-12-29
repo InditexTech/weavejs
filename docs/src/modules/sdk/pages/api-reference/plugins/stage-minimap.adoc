@@ -6,9 +6,15 @@
 == Overview
 
 The https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-minimap/stage-minimap.ts[WeaveStageMinimapPlugin]
-class represents a plugin that renders a scaled-down preview of the stage content on a specified DOM node, useful for quick navigation and
-orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently
-visible region.
+class renders a small map of the content of the main layer on a DOM node, with an outline of the visible area, and lets
+users move the view from it.
+
+* A click on the map centers the view there. Dragging moves the view; while the pointer is down the map keeps its scale.
+  Moving the view from the map emits `onStageMove`.
+* The map covers both the content and the visible area.
+* The picture is refreshed after the content changes or finishes loading, once the board is not being panned, zoomed,
+  dragged or pressed, at most every 500 ms.
+* `disable()` hides the map and stops refreshing it, and `enable()` restores it.
 
 The class extends the xref:sdk:api-reference/plugins/plugin.adoc[WeavePlugin] class
 
@@ -73,8 +79,8 @@ For `WeaveStageMinimapPluginConfig`:
 | Property | Type | Required | Description
 
 | mono:[getContainer] | mono:[() => HTMLElement] | label:green[Required] | A function that determines the DOM node where to render the minimap.
-| mono:[id] | mono:[string] | label:green[Required] | The id of the Konva stage container for the minimap.
-| mono:[width] | mono:[number] | label:green[Required] | The width of the minimap, by default, the height is calculated based on the aspect ratio of the window.
-| mono:[fitToContentPadding] | mono:[number] | label:green[Required] | Padding to apply to the stage generated image in order to make a 1:1 if you fit to content when zooming.
+| mono:[id] | mono:[string] | label:green[Required] | The id of the DOM element of the minimap. It is created in the container when it does not exist.
+| mono:[width] | mono:[number] | label:green[Required] | The width of the minimap; the height is calculated based on the aspect ratio of the stage.
+| mono:[fitToContentPadding] | mono:[number] | label:green[Required] | Empty margin inside the map, in pixels.
 | mono:[style] | mono:[WeaveStageMinimapPluginStyle] |  | Style configuration for the minimap
 |===
