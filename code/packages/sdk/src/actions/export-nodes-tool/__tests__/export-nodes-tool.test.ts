@@ -203,6 +203,17 @@ describe('WeaveExportNodesToolAction', () => {
     });
   });
 
+  describe('trigger — failed export', () => {
+    it('calls cancelAction and rejects with the error', async () => {
+      const error = new Error('export failed');
+      mockWeave.exportNodes.mockRejectedValue(error);
+      const cancelFn = vi.fn();
+
+      await expect(action.trigger(cancelFn, { nodes: [] })).rejects.toBe(error);
+      expect(cancelFn).toHaveBeenCalled();
+    });
+  });
+
   // ── Suite 6: cleanup ──────────────────────────────────────────────────────
 
   describe('cleanup', () => {
