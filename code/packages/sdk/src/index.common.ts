@@ -224,7 +224,6 @@ export type {
   WeaveArrangeSkipReason,
   WeaveNodesArrangedEvent,
   WeaveDistributeNodesOptions,
-  WeaveDistributePreview,
 } from './managers/arrange';
 export * from './actions/align-nodes-tool/constants';
 export * from './actions/align-nodes-tool/types';

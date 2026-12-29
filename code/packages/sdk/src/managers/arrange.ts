@@ -129,9 +129,6 @@ export type WeaveDistributeNodesOptions = {
   reference?: 'selection' | 'parent';
 };
 
-/** What a distribute would do. Corners are as in `WeaveAlignPreview`. */
-export type WeaveDistributePreview = WeaveAlignPreview;
-
 type DistributePlan = {
   reason?: WeaveArrangeRefusal;
   skipped: WeaveArrangeSkipped[];
@@ -246,7 +243,7 @@ export class WeaveArrangeManager {
   previewDistributeNodes(
     nodeIds: string[],
     options: WeaveDistributeNodesOptions
-  ): WeaveDistributePreview {
+  ): WeaveAlignPreview {
     this.instance.getStore().flushPendingRender();
 
     const plan = this.planDistributeNodes(nodeIds, options);

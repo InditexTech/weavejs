@@ -58,7 +58,6 @@ import {
   type WeaveArrangeRefusal,
   type WeaveArrangeResult,
   type WeaveDistributeNodesOptions,
-  type WeaveDistributePreview,
 } from './managers/arrange';
 import { WeaveRegisterManager } from './managers/register';
 import { WeaveSetupManager } from './managers/setup';
@@ -1433,7 +1432,7 @@ export class Weave {
   previewDistributeNodes(
     nodeIds: string[],
     options: WeaveDistributeNodesOptions
-  ): WeaveDistributePreview {
+  ): WeaveAlignPreview {
     return new WeaveArrangeManager(this).previewDistributeNodes(
       nodeIds,
       options

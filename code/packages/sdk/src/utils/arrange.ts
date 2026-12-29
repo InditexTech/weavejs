@@ -133,7 +133,7 @@ function placeEvenly(
 function isSpreadWithoutRoom(spans: Span[]): boolean {
   const sorted = [...spans].sort((a, b) => compare(a, b, 0.5));
   const from = sorted[0].start;
-  const to = endOf(sorted[sorted.length - 1]);
+  const to = endOf(sorted.at(-1)!);
   if (getTotalSize(sorted) - (to - from) < TOLERANCE) return false;
 
   return placeEvenly(sorted, from, to, 0.5).every(
@@ -194,7 +194,7 @@ export function getDistributeMoves(
   if (sequence.length < 2) return [];
 
   const from = bounds?.start ?? sequence[0].start;
-  const to = bounds?.end ?? endOf(sequence[sequence.length - 1]);
+  const to = bounds?.end ?? endOf(sequence.at(-1)!);
   const equalGap = (to - from - getTotalSize(sequence)) / (sequence.length - 1);
 
   let starts: number[];
