@@ -14,7 +14,11 @@ import {
 import { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selection';
 import type Konva from 'konva';
 import { SELECTION_TOOL_ACTION_NAME } from '../selection-tool/constants';
-import { WeaveArrangeManager } from '@/managers/arrange';
+import {
+  WeaveArrangeManager,
+  type WeaveArrangeMoveAs,
+  type WeaveArrangeReference,
+} from '@/managers/arrange';
 
 export class WeaveAlignNodesToolAction extends WeaveAction {
   protected initialized: boolean = false;
@@ -55,20 +59,18 @@ export class WeaveAlignNodesToolAction extends WeaveAction {
   }
 
   /**
-   * Whether the selected nodes can be aligned.
-   *
-   * @returns `false` when two or more nodes are selected and aligning would
-   *   move nothing: fewer than two of them may move, they are in different
-   *   containers or one of them is busy. With no node or one node selected,
-   *   `true`.
+   * Whether aligning the selected nodes to the reference, each on its own or as
+   * a block, could move one of them. Nodes already aligned count as movable.
    */
-  canAlignSelectedNodes(): boolean {
-    const selectedNodes = this.getSelectedNodes();
-
-    return (
-      selectedNodes.length < 2 ||
-      new WeaveArrangeManager(this.instance).getUnits(selectedNodes) !== null
-    );
+  canAlignSelectedNodes(options?: {
+    reference?: WeaveArrangeReference;
+    moveAs?: WeaveArrangeMoveAs;
+  }): boolean {
+    return !new WeaveArrangeManager(this.instance).plan(
+      this.getSelectedNodes(),
+      options?.reference,
+      options?.moveAs
+    ).reason;
   }
 
   trigger(
@@ -91,10 +93,11 @@ export class WeaveAlignNodesToolAction extends WeaveAction {
     this.cancelAction = cancelAction;
 
     if (params?.alignTo) {
-      new WeaveArrangeManager(this.instance).align(
-        this.getSelectedNodes(),
-        params.alignTo
-      );
+      new WeaveArrangeManager(this.instance).align(this.getSelectedNodes(), {
+        alignTo: params.alignTo,
+        reference: params.reference,
+        moveAs: params.moveAs,
+      });
     }
 
     this.cancelAction();

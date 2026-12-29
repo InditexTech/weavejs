@@ -1,0 +1,39 @@
+= v5.18.0
+:description: Align to a frame, a chosen node or a rectangle, across frames and by node id.
+
+== Align to more than the selection
+
+*Release date:* TODO
+
+Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app calls align or listens to `onNodesChange`.
+
+== Changes
+
+=== Align references
+
+The align action takes a `reference`: the selection, each node's frame, a chosen node or a rectangle. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+
+=== Move as a block
+
+With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to the frame, the chosen node or the rectangle, and they keep their layout. The default, `'each'`, aligns every node on its own.
+
+=== Align by node id
+
+`instance.alignNodes(ids, options)` and `instance.canAlignNodes(ids, options)` work without a selection, also server-side. The new `onNodesArranged` event reports what moved and what was skipped, and why.
+
+=== Align preview
+
+`instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.
+
+== Fixes
+
+* *The multi-selection outline stays on its node:* it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. (https://github.com/InditexTech/weavejs/issues/1431[#1431])
+
+== Behavior changes
+
+* *One node selected in a frame aligns to the frame.* Before, nothing moved.
+* *Nodes in different frames align to the same position inside their frames.* Before, nothing moved.
+* *`canAlignSelectedNodes()` returns `false`* with nothing selected, and with one node that is not in a frame. Before, `true`.
+* *`onNodesChange` is also emitted when the app sets the selection.* Check listeners that assume only the user changes it.
+
+See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool].

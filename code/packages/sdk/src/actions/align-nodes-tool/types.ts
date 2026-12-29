@@ -2,6 +2,10 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import type {
+  WeaveArrangeMoveAs,
+  WeaveArrangeReference,
+} from '@/managers/arrange';
 import { ALIGN_NODES_TOOL_STATE, ALIGN_NODES_ALIGN_TO } from './constants';
 
 export type WeaveAlignNodesToolActionStateKeys =
@@ -17,4 +21,6 @@ export type WeaveAlignNodesToolActionAlignTo =
 export type WeaveAlignNodesToolActionTriggerParams = {
   alignTo: WeaveAlignNodesToolActionAlignTo;
   triggerSelectionTool?: boolean;
+  reference?: WeaveArrangeReference;
+  moveAs?: WeaveArrangeMoveAs;
 };
