@@ -1,4 +1,3 @@
 #!/usr/bin/env sh
 cd code
 npm run git:pre-commit
-git update-index --again
