@@ -1,5 +1,5 @@
 = WeaveStageRulersPlugin
-:description: Rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position
+:description: Rulers along the top and left edges of the canvas, to read positions and create guides
 :page-symbols: WeaveStageRulersPlugin,WeaveStageRulersPluginParams,WeaveStageRulersPluginConfig,WeaveStageRulersStyle
 :page-since: 5.18.0
 :page-kind: reference
@@ -7,8 +7,11 @@
 == Overview
 
 The https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-rulers/stage-rulers.ts[WeaveStageRulersPlugin]
-class draws rulers along the top and left edges of the canvas. It is disabled by default
-and does not receive pointer events.
+class draws rulers along the top and left edges of the canvas. It is disabled by default.
+
+With the xref:sdk:api-reference/plugins/nodes-snapping.adoc[nodes snapping] plugin and the
+guide tool action registered, it also creates, marks and deletes guides, see
+xref:main:build/plugins/stage-rulers.adoc#guides[Create guides from the rulers].
 
 The class extends the xref:sdk:api-reference/plugins/plugin.adoc[WeavePlugin] class
 
@@ -43,6 +46,7 @@ type WeaveStageRulersFormatLabel = (
 
 type WeaveStageRulersPluginConfig = {
   enabled: boolean;
+  linkGuidesVisibility: boolean;
   formatLabel: WeaveStageRulersFormatLabel;
   style: WeaveStageRulersStyle;
 };
@@ -61,6 +65,7 @@ For `WeaveStageRulersPluginConfig`:
 | Property | Type | Required | Default | Description
 
 | mono:[enabled] | mono:[boolean] |  | mono:[false] | Shows the rulers from the start.
+| mono:[linkGuidesVisibility] | mono:[boolean] |  | mono:[true] | Shows all guides while the rulers are enabled and hides them otherwise.
 | mono:[formatLabel] | mono:[WeaveStageRulersFormatLabel] |  | the number | Text of every value on the rulers.
 | mono:[style] | mono:[DeepPartial<WeaveStageRulersStyle>] |  | see <<style>> | Style of the rulers.
 |===
@@ -85,7 +90,7 @@ Sizes are screen pixels.
 | mono:[ticks.width] | mono:[number] | mono:[1] | Width of the ticks.
 | mono:[ticks.majorLength] | mono:[number] | mono:[8] | Length of the labelled ticks.
 | mono:[ticks.minorLength] | mono:[number] | mono:[4] | Length of the other ticks.
-| mono:[ticks.origin.color] | mono:[string] | mono:[#ff746c] | Color of the tick at 0.
+| mono:[ticks.origin.color] | mono:[string] | mono:[#9a9ea7] | Color of the tick at 0.
 | mono:[labels.color] | mono:[string] | mono:[#70747d] | Color of the tick labels.
 | mono:[labels.fontFamily] | mono:[string] | mono:[Arial] | Font of every ruler text.
 | mono:[labels.fontSize] | mono:[number] | mono:[10] | Size of the tick labels.
@@ -95,10 +100,16 @@ Sizes are screen pixels.
 | mono:[selection.background] | mono:[string] | mono:[rgba(13, 153, 255, 0.18)] | Color of the selection band.
 | mono:[selection.edgeColor] | mono:[string] | mono:[#0d99ff] | Color of the lines at the edges of the band.
 | mono:[selection.label] | mono:[WeaveStageRulersLabelStyle] | mono:[white on #0d99ff] | Labels with the edge values: `color`, `background`, `fontSize` (10), `radius` (3) and `padding` (3).
-| mono:[hover.tickColor] | mono:[string] | mono:[#ff3b30] | Color of the line at the pointer.
-| mono:[hover.label] | mono:[WeaveStageRulersLabelStyle] | mono:[white on #ff3b30] | Label with the pointer value, same properties as `selection.label`.
+| mono:[hover.tickColor] | mono:[string] | mono:[#3c3f46] | Color of the line at the pointer.
+| mono:[hover.label] | mono:[WeaveStageRulersLabelStyle] | mono:[white on #3c3f46] | Label with the pointer value, same properties as `selection.label`.
 | mono:[inset.top] | mono:[number] | mono:[0] | Distance of the top ruler from the top edge.
 | mono:[inset.left] | mono:[number] | mono:[0] | Distance of the left ruler from the left edge.
+| mono:[pins.size] | mono:[number] | mono:[6] | Size of the guide marks.
+| mono:[pins.custom], mono:[pins.static] | mono:[object] | guide style | `default` and `selected`, each with `color` and `opacity`. Unset values are those of the guide in the nodes snapping plugin.
+| mono:[tag.background], mono:[tag.color], mono:[tag.fontFamily], mono:[tag.fontSize], mono:[tag.radius] | mono:[string \| number] | distance label style | Value of the guide being placed or dragged. The unset background is the custom guide color, and the other unset values are those of `targetDistanceStyle.distance` in the nodes snapping plugin.
+| mono:[tag.padding] | mono:[number] | mono:[3] | Padding of that value.
+| mono:[deleteCue.background] | mono:[string] | mono:[rgba(255, 59, 48, 0.3)] | Tint of the rulers while releasing would delete the guide.
+| mono:[deleteCue.color] | mono:[string] | mono:[#ff3b30] | Color of the border while releasing would delete the guide.
 |===
 
 == Methods

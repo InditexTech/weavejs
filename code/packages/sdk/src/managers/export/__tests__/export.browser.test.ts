@@ -101,10 +101,10 @@ describe('client export settles', () => {
         ? Blob
         : HTMLCanvasElement;
       expect(result).toBeInstanceOf(type);
-      expect(Konva.stages.length).toBe(stages);
-      expect(stage.findOne<Konva.Layer>('#mainLayer')!.children.length).toBe(
-        children
-      );
+      expect(Konva.stages).toHaveLength(stages);
+      expect(
+        stage.findOne<Konva.Layer>('#mainLayer')!.children
+      ).toHaveLength(children);
     }
   );
 
@@ -124,7 +124,7 @@ describe('client export settles', () => {
       );
 
       await rejection(run());
-      expect(Konva.stages.length).toBe(stages);
+      expect(Konva.stages).toHaveLength(stages);
     }
   );
 
@@ -162,7 +162,7 @@ describe('client export settles', () => {
         {}
       )
     );
-    expect(Konva.stages.length).toBe(stages);
+    expect(Konva.stages).toHaveLength(stages);
   });
 });
 
@@ -182,6 +182,27 @@ describe('area export content', () => {
 
     expect(pixelOf(canvas, 50, 50)).toEqual(RED);
     expect(pixelOf(canvas, 150, 150)).toEqual(GREEN);
+  });
+
+  it('leaves out overlay layers and overlay items', async () => {
+    const overlay = new Konva.Layer({ weaveOverlayLayer: true });
+    overlay.add(new Konva.Rect({ width: 200, height: 200, fill: '#0000ff' }));
+    const utility = new Konva.Layer();
+    utility.add(
+      new Konva.Rect({
+        width: 200,
+        height: 200,
+        fill: '#0000ff',
+        weaveOverlayLayer: true,
+      })
+    );
+    stage.add(overlay, utility);
+
+    const canvas = await exportArea();
+
+    expect(pixelOf(canvas, 50, 50)).toEqual(RED);
+    expect(pixelOf(canvas, 150, 150)).toEqual(GREEN);
+    expect(overlay.visible()).toBe(true);
   });
 
   // the rect is seen from (-50, -30) to (150, 170)

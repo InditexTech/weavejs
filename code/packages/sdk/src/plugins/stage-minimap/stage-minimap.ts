@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { getOverlayLayers } from '@/utils/overlay-layers';
+import { getOverlays } from '@/utils/overlay-layers';
 import Konva from 'konva';
 import { WeavePlugin } from '@/plugins/plugin';
 import {
@@ -125,7 +125,7 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
     // the minimap does not need the full resolution of the images
     stage.setAttr(WEAVE_LOW_QUALITY_RENDER_ATTR, true);
     // shown again right after drawing, so they never disappear from the canvas
-    const overlays = getOverlayLayers(stage).filter((layer) => layer.visible());
+    const overlays = getOverlays(stage).filter((layer) => layer.visible());
     overlays.forEach((layer) => layer.hide());
     let stageCanvas: HTMLCanvasElement;
     try {

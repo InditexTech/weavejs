@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
+import { WEAVE_NO_EDGE_PAN_ATTR } from '@/constants';
 import type {
   AllowedObject,
   WeaveSelection,
@@ -18,12 +19,7 @@ import Konva from 'konva';
 import type { KonvaEventObject } from 'konva/lib/Node';
 import type * as Y from 'yjs';
 import { Stage } from 'konva/lib/Stage';
-import {
-  GUIDE_KIND,
-  GUIDE_ORIENTATION,
-  GUIDE_STATE,
-  MOVE_ORIENTATION,
-} from './constants';
+import { GUIDE_KIND, GUIDE_ORIENTATION, MOVE_ORIENTATION } from './constants';
 import {
   removeStoredContainerGuides,
   removeStoredGuide,
@@ -43,15 +39,23 @@ export class WeaveNodesSnappingCustomGuides {
   guidesRenderLayer!: Konva.Layer;
   customGuidesVisible!: Record<string, boolean>;
   customGuides!: Record<string, Guide[]>;
-  selectedGuide!: Guide | null;
-  setupEvents!: boolean;
-  isDragging!: boolean;
+  selectedGuide: Guide | null = null;
+  setupEvents = false;
+  isDragging = false;
   guideDistanceToTargetInfo!: WeaveNodesSnappingGuideDistanceToTargetInfo;
   handleOnNodesSelectedChange!: (nodes: WeaveSelection[]) => void;
   handlePointerClick!: (e: KonvaEventObject<PointerEvent, Stage>) => void;
   handleArrowKeys!: (e: KeyboardEvent) => void;
   handleStagePanChange!: () => void;
   handleZoomChange!: () => void;
+  private deleteOnDrop: ((guide: Guide) => boolean) | null = null;
+  private hoveredGuideId: string | null = null;
+  private somethingDragged = false;
+  private valueTag: Konva.Label | null = null;
+  private readonly handleDragStart = (e: KonvaEventObject<DragEvent>) => {
+    // a pan drags the stage itself
+    if (e.target !== this.instance.getStage()) this.toggleDragging(true);
+  };
 
   constructor(
     instance: Weave,
@@ -62,9 +66,6 @@ export class WeaveNodesSnappingCustomGuides {
     this.config = config;
     this.customGuidesVisible = {};
     this.customGuides = {};
-    this.selectedGuide = null;
-    this.setupEvents = false;
-    this.isDragging = false;
 
     this.guidesRenderLayer = layer;
 
@@ -195,6 +196,14 @@ export class WeaveNodesSnappingCustomGuides {
       }
     );
 
+    // nodes keep `dragend` from reaching the stage, so the release ends a drag
+    for (const event of ['pointerup', 'pointercancel']) {
+      window.addEventListener(event, () => this.toggleDragging(false), {
+        capture: true,
+        signal: this.instance.getEventsController().signal,
+      });
+    }
+
     window.addEventListener(
       'keyup',
       (e) => {
@@ -307,6 +316,10 @@ export class WeaveNodesSnappingCustomGuides {
   }
 
   deleteCustomGuide(deletedGuide: Guide): void {
+    if (this.hoveredGuideId === deletedGuide.guideId) {
+      this.hoveredGuideId = null;
+    }
+
     const containerId = deletedGuide.containerId;
 
     if (!this.customGuides[containerId]) {
@@ -347,12 +360,125 @@ export class WeaveNodesSnappingCustomGuides {
     this.renderAllVisibleCustomGuides();
   }
 
+  private areStaticGuidesShown(): boolean {
+    return (
+      this.config.staticGuidesVisibility !== 'while-dragging' ||
+      this.somethingDragged
+    );
+  }
+
+  // Only static guides are added or removed: drawing the others again would
+  // move a guide that is being dragged.
+  private toggleDragging(dragging: boolean): void {
+    if (this.somethingDragged === dragging) return;
+
+    this.somethingDragged = dragging;
+    if (this.config.staticGuidesVisibility !== 'while-dragging') return;
+
+    if (!dragging) {
+      this.guidesRenderLayer
+        .find('.custom-snap-guide')
+        .filter((n) => n.getAttr('guide').kind === GUIDE_KIND.STATIC)
+        .forEach((n) => n.destroy());
+      this.guidesRenderLayer.batchDraw();
+      return;
+    }
+
+    for (const [containerId, visible] of Object.entries(
+      this.customGuidesVisible
+    )) {
+      if (!visible) continue;
+      this.renderGuides(
+        containerId,
+        this.config.getStaticGuides?.({
+          instance: this.instance,
+          containerId,
+        }) ?? []
+      );
+    }
+  }
+
+  private getLineAttrs(guide: Guide, state: 'default' | 'selected' | 'hover') {
+    const scale = this.instance.getStage().scaleX();
+    const styles = this.config.style[guide.kind as GuideKindOnlyCustomOrStatic];
+    const style = styles[state] ?? styles.default;
+
+    return {
+      stroke: style.stroke,
+      strokeWidth: style.strokeWidth / scale,
+      dash: style.dash?.map((d) => d / scale) || [],
+      lineCap: style.lineCap ?? 'butt',
+      opacity: style.opacity,
+    };
+  }
+
+  private getGuideState(guide: Guide) {
+    if (this.selectedGuide?.guideId === guide.guideId) return 'selected';
+    return this.hoveredGuideId === guide.guideId ? 'hover' : 'default';
+  }
+
+  /** Shows the value of the guide under the pointer, or of the selected one. */
+  private updateValueTag(): void {
+    this.valueTag?.destroy();
+    this.valueTag = null;
+
+    const stage = this.instance.getStage();
+    const id = this.hoveredGuideId ?? this.selectedGuide?.guideId;
+    const node = id
+      ? this.guidesRenderLayer.findOne<Konva.Line>(`#${id}`)
+      : undefined;
+    const guide = node?.getAttr('guide') as Guide | undefined;
+    if (!node || guide?.kind !== GUIDE_KIND.CUSTOM) return;
+
+    const scale = stage.scaleX();
+    const visible = this.getVisibleStageRect(stage);
+    const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
+    const [x, y] = node.points();
+
+    const label = new Konva.Label({
+      name: 'custom-snap-guide-value',
+      // away from the rulers, at the top and left edges
+      x: vertical ? x : visible.x + visible.width - 48 / scale,
+      y: vertical ? visible.y + 36 / scale : y,
+      scaleX: 1 / scale,
+      scaleY: 1 / scale,
+      listening: false,
+    });
+    label.add(
+      new Konva.Tag({
+        fill: this.config.style.custom.default.stroke,
+        cornerRadius: 4,
+      }),
+      new Konva.Text({
+        text: `${vertical ? 'X' : 'Y'} ${guide.value}`,
+        fill: '#ffffff',
+        fontSize: 11,
+        padding: 4,
+      })
+    );
+    label.offset({ x: label.width() / 2, y: label.height() / 2 });
+
+    this.valueTag = label;
+    this.guidesRenderLayer.add(label);
+  }
+
+  private setHoveredGuide(guide: Guide, hovered: boolean): void {
+    if (guide.kind !== GUIDE_KIND.CUSTOM) return;
+
+    this.hoveredGuideId = hovered ? guide.guideId : null;
+    this.guidesRenderLayer
+      .findOne(`#${guide.guideId}`)
+      ?.setAttrs(this.getLineAttrs(guide, this.getGuideState(guide)));
+    this.updateValueTag();
+  }
+
   hideAllCustomGuides(): void {
     const renderedGuides = this.guidesRenderLayer.find('.custom-snap-guide');
 
     renderedGuides.forEach((n) => {
       n.destroy();
     });
+    this.updateValueTag();
     this.guidesRenderLayer.listening(false);
     this.guidesRenderLayer.batchDraw();
   }
@@ -368,6 +494,7 @@ export class WeaveNodesSnappingCustomGuides {
         n.destroy();
       }
     });
+    this.updateValueTag();
     this.guidesRenderLayer.listening(false);
     this.guidesRenderLayer.batchDraw();
   }
@@ -417,34 +544,18 @@ export class WeaveNodesSnappingCustomGuides {
       points = [visible.x, value, visible.x + visible.width, value];
     }
 
-    const isSelected = this.selectedGuide?.guideId === guide.guideId;
-    const guideState = isSelected ? GUIDE_STATE.SELECTED : GUIDE_STATE.DEFAULT;
-
     let createGuide = true;
     const guideNode = stage.findOne(`#${guide.guideId}`);
     if (guideNode) {
-      const guideKind = guide.kind as GuideKindOnlyCustomOrStatic;
-
-      const stroke = this.config.style[guideKind][guideState].stroke;
-      const strokeWidth = this.config.style[guideKind][guideState].strokeWidth;
-      const dash =
-        this.config.style[guideKind][guideState].dash?.map(
-          (d) => d / stage.scaleX()
-        ) || [];
-      const opacity = this.config.style[guideKind][guideState].opacity;
-
       guideNode.setAttrs({
         x: 0,
         y: 0,
         points,
-        hitStrokeWidth: (strokeWidth * 10) / stage.scaleX(),
-        stroke,
-        strokeWidth: strokeWidth / stage.scaleX(),
+        hitStrokeWidth: this.getHitWidth(guide),
+        ...this.getLineAttrs(guide, this.getGuideState(guide)),
         guide,
-        dash,
-        opacity,
         draggable: guide.kind === GUIDE_KIND.CUSTOM,
-        listening: true,
+        listening: guide.kind === GUIDE_KIND.CUSTOM,
       });
       createGuide = false;
     }
@@ -455,8 +566,6 @@ export class WeaveNodesSnappingCustomGuides {
   }
 
   renderCustomGuides(containerId: string): void {
-    const stage = this.instance.getStage();
-
     const noStaticGuides = () => [];
     const getStaticGuides = this.config.getStaticGuides ?? noStaticGuides;
 
@@ -464,8 +573,6 @@ export class WeaveNodesSnappingCustomGuides {
       instance: this.instance,
       containerId,
     });
-
-    const stageVisible = this.getVisibleStageRect(stage);
 
     const hasAnyGuides = Object.values(this.customGuides ?? {}).some(
       (arr) => arr.length
@@ -475,12 +582,21 @@ export class WeaveNodesSnappingCustomGuides {
       this.guidesRenderLayer.listening(true);
     }
 
-    const guidesForContainer = [
-      ...(this.customGuides?.[containerId] ?? []),
-      ...staticGuides,
-    ];
+    this.renderGuides(
+      containerId,
+      [...(this.customGuides?.[containerId] ?? []), ...staticGuides].filter(
+        (guide) =>
+          guide.kind !== GUIDE_KIND.STATIC || this.areStaticGuidesShown()
+      )
+    );
+    this.updateValueTag();
+  }
 
-    for (const guide of guidesForContainer) {
+  private renderGuides(containerId: string, guides: Guide[]): void {
+    const stage = this.instance.getStage();
+    const stageVisible = this.getVisibleStageRect(stage);
+
+    for (const guide of guides) {
       let containerRect = stageVisible;
       if (guide.containerId !== this.instance.getMainLayer()?.id()) {
         const containerNode = stage.findOne(
@@ -561,6 +677,7 @@ export class WeaveNodesSnappingCustomGuides {
     if (this.noGuidesVisible() && this.setupEvents) {
       stage.container().removeEventListener('keydown', this.handleArrowKeys);
       stage.off('pointerclick', this.handlePointerClick);
+      stage.off('dragstart', this.handleDragStart);
       this.instance.removeEventListener(
         'onNodesChange',
         this.handleOnNodesSelectedChange
@@ -577,6 +694,7 @@ export class WeaveNodesSnappingCustomGuides {
         signal: this.instance.getEventsController().signal,
       });
       stage.on('pointerclick', this.handlePointerClick);
+      stage.on('dragstart', this.handleDragStart);
       this.instance.addEventListener(
         'onNodesChange',
         this.handleOnNodesSelectedChange
@@ -590,6 +708,21 @@ export class WeaveNodesSnappingCustomGuides {
       guides: this.customGuides,
       visibility: this.customGuidesVisible,
     });
+  }
+
+  /** Shows or hides the guides of a container. */
+  setCustomGuidesVisible(containerId: string, visible: boolean): void {
+    if (this.isCustomGuidesVisible(containerId) !== visible) {
+      this.toggleCustomGuides(containerId);
+    }
+  }
+
+  /**
+   * Sets a check asked when a dragged guide is dropped: if it returns `true`
+   * the guide is deleted. `null` removes it.
+   */
+  setDeleteOnDrop(handler: ((guide: Guide) => boolean) | null): void {
+    this.deleteOnDrop = handler;
   }
 
   private handleSelectedGuideMovement(
@@ -734,31 +867,16 @@ export class WeaveNodesSnappingCustomGuides {
   private createGuideNode(guide: Guide, points: number[]): void {
     const stage = this.instance.getStage();
 
-    const isSelected = this.selectedGuide?.guideId === guide.guideId;
-    const guideState = isSelected ? GUIDE_STATE.SELECTED : GUIDE_STATE.DEFAULT;
-
-    const guideKind = guide.kind as GuideKindOnlyCustomOrStatic;
-
-    const stroke = this.config.style[guideKind][guideState].stroke;
-    const strokeWidth = this.config.style[guideKind][guideState].strokeWidth;
-    const dash =
-      this.config.style[guideKind][guideState].dash?.map(
-        (d) => d / stage.scaleX()
-      ) || [];
-    const opacity = this.config.style[guideKind][guideState].opacity;
-
     const guideNode = new Konva.Line({
       id: guide.guideId,
       name: 'custom-snap-guide',
       points,
-      hitStrokeWidth: (strokeWidth * 10) / stage.scaleX(),
-      stroke,
-      strokeWidth: strokeWidth / stage.scaleX(),
+      hitStrokeWidth: this.getHitWidth(guide),
+      ...this.getLineAttrs(guide, this.getGuideState(guide)),
       guide,
-      dash,
-      opacity,
-      draggable: true,
-      listening: true,
+      draggable: guide.kind === GUIDE_KIND.CUSTOM,
+      // static guides cannot be selected: clicks reach what is under them
+      listening: guide.kind === GUIDE_KIND.CUSTOM,
     });
 
     const handleCursor = () => {
@@ -777,28 +895,17 @@ export class WeaveNodesSnappingCustomGuides {
 
     guideNode.on('pointerover', () => {
       handleCursor();
+      this.setHoveredGuide(guide, true);
+    });
+    guideNode.on('pointerout', () => {
+      this.setHoveredGuide(guide, false);
     });
     guideNode.on('pointerdown', () => {
       handleCursor();
 
       this.deselectAllGuides();
 
-      const guideKind = guide.kind as GuideKindOnlyCustomOrStatic;
-
-      const stroke = this.config.style[guideKind].selected.stroke;
-      const strokeWidth = this.config.style[guideKind].selected.strokeWidth;
-      const dash =
-        this.config.style[guideKind].selected.dash?.map(
-          (d) => d / stage.scaleX()
-        ) || [];
-      const opacity = this.config.style[guideKind].selected.opacity;
-
-      guideNode.setAttrs({
-        stroke,
-        strokeWidth: strokeWidth / stage.scaleX(),
-        dash,
-        opacity,
-      });
+      guideNode.setAttrs(this.getLineAttrs(guide, 'selected'));
 
       const nodesSelectionPlugin = this.getNodesSelectionPlugin();
 
@@ -851,6 +958,8 @@ export class WeaveNodesSnappingCustomGuides {
     let fixedAxisValue = 0;
     guideNode.on('dragstart', () => {
       this.isDragging = true;
+      // the drop target that deletes is at the edge, where panning starts
+      guideNode.setAttr(WEAVE_NO_EDGE_PAN_ATTR, !!this.deleteOnDrop);
       if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
         fixedAxisValue = roundNumber(guideNode.y());
       }
@@ -859,6 +968,8 @@ export class WeaveNodesSnappingCustomGuides {
       }
     });
     guideNode.on('dragmove', (e) => {
+      // the rulers show the value while it moves
+      this.valueTag?.destroy();
       if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
         guideNode.y(fixedAxisValue);
         guideNode.x(roundNumber(guideNode.x()));
@@ -878,6 +989,12 @@ export class WeaveNodesSnappingCustomGuides {
       this.isDragging = false;
 
       this.cleanupDistanceGuide();
+
+      if (this.deleteOnDrop?.(guide)) {
+        // destroying the node now would keep `dragend` from reaching the stage
+        queueMicrotask(() => this.deleteGuide(guide));
+        return;
+      }
 
       const stage = this.instance.getStage();
 
@@ -973,25 +1090,17 @@ export class WeaveNodesSnappingCustomGuides {
 
     const guideNodes = stage.find('.custom-snap-guide');
     guideNodes.forEach((n) => {
-      const guide = n.getAttr('guide') as Guide;
-
-      const guideKind = guide.kind as GuideKindOnlyCustomOrStatic;
-
-      const stroke = this.config.style[guideKind].default.stroke;
-      const strokeWidth = this.config.style[guideKind].default.strokeWidth;
-      const dash =
-        this.config.style[guideKind].default.dash?.map(
-          (d) => d / stage.scaleX()
-        ) || [];
-      const opacity = this.config.style[guideKind].default.opacity;
-
-      n.setAttrs({
-        stroke,
-        strokeWidth: strokeWidth / stage.scaleX(),
-        dash,
-        opacity,
-      });
+      n.setAttrs(this.getLineAttrs(n.getAttr('guide') as Guide, 'default'));
     });
+  }
+
+  private getHitWidth(guide: Guide): number {
+    const { strokeWidth } =
+      this.config.style[guide.kind as GuideKindOnlyCustomOrStatic].default;
+
+    return (
+      (Math.max(strokeWidth, 0.8) * 10) / this.instance.getStage().scaleX()
+    );
   }
 
   private handleDistanceGuide(isOptionAltPressed: boolean): void {

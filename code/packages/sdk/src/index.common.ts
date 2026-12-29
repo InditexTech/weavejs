@@ -239,6 +239,10 @@ export { WeaveConnectorToolAction } from './actions/connector-tool/connector-too
 export * from './actions/connector-tool/constants';
 export * from './actions/connector-tool/types';
 export { WeaveGuideToolAction } from './actions/guide-tool/guide-tool';
+export type {
+  GuideToolActionTriggerParams,
+  GuideToolPlacingGuide,
+} from './actions/guide-tool/types';
 export * from './actions/guide-tool/constants';
 export * from './actions/guide-tool/types';
 export { WeaveStickyNoteToolAction } from './actions/sticky-note-tool/sticky-note-tool';
