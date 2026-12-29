@@ -12,7 +12,7 @@ the board from it.
 
 Features:
 
-* Shows the content of the board. The grid, selection handles, comments, remote pointers and snapping guides are left out.
+* Shows the content of the board. The grid, selection handles, comments, remote pointers, rulers and snapping guides are left out.
 * Outlines the visible area as the user pans or zooms. The map always covers both the content and that area, so the outline never gets lost.
 * Click the map to center the view there, or drag the outline to move it.
 * Follows the aspect ratio of the stage.

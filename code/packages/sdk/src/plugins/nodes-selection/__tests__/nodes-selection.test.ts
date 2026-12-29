@@ -813,6 +813,19 @@ describe('WeaveNodesSelectionPlugin', () => {
   });
 
   describe('setSelectedNodes()', () => {
+    it('announces a selection set from code, without onNodesChange', () => {
+      const { plugin, weave } = makePlugin();
+      plugin.onInit!();
+      vi.mocked(weave.emitEvent).mockClear();
+
+      plugin.setSelectedNodes([]);
+      plugin.selectNone();
+
+      expect(
+        vi.mocked(weave.emitEvent).mock.calls.map(([name]) => name)
+      ).toEqual(['onSelectionSet', 'onSelectionSet']);
+    });
+
     it('sets transformer nodes and calls handleBehaviors', () => {
       const { plugin } = makePlugin();
       plugin.onInit!();

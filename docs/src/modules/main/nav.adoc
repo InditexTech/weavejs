@@ -48,6 +48,7 @@
 ** xref:main:build/plugins/stage-keyboard-move.adoc[Stage Keyboard Move]
 ** xref:main:build/plugins/stage-panning.adoc[Stage Panning]
 ** xref:main:build/plugins/stage-resize.adoc[Stage Resize]
+** xref:main:build/plugins/stage-rulers.adoc[Stage Rulers]
 ** xref:main:build/plugins/stage-zoom.adoc[Stage Zoom]
 ** xref:main:build/plugins/users-pointers.adoc[Users Pointers]
 ** xref:main:build/plugins/users-presence.adoc[Users Presence]

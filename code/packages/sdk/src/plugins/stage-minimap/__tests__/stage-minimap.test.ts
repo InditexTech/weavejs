@@ -8,6 +8,7 @@
 // the pixels of the picture, is in the `*.browser.test.ts` files.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Konva from 'konva';
 import { createHarness, rect, MAP_WIDTH, type Harness } from './harness';
 import { fitTransform, toMap, unionBoxes } from '../geometry';
 import { beginStageMotion, endStageMotion } from '@/utils/stage-motion';
@@ -123,6 +124,20 @@ describe('stage minimap', () => {
     await started({}, { nodeType: 'comment' });
 
     expect(harness.picture().visible()).toBe(false);
+  });
+
+  it('leaves overlay layers out without hiding them', async () => {
+    await started({}, { nodeType: 'comment' });
+    const overlay = new Konva.Layer();
+    overlay.add(rect());
+    harness.stage.add(overlay);
+    const hide = vi.spyOn(overlay, 'hide');
+
+    harness.emit('onRender');
+    await settle();
+
+    expect(harness.picture().visible()).toBe(false);
+    expect(hide).not.toHaveBeenCalled();
   });
 
   it('waits for its container', async () => {

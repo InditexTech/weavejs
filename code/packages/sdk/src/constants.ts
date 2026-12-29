@@ -37,3 +37,10 @@ export const WEAVE_DEFAULT_CONFIG = {
  * not need the full quality, like the minimap.
  */
 export const WEAVE_LOW_QUALITY_RENDER_ATTR = 'weaveLowQualityRender';
+
+/**
+ * Attribute of a layer that is drawn over the canvas for the user only: it is
+ * left out of exports and the minimap, and keeps its resolution while the stage
+ * moves.
+ */
+export const WEAVE_OVERLAY_LAYER_ATTR = 'weaveOverlayLayer';
