@@ -428,7 +428,7 @@ export class WeaveNodesSnappingCustomGuides {
       ? this.guidesRenderLayer.findOne<Konva.Line>(`#${id}`)
       : undefined;
     const guide = node?.getAttr('guide') as Guide | undefined;
-    if (!node || !guide || guide.kind !== GUIDE_KIND.CUSTOM) return;
+    if (!node || guide?.kind !== GUIDE_KIND.CUSTOM) return;
 
     const scale = stage.scaleX();
     const visible = this.getVisibleStageRect(stage);
