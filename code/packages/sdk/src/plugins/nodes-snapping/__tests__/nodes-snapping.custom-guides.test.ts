@@ -5,6 +5,7 @@
 // @vitest-environment jsdom
 
 import { describe, it, expect, vi } from 'vitest';
+import * as Y from 'yjs';
 
 // ─── mocks ────────────────────────────────────────────────────────────────────
 
@@ -45,6 +46,7 @@ vi.mock('../nodes-selection/nodes-selection', () => ({}));
 
 import Konva from 'konva';
 import { WeaveNodesSnappingCustomGuides } from '../nodes-snapping.custom-guides';
+import { WeaveStateManipulation } from '@/state.manipulation';
 import { GUIDE_KIND, GUIDE_ORIENTATION } from '../constants';
 import type { Guide } from '../types';
 
@@ -155,6 +157,10 @@ function makeWeave(
 ) {
   const eventListeners: Record<string, ((...args: unknown[]) => unknown)[]> = {};
   const hooks: Record<string, ((...args: unknown[]) => unknown)[]> = {};
+  const doc = new Y.Doc();
+  for (const [key, value] of Object.entries(metadata)) {
+    doc.getMap('weaveMetadata').set(key, WeaveStateManipulation.mapValueToYjs(value));
+  }
 
   return {
     getStage: vi.fn().mockReturnValue(stage),
@@ -162,8 +168,14 @@ function makeWeave(
     getEventsController: vi.fn().mockReturnValue(new AbortController()),
     emitEvent: vi.fn(),
     getPlugin: vi.fn().mockReturnValue({ setSelectedNodes: vi.fn() }),
-    getMetadata: vi.fn().mockReturnValue(metadata),
-    saveMetadata: vi.fn(),
+    getMetadata: vi.fn(() => doc.getMap('weaveMetadata').toJSON()),
+    stateTransactional: vi.fn((callback: () => void) => doc.transact(callback)),
+    getStore: vi.fn().mockReturnValue({
+      getDocument: () => doc,
+      getState: vi.fn(() => ({ weave: { props: {} } })),
+    }),
+    findNodeById: vi.fn().mockReturnValue({ node: {} }),
+    _doc: doc,
     getHooks: vi.fn().mockReturnValue({
       hook: vi.fn((event: string, handler: (...args: unknown[]) => unknown) => {
         if (!hooks[event]) hooks[event] = [];
@@ -197,6 +209,17 @@ function setup(
   });
 
   return { manager, stage, weave, layer };
+}
+
+// ids of the guides in the shared document, by container
+function storedIds(weave: ReturnType<typeof makeWeave>): Record<string, string[]> {
+  const guides = (weave.getMetadata().guides ?? {}) as Record<string, Guide[]>;
+  return Object.fromEntries(
+    Object.entries(guides).map(([containerId, list]) => [
+      containerId,
+      list.map((guide) => guide.guideId),
+    ])
+  );
 }
 
 // ─── constructor ──────────────────────────────────────────────────────────────
@@ -310,16 +333,22 @@ describe('saveCustomGuide', () => {
     );
   });
 
-  it('calls saveMetadata when guide.persist is true', () => {
+  it('stores the guide when guide.persist is true', () => {
     const { manager, weave } = setup({ persistence: true });
     manager.saveCustomGuide(makeGuide('g1', 'V', 'mainLayer', true));
-    expect(weave.saveMetadata).toHaveBeenCalled();
+    expect(storedIds(weave)).toEqual({ mainLayer: ['g1'] });
   });
 
-  it('does NOT call saveMetadata when guide.persist is false', () => {
+  it('does NOT write when guide.persist is false', () => {
     const { manager, weave } = setup({ persistence: true });
     manager.saveCustomGuide(makeGuide('g1', 'V', 'mainLayer', false));
-    expect(weave.saveMetadata).not.toHaveBeenCalled();
+    expect(weave.stateTransactional).not.toHaveBeenCalled();
+  });
+
+  it('does NOT write when persistence is disabled', () => {
+    const { manager, weave } = setup({ persistence: false });
+    manager.saveCustomGuide(makeGuide('g1', 'V', 'mainLayer', true));
+    expect(weave.stateTransactional).not.toHaveBeenCalled();
   });
 });
 
@@ -585,21 +614,121 @@ describe('initialize', () => {
   });
 });
 
-// ─── persistGuides (via saveCustomGuide with persist=true) ────────────────────
+// ─── stored guides ────────────────────────────────────────────────────────────
 
-describe('persistGuides', () => {
-  it('only persists guides with persist = true', () => {
-    const { manager, weave } = setup({ persistence: true });
-    const persistGuide = makeGuide('g1', 'V', 'mainLayer', true);
-    const ephemeralGuide = makeGuide('g2', 'H', 'mainLayer', false);
-    manager.saveCustomGuide(persistGuide);
-    manager.saveCustomGuide(ephemeralGuide);
+describe('stored guides', () => {
+  const reload = (weave: ReturnType<typeof makeWeave>) =>
+    weave._eventListeners['onStateMetadataChange'][0]();
 
-    // saveMetadata is called from saveCustomGuide with persist=true
-    const savedMetadata = weave.saveMetadata.mock.calls[0][0];
-    const persistedGuides = savedMetadata.guides;
-    expect(persistedGuides['mainLayer']).toHaveLength(1);
-    expect(persistedGuides['mainLayer'][0].guideId).toBe('g1');
+  async function loaded(metadata: Record<string, unknown> = {}) {
+    const context = setup({ persistence: true, metadata });
+    context.layer.find = vi.fn().mockReturnValue([]);
+    await context.manager.initialize();
+    return context;
+  }
+
+  const ids = (guides: Guide[] = []) => guides.map((guide) => guide.guideId);
+
+  it('only stores guides with persist = true', async () => {
+    const { manager, weave } = await loaded();
+    manager.saveCustomGuide(makeGuide('g1', 'V', 'mainLayer', true));
+    manager.saveCustomGuide(makeGuide('g2', 'H', 'mainLayer', false));
+
+    expect(storedIds(weave)).toEqual({ mainLayer: ['g1'] });
+  });
+
+  it('reports no list for a frame whose guides were all deleted', async () => {
+    const { manager, weave } = await loaded();
+    const guide = makeGuide('g1', 'V', 'frameId', true);
+    manager.saveCustomGuide(guide);
+    manager.deleteCustomGuide(guide);
+
+    reload(weave);
+
+    expect(storedIds(weave)).toEqual({ frameId: [] });
+    expect(manager.getAllCustomGuides()).toEqual({});
+  });
+
+  it('removes a frame\'s guides from the shared state', async () => {
+    const { manager, weave } = await loaded();
+    manager.saveCustomGuide(makeGuide('g1', 'V', 'frameId', true));
+    manager.saveCustomGuide(makeGuide('g2', 'V', 'mainLayer', true));
+
+    manager.deleteContainerGuides('frameId');
+
+    expect(storedIds(weave)).toEqual({ mainLayer: ['g2'] });
+  });
+
+  it('keeps guides that are not persisted when the stored ones change', async () => {
+    const { manager, weave } = await loaded({
+      guides: { mainLayer: [makeGuide('g1', 'V', 'mainLayer', true)] },
+    });
+    manager.saveCustomGuide(makeGuide('g2', 'H', 'mainLayer', false));
+    weave
+      ._doc.getMap('weaveMetadata')
+      .set(
+        'guides',
+        WeaveStateManipulation.mapValueToYjs({
+          mainLayer: [
+            makeGuide('g1', 'V', 'mainLayer', true),
+            makeGuide('g3', 'V', 'mainLayer', true),
+          ],
+        })
+      );
+
+    reload(weave);
+
+    expect(ids(manager.getAllCustomGuides()['mainLayer'])).toEqual(['g1', 'g3', 'g2']);
+    expect(storedIds(weave)).toEqual({ mainLayer: ['g1', 'g3'] });
+  });
+
+  it('drops a guide that is not persisted when its frame is gone', async () => {
+    const { manager, weave } = await loaded();
+    manager.saveCustomGuide(makeGuide('g1', 'V', 'frameId', false));
+    manager.saveCustomGuide(makeGuide('g2', 'H', 'mainLayer', false));
+    weave.findNodeById.mockImplementation((_tree: unknown, key: string) => ({
+      node: key === 'frameId' ? null : {},
+    }));
+
+    reload(weave);
+
+    expect(manager.getAllCustomGuides()).not.toHaveProperty('frameId');
+    expect(ids(manager.getAllCustomGuides()['mainLayer'])).toEqual(['g2']);
+  });
+
+  it('keeps guides that are not persisted before the room is loaded', async () => {
+    const { manager, weave } = await loaded();
+    manager.saveCustomGuide(makeGuide('g1', 'V', 'mainLayer', false));
+    weave.getStore.mockReturnValue({ getState: () => ({ weave: {} }) });
+
+    reload(weave);
+
+    expect(ids(manager.getAllCustomGuides()['mainLayer'])).toEqual(['g1']);
+  });
+
+  it('does not bring back a guide deleted by another user when it is moved', async () => {
+    const guide = makeGuide('g1', 'V', 'mainLayer', true);
+    const { manager, weave } = await loaded({ guides: { mainLayer: [guide] } });
+    // deleted in the shared state, not reloaded yet
+    weave
+      ._doc.getMap('weaveMetadata')
+      .set('guides', WeaveStateManipulation.mapValueToYjs({ mainLayer: [] }));
+
+    manager.editCustomGuide({ ...guide, value: 5 });
+
+    expect(storedIds(weave)).toEqual({ mainLayer: [] });
+  });
+
+  it('stores a guide that becomes persisted and removes one that stops being it', async () => {
+    const { manager, weave } = await loaded();
+    const guide = makeGuide('g1', 'V', 'mainLayer', false);
+    manager.saveCustomGuide(guide);
+
+    manager.editCustomGuide({ ...guide, persist: true });
+    expect(storedIds(weave)).toEqual({ mainLayer: ['g1'] });
+
+    manager.editCustomGuide({ ...guide, persist: false });
+    expect(storedIds(weave)).toEqual({ mainLayer: [] });
   });
 });
 
@@ -871,44 +1000,42 @@ describe('initialize window event listeners', () => {
 // ─── editCustomGuide persist branch ──────────────────────────────────────────
 
 describe('editCustomGuide persist branch', () => {
-  it('calls saveMetadata when edited guide has persist=true', () => {
+  it('stores the new value when edited guide has persist=true', () => {
     const { manager, weave } = setup({ persistence: true });
     const guide = makeGuide('g1', 'V', 'mainLayer', true);
     manager.saveCustomGuide(guide);
-    weave.saveMetadata.mockClear();
     manager.editCustomGuide({ ...guide, value: 999 });
-    expect(weave.saveMetadata).toHaveBeenCalled();
+    expect(weave.getMetadata().guides).toEqual({
+      mainLayer: [{ ...guide, value: 999 }],
+    });
   });
 
-  it('does NOT call saveMetadata when edited guide has persist=false', () => {
+  it('does NOT write when edited guide has persist=false', () => {
     const { manager, weave } = setup({ persistence: true });
     const guide = makeGuide('g1', 'V', 'mainLayer', false);
     manager.saveCustomGuide(guide);
-    weave.saveMetadata.mockClear();
     manager.editCustomGuide({ ...guide, value: 999 });
-    expect(weave.saveMetadata).not.toHaveBeenCalled();
+    expect(weave.stateTransactional).not.toHaveBeenCalled();
   });
 });
 
 // ─── deleteCustomGuide persist branch ────────────────────────────────────────
 
 describe('deleteCustomGuide persist branch', () => {
-  it('calls saveMetadata when deleted guide has persist=true', () => {
+  it('removes the stored guide when deleted guide has persist=true', () => {
     const { manager, weave } = setup({ persistence: true });
     const guide = makeGuide('g1', 'V', 'mainLayer', true);
     manager.saveCustomGuide(guide);
-    weave.saveMetadata.mockClear();
     manager.deleteCustomGuide(guide);
-    expect(weave.saveMetadata).toHaveBeenCalled();
+    expect(storedIds(weave)).toEqual({ mainLayer: [] });
   });
 
-  it('does NOT call saveMetadata when deleted guide has persist=false', () => {
+  it('does NOT write when deleted guide has persist=false', () => {
     const { manager, weave } = setup({ persistence: true });
     const guide = makeGuide('g1', 'V', 'mainLayer', false);
     manager.saveCustomGuide(guide);
-    weave.saveMetadata.mockClear();
     manager.deleteCustomGuide(guide);
-    expect(weave.saveMetadata).not.toHaveBeenCalled();
+    expect(weave.stateTransactional).not.toHaveBeenCalled();
   });
 });
 
