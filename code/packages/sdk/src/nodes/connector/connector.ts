@@ -548,6 +548,10 @@ export class WeaveConnectorNode extends WeaveNode {
       return false;
     };
 
+    connector.getSnapPoints = function () {
+      return [];
+    };
+
     connector.canMoveToContainer = function () {
       if (this.getAttrs().startNodeId || this.getAttrs().endNodeId) {
         return false;

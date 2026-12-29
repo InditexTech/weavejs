@@ -38,15 +38,40 @@ new WeaveMeasureNode(params?: WeaveMeasureNodeParams);
 
 [source,ts]
 ----
+type WeaveMeasureInteractionConfig = {
+  snapping: {
+    enabled: boolean;
+    tolerance: number;
+  };
+  separationStep: number;
+};
+
 type WeaveMeasureNodeProperties = {
+  interaction: WeaveMeasureInteractionConfig;
   style: {
     separationLine: {
       padding: number;
       strokeWidth: number;
       dash: number[];
       stroke: string;
+      gap: number;
+    };
+    ends: {
+      type: "tick" | "arrow" | "dot";
+      size?: number;
+      fill?: string;
+    };
+    label: {
+      enabled: boolean;
+      fill?: string;
+      stroke?: string;
+      strokeWidth: number;
+      cornerRadius: number;
+      paddingX: number;
+      paddingY: number;
     };
     text: {
+      position: "inline" | "above";
       padding: number;
       fontSize: number;
       fontFamily: string;
@@ -60,6 +85,12 @@ type WeaveMeasureNodeProperties = {
       stroke: string;
       dash: number[];
       strokeWidth: number;
+    };
+    selection: {
+      color: string;
+      handleFill: string;
+      handleStroke: string;
+      handleStrokeWidth: number;
     };
     handler: {
       noSpaceSeparationMultiplier: number;
@@ -90,19 +121,38 @@ For `WeaveMeasureProperties`:
 |===
 | Property | Type | Required | Default | Description
 
-| mono:[style.separationLine.padding] | mono:[number] |  | mono:[0] | Defines the padding (in px) from the separator end to put the measure line
+| mono:[interaction.snapping.enabled] | mono:[boolean] |  | mono:[true] | Snaps measure points to node corners and alignment guides
+| mono:[interaction.snapping.tolerance] | mono:[number] |  | mono:[5] | Distance in screen px within which a point snaps
+| mono:[interaction.separationStep] | mono:[number] |  | mono:[10] | Canvas px the separation moves by while `Shift` is held
+| mono:[style.separationLine.gap] | mono:[number] |  | mono:[0] | Space between a measured point and the start of its extension line
+| mono:[style.ends.type] | mono:[string] |  | mono:[tick] | Shape at both ends of the measure line: `tick`, `arrow` or `dot`
+| mono:[style.ends.size] | mono:[number] |  | mono:[-] | Size of the ends. Defaults to 9 for a tick, 8 for an arrow and the circle radius for a dot
+| mono:[style.ends.fill] | mono:[string] |  | mono:[-] | Color of the ends. Defaults to `style.intersectionCircle.fill`
+| mono:[style.label.enabled] | mono:[boolean] |  | mono:[true] | Draws a box behind the text
+| mono:[style.label.fill] | mono:[string] |  | mono:[-] | Box color. Defaults to `style.measureLine.stroke`
+| mono:[style.label.stroke] | mono:[string] |  | mono:[-] | Box border color. Defaults to the box color
+| mono:[style.label.strokeWidth] | mono:[number] |  | mono:[1] | Box border width
+| mono:[style.label.cornerRadius] | mono:[number] |  | mono:[4] | Box corner radius
+| mono:[style.label.paddingX] | mono:[number] |  | mono:[6] | Horizontal space around the text inside the box
+| mono:[style.label.paddingY] | mono:[number] |  | mono:[3] | Vertical space around the text inside the box
+| mono:[style.text.position] | mono:[string] |  | mono:[inline] | `inline` breaks the line around the text, `above` keeps it whole with the text beside it
+| mono:[style.selection.color] | mono:[string] |  | mono:[#1a1aff] | Color of a selected measure
+| mono:[style.selection.handleFill] | mono:[string] |  | mono:[#FFFFFF] | Fill of the handles
+| mono:[style.selection.handleStroke] | mono:[string] |  | mono:[#27272a] | Border color of the handles
+| mono:[style.selection.handleStrokeWidth] | mono:[number] |  | mono:[1] | Border width of the handles
+| mono:[style.separationLine.padding] | mono:[number] |  | mono:[8] | Defines the padding (in px) from the separator end to put the measure line
 | mono:[style.separationLine.strokeWidth] | mono:[number] |  | mono:[1] | Width of the separation line
-| mono:[style.separationLine.dash] | mono:[number[\]] |  | mono:[[\]] | Defines the dashing properties of the separation line as Konva does
+| mono:[style.separationLine.dash] | mono:[number[\]] |  | mono:[[3, 3\]] | Defines the dashing properties of the separation line as Konva does
 | mono:[style.separationLine.stroke] | mono:[string] |  | mono:[#FF3366] | Defines the line color
-| mono:[style.text.padding] | mono:[number] |  | mono:[10] | Defines the padding from the measure line to the measure text
-| mono:[style.text.frontSize] | mono:[number] |  | mono:[14] | Defines the measure text font size
-| mono:[style.text.frontFamily] | mono:[string] |  | mono:[monospace] | Defines the measure text font family
-| mono:[style.text.fill] | mono:[string] |  | mono:[#FF3366] | Defines the measure text color
+| mono:[style.text.padding] | mono:[number] |  | mono:[6] | Defines the padding from the measure line to the measure text
+| mono:[style.text.fontSize] | mono:[number] |  | mono:[12] | Defines the measure text font size
+| mono:[style.text.fontFamily] | mono:[string] |  | mono:[sans-serif] | Defines the measure text font family
+| mono:[style.text.fill] | mono:[string] |  | mono:[#FFFFFF] | Defines the measure text color
 | mono:[style.intersectionCircle.radius] | mono:[number] |  | mono:[3] | Defines the intersection circle between the separator line and the measure line radius
 | mono:[style.intersectionCircle.fill] | mono:[string] |  | mono:[#FF3366] | Defines the intersection circle between the separator line and the measure line color
 | mono:[style.measureLine.stroke] | mono:[string] |  | mono:[#FF3366] | Defines the measure line color
-| mono:[style.measureLine.dash] | mono:[string] |  | mono:[#FF3366] | Defines the dashing properties of the measure line as Konva does
-| mono:[style.measureLine.strokeWidth] | mono:[number] |  | mono:[1] | Width of the measure line
+| mono:[style.measureLine.dash] | mono:[number[\]] |  | mono:[[\]] | Defines the dashing properties of the measure line as Konva does
+| mono:[style.measureLine.strokeWidth] | mono:[number] |  | mono:[1.5] | Width of the measure line
 | mono:[style.handler.noSpaceSeparationMultiplier] | mono:[number] |  | mono:[2.5] | Multiplier of separation for the separation handler when the text doesn't fit on the measure line space
 | mono:[style.handler.spaceSeparationMultiplier] | mono:[number] |  | mono:[1.5] | Multiplier of separation for the separation handler when the text fit on the measure line space
 |===
@@ -112,18 +162,37 @@ For `WeaveMeasureProperties`:
 [source,ts]
 ----
 const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
+  interaction: {
+    snapping: {
+      enabled: true,
+      tolerance: 5,
+    },
+    separationStep: 10,
+  },
   style: {
     separationLine: {
-      padding: 0,
+      padding: 8,
       strokeWidth: 1,
-      dash: [],
+      dash: [3, 3],
       stroke: "#FF3366",
+      gap: 0,
+    },
+    ends: {
+      type: "tick",
+    },
+    label: {
+      enabled: true,
+      strokeWidth: 1,
+      cornerRadius: 4,
+      paddingX: 6,
+      paddingY: 3,
     },
     text: {
-      padding: 10,
-      fontSize: 14,
-      fontFamily: "monospace",
-      fill: "#FF3366",
+      position: "inline",
+      padding: 6,
+      fontSize: 12,
+      fontFamily: "sans-serif",
+      fill: "#FFFFFF",
     },
     intersectionCircle: {
       radius: 3,
@@ -131,8 +200,14 @@ const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
     },
     measureLine: {
       stroke: "#FF3366",
-      dash: [4, 4],
-      strokeWidth: 1,
+      dash: [],
+      strokeWidth: 1.5,
+    },
+    selection: {
+      color: "#1a1aff",
+      handleFill: "#FFFFFF",
+      handleStroke: "#27272a",
+      handleStrokeWidth: 1,
     },
     handler: {
       noSpaceSeparationMultiplier: 2.5,

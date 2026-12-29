@@ -76,6 +76,12 @@ vi.mock('../utils', () => ({
   getNodeRect: vi.fn().mockReturnValue({ x: 0, y: 0, width: 100, height: 50 }),
   getNodesRect: vi.fn().mockReturnValue({ x: 0, y: 0, width: 100, height: 50 }),
   applySnap: vi.fn(),
+  getRectGuides: vi.fn(
+    (rect: { x: number; width: number }, guideId: string) => [
+      { orientation: 'V', value: rect.x, guideId },
+      { orientation: 'V', value: rect.x + rect.width, guideId },
+    ]
+  ),
 }));
 
 // ─── imports ──────────────────────────────────────────────────────────────────
@@ -685,5 +691,78 @@ describe('WeaveNodesSnappingPlugin clipboard delegation', () => {
     await plugin.pasteGuidesFromClipboard('c1');
 
     expect(plugin.snappingManagerGuides.pasteGuidesFromClipboard).toHaveBeenCalledWith('c1');
+  });
+});
+
+describe('WeaveNodesSnappingPlugin point snapping', () => {
+  const node = (nodeType: string) => ({
+    id: () => 'node-1',
+    getAttrs: () => ({ nodeType }),
+    getSnapPoints: () => [
+      { x: 10, y: 20 },
+      { x: 110, y: 70 },
+    ],
+  });
+
+  const init = (params: Parameters<typeof setup>[0] = {}) => {
+    const context = setup(params);
+    context.plugin.register(context.weave as never);
+    context.plugin.onInit();
+    return context;
+  };
+
+  it('returns node guides, leaving measures out', () => {
+    const { plugin } = init();
+
+    const guides = plugin.getPointSnapGuides({
+      nodes: [node('rectangle'), node('measure')] as never,
+    });
+
+    expect(guides.map((g) => [g.value, g.fromNode])).toEqual([
+      [10, true],
+      [110, true],
+    ]);
+  });
+
+  it('returns custom and static guides of visible containers only', () => {
+    const getStaticGuides = vi.fn().mockReturnValue([
+      { orientation: 'H', value: 40, kind: 'static', guideId: 's' },
+    ]);
+    const { plugin } = init({ config: { getStaticGuides } });
+    const manager = plugin.snappingManagerCustomGuides;
+
+    expect(plugin.getPointSnapGuides({ containerIds: ['mainLayer'] })).toEqual(
+      []
+    );
+
+    vi.mocked(manager.isCustomGuidesVisible).mockReturnValue(true);
+    vi.mocked(manager.getCustomGuides).mockReturnValue([
+      { orientation: 'V', value: 30, kind: 'custom', guideId: 'c' } as never,
+    ]);
+
+    expect(plugin.getPointSnapGuides({ containerIds: ['mainLayer'] })).toEqual([
+      expect.objectContaining({ value: 30, kind: 'custom', fromNode: false }),
+      expect.objectContaining({ value: 40, kind: 'static', fromNode: false }),
+    ]);
+  });
+
+  it('shows the matched guides in place of the previous ones', () => {
+    const { plugin } = init();
+
+    plugin.showPointSnapGuides([
+      {
+        orientation: 'V',
+        value: 30,
+        kind: 'custom',
+        guideId: 'c',
+        fromNode: false,
+      },
+    ]);
+
+    expect(plugin.snappingManagerGuides.clearSnapGuides).toHaveBeenCalled();
+    expect(plugin.snappingManagerGuides.renderSnapGuides).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ guide: 30, containerId: 'mainLayer' })
+    );
   });
 });

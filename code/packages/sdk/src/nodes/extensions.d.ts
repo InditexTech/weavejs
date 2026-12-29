@@ -57,6 +57,7 @@ declare module 'konva/lib/Node' {
     canBeHovered(): boolean;
     canDrag(): boolean;
     canMoveToContainer(node: Konva.Node): boolean;
+    getSnapPoints(): Vector2d[];
     getNodeAnchors(): WeaveConnectorAnchor[];
     lockMutex(user: WeaveUser): void;
     releaseMutex(): void;

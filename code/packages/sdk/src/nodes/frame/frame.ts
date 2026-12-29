@@ -470,6 +470,18 @@ export class WeaveFrameNode extends WeaveNode {
       });
     });
 
+    // the body only: the title above it is not part of the frame's shape
+    frame.getSnapPoints = function () {
+      const { frameWidth: width, frameHeight: height } = this.getAttrs();
+      const transform = this.getAbsoluteTransform(this.getStage() ?? undefined);
+      return [
+        { x: 0, y: 0 },
+        { x: width, y: 0 },
+        { x: width, y: height },
+        { x: 0, y: height },
+      ].map((point) => transform.point(point));
+    };
+
     frame.canMoveToContainer = function (): boolean {
       return true;
     };

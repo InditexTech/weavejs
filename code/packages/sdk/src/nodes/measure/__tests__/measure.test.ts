@@ -22,7 +22,6 @@ vi.mock('@/weave', () => ({ Weave: class MockWeave {} }));
 // Helpers
 // ---------------------------------------------------------------------------
 
-
 function makeNode(config?: object) {
   const mock = createMockInstance();
   const node = new WeaveMeasureNode(config);
@@ -130,10 +129,11 @@ describe('WeaveMeasureNode', () => {
         config: { style: { separationLine: { stroke: '#000000' } } },
       });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const config = (node as any).config as typeof WEAVE_MEASURE_NODE_DEFAULT_CONFIG;
+      const config = (node as any)
+        .config as typeof WEAVE_MEASURE_NODE_DEFAULT_CONFIG;
       expect(config.style.separationLine.stroke).toBe('#000000');
       // Other defaults preserved
-      expect(config.style.text.fill).toBe('#FF3366');
+      expect(config.style.text.fill).toBe('#FFFFFF');
     });
   });
 
@@ -205,22 +205,24 @@ describe('WeaveMeasureNode', () => {
       expect(linePerpTo).toBeInstanceOf(Konva.Line);
     });
 
-    it('3.3 fromCircle and toCircle exist', () => {
+    it('3.3 both ends are ticks on the measure line by default', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       const fromCircle = group.findOne('#fromCircle-test-measure');
       const toCircle = group.findOne('#toCircle-test-measure');
-      expect(fromCircle).toBeInstanceOf(Konva.Circle);
-      expect(toCircle).toBeInstanceOf(Konva.Circle);
+      expect(fromCircle).toBeInstanceOf(Konva.Line);
+      expect(toCircle).toBeInstanceOf(Konva.Line);
       // fromCircle is at perpendicular tip of fromPoint: (0, -100)
-      expect((fromCircle as Konva.Circle).x()).toBeCloseTo(0);
-      expect((fromCircle as Konva.Circle).y()).toBeCloseTo(-100);
+      expect((fromCircle as Konva.Line).x()).toBeCloseTo(0);
+      expect((fromCircle as Konva.Line).y()).toBeCloseTo(-100);
     });
 
     it('3.4 measureText shows correct text', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
-      const measureText = group.findOne('#measureText-test-measure') as Konva.Text;
+      const measureText = group.findOne(
+        '#measureText-test-measure'
+      ) as Konva.Text;
       expect(measureText).toBeInstanceOf(Konva.Text);
       // distance=100, unitPerPixel=100 → units=1.00, unit='cms'
       expect(measureText.text()).toBe('1.00 cms');
@@ -263,13 +265,15 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       const lineLeft = group.findOne('#lineLeft-test-measure') as Konva.Line;
-      const measureText = group.findOne('#measureText-test-measure') as Konva.Text;
+      const measureText = group.findOne(
+        '#measureText-test-measure'
+      ) as Konva.Text;
       const pts = lineLeft.points();
       // When text wider, offset=0 → pointLeftText = midpoint {50,-100}
       // lineLeft goes from fromPerp.left {0,-100} to midpoint {50,-100}
       expect(pts[2]).toBeCloseTo(50);
       // Text is repositioned perpendicular to measure line: y = -100 - 14 = -114
-      expect(measureText.y()).toBeCloseTo(-114);
+      expect(measureText.y()).toBeCloseTo(-128);
     });
   });
 
@@ -372,11 +376,21 @@ describe('WeaveMeasureNode', () => {
       createHandlers(node, group);
       // Added: moveFromCircle, crosshairFrom, moveToCircle, crosshairTo, moveSeparationRect
       expect(group.getChildren()).toHaveLength(childrenBefore + 5);
-      expect(group.findOne('#moveFromCircle-test-measure')).toBeInstanceOf(Konva.Circle);
-      expect(group.findOne('#crosshairFrom-test-measure')).toBeInstanceOf(Konva.Group);
-      expect(group.findOne('#moveToCircle-test-measure')).toBeInstanceOf(Konva.Circle);
-      expect(group.findOne('#crosshairTo-test-measure')).toBeInstanceOf(Konva.Group);
-      expect(group.findOne('#moveSeparationRect-test-measure')).toBeInstanceOf(Konva.Rect);
+      expect(group.findOne('#moveFromCircle-test-measure')).toBeInstanceOf(
+        Konva.Circle
+      );
+      expect(group.findOne('#crosshairFrom-test-measure')).toBeInstanceOf(
+        Konva.Group
+      );
+      expect(group.findOne('#moveToCircle-test-measure')).toBeInstanceOf(
+        Konva.Circle
+      );
+      expect(group.findOne('#crosshairTo-test-measure')).toBeInstanceOf(
+        Konva.Group
+      );
+      expect(group.findOne('#moveSeparationRect-test-measure')).toBeInstanceOf(
+        Konva.Rect
+      );
     });
 
     it('7.2 idempotent: second call returns early (no duplicate shapes)', () => {
@@ -392,10 +406,18 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveFromCircle = group.findOne('#moveFromCircle-test-measure') as Konva.Circle;
-      const moveToCircle = group.findOne('#moveToCircle-test-measure') as Konva.Circle;
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
-      const crosshairFrom = group.findOne('#crosshairFrom-test-measure') as Konva.Group;
+      const moveFromCircle = group.findOne(
+        '#moveFromCircle-test-measure'
+      ) as Konva.Circle;
+      const moveToCircle = group.findOne(
+        '#moveToCircle-test-measure'
+      ) as Konva.Circle;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
+      const crosshairFrom = group.findOne(
+        '#crosshairFrom-test-measure'
+      ) as Konva.Group;
 
       const event = { cancelBubble: false };
       moveFromCircle.fire('dragstart', event);
@@ -411,7 +433,9 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveFromCircle = group.findOne('#moveFromCircle-test-measure') as Konva.Circle;
+      const moveFromCircle = group.findOne(
+        '#moveFromCircle-test-measure'
+      ) as Konva.Circle;
       moveFromCircle.position({ x: 20, y: 30 });
 
       const event = { cancelBubble: false };
@@ -425,10 +449,18 @@ describe('WeaveMeasureNode', () => {
       const { node, mock } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveFromCircle = group.findOne('#moveFromCircle-test-measure') as Konva.Circle;
-      const moveToCircle = group.findOne('#moveToCircle-test-measure') as Konva.Circle;
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
-      const crosshairFrom = group.findOne('#crosshairFrom-test-measure') as Konva.Group;
+      const moveFromCircle = group.findOne(
+        '#moveFromCircle-test-measure'
+      ) as Konva.Circle;
+      const moveToCircle = group.findOne(
+        '#moveToCircle-test-measure'
+      ) as Konva.Circle;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
+      const crosshairFrom = group.findOne(
+        '#crosshairFrom-test-measure'
+      ) as Konva.Group;
 
       // First dragstart to hide handles
       moveFromCircle.fire('dragstart', { cancelBubble: false });
@@ -450,10 +482,18 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveFromCircle = group.findOne('#moveFromCircle-test-measure') as Konva.Circle;
-      const moveToCircle = group.findOne('#moveToCircle-test-measure') as Konva.Circle;
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
-      const crosshairTo = group.findOne('#crosshairTo-test-measure') as Konva.Group;
+      const moveFromCircle = group.findOne(
+        '#moveFromCircle-test-measure'
+      ) as Konva.Circle;
+      const moveToCircle = group.findOne(
+        '#moveToCircle-test-measure'
+      ) as Konva.Circle;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
+      const crosshairTo = group.findOne(
+        '#crosshairTo-test-measure'
+      ) as Konva.Group;
 
       const event = { cancelBubble: false };
       moveToCircle.fire('dragstart', event);
@@ -469,7 +509,9 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveToCircle = group.findOne('#moveToCircle-test-measure') as Konva.Circle;
+      const moveToCircle = group.findOne(
+        '#moveToCircle-test-measure'
+      ) as Konva.Circle;
       moveToCircle.position({ x: 110, y: 5 });
 
       const event = { cancelBubble: false };
@@ -483,10 +525,18 @@ describe('WeaveMeasureNode', () => {
       const { node, mock } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveFromCircle = group.findOne('#moveFromCircle-test-measure') as Konva.Circle;
-      const moveToCircle = group.findOne('#moveToCircle-test-measure') as Konva.Circle;
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
-      const crosshairTo = group.findOne('#crosshairTo-test-measure') as Konva.Group;
+      const moveFromCircle = group.findOne(
+        '#moveFromCircle-test-measure'
+      ) as Konva.Circle;
+      const moveToCircle = group.findOne(
+        '#moveToCircle-test-measure'
+      ) as Konva.Circle;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
+      const crosshairTo = group.findOne(
+        '#crosshairTo-test-measure'
+      ) as Konva.Group;
 
       moveToCircle.fire('dragstart', { cancelBubble: false });
       moveToCircle.position({ x: 120, y: 10 });
@@ -506,17 +556,23 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       // Should not throw — saves position internally
-      expect(() => moveSeparationRect.fire('dragstart', { cancelBubble: false })).not.toThrow();
+      expect(() =>
+        moveSeparationRect.fire('dragstart', { cancelBubble: false })
+      ).not.toThrow();
     });
 
     it('7.10 moveSeparationRect.dragmove (non-NaN branch): updates separation attr', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       // Position rect away from default location so originalHandlerPos ≠ separatorPoint.left
       moveSeparationRect.position({ x: 0, y: 0 });
@@ -531,32 +587,29 @@ describe('WeaveMeasureNode', () => {
       expect(typeof group.getAttrs().separation).toBe('number');
     });
 
-    it('7.11 moveSeparationRect.dragmove (NaN branch): sets separation and repositions', () => {
+    it('7.11 moveSeparationRect.dragmove without movement keeps the separation', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
-      // The NaN branch fires when originalHandlerPos === separatorPoint.left (computed in dragmove).
-      // In dragmove: separatorPoint uses fromPoint/toPoint/midPoint (raw, not perpendicular),
-      // with multiplier=1.5, height=14, orientation=-1 → separatorPoint.left = {50, -21}.
-      // Position the rect at that value before dragstart so originalHandlerPos = {50,-21}.
-      moveSeparationRect.position({ x: 50, y: -21 });
       moveSeparationRect.fire('dragstart', { cancelBubble: false });
-      // Now fire dragmove — pos = {50,-21} = originalHandlerPos = separatorPoint.left → t=NaN
       const event = { cancelBubble: false };
       moveSeparationRect.fire('dragmove', event);
 
       expect(event.cancelBubble).toBe(true);
-      // NaN branch sets separation = textSize.height + 1 = 14 + 1 = 15
-      expect(group.getAttrs().separation).toBe(15);
+      expect(group.getAttrs().separation).toBe(100);
     });
 
     it('7.12 moveSeparationRect.dragend: calculates newLength, calls updateNode', () => {
       const { node, mock } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       moveSeparationRect.position({ x: 0, y: 0 });
       moveSeparationRect.fire('dragstart', { cancelBubble: false });
@@ -577,7 +630,9 @@ describe('WeaveMeasureNode', () => {
       const { node, mock } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       // dragmove with wider text (covers noSpaceSeparationMultiplier in dragmove)
       moveSeparationRect.position({ x: 0, y: 0 });
@@ -608,8 +663,12 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveFromCircle = group.findOne('#moveFromCircle-test-measure') as Konva.Circle;
-      const moveToCircle = group.findOne('#moveToCircle-test-measure') as Konva.Circle;
+      const moveFromCircle = group.findOne(
+        '#moveFromCircle-test-measure'
+      ) as Konva.Circle;
+      const moveToCircle = group.findOne(
+        '#moveToCircle-test-measure'
+      ) as Konva.Circle;
 
       updateHandlers(node, group);
 
@@ -622,8 +681,12 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const crosshairFrom = group.findOne('#crosshairFrom-test-measure') as Konva.Group;
-      const crosshairTo = group.findOne('#crosshairTo-test-measure') as Konva.Group;
+      const crosshairFrom = group.findOne(
+        '#crosshairFrom-test-measure'
+      ) as Konva.Group;
+      const crosshairTo = group.findOne(
+        '#crosshairTo-test-measure'
+      ) as Konva.Group;
 
       updateHandlers(node, group);
 
@@ -635,7 +698,9 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       updateHandlers(node, group);
 
@@ -695,8 +760,12 @@ describe('WeaveMeasureNode', () => {
     it('10.1 updates linePerpFrom and linePerpTo points', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
-      const linePerpFrom = group.findOne('#linePerpFrom-test-measure') as Konva.Line;
-      const linePerpTo = group.findOne('#linePerpTo-test-measure') as Konva.Line;
+      const linePerpFrom = group.findOne(
+        '#linePerpFrom-test-measure'
+      ) as Konva.Line;
+      const linePerpTo = group.findOne(
+        '#linePerpTo-test-measure'
+      ) as Konva.Line;
 
       node.onUpdate(group as WeaveElementInstance, {
         ...defaultProps(),
@@ -712,7 +781,9 @@ describe('WeaveMeasureNode', () => {
     it('10.2 updates fromCircle and toCircle positions', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
-      const fromCircle = group.findOne('#fromCircle-test-measure') as Konva.Circle;
+      const fromCircle = group.findOne(
+        '#fromCircle-test-measure'
+      ) as Konva.Circle;
       const toCircle = group.findOne('#toCircle-test-measure') as Konva.Circle;
 
       node.onUpdate(group as WeaveElementInstance, {
@@ -730,7 +801,9 @@ describe('WeaveMeasureNode', () => {
     it('10.3 updates measureText text, rotation, position', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
-      const measureText = group.findOne('#measureText-test-measure') as Konva.Text;
+      const measureText = group.findOne(
+        '#measureText-test-measure'
+      ) as Konva.Text;
 
       node.onUpdate(group as WeaveElementInstance, {
         ...defaultProps(),
@@ -760,23 +833,32 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       const lineLeft = group.findOne('#lineLeft-test-measure') as Konva.Line;
-      const measureText = group.findOne('#measureText-test-measure') as Konva.Text;
+      const measureText = group.findOne(
+        '#measureText-test-measure'
+      ) as Konva.Text;
 
-      node.onUpdate(group as WeaveElementInstance, defaultProps() as WeaveElementAttributes);
+      node.onUpdate(
+        group as WeaveElementInstance,
+        defaultProps() as WeaveElementAttributes
+      );
 
       const pts = lineLeft.points();
       // offset=0 → pointLeftText = midpoint {50,-100}
       expect(pts[2]).toBeCloseTo(50);
       // measureText repositioned perpendicularly: y = -100 - 14 = -114
-      expect(measureText.y()).toBeCloseTo(-114);
+      expect(measureText.y()).toBeCloseTo(-128);
     });
 
     it('10.6 crosshairFrom/crosshairTo present → x/y/rotation updated', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const crosshairFrom = group.findOne('#crosshairFrom-test-measure') as Konva.Group;
-      const crosshairTo = group.findOne('#crosshairTo-test-measure') as Konva.Group;
+      const crosshairFrom = group.findOne(
+        '#crosshairFrom-test-measure'
+      ) as Konva.Group;
+      const crosshairTo = group.findOne(
+        '#crosshairTo-test-measure'
+      ) as Konva.Group;
 
       node.onUpdate(group as WeaveElementInstance, {
         ...defaultProps(),
@@ -794,7 +876,9 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       node.onUpdate(group as WeaveElementInstance, {
         ...defaultProps(),
@@ -813,12 +897,17 @@ describe('WeaveMeasureNode', () => {
       const { node } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
       // onUpdate with wider text covers the noSpaceSeparationMultiplier branch inside
       // the moveSeparationRect update block
       expect(() =>
-        node.onUpdate(group as WeaveElementInstance, defaultProps() as WeaveElementAttributes)
+        node.onUpdate(
+          group as WeaveElementInstance,
+          defaultProps() as WeaveElementAttributes
+        )
       ).not.toThrow();
       expect(moveSeparationRect).toBeTruthy();
     });
@@ -831,14 +920,18 @@ describe('WeaveMeasureNode', () => {
   describe('flipOrientation', () => {
     it('11.1 flips orientation from -1 to 1', () => {
       const { node } = makeNode();
-      const group = node.onRender(defaultProps({ orientation: -1 })) as Konva.Group;
+      const group = node.onRender(
+        defaultProps({ orientation: -1 })
+      ) as Konva.Group;
       node.flipOrientation(group);
       expect(group.getAttrs().orientation).toBe(1);
     });
 
     it('11.2 flips orientation from 1 to -1', () => {
       const { node } = makeNode();
-      const group = node.onRender(defaultProps({ orientation: 1 })) as Konva.Group;
+      const group = node.onRender(
+        defaultProps({ orientation: 1 })
+      ) as Konva.Group;
       node.flipOrientation(group);
       expect(group.getAttrs().orientation).toBe(-1);
     });
@@ -885,71 +978,18 @@ describe('WeaveMeasureNode', () => {
   // Suite 13 — Private geometry methods (branch coverage)
   // =========================================================================
 
-  describe('private geometry methods', () => {
-    it('13.1 getAngle: fromPoint.x > toPoint.x → angle + 180', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const getAngle = (node as any).getAngle.bind(node);
-      // Going right-to-left: fromPoint.x > toPoint.x → adds 180
-      const angle = getAngle({ x: 100, y: 0 }, { x: 0, y: 0 });
-      // angleBetweenPoints({100,0},{0,0}) = atan2(0, -100) * 180/PI = 180°, + 180 = 360° (or -180+180=0)
-      // atan2(0, -100) = PI = 180°, + 180 = 360
-      expect(angle).toBeCloseTo(360);
-    });
-
-    it('13.2 getAngle: fromPoint.x <= toPoint.x → no flip', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const getAngle = (node as any).getAngle.bind(node);
-      // Going left-to-right: no +180
-      const angle = getAngle({ x: 0, y: 0 }, { x: 100, y: 0 });
-      // atan2(0, 100) = 0
-      expect(angle).toBeCloseTo(0);
-    });
-
-    it('13.3 projectPointToLine: projects correctly', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const project = (node as any).projectPointToLine.bind(node);
-      // Line from {0,0} to {10,0}, project {5,5}
-      const result = project({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 5, y: 5 });
-      expect(result.x).toBeCloseTo(5);
-      expect(result.y).toBeCloseTo(0);
-      expect(result.t).toBeCloseTo(0.5);
-      expect(result.flipped).toBe(false);
-    });
-
-    it('13.4 pointFromMid: towardsSecond=true moves in + direction', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pfm = (node as any).pointFromMid.bind(node);
-      // from={0,0}, to={100,0}, distance=10, towardsSecond=true → move right from midpoint
-      const result = pfm({ x: 0, y: 0 }, { x: 100, y: 0 }, 10, true);
-      expect(result.x).toBeCloseTo(60); // midpoint 50 + 10
-      expect(result.y).toBeCloseTo(0);
-    });
-
-    it('13.5 pointFromMid: towardsSecond=false moves in - direction', () => {
-      const { node } = makeNode();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const pfm = (node as any).pointFromMid.bind(node);
-      const result = pfm({ x: 0, y: 0 }, { x: 100, y: 0 }, 10, false);
-      expect(result.x).toBeCloseTo(40); // midpoint 50 - 10
-      expect(result.y).toBeCloseTo(0);
-    });
-
+  describe('separation clamp', () => {
     it('13.6 moveSeparationRect.dragend: negative newLength clamped to 0', () => {
       const { node, mock } = makeNode();
       const group = node.onRender(defaultProps()) as Konva.Group;
       createHandlers(node, group);
-      const moveSeparationRect = group.findOne('#moveSeparationRect-test-measure') as Konva.Rect;
+      const moveSeparationRect = group.findOne(
+        '#moveSeparationRect-test-measure'
+      ) as Konva.Rect;
 
-      // Position rect at {0,0} so originalHandlerPos ≠ separatorPoint.left
-      moveSeparationRect.position({ x: 0, y: 0 });
       moveSeparationRect.fire('dragstart', { cancelBubble: false });
-      // Move to position that gives t < 0 (opposite side of separatorPoint.left from origin)
-      // separatorPoint.left ≈ {50,-121}, origin={0,0}, moving to {100,-121} makes t<0
-      moveSeparationRect.position({ x: 100, y: -121 });
+      // the other side of the measured points: the measure line does not cross
+      moveSeparationRect.position({ x: 50, y: 60 });
       moveSeparationRect.fire('dragend', { cancelBubble: false });
 
       // newLength < 0 → clamped to 0, then updateNode called
@@ -979,10 +1019,16 @@ describe('WeaveMeasureNode instance listeners lifecycle', () => {
     mock.removeEventListener.mockImplementation(
       (event: string, cb: (payload: unknown) => void) => emitter.off(event, cb)
     );
-    const events = ['onZoomChange', 'onNodesChange', 'onMeasureReferenceChange'];
+    const events = [
+      'onZoomChange',
+      'onNodesChange',
+      'onMeasureReferenceChange',
+    ];
     const counts = () => events.map((e) => emitter.listenerCount(e));
     const render = (i: number) =>
-      node.onRender(defaultProps({ id: `leak-${i}` })) as unknown as WeaveElementInstance;
+      node.onRender(
+        defaultProps({ id: `leak-${i}` })
+      ) as unknown as WeaveElementInstance;
 
     const first = render(0);
     const alive = counts();

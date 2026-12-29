@@ -9,6 +9,8 @@ import { WeaveNodesSelectionPlugin } from '@/plugins/nodes-selection/nodes-selec
 import { SELECTION_TOOL_ACTION_NAME } from '../selection-tool/constants';
 import type {
   WeaveMeasureToolActionState,
+  WeaveMeasureToolDirection,
+  WeaveMeasureToolTriggerParams,
   WeaveMeasureToolParams,
   WeaveMeasureToolProperties,
 } from './types';
@@ -17,12 +19,19 @@ import {
   MEASURE_TOOL_STATE,
   WEAVE_MEASURE_TOOL_DEFAULT_CONFIG,
 } from './constants';
+import { mergeExceptArrays } from '@/utils/utils';
+import type { WeaveStageZoomPluginOnZoomChangeEvent } from '@/plugins/stage-zoom/types';
+import type { WeaveMeasureNode } from '@/nodes/measure/measure';
+import { WeaveMeasureSnapSession } from '@/nodes/measure/snap-session';
 import {
-  mergeExceptArrays,
-  moveNodeToContainer,
-  type WeaveMeasureNode,
-  type WeaveStageZoomPluginOnZoomChangeEvent,
-} from '@/index';
+  distanceBetween,
+  getMeasureBase,
+  normalOf,
+  signedDistance,
+  type WeaveMeasureDirection,
+} from '@/nodes/measure/geometry';
+
+const PREVIEW_ID = 'measureToolPreview';
 
 export class WeaveMeasureToolAction extends WeaveAction {
   private readonly config!: WeaveMeasureToolProperties;
@@ -30,12 +39,17 @@ export class WeaveMeasureToolAction extends WeaveAction {
   protected initialCursor: string | null = null;
   protected state!: WeaveMeasureToolActionState;
   protected measureId!: string | null;
-  protected container: Konva.Layer | Konva.Node | undefined;
-  protected clickPoint!: Konva.Vector2d | null;
+  protected fromPoint!: Konva.Vector2d | null;
+  protected toPoint!: Konva.Vector2d | null;
+  protected direction!: WeaveMeasureToolDirection;
+  protected pointer!: Konva.Vector2d | null;
+  protected shiftPressed: boolean = false;
+  protected bypassPressed: boolean = false;
+  protected snapSession!: WeaveMeasureSnapSession | null;
+  protected preview!: Konva.Group | null;
   protected crosshairCursor!: Konva.Group | null;
   protected firstPoint!: Konva.Circle | null;
   protected measureLine!: Konva.Line | null;
-  protected measureContainer: Konva.Layer | Konva.Group | undefined;
   protected cancelAction!: () => void;
   onPropsChange = undefined;
   onInit = undefined;
@@ -55,12 +69,16 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.initialized = false;
     this.state = MEASURE_TOOL_STATE.IDLE;
     this.measureId = null;
-    this.container = undefined;
-    this.clickPoint = null;
+    this.fromPoint = null;
+    this.toPoint = null;
+    this.pointer = null;
+    this.shiftPressed = false;
+    this.bypassPressed = false;
+    this.snapSession = null;
+    this.preview = null;
     this.crosshairCursor = null;
     this.firstPoint = null;
     this.measureLine = null;
-    this.measureContainer = undefined;
     this.props = this.initProps();
   }
 
@@ -80,6 +98,19 @@ export class WeaveMeasureToolAction extends WeaveAction {
   private setupEvents() {
     const stage = this.instance.getStage();
 
+    const onModifier = (e: KeyboardEvent) => {
+      if (
+        !['Shift', 'Control', 'Meta'].includes(e.key) ||
+        this.instance.getActiveAction() !== MEASURE_TOOL_ACTION_NAME ||
+        this.state === MEASURE_TOOL_STATE.IDLE
+      ) {
+        return;
+      }
+      this.shiftPressed = !!e.shiftKey;
+      this.bypassPressed = !!(e.ctrlKey || e.metaKey);
+      this.refreshPreview();
+    };
+
     window.addEventListener(
       'keydown',
       (e) => {
@@ -88,29 +119,30 @@ export class WeaveMeasureToolAction extends WeaveAction {
           this.instance.getActiveAction() === MEASURE_TOOL_ACTION_NAME
         ) {
           this.cancelAction();
+          return;
         }
+        onModifier(e);
       },
       { signal: this.instance.getEventsController().signal }
     );
+    window.addEventListener('keyup', onModifier, {
+      signal: this.instance.getEventsController().signal,
+    });
 
-    stage.on('pointermove', () => {
+    stage.on('pointermove', (e) => {
       if (this.state === MEASURE_TOOL_STATE.IDLE) return;
 
-      if (this.state === MEASURE_TOOL_STATE.SET_TO) {
-        const finalPoint = this.defineFinalPoint();
-
-        if (this.measureLine && this.firstPoint) {
-          this.measureLine.points([0, 0, finalPoint.x, finalPoint.y]);
-        }
-      }
-
+      this.readPointer(e);
+      this.refreshPreview();
       this.setCursor();
     });
 
-    stage.on('pointerclick', () => {
+    stage.on('pointerclick', (e) => {
       if (this.state === MEASURE_TOOL_STATE.IDLE) {
         return;
       }
+
+      this.readPointer(e);
 
       if (this.state === MEASURE_TOOL_STATE.SET_FROM) {
         this.handleSetFrom();
@@ -119,6 +151,11 @@ export class WeaveMeasureToolAction extends WeaveAction {
 
       if (this.state === MEASURE_TOOL_STATE.SET_TO) {
         this.handleSetTo();
+        return;
+      }
+
+      if (this.state === MEASURE_TOOL_STATE.SET_OFFSET) {
+        this.createMeasure(this.getOffset());
       }
     });
 
@@ -154,7 +191,22 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.setCursor();
     this.setFocusStage();
 
-    this.clickPoint = null;
+    this.fromPoint = null;
+    this.toPoint = null;
+    this.pointer = null;
+    this.shiftPressed = false;
+    this.bypassPressed = false;
+
+    const interaction = this.getNodeHandler()?.getInteractionConfig();
+    this.snapSession = interaction
+      ? new WeaveMeasureSnapSession(
+          this.instance,
+          interaction,
+          undefined,
+          this.config.style.stroke
+        )
+      : null;
+
     this.setState(MEASURE_TOOL_STATE.SET_FROM);
   }
 
@@ -202,18 +254,70 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.instance.getUtilityLayer()?.add(this.crosshairCursor);
   }
 
+  private getNodeHandler() {
+    return this.instance.getNodeHandler<WeaveMeasureNode>('measure');
+  }
+
+  private readPointer(e?: Konva.KonvaEventObject<PointerEvent>): void {
+    this.pointer = this.instance.getStage().getRelativePointerPosition();
+    if (e?.evt) {
+      this.shiftPressed = !!e.evt.shiftKey;
+      this.bypassPressed = !!(e.evt.ctrlKey || e.evt.metaKey);
+    }
+  }
+
+  private resolvePoint(): Konva.Vector2d {
+    const pointer = this.pointer ?? { x: 0, y: 0 };
+    const locking = this.state === MEASURE_TOOL_STATE.SET_TO;
+
+    return (
+      this.snapSession?.resolve(pointer, {
+        anchor: locking ? this.fromPoint ?? undefined : undefined,
+        shift: this.shiftPressed,
+        bypass: this.bypassPressed,
+      }) ?? pointer
+    );
+  }
+
+  private refreshPreview(): void {
+    if (!this.pointer) {
+      return;
+    }
+
+    if (this.state === MEASURE_TOOL_STATE.SET_OFFSET) {
+      this.updatePreview();
+      return;
+    }
+
+    if (
+      this.state !== MEASURE_TOOL_STATE.SET_FROM &&
+      this.state !== MEASURE_TOOL_STATE.SET_TO
+    ) {
+      return;
+    }
+
+    const point = this.resolvePoint();
+
+    if (this.state === MEASURE_TOOL_STATE.SET_TO && this.measureLine) {
+      const stage = this.instance.getStage();
+      this.measureLine.points([
+        0,
+        0,
+        (point.x - this.measureLine.x()) * stage.scaleX(),
+        (point.y - this.measureLine.y()) * stage.scaleY(),
+      ]);
+    }
+  }
+
   private handleSetFrom() {
     const stage = this.instance.getStage();
-    const realMousePoint = stage.getRelativePointerPosition();
-    const { container, measureContainer } = this.instance.getMousePointer();
+    const point = this.resolvePoint();
 
-    this.clickPoint = realMousePoint;
-    this.container = container;
-    this.measureContainer = measureContainer;
+    this.fromPoint = point;
 
     this.firstPoint = new Konva.Circle({
-      x: this.clickPoint?.x ?? 0,
-      y: this.clickPoint?.y ?? 0,
+      x: point.x,
+      y: point.y,
       radius: 6,
       fill: '#FFFFFF',
       stroke: '#000000',
@@ -224,8 +328,8 @@ export class WeaveMeasureToolAction extends WeaveAction {
     });
 
     this.measureLine = new Konva.Line({
-      x: this.clickPoint?.x,
-      y: this.clickPoint?.y,
+      x: point.x,
+      y: point.y,
       points: [0, 0],
       scale: { x: 1 / stage.scaleX(), y: 1 / stage.scaleY() },
       stroke: this.config.style.stroke,
@@ -245,72 +349,195 @@ export class WeaveMeasureToolAction extends WeaveAction {
   }
 
   private handleSetTo() {
-    const stage = this.instance.getStage();
-    const realMousePoint = stage.getRelativePointerPosition();
-    const { container } = this.instance.getMousePointer();
-
-    this.clickPoint = realMousePoint;
-    this.container = container;
-
-    const nodeHandler =
-      this.instance.getNodeHandler<WeaveMeasureNode>('measure');
-
-    if (nodeHandler && this.firstPoint) {
-      this.measureId = uuidv4();
-
-      const node = nodeHandler.create(this.measureId, {
-        ...this.props,
-        id: this.measureId,
-        x: 0,
-        y: 0,
-        fromPoint: {
-          x: this.firstPoint.x(),
-          y: this.firstPoint.y(),
-        },
-        toPoint: {
-          x: this.clickPoint?.x ?? 0,
-          y: this.clickPoint?.y ?? 0,
-        },
-        draggable: true,
-      });
-
-      this.instance.addOnceEventListener(
-        'onNodeRenderedAdded',
-        (child: Konva.Node) => {
-          if (child.getAttrs().id === this.measureId) {
-            if (
-              typeof this.measureContainer !== 'undefined' &&
-              this.measureContainer?.id() !== 'mainLayer'
-            ) {
-              const nodeInstance = this.instance
-                .getMainLayer()
-                ?.findOne(`#${this.measureId}`);
-
-              const stage = this.instance.getStage();
-              let realContainer = this.measureContainer;
-              if (realContainer?.getAttrs().nodeId !== undefined) {
-                realContainer = stage.findOne(
-                  `#${realContainer?.getAttrs().nodeId}`
-                ) as Konva.Layer | Konva.Group;
-              }
-
-              if (nodeInstance) {
-                moveNodeToContainer(this.instance, nodeInstance, realContainer);
-              }
-            }
-
-            this.cancelAction();
-          }
-        }
-      );
-
-      this.instance.addNode(node, 'mainLayer');
-
-      this.setState(MEASURE_TOOL_STATE.FINISHED);
+    if (!this.fromPoint) {
+      return;
     }
+
+    const point = this.resolvePoint();
+    const scale = this.instance.getStage().scaleX();
+
+    // wait for a second point that is not the first one
+    if (distanceBetween(this.fromPoint, point) * scale < 1) {
+      return;
+    }
+
+    this.toPoint = point;
+
+    if (this.config.mode !== 'three-click') {
+      this.createMeasure(this.getDefaultPlacement(this.fromPoint, point));
+      return;
+    }
+
+    this.snapSession?.clear();
+    this.firstPoint?.destroy();
+    this.measureLine?.destroy();
+    this.firstPoint = null;
+    this.measureLine = null;
+    this.setState(MEASURE_TOOL_STATE.SET_OFFSET);
+    this.updatePreview();
   }
 
-  trigger(cancelAction: () => void): void {
+  /** A linear axis along which the two points do not coincide. */
+  private getAxis(preferred: WeaveMeasureDirection): WeaveMeasureDirection {
+    const from = this.fromPoint!;
+    const to = this.toPoint!;
+    const scale = this.instance.getStage().scaleX();
+    if (Math.abs(to.x - from.x) * scale < 1) return 'vertical';
+    if (Math.abs(to.y - from.y) * scale < 1) return 'horizontal';
+    return preferred;
+  }
+
+  /** Placement of a measure created on its second point. */
+  private getDefaultPlacement(
+    from: Konva.Vector2d,
+    to: Konva.Vector2d
+  ): {
+    separation: number;
+    orientation: number;
+    direction?: WeaveMeasureDirection;
+  } {
+    const { separation } = this.config;
+    const outward = this.snapSession?.getOutwardOrientation(from, to);
+
+    if (this.direction !== 'linear') {
+      return { separation, orientation: outward ?? -1 };
+    }
+
+    const direction = this.getAxis(
+      Math.abs(to.x - from.x) >= Math.abs(to.y - from.y)
+        ? 'horizontal'
+        : 'vertical'
+    );
+    const normal = normalOf(...getMeasureBase(from, to, 1, direction));
+    // away from the measured node, else above or left of the points
+    const side = outward ? normalOf(from, to) : { x: -1, y: -1 };
+    const dot = (side.x * normal.x + side.y * normal.y) * (outward ?? 1);
+
+    return { separation, orientation: dot > 0 ? 1 : -1, direction };
+  }
+
+  /** Where the measure line goes: through the pointer, on its side. */
+  private getOffset(): {
+    separation: number;
+    orientation: number;
+    direction?: WeaveMeasureDirection;
+  } {
+    const from = this.fromPoint!;
+    const to = this.toPoint!;
+    const pointer = this.pointer ?? from;
+
+    let direction: WeaveMeasureDirection | undefined;
+    if (this.direction === 'linear') {
+      // above or below the points measures the width, beside them the height
+      const outside = (axis: 'x' | 'y') =>
+        Math.max(
+          Math.min(from[axis], to[axis]) - pointer[axis],
+          pointer[axis] - Math.max(from[axis], to[axis]),
+          0
+        );
+      direction = this.getAxis(
+        outside('y') >= outside('x') ? 'horizontal' : 'vertical'
+      );
+    }
+
+    const [a, b] = getMeasureBase(from, to, 1, direction);
+    const orientation = signedDistance(a, b, pointer) > 0 ? 1 : -1;
+    const base = getMeasureBase(from, to, orientation, direction);
+    let separation = Math.max(
+      0,
+      signedDistance(...base, pointer) * orientation
+    );
+
+    const step =
+      this.getNodeHandler()?.getInteractionConfig().separationStep ?? 0;
+    if (this.shiftPressed && step > 0) {
+      separation = Math.round(separation / step) * step;
+    }
+
+    return { separation, orientation, direction };
+  }
+
+  private updatePreview(): void {
+    const nodeHandler = this.getNodeHandler();
+    if (!nodeHandler || !this.fromPoint || !this.toPoint) {
+      return;
+    }
+
+    const props = {
+      ...this.props,
+      ...this.getOffset(),
+      id: PREVIEW_ID,
+      fromPoint: this.fromPoint,
+      toPoint: this.toPoint,
+    };
+
+    if (this.preview) {
+      nodeHandler.updatePreview(this.preview, props);
+      return;
+    }
+
+    this.preview = nodeHandler.createPreview(props);
+    this.instance.getUtilityLayer()?.add(this.preview);
+  }
+
+  private createMeasure(offset: {
+    separation: number;
+    orientation: number;
+    direction?: WeaveMeasureDirection;
+  }): void {
+    const nodeHandler = this.getNodeHandler();
+    if (!nodeHandler || !this.fromPoint || !this.toPoint) {
+      return;
+    }
+
+    const stage = this.instance.getStage();
+    const measureId = uuidv4();
+    this.measureId = measureId;
+
+    const props = {
+      ...this.props,
+      ...offset,
+      id: measureId,
+      fromPoint: this.fromPoint,
+      toPoint: this.toPoint,
+    };
+
+    const container = nodeHandler.findContainer(props);
+    const mainLayer = this.instance.getMainLayer();
+    const toContainer =
+      container && container.id() !== mainLayer?.id()
+        ? container.getAbsoluteTransform(stage).copy().invert()
+        : undefined;
+
+    const node = nodeHandler.create(measureId, {
+      ...props,
+      x: 0,
+      y: 0,
+      fromPoint: toContainer?.point(this.fromPoint) ?? this.fromPoint,
+      toPoint: toContainer?.point(this.toPoint) ?? this.toPoint,
+      draggable: true,
+    });
+
+    const onRendered = (child: Konva.Node) => {
+      if (child.getAttrs().id !== measureId) {
+        return;
+      }
+      this.instance.removeEventListener('onNodeRenderedAdded', onRendered);
+      this.cancelAction();
+    };
+    this.instance.addEventListener('onNodeRenderedAdded', onRendered);
+
+    this.setState(MEASURE_TOOL_STATE.FINISHED);
+    this.instance.addNode(
+      node,
+      toContainer ? container?.id() ?? 'mainLayer' : 'mainLayer'
+    );
+  }
+
+  trigger(
+    cancelAction: () => void,
+    params?: WeaveMeasureToolTriggerParams
+  ): void {
     if (!this.instance) {
       throw new Error('Instance not defined');
     }
@@ -328,6 +555,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
     }
 
     this.props = this.initProps();
+    this.direction = params?.direction ?? this.config.direction;
     this.addMeasure();
   }
 
@@ -348,6 +576,9 @@ export class WeaveMeasureToolAction extends WeaveAction {
       this.instance.triggerAction(SELECTION_TOOL_ACTION_NAME);
     }
 
+    this.snapSession?.clear();
+    this.preview?.destroy();
+
     if (this.crosshairCursor) {
       this.crosshairCursor.destroy();
     }
@@ -360,8 +591,11 @@ export class WeaveMeasureToolAction extends WeaveAction {
 
     this.initialCursor = null;
     this.measureId = null;
-    this.container = undefined;
-    this.clickPoint = null;
+    this.snapSession = null;
+    this.preview = null;
+    this.fromPoint = null;
+    this.toPoint = null;
+    this.pointer = null;
     this.firstPoint = null;
     this.measureLine = null;
     this.setState(MEASURE_TOOL_STATE.IDLE);
@@ -377,23 +611,5 @@ export class WeaveMeasureToolAction extends WeaveAction {
     stage.container().tabIndex = 1;
     stage.container().blur();
     stage.container().focus();
-  }
-
-  private defineFinalPoint(): Konva.Vector2d {
-    if (!this.measureLine || !this.measureContainer) {
-      return { x: 0, y: 0 };
-    }
-
-    const stage = this.instance.getStage();
-    const realMousePoint = this.instance
-      .getStage()
-      .getRelativePointerPosition();
-
-    const pos: Konva.Vector2d = { x: 0, y: 0 };
-
-    pos.x = ((realMousePoint?.x ?? 0) - this.measureLine.x()) * stage.scaleX();
-    pos.y = ((realMousePoint?.y ?? 0) - this.measureLine.y()) * stage.scaleY();
-
-    return pos;
   }
 }

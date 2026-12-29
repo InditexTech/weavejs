@@ -19,8 +19,29 @@ import type { Vector2d } from 'konva/lib/types';
 import type {
   WeaveMeasureNodeParams,
   WeaveMeasureNodeProperties,
+  WeaveMeasureInteractionConfig,
+  WeaveMeasureEndType,
 } from './types';
 import { mergeExceptArrays } from '@/utils/utils';
+import { WEAVE_NODE_CHANGE_TYPE } from '@inditextech/weave-types';
+import {
+  distanceBetween,
+  getMeasureBase,
+  getMeasureBoundsPoints,
+  getMeasureLayout,
+  measureAngle,
+  midPoint,
+  normalOf,
+  offsetPoint,
+  signedDistance,
+  type MeasureLayoutParams,
+} from './geometry';
+import { WeaveMeasureSnapSession } from './snap-session';
+
+// the size of the side handles of a selected shape
+const SEPARATION_HANDLE_SIZE = { width: 32, height: 8 };
+
+type DragModifiers = { shift: boolean; bypass: boolean };
 
 export class WeaveMeasureNode extends WeaveNode {
   private readonly config: WeaveMeasureNodeProperties;
@@ -38,213 +59,7 @@ export class WeaveMeasureNode extends WeaveNode {
   }
 
   onRender(props: WeaveElementAttributes): WeaveElementInstance {
-    const measure = new Konva.Group({
-      ...props,
-      name: 'node',
-      draggable: false,
-    });
-
-    const fromPoint = props.fromPoint as { x: number; y: number };
-    const toPoint = props.toPoint as { x: number; y: number };
-    const separation = props.separation ?? 100;
-    const orientation = props.orientation ?? -1;
-    const unit = props.unit ?? 'cms';
-    const unitPerPixel = props.unitPerPixel ?? 100;
-
-    const measureLine = this.config.style.measureLine;
-    const intersectionCircle = this.config.style.intersectionCircle;
-    const separationLine = this.config.style.separationLine;
-    const textConfig = this.config.style.text;
-
-    // Perpendicular line to an imaginary line draw from 'fromPoint' to 'toPoint',
-    // this perpendicular line is drawn from 'fromPoint' a given distance defined
-    // by 'separation' + 'separationPadding'
-    const fromFinalPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      fromPoint,
-      (separation + separationLine.padding) * orientation
-    );
-
-    const linePerpFrom = new Konva.Line({
-      id: `linePerpFrom-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      points: [
-        fromPoint.x,
-        fromPoint.y,
-        fromFinalPerp.left.x,
-        fromFinalPerp.left.y,
-      ],
-      stroke: separationLine.stroke,
-      strokeWidth: separationLine.strokeWidth,
-      dash: separationLine.dash,
-    });
-
-    measure.add(linePerpFrom);
-
-    // Perpendicular line to an imaginary line draw from 'fromPoint' to 'toPoint',
-    // this perpendicular line is drawn from 'toPoint' a given distance defined
-    // by 'separation' + 'separationPadding'
-    const toFinalPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      toPoint,
-      (separation + separationLine.padding) * orientation
-    );
-
-    const linePerpTo = new Konva.Line({
-      id: `linePerpTo-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      points: [toPoint.x, toPoint.y, toFinalPerp.left.x, toFinalPerp.left.y],
-      stroke: separationLine.stroke,
-      strokeWidth: separationLine.strokeWidth,
-      dash: separationLine.dash,
-    });
-
-    measure.add(linePerpTo);
-
-    const fromPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      fromPoint,
-      separation * orientation
-    );
-
-    // Circle drawn at the end of the 'fromPoint' perpendicular line
-    const fromCircle = new Konva.Circle({
-      id: `fromCircle-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      x: fromPerp.left.x,
-      y: fromPerp.left.y,
-      radius: intersectionCircle.radius,
-      fill: intersectionCircle.fill,
-    });
-
-    measure.add(fromCircle);
-
-    const toPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      toPoint,
-      separation * orientation
-    );
-
-    // Circle drawn at the end of the 'toPoint' perpendicular line
-    const toCircle = new Konva.Circle({
-      id: `toCircle-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      x: toPerp.left.x,
-      y: toPerp.left.y,
-      radius: intersectionCircle.radius,
-      fill: intersectionCircle.fill,
-    });
-
-    measure.add(toCircle);
-
-    const midPoint = this.midPoint(fromPerp.left, toPerp.left);
-    const distance = this.distanceBetweenPoints(fromPoint, toPoint);
-    const units = distance / unitPerPixel;
-
-    const text = `${units.toFixed(2)} ${unit}`;
-    const measureText = new Konva.Text({
-      id: `measureText-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      x: midPoint.x,
-      y: midPoint.y,
-      text,
-      fontFamily: textConfig.fontFamily,
-      fontSize: textConfig.fontSize,
-      verticalAlign: 'middle',
-      align: 'center',
-      fill: textConfig.fill,
-    });
-
-    const angle = this.getAngle(fromPoint, toPoint);
-    const textSize = measureText.measureSize(text);
-    const textOffsetX = textSize.width / 2;
-    measureText.rotation(angle);
-    measureText.offsetX(textSize.width / 2);
-    measureText.offsetY(textSize.height / 2);
-
-    if (
-      textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left)
-    ) {
-      const perpPointTextMid = this.perpendicularPoint(
-        fromPerp.left,
-        toPerp.left,
-        midPoint,
-        (textSize.height + separationLine.padding) * orientation
-      );
-      measureText.x(perpPointTextMid.left.x);
-      measureText.y(perpPointTextMid.left.y);
-    }
-
-    measure.add(measureText);
-
-    // A point perpendicular from the mid point of the measure line, at a distance
-    // defined by textOffsetX + textPadding oriented towards the circle at 'fromPoint'
-    const pointLeftText = this.pointFromMid(
-      fromPerp.left,
-      toPerp.left,
-      textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left)
-        ? 0
-        : textOffsetX + textConfig.padding,
-      false
-    );
-
-    // A point perpendicular from the mid point of the measure line, at a distance
-    // defined by textOffsetX + textPadding oriented towards the circle at 'toPoint'
-    const pointRightText = this.pointFromMid(
-      fromPerp.left,
-      toPerp.left,
-      textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left)
-        ? 0
-        : textOffsetX + textConfig.padding,
-      true
-    );
-
-    // A line draw from the 'fromPoint' perpendicular line circle center to the pointLeftText
-    // coordinates calculated before
-    const lineLeft = new Konva.Line({
-      id: `lineLeft-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      points: [
-        fromPerp.left.x,
-        fromPerp.left.y,
-        pointLeftText.x,
-        pointLeftText.y,
-      ],
-      dash: measureLine.dash,
-      stroke: measureLine.stroke,
-      strokeWidth: measureLine.strokeWidth,
-    });
-
-    // A line draw from the 'toPoint' perpendicular line circle center to the pointRightText
-    // coordinates calculated before
-    const lineRight = new Konva.Line({
-      id: `lineRight-${props.id}`,
-      nodeId: props.id,
-      nodeType: WEAVE_MEASURE_NODE_TYPE,
-      points: [
-        pointRightText.x,
-        pointRightText.y,
-        toPerp.left.x,
-        toPerp.left.y,
-      ],
-      dash: measureLine.dash,
-      stroke: measureLine.stroke,
-      strokeWidth: measureLine.strokeWidth,
-    });
-
-    measure.add(measureText);
-    measure.add(lineLeft);
-    measure.add(lineRight);
+    const measure = this.buildMeasureGroup(props);
 
     this.setupDefaultNodeAugmentation(measure);
 
@@ -330,7 +145,346 @@ export class WeaveMeasureNode extends WeaveNode {
       return [];
     };
 
+    measure.getSnapPoints = function () {
+      const transform = this.getAbsoluteTransform(this.getStage() ?? undefined);
+      const { fromPoint, toPoint } = this.getAttrs();
+      return [transform.point(fromPoint), transform.point(toPoint)];
+    };
+
     return measure;
+  }
+
+  /** Settings of how measure points and separation behave under the pointer. */
+  getInteractionConfig(): WeaveMeasureInteractionConfig {
+    return this.config.interaction;
+  }
+
+  /**
+   * Builds the shapes of a measure without any behavior, to preview one that is
+   * not on the canvas yet. Apply new values with {@link updatePreview}.
+   *
+   * @param props - The measure props.
+   * @returns The group with the shapes.
+   */
+  createPreview(props: WeaveElementAttributes): Konva.Group {
+    const preview = this.buildMeasureGroup(props);
+    preview.setAttrs({ name: '', listening: false });
+    return preview;
+  }
+
+  updatePreview(preview: Konva.Group, props: WeaveElementAttributes): void {
+    preview.setAttrs(props);
+    this.applyLayout(preview, preview.getAttrs());
+  }
+
+  private buildMeasureGroup(props: WeaveElementAttributes): Konva.Group {
+    const measure = new Konva.Group({
+      ...props,
+      name: 'node',
+      draggable: false,
+    });
+    const {
+      measureLine,
+      separationLine,
+      label,
+      text: textConfig,
+    } = this.config.style;
+
+    const shared = (name: string) => ({
+      id: `${name}-${props.id}`,
+      nodeId: props.id,
+      nodeType: WEAVE_MEASURE_NODE_TYPE,
+    });
+    const extensionLine = (name: string) =>
+      new Konva.Line({
+        ...shared(name),
+        stroke: separationLine.stroke,
+        strokeWidth: separationLine.strokeWidth,
+        dash: separationLine.dash,
+      });
+    const { type: endType, size: endSize, fill: endFill } = this.getEndStyle();
+    const end = (name: string) => {
+      if (endType === 'dot') {
+        return new Konva.Circle({
+          ...shared(name),
+          radius: endSize,
+          fill: endFill,
+        });
+      }
+      if (endType === 'arrow') {
+        return new Konva.Line({
+          ...shared(name),
+          points: [0, 0, endSize, -endSize / 3, endSize, endSize / 3],
+          closed: true,
+          fill: endFill,
+        });
+      }
+      return new Konva.Line({
+        ...shared(name),
+        points: [0, -endSize / 2, 0, endSize / 2],
+        stroke: endFill,
+        strokeWidth: measureLine.strokeWidth,
+      });
+    };
+    const line = (name: string) =>
+      new Konva.Line({
+        ...shared(name),
+        dash: measureLine.dash,
+        stroke: measureLine.stroke,
+        strokeWidth: measureLine.strokeWidth,
+      });
+
+    measure.add(
+      extensionLine('linePerpFrom'),
+      extensionLine('linePerpTo'),
+      end('fromCircle'),
+      end('toCircle'),
+      new Konva.Text({
+        ...shared('measureText'),
+        fontFamily: textConfig.fontFamily,
+        fontSize: textConfig.fontSize,
+        verticalAlign: 'middle',
+        align: 'center',
+        fill: textConfig.fill,
+      }),
+      line('lineLeft'),
+      line('lineRight')
+    );
+
+    if (label.enabled) {
+      const fill = label.fill ?? measureLine.stroke;
+      const box = new Konva.Rect({
+        ...shared('measureLabel'),
+        fill,
+        stroke: label.stroke ?? fill,
+        strokeWidth: label.strokeWidth,
+        cornerRadius: label.cornerRadius,
+      });
+      measure.add(box);
+      // above the lines, below the text
+      measure.findOne(`#measureText-${props.id}`)!.moveToTop();
+    }
+
+    this.applyLayout(measure, props);
+
+    return measure;
+  }
+
+  private formatText(props: WeaveElementAttributes): string {
+    const unit = props.unit ?? 'cms';
+    const unitPerPixel = props.unitPerPixel ?? 100;
+    const distance = distanceBetween(...this.getBase(props));
+    return `${(distance / unitPerPixel).toFixed(2)} ${unit}`;
+  }
+
+  private getBase(props: WeaveElementAttributes): [Vector2d, Vector2d] {
+    return getMeasureBase(
+      props.fromPoint as Vector2d,
+      props.toPoint as Vector2d,
+      props.orientation ?? -1,
+      props.direction
+    );
+  }
+
+  private getEndStyle(): {
+    type: WeaveMeasureEndType;
+    size: number;
+    fill: string;
+  } {
+    const { ends, intersectionCircle } = this.config.style;
+    const defaultSizes = {
+      tick: 9,
+      arrow: 8,
+      dot: intersectionCircle.radius,
+    };
+    return {
+      type: ends.type,
+      size: ends.size ?? defaultSizes[ends.type],
+      fill: ends.fill ?? intersectionCircle.fill,
+    };
+  }
+
+  /** Size of the text together with its box. */
+  private getTextBoxSize(textSize: { width: number; height: number }): {
+    width: number;
+    height: number;
+  } {
+    const { enabled, paddingX, paddingY } = this.config.style.label;
+    return enabled
+      ? {
+          width: textSize.width + paddingX * 2,
+          height: textSize.height + paddingY * 2,
+        }
+      : { width: textSize.width, height: textSize.height };
+  }
+
+  private getLayoutParams(
+    props: WeaveElementAttributes,
+    textSize: { width: number; height: number }
+  ): MeasureLayoutParams {
+    return {
+      from: props.fromPoint as Vector2d,
+      to: props.toPoint as Vector2d,
+      separation: props.separation ?? 100,
+      orientation: props.orientation ?? -1,
+      textSize: this.getTextBoxSize(textSize),
+      separationPadding: this.config.style.separationLine.padding,
+      // a box covers the line by itself, it needs no extra gap
+      textPadding:
+        this.config.style.label.enabled &&
+        this.config.style.text.position === 'inline'
+          ? 0
+          : this.config.style.text.padding,
+      extensionGap: this.config.style.separationLine.gap,
+      textPosition: this.config.style.text.position,
+      direction: props.direction,
+    };
+  }
+
+  private applyLayout(
+    measure: Konva.Group,
+    props: WeaveElementAttributes
+  ): void {
+    const find = <T extends Konva.Node>(name: string) =>
+      measure.findOne(`#${name}-${props.id}`) as T | undefined;
+
+    const measureText = find<Konva.Text>('measureText')!;
+    const text = this.formatText(props);
+    const textSize = measureText.measureSize(text);
+    const layout = getMeasureLayout(this.getLayoutParams(props, textSize));
+    const { fromBase: from, toBase: to } = layout;
+    const segment = (a: Vector2d, b: Vector2d) => [a.x, a.y, b.x, b.y];
+
+    find<Konva.Line>('linePerpFrom')?.points(
+      segment(layout.fromStart, layout.fromTip)
+    );
+    find<Konva.Line>('linePerpTo')?.points(
+      segment(layout.toStart, layout.toTip)
+    );
+    // ticks and arrows follow the line, from the first point to the second
+    const heading = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+    for (const [name, position, rotation] of [
+      ['fromCircle', layout.fromDot, heading],
+      ['toCircle', layout.toDot, heading + 180],
+    ] as const) {
+      find<Konva.Shape>(name)?.position(position);
+      find<Konva.Shape>(name)?.rotation(rotation);
+    }
+    find<Konva.Line>('lineLeft')?.points(
+      segment(layout.fromDot, layout.leftEnd)
+    );
+    find<Konva.Line>('lineRight')?.points(
+      segment(layout.rightEnd, layout.toDot)
+    );
+
+    measureText.text(text);
+    measureText.rotation(layout.angle);
+    measureText.position(layout.text);
+    measureText.offsetX(textSize.width / 2);
+    measureText.offsetY(textSize.height / 2);
+
+    const box = this.getTextBoxSize(textSize);
+    find<Konva.Rect>('measureLabel')?.setAttrs({
+      ...layout.text,
+      rotation: layout.angle,
+      width: box.width,
+      height: box.height,
+      offsetX: box.width / 2,
+      offsetY: box.height / 2,
+    });
+  }
+
+  /** Colors a measure as selected, or back as configured. */
+  private paintSelection(node: Konva.Group, selected: boolean): void {
+    const { measureLine, separationLine, label, text, selection } =
+      this.config.style;
+    const color = selected ? selection.color : undefined;
+    const { type: endType, fill: endFill } = this.getEndStyle();
+    const labelFill = color ?? label.fill ?? measureLine.stroke;
+    const set = (name: string, attrs: Konva.NodeConfig) =>
+      node.findOne(`#${name}-${node.getAttrs().id}`)?.setAttrs(attrs);
+
+    for (const name of ['linePerpFrom', 'linePerpTo']) {
+      set(name, { stroke: color ?? separationLine.stroke });
+    }
+    for (const name of ['lineLeft', 'lineRight']) {
+      set(name, { stroke: color ?? measureLine.stroke });
+    }
+    for (const name of ['fromCircle', 'toCircle']) {
+      set(name, { [endType === 'tick' ? 'stroke' : 'fill']: color ?? endFill });
+    }
+    set('measureLabel', {
+      fill: labelFill,
+      stroke: color ?? label.stroke ?? labelFill,
+    });
+    set('measureText', {
+      fill: label.enabled ? text.fill : color ?? text.fill,
+    });
+  }
+
+  /** Captures show a selected measure as any other. */
+  prepareForCapture(node: Konva.Node): (() => void) | void {
+    // the inner shapes of a measure share its node type
+    if (!(node instanceof Konva.Group)) {
+      return;
+    }
+    const measure = node;
+    const id = measure.getAttrs().id;
+    const handles = ['moveFromCircle', 'moveToCircle', 'moveSeparationRect']
+      .map((name) => measure.findOne(`#${name}-${id}`))
+      .filter((handle): handle is Konva.Node => !!handle?.visible());
+    if (handles.length === 0) {
+      return;
+    }
+    handles.forEach((handle) => handle.visible(false));
+    this.paintSelection(measure, false);
+    return () => {
+      handles.forEach((handle) => handle.visible(true));
+      this.paintSelection(measure, true);
+    };
+  }
+
+  private getSeparationHandle(node: Konva.Group) {
+    const measureText = node.findOne(
+      `#measureText-${node.getAttrs().id}`
+    ) as Konva.Text;
+    const textSize = measureText.measureSize(measureText.text());
+    const params = this.getLayoutParams(node.getAttrs(), textSize);
+    const { height } = this.getTextBoxSize(textSize);
+    const layout = getMeasureLayout(params);
+    const { textFits, angle, fromBase, toBase } = layout;
+    const scale = this.instance.getStage().scaleX();
+
+    // on the measure line, when the part beside the text has room for it
+    const besideText =
+      (distanceBetween(layout.fromDot, layout.toDot) -
+        this.getTextBoxSize(textSize).width) /
+      2;
+    const handleWidth = SEPARATION_HANDLE_SIZE.width;
+    if (textFits && besideText * scale >= handleWidth * 1.5) {
+      const share = besideText / 2 / distanceBetween(fromBase, toBase);
+      return {
+        position: {
+          x: layout.fromDot.x + (layout.toDot.x - layout.fromDot.x) * share,
+          y: layout.fromDot.y + (layout.toDot.y - layout.fromDot.y) * share,
+        },
+        angle,
+        offset: 0,
+      };
+    }
+
+    const multiplier = textFits
+      ? this.config.style.handler.spaceSeparationMultiplier
+      : this.config.style.handler.noSpaceSeparationMultiplier;
+    /** Distance of the handle beyond the measure line. */
+    const offset = multiplier * height;
+    const position = offsetPoint(
+      midPoint(fromBase, toBase),
+      normalOf(fromBase, toBase),
+      (params.separation + offset) * params.orientation
+    );
+
+    return { position, angle, offset };
   }
 
   private createSelectionHandlers(node: Konva.Group) {
@@ -338,72 +492,45 @@ export class WeaveMeasureNode extends WeaveNode {
 
     const fromPoint = props.fromPoint as { x: number; y: number };
     const toPoint = props.toPoint as { x: number; y: number };
-    const separation = props.separation ?? 100;
-    const orientation = props.orientation ?? -1;
 
-    const angle = this.getAngle(fromPoint, toPoint);
-    const moveToCircleAct = node.findOne(`#moveToCircle-${node.getAttrs().id}`);
-    const crosshairFromAct = node.findOne(
-      `#crosshairFrom-${node.getAttrs().id}`
-    );
-    const moveFromCircleAct = node.findOne(
-      `#moveFromCircle-${node.getAttrs().id}`
-    );
-    const crosshairToAct = node.findOne(`#crosshairTo-${node.getAttrs().id}`);
-    const moveSeparationRectAct = node.findOne(
-      `#moveSeparationRect-${node.getAttrs().id}`
-    );
-    const measureText = node.findOne(
-      `#measureText-${node.getAttrs().id}`
-    ) as Konva.Text;
-
-    if (
-      moveToCircleAct &&
-      crosshairFromAct &&
-      moveFromCircleAct &&
-      crosshairToAct &&
-      moveSeparationRectAct
-    ) {
+    const names = [
+      'moveToCircle',
+      'crosshairFrom',
+      'moveFromCircle',
+      'crosshairTo',
+      'moveSeparationRect',
+    ];
+    if (names.every((name) => node.findOne(`#${name}-${props.id}`))) {
       return;
     }
 
-    const textSize = measureText?.measureSize(measureText.text());
+    const angle = measureAngle(...this.getBase(props));
+    const { selection } = this.config.style;
+    this.paintSelection(node, true);
 
-    const moveFromCircle = new Konva.Circle({
-      id: `moveFromCircle-${props.id}`,
-      ownsDrag: true,
-      edgeDistanceDisableOnDrag: true,
-      edgeSnappingDisableOnDrag: true,
-      x: fromPoint.x,
-      y: fromPoint.y,
-      radius: this.handlePointCircleRadius,
-      fill: '#FFFFFF',
-      stroke: '#000000',
-      strokeWidth: 1,
-      draggable: true,
-    });
+    const endpointHandle = (name: string, point: Vector2d) =>
+      new Konva.Circle({
+        id: `${name}-${props.id}`,
+        ownsDrag: true,
+        edgeDistanceDisableOnDrag: true,
+        edgeSnappingDisableOnDrag: true,
+        x: point.x,
+        y: point.y,
+        radius: this.handlePointCircleRadius,
+        fill: selection.handleFill,
+        stroke: selection.handleStroke,
+        strokeWidth: selection.handleStrokeWidth,
+        draggable: true,
+      });
 
+    const moveFromCircle = endpointHandle('moveFromCircle', fromPoint);
+    const moveToCircle = endpointHandle('moveToCircle', toPoint);
     const crosshairFrom = this.buildCrosshair(
       'crosshairFrom',
       node,
       fromPoint,
       angle
     );
-
-    const moveToCircle = new Konva.Circle({
-      id: `moveToCircle-${props.id}`,
-      ownsDrag: true,
-      edgeDistanceDisableOnDrag: true,
-      edgeSnappingDisableOnDrag: true,
-      x: toPoint.x,
-      y: toPoint.y,
-      radius: this.handlePointCircleRadius,
-      fill: '#FFFFFF',
-      stroke: '#000000',
-      strokeWidth: 1,
-      draggable: true,
-    });
-
     const crosshairTo = this.buildCrosshair(
       'crosshairTo',
       node,
@@ -411,57 +538,20 @@ export class WeaveMeasureNode extends WeaveNode {
       angle
     );
 
-    const fromPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      fromPoint,
-      separation * orientation
-    );
-
-    const toPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      toPoint,
-      separation * orientation
-    );
-
-    const pointMidMeasure = this.pointFromMid(
-      fromPerp.left,
-      toPerp.left,
-      0,
-      false
-    );
-
-    const isTextBiggerThanMeasureSpace =
-      (textSize?.width ?? 0) >
-      this.distanceBetweenPoints(fromPerp.left, toPerp.left);
-
-    const multiplier = isTextBiggerThanMeasureSpace
-      ? this.config.style.handler.noSpaceSeparationMultiplier
-      : this.config.style.handler.spaceSeparationMultiplier;
-    const separatorPoint = this.perpendicularPoint(
-      fromPerp.left,
-      toPerp.left,
-      pointMidMeasure,
-      multiplier * (textSize?.height ?? 0) * orientation
-    );
-
     const moveSeparationRect = new Konva.Rect({
       id: `moveSeparationRect-${props.id}`,
       ownsDrag: true,
       edgeDistanceDisableOnDrag: true,
       edgeSnappingDisableOnDrag: true,
-      x: separatorPoint.left.x,
-      y: separatorPoint.left.y,
-      width: this.handlePointCircleRadius * 2 * 3,
-      height: this.handlePointCircleRadius * 2,
-      offsetX: this.handlePointCircleRadius * 3,
-      offsetY: this.handlePointCircleRadius,
-      cornerRadius: this.handlePointCircleRadius,
+      ...this.getSeparationHandle(node).position,
+      ...SEPARATION_HANDLE_SIZE,
+      offsetX: SEPARATION_HANDLE_SIZE.width / 2,
+      offsetY: SEPARATION_HANDLE_SIZE.height / 2,
+      cornerRadius: SEPARATION_HANDLE_SIZE.height / 2,
       rotation: angle,
-      fill: '#FFFFFF',
-      stroke: '#000000',
-      strokeWidth: 1,
+      fill: selection.handleFill,
+      stroke: selection.handleStroke,
+      strokeWidth: selection.handleStrokeWidth,
       draggable: true,
     });
 
@@ -476,228 +566,206 @@ export class WeaveMeasureNode extends WeaveNode {
     crosshairTo.moveToBottom();
     moveSeparationRect.moveToTop();
 
-    moveFromCircle.on('dragstart', (e) => {
-      e.cancelBubble = true;
+    const handles = [moveFromCircle, moveToCircle, moveSeparationRect];
+    this.setupEndpointDrag(
+      node,
+      moveFromCircle,
+      crosshairFrom,
+      'fromPoint',
+      handles
+    );
+    this.setupEndpointDrag(node, moveToCircle, crosshairTo, 'toPoint', handles);
+    this.setupSeparationDrag(node, moveSeparationRect);
+  }
 
-      moveFromCircle.visible(false);
-      moveToCircle.visible(false);
-      moveSeparationRect.visible(false);
-      crosshairFrom.visible(true);
-    });
-
-    moveFromCircle.on('dragmove', (e) => {
-      e.cancelBubble = true;
-
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
-
-      const newFromPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        fromPoint: newFromPoint,
+  /** Runs `apply` again when a modifier is pressed or released mid-drag. */
+  private watchModifiers(
+    modifiers: DragModifiers,
+    apply: () => void
+  ): () => void {
+    const controller = new AbortController();
+    const onKey = (event: KeyboardEvent) => {
+      if (!['Shift', 'Control', 'Meta'].includes(event.key)) {
+        return;
+      }
+      modifiers.shift = !!event.shiftKey;
+      modifiers.bypass = !!(event.ctrlKey || event.metaKey);
+      apply();
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener?.('keydown', onKey, {
+        signal: controller.signal,
       });
+      window.addEventListener?.('keyup', onKey, { signal: controller.signal });
+    }
+    return () => controller.abort();
+  }
+
+  private setupEndpointDrag(
+    node: Konva.Group,
+    handle: Konva.Circle,
+    crosshair: Konva.Group,
+    pointName: 'fromPoint' | 'toPoint',
+    handles: Konva.Node[]
+  ) {
+    const otherName = pointName === 'fromPoint' ? 'toPoint' : 'fromPoint';
+    const modifiers: DragModifiers = { shift: false, bypass: false };
+    let original: Vector2d | undefined;
+    let pointer: Vector2d | undefined;
+    let session: WeaveMeasureSnapSession | undefined;
+    let unwatch: (() => void) | undefined;
+
+    const toStage = () =>
+      node.getAbsoluteTransform(this.instance.getStage()).copy();
+
+    const snap = () => {
+      session ??= new WeaveMeasureSnapSession(
+        this.instance,
+        this.config.interaction,
+        node.id()
+      );
+      return session;
+    };
+
+    // returns false when the point would fall on the other one
+    const apply = (): boolean => {
+      if (!pointer) {
+        return false;
+      }
+      const transform = toStage();
+      const anchor = transform.point(node.getAttrs()[otherName]);
+      const point = snap().resolve(pointer, { anchor, ...modifiers });
+      const scale = this.instance.getStage().scaleX();
+      const [a, b] = getMeasureBase(
+        point,
+        anchor,
+        -1,
+        node.getAttrs().direction
+      );
+      if (distanceBetween(a, b) * scale < 1) {
+        return false;
+      }
+      const local = transform.invert().point(point);
+      handle.position(local);
+      node.setAttrs({ [pointName]: { x: local.x, y: local.y } });
       this.onUpdate(
-        realNode as WeaveElementInstance,
-        this.serialize(realNode as WeaveElementInstance).props
+        node as WeaveElementInstance,
+        this.serialize(node as WeaveElementInstance).props
       );
-    });
+      return true;
+    };
 
-    moveFromCircle.on('dragend', (e) => {
+    const read = (e: Konva.KonvaEventObject<DragEvent>) => {
+      modifiers.shift = !!e.evt?.shiftKey;
+      modifiers.bypass = !!(e.evt?.ctrlKey || e.evt?.metaKey);
+      pointer = toStage().point(handle.position());
+    };
+
+    const finish = () => {
+      unwatch?.();
+      unwatch = undefined;
+      session?.clear();
+      session = undefined;
+      pointer = undefined;
+    };
+
+    handle.on('dragstart', (e) => {
       e.cancelBubble = true;
 
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
-
-      moveFromCircle.visible(true);
-      moveToCircle.visible(true);
-      moveSeparationRect.visible(true);
-      crosshairFrom.visible(false);
-      const newFromPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        fromPoint: newFromPoint,
-      });
-      this.instance.updateNode(
-        this.serialize(realNode as WeaveElementInstance)
-      );
+      original = { ...node.getAttrs()[pointName] };
+      handles.forEach((h) => h.visible(false));
+      crosshair.visible(true);
+      unwatch = this.watchModifiers(modifiers, apply);
     });
 
-    moveToCircle.on('dragstart', (e) => {
+    handle.on('dragmove', (e) => {
       e.cancelBubble = true;
 
-      moveFromCircle.visible(false);
-      moveToCircle.visible(false);
-      moveSeparationRect.visible(false);
-      crosshairTo.visible(true);
+      read(e as Konva.KonvaEventObject<DragEvent>);
+      apply();
     });
 
-    moveToCircle.on('dragmove', (e) => {
+    handle.on('dragend', (e) => {
       e.cancelBubble = true;
 
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
+      handles.forEach((h) => h.visible(true));
+      crosshair.visible(false);
 
-      const newToPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        toPoint: newToPoint,
-      });
-      this.onUpdate(
-        realNode as WeaveElementInstance,
-        this.serialize(realNode as WeaveElementInstance).props
-      );
-    });
+      read(e as Konva.KonvaEventObject<DragEvent>);
+      const applied = apply();
+      finish();
 
-    moveToCircle.on('dragend', (e) => {
-      e.cancelBubble = true;
-
-      const actCircle = e.target as Konva.Circle;
-      const realNode = e.target.getParent() as Konva.Group;
-
-      moveFromCircle.visible(true);
-      moveToCircle.visible(true);
-      moveSeparationRect.visible(true);
-      crosshairTo.visible(false);
-      const newToPoint = {
-        x: actCircle.x(),
-        y: actCircle.y(),
-      };
-      realNode.setAttrs({
-        toPoint: newToPoint,
-      });
-      this.instance.updateNode(
-        this.serialize(realNode as WeaveElementInstance)
-      );
-    });
-
-    let originalSeparationHandlerPosition = { x: 0, y: 0 };
-    moveSeparationRect.on('dragstart', (e) => {
-      e.cancelBubble = true;
-
-      const pos = moveSeparationRect.position();
-      originalSeparationHandlerPosition = pos;
-    });
-
-    moveSeparationRect.on('dragmove', (e) => {
-      e.cancelBubble = true;
-
-      const pos = e.target.position();
-      const realNode = e.target.getParent() as Konva.Group;
-
-      const fromPoint = node.getAttrs().fromPoint as Konva.Vector2d;
-      const toPoint = node.getAttrs().toPoint as Konva.Vector2d;
-      const midPoint = this.midPoint(fromPoint, toPoint);
-
-      const isTextBiggerThanMeasureSpace =
-        (textSize?.width ?? 0) >
-        this.distanceBetweenPoints(fromPerp.left, toPerp.left);
-
-      const multiplier = isTextBiggerThanMeasureSpace
-        ? this.config.style.handler.noSpaceSeparationMultiplier
-        : this.config.style.handler.spaceSeparationMultiplier;
-
-      const separatorPoint = this.perpendicularPoint(
-        fromPoint,
-        toPoint,
-        midPoint,
-        multiplier * (textSize?.height ?? 0) * orientation
-      );
-
-      const pointInLine = this.projectPointToLine(
-        separatorPoint.left,
-        originalSeparationHandlerPosition,
-        pos
-      );
-
-      if (isNaN(pointInLine.t)) {
-        const point = this.movePointPerpendicularToLine(
-          fromPoint,
-          toPoint,
-          separatorPoint.left,
-          (multiplier * (textSize?.height ?? 0) + 1) * orientation
+      if (!applied && original) {
+        handle.position(original);
+        node.setAttrs({ [pointName]: original });
+        this.onUpdate(
+          node as WeaveElementInstance,
+          this.serialize(node as WeaveElementInstance).props
         );
-        moveSeparationRect.position(point);
-        originalSeparationHandlerPosition = point;
-
-        realNode.setAttrs({
-          separation: (textSize?.height ?? 0) + 1,
-        });
-      } else {
-        moveSeparationRect.position(pointInLine);
-
-        const dx = originalSeparationHandlerPosition.x - separatorPoint.left.x;
-        const dy = originalSeparationHandlerPosition.y - separatorPoint.left.y;
-        const len = Math.hypot(dx, dy);
-
-        let newLength = pointInLine.t * len;
-
-        if (newLength < 0) {
-          newLength = 0;
-        }
-
-        realNode.setAttrs({
-          separation: newLength,
-        });
       }
 
-      this.onUpdate(
-        realNode as WeaveElementInstance,
-        this.serialize(realNode as WeaveElementInstance).props
-      );
+      this.commitEdit(node);
     });
 
-    moveSeparationRect.on('dragend', (e) => {
+    handle.on('destroy', finish);
+  }
+
+  private setupSeparationDrag(node: Konva.Group, handle: Konva.Rect) {
+    const modifiers: DragModifiers = { shift: false, bypass: false };
+    let pointer: Vector2d | undefined;
+    let unwatch: (() => void) | undefined;
+
+    const apply = () => {
+      if (!pointer) {
+        return;
+      }
+      const { orientation = -1 } = node.getAttrs();
+      const [fromBase, toBase] = this.getBase(node.getAttrs());
+      const { offset } = this.getSeparationHandle(node);
+      // the measure line stays on its side of the measured points
+      let separation = Math.max(
+        0,
+        signedDistance(fromBase, toBase, pointer) * orientation - offset
+      );
+      if (modifiers.shift) {
+        const step = this.config.interaction.separationStep;
+        separation = Math.round(separation / step) * step;
+      }
+      node.setAttrs({ separation });
+      this.onUpdate(
+        node as WeaveElementInstance,
+        this.serialize(node as WeaveElementInstance).props
+      );
+    };
+
+    const read = (e: Konva.KonvaEventObject<DragEvent>) => {
+      modifiers.shift = !!e.evt?.shiftKey;
+      pointer = { ...handle.position() };
+    };
+
+    handle.on('dragstart', (e) => {
       e.cancelBubble = true;
 
-      const pos = e.target.position();
-      const realNode = e.target.getParent() as Konva.Group;
+      unwatch = this.watchModifiers(modifiers, apply);
+    });
 
-      const fromPoint = node.getAttrs().fromPoint as Konva.Vector2d;
-      const toPoint = node.getAttrs().toPoint as Konva.Vector2d;
-      const midPoint = this.midPoint(fromPoint, toPoint);
+    handle.on('dragmove', (e) => {
+      e.cancelBubble = true;
 
-      const multiplier = isTextBiggerThanMeasureSpace
-        ? this.config.style.handler.noSpaceSeparationMultiplier
-        : this.config.style.handler.spaceSeparationMultiplier;
+      read(e as Konva.KonvaEventObject<DragEvent>);
+      apply();
+    });
 
-      const separatorPoint = this.perpendicularPoint(
-        fromPoint,
-        toPoint,
-        midPoint,
-        multiplier * (textSize?.height ?? 0) * orientation
-      );
+    handle.on('dragend', (e) => {
+      e.cancelBubble = true;
 
-      const pointInLine = this.projectPointToLine(
-        separatorPoint.left,
-        originalSeparationHandlerPosition,
-        pos
-      );
+      read(e as Konva.KonvaEventObject<DragEvent>);
+      apply();
+      unwatch?.();
+      unwatch = undefined;
+      pointer = undefined;
 
-      moveSeparationRect.position(pointInLine);
-
-      const dx = originalSeparationHandlerPosition.x - separatorPoint.left.x;
-      const dy = originalSeparationHandlerPosition.y - separatorPoint.left.y;
-      const len = Math.hypot(dx, dy);
-
-      let newLength = pointInLine.t * len;
-
-      if (newLength < 0) {
-        newLength = 0;
-      }
-
-      realNode.setAttrs({
-        separation: newLength,
-      });
-
-      this.instance.updateNode(
-        this.serialize(realNode as WeaveElementInstance)
-      );
+      this.commitEdit(node);
     });
   }
 
@@ -705,9 +773,6 @@ export class WeaveMeasureNode extends WeaveNode {
     const stage = this.instance.getStage();
 
     const scale = stage.scaleX();
-
-    const fromPoint = node.getAttrs().fromPoint as { x: number; y: number };
-    const toPoint = node.getAttrs().toPoint as { x: number; y: number };
 
     const moveToCircle = node.findOne(
       `#moveToCircle-${node.getAttrs().id}`
@@ -742,59 +807,16 @@ export class WeaveMeasureNode extends WeaveNode {
     }
 
     if (moveSeparationRect) {
-      const measureText = node.findOne(
-        `#measureText-${node.getAttrs().id}`
-      ) as Konva.Text;
-
-      const angle = this.getAngle(fromPoint, toPoint);
-      const textSize = measureText?.measureSize(measureText.text());
-      const separation = node.getAttrs().separation ?? 100;
-      const orientation = node.getAttrs().orientation ?? -1;
-
-      const fromPerp = this.perpendicularPoint(
-        fromPoint,
-        toPoint,
-        fromPoint,
-        separation * orientation
-      );
-
-      const toPerp = this.perpendicularPoint(
-        fromPoint,
-        toPoint,
-        toPoint,
-        separation * orientation
-      );
-
-      const pointMidMeasure = this.pointFromMid(
-        fromPerp.left,
-        toPerp.left,
-        0,
-        false
-      );
-
-      const isTextBiggerThanMeasureSpace =
-        (textSize?.width ?? 0) >
-        this.distanceBetweenPoints(fromPerp.left, toPerp.left);
-
-      const multiplier = isTextBiggerThanMeasureSpace
-        ? this.config.style.handler.noSpaceSeparationMultiplier
-        : this.config.style.handler.spaceSeparationMultiplier;
-
-      const separatorPoint = this.perpendicularPoint(
-        fromPerp.left,
-        toPerp.left,
-        pointMidMeasure,
-        multiplier * (textSize?.height ?? 0) * orientation
-      );
-
-      moveSeparationRect.x(separatorPoint.left.x);
-      moveSeparationRect.y(separatorPoint.left.y);
+      const { position, angle } = this.getSeparationHandle(node);
+      moveSeparationRect.position(position);
       moveSeparationRect.rotation(angle);
       moveSeparationRect.scale({ x: 1 / scale, y: 1 / scale });
     }
   }
 
   private destroySelectionHandlers(node: Konva.Group) {
+    this.paintSelection(node, false);
+
     const moveToCircle = node.findOne(`#moveToCircle-${node.getAttrs().id}`);
     const crosshairFrom = node.findOne(`#crosshairFrom-${node.getAttrs().id}`);
     const moveFromCircle = node.findOne(
@@ -822,69 +844,6 @@ export class WeaveMeasureNode extends WeaveNode {
     }
   }
 
-  private pointFromMid(
-    from: Konva.Vector2d,
-    to: Konva.Vector2d,
-    distance: number,
-    towardsSecond = true
-  ) {
-    // midpoint
-    const mx = (from.x + to.x) / 2;
-    const my = (from.y + to.y) / 2;
-
-    // unit direction vector P1 -> P2
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const len = Math.hypot(dx, dy);
-    const ux = dx / len;
-    const uy = dy / len;
-
-    // move from midpoint
-    const sign = towardsSecond ? 1 : -1;
-
-    return {
-      x: mx + ux * distance * sign,
-      y: my + uy * distance * sign,
-    };
-  }
-
-  private angleBetweenPoints(from: Konva.Vector2d, to: Konva.Vector2d) {
-    return (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
-  }
-
-  private midPoint(from: Konva.Vector2d, to: Konva.Vector2d) {
-    return {
-      x: (from.x + to.x) / 2,
-      y: (from.y + to.y) / 2,
-    };
-  }
-
-  private perpendicularPoint(
-    from: Konva.Vector2d,
-    to: Konva.Vector2d,
-    point: Konva.Vector2d,
-    distance: number
-  ) {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    // perpendicular
-    const perpX = -dy;
-    const perpY = dx;
-
-    const len = Math.hypot(perpX, perpY);
-    const ux = perpX / len;
-    const uy = perpY / len;
-
-    return {
-      left: { x: point.x + ux * distance, y: point.y + uy * distance },
-      right: { x: point.x - ux * distance, y: point.y - uy * distance },
-    };
-  }
-
-  private distanceBetweenPoints(from: Konva.Vector2d, to: Konva.Vector2d) {
-    return Math.hypot(to.x - from.x, to.y - from.y);
-  }
-
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes
@@ -894,228 +853,181 @@ export class WeaveMeasureNode extends WeaveNode {
     });
 
     const measure = nodeInstance as Konva.Group;
+    const fromPoint = nextProps.fromPoint as Vector2d;
+    const toPoint = nextProps.toPoint as Vector2d;
 
-    const fromPoint = nextProps.fromPoint as { x: number; y: number };
-    const toPoint = nextProps.toPoint as { x: number; y: number };
-    const separation = nextProps.separation ?? 100;
-    const orientation = nextProps.orientation ?? -1;
-    const unit = nextProps.unit ?? 'cms';
-    const unitPerPixel = nextProps.unitPerPixel ?? 100;
+    this.applyLayout(measure, nextProps);
 
-    const separationLine = this.config.style.separationLine;
-    const textConfig = this.config.style.text;
+    const find = (name: string) =>
+      measure.findOne(`#${name}-${measure.getAttrs().id}`);
+    const angle = measureAngle(...this.getBase(nextProps));
 
-    const fromFinalPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      fromPoint,
-      (separation + separationLine.padding) * orientation
-    );
-
-    const linePerpFrom = measure.findOne(
-      `#linePerpFrom-${nextProps.id}`
-    ) as Konva.Line;
-    linePerpFrom?.points([
-      fromPoint.x,
-      fromPoint.y,
-      fromFinalPerp.left.x,
-      fromFinalPerp.left.y,
-    ]);
-
-    const toFinalPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      toPoint,
-      (separation + separationLine.padding) * orientation
-    );
-
-    const linePerpTo = measure.findOne(
-      `#linePerpTo-${nextProps.id}`
-    ) as Konva.Line;
-    linePerpTo?.points([
-      toPoint.x,
-      toPoint.y,
-      toFinalPerp.left.x,
-      toFinalPerp.left.y,
-    ]);
-
-    const fromPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      fromPoint,
-      separation * orientation
-    );
-
-    const fromCircle = measure.findOne(
-      `#fromCircle-${nextProps.id}`
-    ) as Konva.Circle;
-    fromCircle?.position({
-      x: fromPerp.left.x,
-      y: fromPerp.left.y,
-    });
-
-    const toPerp = this.perpendicularPoint(
-      fromPoint,
-      toPoint,
-      toPoint,
-      separation * orientation
-    );
-
-    const toCircle = measure.findOne(
-      `#toCircle-${nextProps.id}`
-    ) as Konva.Circle;
-    toCircle?.position({
-      x: toPerp.left.x,
-      y: toPerp.left.y,
-    });
-
-    const midPoint = this.midPoint(fromPerp.left, toPerp.left);
-    const distance = this.distanceBetweenPoints(fromPoint, toPoint);
-    const units = distance / unitPerPixel;
-
-    const text = `${units.toFixed(2)} ${unit}`;
-
-    const measureText = measure.findOne(
-      `#measureText-${nextProps.id}`
-    ) as Konva.Text;
-
-    const angle = this.getAngle(fromPoint, toPoint);
-    const textSize = measureText.measureSize(text);
-    const textOffsetX = textSize.width / 2;
-    measureText?.text(text);
-    measureText?.rotation(angle);
-    measureText?.x(midPoint.x);
-    measureText?.y(midPoint.y);
-    measureText?.offsetX(textSize.width / 2);
-    measureText?.offsetY(textSize.height / 2);
-
-    if (
-      textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left)
-    ) {
-      const perpPointTextMid = this.perpendicularPoint(
-        fromPerp.left,
-        toPerp.left,
-        midPoint,
-        (textSize.height + separationLine.padding) * orientation
-      );
-      measureText.x(perpPointTextMid.left.x);
-      measureText.y(perpPointTextMid.left.y);
+    for (const [name, point] of [
+      ['crosshairFrom', fromPoint],
+      ['crosshairTo', toPoint],
+    ] as const) {
+      find(name)?.position(point);
+      find(name)?.rotation(angle);
     }
+    find('moveFromCircle')?.position(fromPoint);
+    find('moveToCircle')?.position(toPoint);
 
-    const pointLeftText = this.pointFromMid(
-      fromPerp.left,
-      toPerp.left,
-      textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left)
-        ? 0
-        : textOffsetX + textConfig.padding,
-      false
-    );
-
-    const pointRightText = this.pointFromMid(
-      fromPerp.left,
-      toPerp.left,
-      textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left)
-        ? 0
-        : textOffsetX + textConfig.padding,
-      true
-    );
-
-    const lineLeft = measure.findOne(`#lineLeft-${nextProps.id}`) as Konva.Line;
-    lineLeft?.points([
-      fromPerp.left.x,
-      fromPerp.left.y,
-      pointLeftText.x,
-      pointLeftText.y,
-    ]);
-
-    const lineRight = measure.findOne(
-      `#lineRight-${nextProps.id}`
-    ) as Konva.Line;
-    lineRight?.points([
-      pointRightText.x,
-      pointRightText.y,
-      toPerp.left.x,
-      toPerp.left.y,
-    ]);
-
-    const pointMidMeasure = this.pointFromMid(
-      fromPerp.left,
-      toPerp.left,
-      0,
-      false
-    );
-
-    const crosshairFrom = measure.findOne(
-      `#crosshairFrom-${measure.getAttrs().id}`
-    );
-
-    if (crosshairFrom) {
-      crosshairFrom.x(fromPoint.x);
-      crosshairFrom.y(fromPoint.y);
-      crosshairFrom.rotation(angle);
-    }
-
-    const crosshairTo = measure.findOne(
-      `#crosshairTo-${measure.getAttrs().id}`
-    );
-
-    if (crosshairTo) {
-      crosshairTo.x(toPoint.x);
-      crosshairTo.y(toPoint.y);
-      crosshairTo.rotation(angle);
-    }
-
-    const moveSeparationRect = measure.findOne(
-      `#moveSeparationRect-${measure.getAttrs().id}`
-    );
-
+    const moveSeparationRect = find('moveSeparationRect');
     if (moveSeparationRect) {
-      const textSize = measureText.measureSize(measureText.text());
-
-      const isTextBiggerThanMeasureSpace =
-        textSize.width > this.distanceBetweenPoints(fromPerp.left, toPerp.left);
-
-      const multiplier = isTextBiggerThanMeasureSpace
-        ? this.config.style.handler.noSpaceSeparationMultiplier
-        : this.config.style.handler.spaceSeparationMultiplier;
-
-      const separatorPoint = this.perpendicularPoint(
-        fromPerp.left,
-        toPerp.left,
-        pointMidMeasure,
-        multiplier * textSize.height * orientation
-      );
-
-      moveSeparationRect.x(separatorPoint.left.x);
-      moveSeparationRect.y(separatorPoint.left.y);
-      moveSeparationRect.rotation(angle);
+      const handle = this.getSeparationHandle(measure);
+      moveSeparationRect.position(handle.position);
+      moveSeparationRect.rotation(handle.angle);
     }
   }
 
-  private projectPointToLine(
-    fromPoint: Konva.Vector2d,
-    toPoint: Konva.Vector2d,
-    pointToProject: Konva.Vector2d
-  ): { x: number; y: number; t: number; flipped: boolean } {
-    const dx = toPoint.x - fromPoint.x;
-    const dy = toPoint.y - fromPoint.y;
+  /**
+   * Finds where a measure belongs: the innermost frame whose body holds
+   * everything it draws, else the main layer.
+   *
+   * @param props - The measure props, with its points in stage coordinates.
+   * @returns The container, or `undefined` without a main layer.
+   */
+  findContainer(
+    props: WeaveElementAttributes
+  ): Konva.Layer | Konva.Group | undefined {
+    const mainLayer = this.instance.getMainLayer();
+    if (!mainLayer) {
+      return undefined;
+    }
 
-    // Line length squared (avoid sqrt for speed)
-    const lenSq = dx * dx + dy * dy;
+    const text = this.formatText(props);
+    const textSize = new Konva.Text({
+      fontFamily: this.config.style.text.fontFamily,
+      fontSize: this.config.style.text.fontSize,
+    }).measureSize(text);
+    const stage = this.instance.getStage();
 
-    // Parameter t for projection (can be <0 or >1 for infinite line)
-    const t =
-      ((pointToProject.x - fromPoint.x) * dx +
-        (pointToProject.y - fromPoint.y) * dy) /
-      lenSq;
-
-    // Projection point
-    return {
-      x: fromPoint.x + t * dx,
-      y: fromPoint.y + t * dy,
-      t,
-      flipped: t < 0,
+    const depth = (node: Konva.Node): number => {
+      const parent = node.getParent();
+      return parent ? depth(parent) + 1 : 0;
     };
+
+    const fits = (frame: Konva.Node) => {
+      // a linear measure follows the canvas axes, not those of a rotated frame
+      if (props.direction && frame.getAbsoluteRotation() % 360 !== 0) {
+        return false;
+      }
+      const toFrame = frame.getAbsoluteTransform(stage).copy().invert();
+      const width = frame.getAttrs().frameWidth ?? frame.width();
+      const height = frame.getAttrs().frameHeight ?? frame.height();
+      const points = getMeasureBoundsPoints(
+        this.getLayoutParams(
+          {
+            ...props,
+            fromPoint: toFrame.point(props.fromPoint as Vector2d),
+            toPoint: toFrame.point(props.toPoint as Vector2d),
+          },
+          textSize
+        ),
+        this.getEndStyle().type === 'dot'
+          ? this.getEndStyle().size
+          : this.getEndStyle().size / 2
+      );
+      const margin = 0.01;
+      return points.every(
+        (p) =>
+          p.x >= -margin &&
+          p.x <= width + margin &&
+          p.y >= -margin &&
+          p.y <= height + margin
+      );
+    };
+
+    let container: Konva.Group | undefined;
+    for (const node of mainLayer.find('.containerCapable') as Konva.Group[]) {
+      if (
+        node.getAttrs().isContainerPrincipal &&
+        node.isVisible() &&
+        fits(node) &&
+        (!container || depth(node) >= depth(container))
+      ) {
+        container = node;
+      }
+    }
+
+    return container ?? (mainLayer as Konva.Layer);
+  }
+
+  /** Saves an edit, moving the measure into or out of a frame when needed. */
+  private commitEdit(node: Konva.Group): void {
+    const serialize = () => this.serialize(node as WeaveElementInstance);
+
+    const isGrouped = (current: Konva.Node | null): boolean =>
+      !!current &&
+      (current.getAttrs().nodeType === 'group' ||
+        isGrouped(current.getParent()));
+
+    const parent = node.getParent();
+    if (!parent || isGrouped(parent) || this.isLocked(node)) {
+      this.instance.updateNode(serialize());
+      return;
+    }
+
+    const stage = this.instance.getStage();
+    const toStage = node.getAbsoluteTransform(stage);
+    const fromPoint = toStage.point(node.getAttrs().fromPoint);
+    const toPoint = toStage.point(node.getAttrs().toPoint);
+
+    const target = this.findContainer({
+      ...node.getAttrs(),
+      fromPoint,
+      toPoint,
+    });
+    const currentId = parent.getAttrs().nodeId ?? parent.id();
+
+    if (!target || target.id() === currentId) {
+      this.instance.updateNode(serialize());
+      return;
+    }
+
+    const toTarget = target.getAbsoluteTransform(stage).copy().invert();
+    const oldState = serialize();
+    const newState = serialize();
+    newState.props = {
+      ...newState.props,
+      x: 0,
+      y: 0,
+      rotation: 0,
+      fromPoint: toTarget.point(fromPoint),
+      toPoint: toTarget.point(toPoint),
+    };
+
+    const id = node.id();
+    const targetId = target.id();
+    const selectionPlugin =
+      this.instance.getPlugin<WeaveNodesSelectionPlugin>('nodesSelection');
+    const wasSelected = selectionPlugin
+      ?.getSelectedNodes()
+      .some((selected) => selected.id() === id);
+
+    if (selectionPlugin && wasSelected) {
+      selectionPlugin.setSelectedNodes([]);
+
+      // moving a node renders it anew: select it again once it is there
+      const reselect = (added: Konva.Node) => {
+        if (added.id() !== id) {
+          return;
+        }
+        this.instance.removeEventListener('onNodeRenderedAdded', reselect);
+        selectionPlugin.setSelectedNodes([added]);
+        selectionPlugin.triggerSelectedNodesEvent();
+      };
+      this.instance.addEventListener('onNodeRenderedAdded', reselect);
+    }
+
+    node.destroy();
+
+    this.instance.stateTransactional(() => {
+      this.instance.removeNodeNT(oldState, { emitUserChangeEvent: false });
+      this.instance.addNodeNT(newState, targetId, {
+        overrideUserChangeType: WEAVE_NODE_CHANGE_TYPE.UPDATE,
+      });
+    });
   }
 
   private buildCrosshair(
@@ -1160,35 +1072,6 @@ export class WeaveMeasureNode extends WeaveNode {
     return crosshair;
   }
 
-  private movePointPerpendicularToLine(
-    fromPoint: Konva.Vector2d,
-    toPoint: Konva.Vector2d,
-    point: Konva.Vector2d,
-    distance: number
-  ) {
-    const dx = toPoint.x - fromPoint.x;
-    const dy = toPoint.y - fromPoint.y;
-
-    const len = Math.hypot(dx, dy);
-
-    // unit perpendicular to AB
-    const ux = -dy / len;
-    const uy = dx / len;
-
-    return {
-      x: point.x + ux * distance,
-      y: point.y + uy * distance,
-    };
-  }
-
-  private getAngle(fromPoint: Konva.Vector2d, toPoint: Konva.Vector2d) {
-    let angle = this.angleBetweenPoints(fromPoint, toPoint);
-    if (fromPoint.x > toPoint.x) {
-      angle = angle + 180;
-    }
-    return angle;
-  }
-
   flipOrientation(node: Konva.Group): void {
     this.destroySelectionHandlers(node);
 
@@ -1196,10 +1079,16 @@ export class WeaveMeasureNode extends WeaveNode {
     node.setAttrs({
       orientation: currentOrientation * -1,
     });
-    this.instance.updateNode(this.serialize(node as WeaveElementInstance));
+    this.applyLayout(node, node.getAttrs());
 
-    this.createSelectionHandlers(node);
-    this.updateSelectionHandlers(node);
+    const hadParent = node.getParent() !== null;
+    this.commitEdit(node);
+
+    // a moved measure was destroyed, its new instance makes its own handlers
+    if (!hadParent || node.getParent() !== null) {
+      this.createSelectionHandlers(node);
+      this.updateSelectionHandlers(node);
+    }
   }
 
   getNormalizedDistance(node: Konva.Group): number {

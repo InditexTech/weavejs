@@ -327,6 +327,28 @@ describe('handleClickOrTap', () => {
     expect(ctx.triggerSelectedNodesEvent).toHaveBeenCalled();
   });
 
+  it('restores what the previously selected node had turned off', () => {
+    const ctx = makeCtx();
+    const node = {
+      ...makeNode(),
+      canDrag: vi.fn().mockReturnValue(true),
+      draggable: vi.fn(),
+    };
+    (getTargetedNode as ReturnType<typeof vi.fn>).mockReturnValue(node);
+    ctx.getWeaveInstance().getRealSelectedNode = vi.fn().mockReturnValue(node);
+
+    handleClickOrTap(ctx, makeEvent({ pointerId: 1 }, node));
+
+    const tr = ctx.getTransformerController().getTransformer();
+    expect(tr.setAttrs).toHaveBeenCalledWith(
+      expect.objectContaining({
+        borderEnabled: true,
+        resizeEnabled: true,
+        rotateEnabled: true,
+      })
+    );
+  });
+
   it('returns early when isContainerPrincipal is explicitly false', () => {
     const ctx = makeCtx();
     const containerEmpty = makeNode({

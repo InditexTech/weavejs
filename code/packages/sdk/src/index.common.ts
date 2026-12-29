@@ -124,6 +124,7 @@ export * from './nodes/video/constants';
 export * from './nodes/video/types';
 export { WeaveMeasureNode } from './nodes/measure/measure';
 export * from './nodes/measure/constants';
+export * from './nodes/measure/types';
 export { WeaveConnectorNode } from './nodes/connector/connector';
 export * from './nodes/connector/constants';
 export * from './nodes/connector/types';
