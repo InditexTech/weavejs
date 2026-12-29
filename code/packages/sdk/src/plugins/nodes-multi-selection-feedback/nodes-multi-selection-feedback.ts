@@ -18,9 +18,9 @@ import type {
 export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
   private readonly config!: WeaveNodesMultiSelectionFeedbackConfig;
   protected selectedHalos!: Record<string, Konva.Rect>;
+  private haloNodes!: Record<string, Konva.Node>;
 
   onRender: undefined;
-  onInit: undefined;
 
   constructor(params?: WeaveNodesMultiSelectionFeedbackPluginParams) {
     super();
@@ -35,6 +35,25 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
 
   initialize(): void {
     this.selectedHalos = {};
+    this.haloNodes = {};
+  }
+
+  onInit(): void {
+    this.instance.addEventListener(
+      'onNodeRenderedUpdated',
+      (node: Konva.Node) => this.updateHalosOf(node)
+    );
+  }
+
+  // the halos of a node and of everything inside it
+  private updateHalosOf(updated: Konva.Node): void {
+    for (const node of Object.values(this.haloNodes)) {
+      let current: Konva.Node | null = node;
+      while (current && current !== updated) {
+        current = current.getParent();
+      }
+      if (current) this.updateSelectionHalo(node);
+    }
   }
 
   getName(): string {
@@ -66,53 +85,29 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
       this.selectedHalos[key].destroy();
       delete this.selectedHalos[key];
     });
+    this.haloNodes = {};
   }
 
-  private getNodeRectInfo(node: Konva.Node) {
-    if (!node.getStage()) return null;
+  // in stage coordinates, so it holds inside groups and frames
+  private getNodeInfo(node: Konva.Node) {
+    const stage = node.getStage();
+    if (!stage) return null;
 
     // Konva clones do not retain the node's custom bounds methods.
     const localBox = node.getClientRect({ skipTransform: true });
-    const transform = node.getAbsoluteTransform(node.getParent() ?? undefined);
-    const origin = transform.point({ x: localBox.x, y: localBox.y });
+    const transform = node.getAbsoluteTransform(stage);
+    const { rotation, scaleX, scaleY, skewX, skewY } = transform.decompose();
 
     return {
-      ...origin,
-      width: localBox.width * node.scaleX(),
-      height: localBox.height * node.scaleY(),
-      rotation: node.rotation(),
+      ...transform.point({ x: localBox.x, y: localBox.y }),
+      width: localBox.width,
+      height: localBox.height,
+      rotation,
+      scaleX,
+      scaleY,
+      skewX,
+      skewY,
     };
-  }
-
-  private getNodeInfo(node: Konva.Node) {
-    const info = this.getNodeRectInfo(node);
-    if (!info) return null;
-
-    const parent = node.getParent();
-    // Is a Container (frame)
-    if (node.getAttrs().nodeId) {
-      const realParent = this.instance
-        .getStage()
-        .findOne(`#${node.getAttrs().nodeId}`);
-      if (realParent) {
-        info.x += realParent.x();
-        info.y += realParent.y();
-      }
-    }
-    // Its parent is a Container (frame)
-    if (parent && parent.getAttrs().nodeId) {
-      const realParent = this.instance
-        .getStage()
-        .findOne(`#${parent.getAttrs().nodeId}`);
-      if (realParent) {
-        info.x += realParent.x();
-        info.y += realParent.y();
-        info.x += realParent.getAttrs().containerCompensationX ?? 0;
-        info.y += realParent.getAttrs().containerCompensationY ?? 0;
-      }
-    }
-
-    return info;
   }
 
   createSelectionHalo(node: Konva.Node): void {
@@ -128,11 +123,7 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
       this.selectedHalos[nodeId] = new Konva.Rect({
         id: `${nodeId}-selection-halo`,
         name: 'selection-halo',
-        x: info.x,
-        y: info.y,
-        width: info.width,
-        height: info.height,
-        rotation: info.rotation,
+        ...info,
         stroke: this.config.style.stroke,
         strokeWidth: this.config.style.strokeWidth,
         fill: this.config.style.fill,
@@ -143,6 +134,7 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
 
       this.instance.getSelectionLayer()?.add(this.selectedHalos[nodeId]);
       this.selectedHalos[nodeId].moveToBottom();
+      this.haloNodes[nodeId] = node;
     }
   }
 
@@ -151,6 +143,7 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
     if (this.selectedHalos[nodeId]) {
       this.selectedHalos[nodeId].destroy();
       delete this.selectedHalos[nodeId];
+      delete this.haloNodes[nodeId];
     }
   }
 
@@ -172,13 +165,7 @@ export class WeaveNodesMultiSelectionFeedbackPlugin extends WeavePlugin {
         `#${node.getAttrs().id}-selection-halo`
       );
 
-      groupHalo?.setAttrs({
-        x: info.x,
-        y: info.y,
-        width: info.width,
-        height: info.height,
-        rotation: info.rotation,
-      });
+      groupHalo?.setAttrs(info);
     }
   }
 
