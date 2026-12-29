@@ -652,6 +652,7 @@ export class WeaveNodesSelectionPlugin
       )
     );
     this.handleBehaviors();
+    this.instance.emitEvent('onSelectionSet', undefined);
 
     if (nodes.length === 0) {
       this.getNodesSelectionFeedbackPlugin()?.cleanupSelectedHalos();
@@ -704,6 +705,7 @@ export class WeaveNodesSelectionPlugin
 
   selectNone(): void {
     this.transformerCtrl.getTransformer().nodes([]);
+    this.instance.emitEvent('onSelectionSet', undefined);
   }
 
   enable(): void {

@@ -4,6 +4,7 @@
 
 import type Konva from 'konva';
 import type { Canvas } from 'konva/lib/Canvas';
+import { isOverlayLayer } from './overlay-layers';
 
 export type WeaveStageMotionOptions = {
   lowResolutionWhileMoving: {
@@ -147,7 +148,8 @@ const saveLayers = (
     const canvas = layer.getCanvas();
     const fullPixelRatio = canvas.getPixelRatio();
     const reducedRatio = Math.max(1, fullPixelRatio * pixelRatioFactor);
-    const reducePixelRatio = enabled && reducedRatio < fullPixelRatio;
+    const reducePixelRatio =
+      enabled && reducedRatio < fullPixelRatio && !isOverlayLayer(layer);
 
     if (reducePixelRatio) {
       fullPixelRatios.set(canvas, fullPixelRatio);

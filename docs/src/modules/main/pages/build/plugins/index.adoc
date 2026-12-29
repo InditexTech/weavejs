@@ -124,6 +124,10 @@ Enables users to navigate the canvas by dragging to move around the Stage.
 Automatically adjusts the canvas size to fit its container or the browser window, ensuring a responsive and adaptive user experience.
 
 [card,subheader="Stage"]
+.xref:main:build/plugins/stage-rulers.adoc[Stage Rulers]
+Draws rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position.
+
+[card,subheader="Stage"]
 .xref:main:build/plugins/stage-zoom.adoc[Stage Zoom]
 Enables smooth zooming in and out of the canvas, allowing users to focus on details or get an overview of the entire workspace.
 ====
