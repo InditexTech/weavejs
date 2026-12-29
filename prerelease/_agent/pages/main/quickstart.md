@@ -120,7 +120,7 @@ package.json
     "@types/react": "18.3.32",
     "@types/react-dom": "18.3.7",
     "typescript": "5.7.3",
-    "vite": "6.4.5"
+    "vite": "6.4.6"
   }
 }
 ```
