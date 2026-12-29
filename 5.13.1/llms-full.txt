@@ -881,6 +881,64 @@ Although not required, some basic knowledge of [Konva.js](https://konvajs.org/do
 
 ---
 
+# Roadmap
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/roadmap/
+
+This roadmap focuses on broadening:
+
+1. Server frameworks compatibility,
+2. Expanding store options,
+3. Introducing new creative and collaborative tools, and
+4. Enhancing functionality through new plugins.
+
+All while maintaining Weave.js’s core principles: Simple, Composable, and Extendable.
+
+## Focus areas
+
+### 1. Server-side integrations
+
+**Goal**: Broaden backend server frameworks integration options for Weave.js users.
+
+- **Koa Support**: Implement a [Koa.js](https://koajs.com/) compatible server integration for our stores.
+- **Fastify Support**: Implement a [Fastify](https://fastify.dev/) compatible server integration for our stores.
+- **NestJS Support**: Implement a [NestJS](https://nestjs.com/) compatible server integration for our stores.
+
+### 2. Frontend integrations
+
+**Goal**: Broaden frontend frameworks integration options for Weave.js users.
+
+- **Vue.js bindings**: starter kit or bindings for [Vue.js](https://vuejs.org/).
+- **Svelte bindings**: starter kit or bindings for [Svelte](https://svelte.dev/).
+
+### 3. Stores
+
+**Goal**: Offer more stores options with transports for other cloud providers.
+
+- **AWS SNS store**: Implement store that uses as transport AWS SNS.
+- **Google Cloud Pub/Sub store**: Implement store that uses as transport Google Cloud Pub/Sub.
+
+### 4. Documentation
+
+**Goal**: Lower entry barriers and speed up adoption.
+
+- **Quickstart**: new server-side and frontend quickstart (Koa, Fastify, NestJS, Vue.js & Svelte).
+- **Advanced tutorials**: custom node creation or building a custom tool or plugin.
+- **Architecture deep-dives**: Detailed docs about lifecycle, rendering and synchronization.
+- **AI Support**: support for AI-driven development.
+
+## Timeline proposal
+
+Based on the current team size and velocity, we propose the following timeline:
+
+| Quarter | Focus Area |
+| --- | --- |
+| Q2 2026 | Other cloud providers stores |
+| Q3 2026 | Koa server, Fastify server, NestJS server |
+| Q4 2026 | Bindings kit for Vue, Bindings for Svelte |
+
+---
+
 # Skills
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/skills/
@@ -1098,64 +1156,6 @@ The cache lives in `~/.cache/weave-mcp`. Set `WEAVE_MCP_CACHE_DIR` to move it. P
 ## Requirements
 
 Node.js `18.12.0` or later.
-
----
-
-# Roadmap
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/roadmap/
-
-This roadmap focuses on broadening:
-
-1. Server frameworks compatibility,
-2. Expanding store options,
-3. Introducing new creative and collaborative tools, and
-4. Enhancing functionality through new plugins.
-
-All while maintaining Weave.js’s core principles: Simple, Composable, and Extendable.
-
-## Focus areas
-
-### 1. Server-side integrations
-
-**Goal**: Broaden backend server frameworks integration options for Weave.js users.
-
-- **Koa Support**: Implement a [Koa.js](https://koajs.com/) compatible server integration for our stores.
-- **Fastify Support**: Implement a [Fastify](https://fastify.dev/) compatible server integration for our stores.
-- **NestJS Support**: Implement a [NestJS](https://nestjs.com/) compatible server integration for our stores.
-
-### 2. Frontend integrations
-
-**Goal**: Broaden frontend frameworks integration options for Weave.js users.
-
-- **Vue.js bindings**: starter kit or bindings for [Vue.js](https://vuejs.org/).
-- **Svelte bindings**: starter kit or bindings for [Svelte](https://svelte.dev/).
-
-### 3. Stores
-
-**Goal**: Offer more stores options with transports for other cloud providers.
-
-- **AWS SNS store**: Implement store that uses as transport AWS SNS.
-- **Google Cloud Pub/Sub store**: Implement store that uses as transport Google Cloud Pub/Sub.
-
-### 4. Documentation
-
-**Goal**: Lower entry barriers and speed up adoption.
-
-- **Quickstart**: new server-side and frontend quickstart (Koa, Fastify, NestJS, Vue.js & Svelte).
-- **Advanced tutorials**: custom node creation or building a custom tool or plugin.
-- **Architecture deep-dives**: Detailed docs about lifecycle, rendering and synchronization.
-- **AI Support**: support for AI-driven development.
-
-## Timeline proposal
-
-Based on the current team size and velocity, we propose the following timeline:
-
-| Quarter | Focus Area |
-| --- | --- |
-| Q2 2026 | Other cloud providers stores |
-| Q3 2026 | Koa server, Fastify server, NestJS server |
-| Q4 2026 | Bindings kit for Vue, Bindings for Svelte |
 
 ---
 
@@ -4197,51 +4197,6 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 
 ---
 
-# v1.3.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.0/
-
-## 🔷 Multi-selection feedback.
-
-**Release date:** October 23, 2025
-
-This release improves the feedback shown when several nodes are selected.
-
-## Changes
-
-### Improved Multi-Selection Feedback
-
-Multi-selection feedback was improved.
-
-[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
-
-## Migration Steps
-
-None.
-
----
-
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v1.0.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.0.0/
@@ -4306,6 +4261,121 @@ The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
 This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
 
 We’re excited to see what you build with **Weave.js 1.0**.
+
+---
+
+# v1.3.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.0/
+
+## 🔷 Multi-selection feedback.
+
+**Release date:** October 23, 2025
+
+This release improves the feedback shown when several nodes are selected.
+
+## Changes
+
+### Improved Multi-Selection Feedback
+
+Multi-selection feedback was improved.
+
+[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
+
+## Migration Steps
+
+None.
+
+---
+
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.0.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.0.0/
+
+## 🚀 Azure Web PubSub store performance improvements
+
+**Release date:** October 30, 2025
+
+This release improves scalability when using the **Azure Web PubSub store**, enabling applications to handle **very large collaborative rooms** more efficiently.
+
+## Changed
+
+### Improved room loading for Azure Web PubSub Store
+
+The **Azure Web PubSub Store** has been updated to improve how large rooms are initialized.
+
+Room data loading has been decoupled from the store implementation, allowing applications to control **how and where room state is fetched**. This enables better scalability when working with **large collaborative documents**.
+
+[https://github.com/InditexTech/weavejs/issues/765](https://github.com/InditexTech/weavejs/issues/765)
+
+## Breaking Changes
+
+### `initialRoomData` must now be provided when creating the store
+
+The store no longer fetches room data automatically.
+
+Instead, the **initial room state must be passed explicitly via the `initialRoomData` option** when creating the store.
+
+#### Before (v1.x)
+
+```ts
+const roomId = "my-room";
+const store = new AzureWebPubSubStore(
+  {
+    getUser: ...
+  },
+  {
+    roomId,
+    ...
+});
+```
+
+The store internally fetched and reconstructed the room state.
+
+#### After (v2.0.0)
+
+Applications are now responsible for **retrieving the room data** and passing it to the store:
+
+```ts
+const roomId = "my-room";
+const roomData = await.fetch(...);
+const store = new AzureWebPubSubStore(roomData,
+  {
+    getUser: ...
+  },
+  {
+    roomId,
+    ...
+});
+```
+
+## Migration steps
+
+1. Fetch the room state from your persistence layer (database, blob storage, etc.).
+2. Pass the retrieved state using the `initialRoomData` constructor option.
+
+This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
 
 ---
 
@@ -4391,76 +4461,6 @@ None.
 
 ---
 
-# v2.0.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.0.0/
-
-## 🚀 Azure Web PubSub store performance improvements
-
-**Release date:** October 30, 2025
-
-This release improves scalability when using the **Azure Web PubSub store**, enabling applications to handle **very large collaborative rooms** more efficiently.
-
-## Changed
-
-### Improved room loading for Azure Web PubSub Store
-
-The **Azure Web PubSub Store** has been updated to improve how large rooms are initialized.
-
-Room data loading has been decoupled from the store implementation, allowing applications to control **how and where room state is fetched**. This enables better scalability when working with **large collaborative documents**.
-
-[https://github.com/InditexTech/weavejs/issues/765](https://github.com/InditexTech/weavejs/issues/765)
-
-## Breaking Changes
-
-### `initialRoomData` must now be provided when creating the store
-
-The store no longer fetches room data automatically.
-
-Instead, the **initial room state must be passed explicitly via the `initialRoomData` option** when creating the store.
-
-#### Before (v1.x)
-
-```ts
-const roomId = "my-room";
-const store = new AzureWebPubSubStore(
-  {
-    getUser: ...
-  },
-  {
-    roomId,
-    ...
-});
-```
-
-The store internally fetched and reconstructed the room state.
-
-#### After (v2.0.0)
-
-Applications are now responsible for **retrieving the room data** and passing it to the store:
-
-```ts
-const roomId = "my-room";
-const roomData = await.fetch(...);
-const store = new AzureWebPubSubStore(roomData,
-  {
-    getUser: ...
-  },
-  {
-    roomId,
-    ...
-});
-```
-
-## Migration steps
-
-1. Fetch the room state from your persistence layer (database, blob storage, etc.).
-2. Pass the retrieved state using the `initialRoomData` constructor option.
-
-This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
-
----
-
 # v2.13.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.13.0/
@@ -4484,6 +4484,30 @@ A mechanism avoids clashes when several users handle or edit the same element.
 A new plugin tracks users present in the room.
 
 [https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.15.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.15.0/
+
+## 📡 User change events.
+
+**Release date:** January 19, 2026
+
+This release exposes the changes a user makes.
+
+## Changes
+
+### Event for Atomic User Changes
+
+An event sends the atomic changes performed by the user instance.
+
+[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
 
 ## Migration Steps
 
@@ -4544,23 +4568,29 @@ None.
 
 ---
 
-# v2.15.0
+# v2.18.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.15.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.18.0/
 
-## 📡 User change events.
+## 🖼️ Easier frame export.
 
-**Release date:** January 19, 2026
+**Release date:** February 6, 2026
 
-This release exposes the changes a user makes.
+This release makes frames easier to export.
 
 ## Changes
 
-### Event for Atomic User Changes
+### `getExportBoundingBox`
 
-An event sends the atomic changes performed by the user instance.
+A new function makes exporting frame nodes easy.
 
-[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
+[https://github.com/InditexTech/weavejs/issues/897](https://github.com/InditexTech/weavejs/issues/897)
+
+### Frame Internal Export Bounds
+
+The frame node defines its internal area export bounds.
+
+[https://github.com/InditexTech/weavejs/issues/899](https://github.com/InditexTech/weavejs/issues/899)
 
 ## Migration Steps
 
@@ -4592,29 +4622,29 @@ None.
 
 ---
 
-# v2.18.0
+# v2.2.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.18.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.2.0/
 
-## 🖼️ Easier frame export.
+## ☁️ Large messages on Azure Web PubSub.
 
-**Release date:** February 6, 2026
+**Release date:** November 6, 2025
 
-This release makes frames easier to export.
+This release handles big messages on the Azure Web PubSub store and hardens state operations.
 
 ## Changes
 
-### `getExportBoundingBox`
+### Big Messages Handled as Chunks
 
-A new function makes exporting frame nodes easy.
+The Azure Web PubSub store splits big messages into chunks.
 
-[https://github.com/InditexTech/weavejs/issues/897](https://github.com/InditexTech/weavejs/issues/897)
+[https://github.com/InditexTech/weavejs/issues/786](https://github.com/InditexTech/weavejs/issues/786)
 
-### Frame Internal Export Bounds
+### Improved Transactional State Operations
 
-The frame node defines its internal area export bounds.
+State operations are more transactional.
 
-[https://github.com/InditexTech/weavejs/issues/899](https://github.com/InditexTech/weavejs/issues/899)
+[https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
 
 ## Migration Steps
 
@@ -4643,6 +4673,26 @@ When using the image cache, a config sets the pixel ratio of cached images.
 ## Fixes
 
 - Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -4686,6 +4736,36 @@ None.
 
 ---
 
+# v2.23.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.23.0/
+
+## ⚡ Performance.
+
+**Release date:** February 25, 2026
+
+This release improves performance.
+
+## Changes
+
+### Faster Selection
+
+Selection performance was improved.
+
+[https://github.com/InditexTech/weavejs/issues/937](https://github.com/InditexTech/weavejs/issues/937)
+
+### Faster Text Editing
+
+The text node is faster when editing.
+
+[https://github.com/InditexTech/weavejs/issues/938](https://github.com/InditexTech/weavejs/issues/938)
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.22.0/
@@ -4722,86 +4802,6 @@ None.
 
 ---
 
-# v2.21.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.21.1/
-
-## 🔧 Stage window event setup.
-
-**Release date:** February 24, 2026
-
-One fix.
-
-## Fixes
-
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
-
-## Migration Steps
-
-None.
-
----
-
-# v2.2.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.2.0/
-
-## ☁️ Large messages on Azure Web PubSub.
-
-**Release date:** November 6, 2025
-
-This release handles big messages on the Azure Web PubSub store and hardens state operations.
-
-## Changes
-
-### Big Messages Handled as Chunks
-
-The Azure Web PubSub store splits big messages into chunks.
-
-[https://github.com/InditexTech/weavejs/issues/786](https://github.com/InditexTech/weavejs/issues/786)
-
-### Improved Transactional State Operations
-
-State operations are more transactional.
-
-[https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.23.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.23.0/
-
-## ⚡ Performance.
-
-**Release date:** February 25, 2026
-
-This release improves performance.
-
-## Changes
-
-### Faster Selection
-
-Selection performance was improved.
-
-[https://github.com/InditexTech/weavejs/issues/937](https://github.com/InditexTech/weavejs/issues/937)
-
-### Faster Text Editing
-
-The text node is faster when editing.
-
-[https://github.com/InditexTech/weavejs/issues/938](https://github.com/InditexTech/weavejs/issues/938)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.3.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.3.0/
@@ -4826,30 +4826,6 @@ None.
 
 ---
 
-# v2.5.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.5.0/
-
-## 📋 Copy and paste images.
-
-**Release date:** November 19, 2025
-
-This release lets users copy and paste images to and from other applications.
-
-## Changes
-
-### Copy and Paste Images To and From External Applications
-
-Images can be copied from and pasted into the canvas from external applications.
-
-[https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.4.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.4.0/
@@ -4867,6 +4843,30 @@ This release adds a simpler tool for drawing lines.
 A new tool draws lines in a simpler way.
 
 [https://github.com/InditexTech/weavejs/issues/789](https://github.com/InditexTech/weavejs/issues/789)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.5.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.5.0/
+
+## 📋 Copy and paste images.
+
+**Release date:** November 19, 2025
+
+This release lets users copy and paste images to and from other applications.
+
+## Changes
+
+### Copy and Paste Images To and From External Applications
+
+Images can be copied from and pasted into the canvas from external applications.
+
+[https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
 
 ## Migration Steps
 
@@ -5041,161 +5041,6 @@ A small drawing improvement for stroke-based tools.
 The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
 
 [https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
-
-## Migration Steps
-
-None.
-
----
-
-# v3.4.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.4.0/
-
-## 🛠️ Crop trigger control and Node.js 24.
-
-**Release date:** April 6, 2026
-
-This release adds control over how cropping is triggered and supports Node.js 24.x LTS.
-
-## Changes
-
-### Disable the Ctrl/Cmd Trigger for Cropping
-
-The Ctrl/Cmd key trigger for cropping image nodes can now be disabled.
-
-[https://github.com/InditexTech/weavejs/issues/1001](https://github.com/InditexTech/weavejs/issues/1001)
-
-### Node.js 24.x LTS Support
-
-Weave.js now supports Node.js 24.x LTS.
-
-[https://github.com/InditexTech/weavejs/issues/1005](https://github.com/InditexTech/weavejs/issues/1005)
-
-## Fixes
-
-- Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.7.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.7.0/
-
-## 📄 Pages and client-side rendering.
-
-**Release date:** April 17, 2026
-
-This release adds **multi-page canvas documents** and client-side rendering with several output formats.
-
-## Changes
-
-### Pages Support
-
-Canvas documents can have multiple pages.
-
-[https://github.com/InditexTech/weavejs/issues/993](https://github.com/InditexTech/weavejs/issues/993)
-
-### Client-Side Rendering With Multiple Output Formats
-
-Rendering on the client can output an Image, Blob, Canvas or DataURL.
-
-[https://github.com/InditexTech/weavejs/issues/1016](https://github.com/InditexTech/weavejs/issues/1016)
-
-## Fixes
-
-- Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
-- `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.6.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.6.0/
-
-## 📤 Export a canvas area.
-
-**Release date:** April 7, 2026
-
-This release lets you export an arbitrary area of the canvas.
-
-## Changes
-
-### Export an Area of the Canvas
-
-Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
-
-[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
-
-## Migration Steps
-
-None.
-
----
-
-# v3.8.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.8.0/
-
-## ⌨️ Smoother keyboard interaction.
-
-**Release date:** April 24, 2026
-
-This release improves keyboard movement and exposes the room ID.
-
-## Changes
-
-### Stage Keyboard Move Without Shift
-
-The Stage Keyboard Move plugin supports moving nodes without holding Shift.
-
-[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
-
-### `roomId` Getter on the Store
-
-The room ID is exposed from the internal store instance.
-
-[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
-
-## Fixes
-
-- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.9.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.0/
-
-## ✂️ Crop images from code.
-
-**Release date:** May 13, 2026
-
-This release adds an API to crop images programmatically.
-
-## Changes
-
-### Programmatic Image Crop
-
-A new API crops an image given the image and an element (bounding box).
-
-[https://github.com/InditexTech/weavejs/issues/1057](https://github.com/InditexTech/weavejs/issues/1057)
-
-## Fixes
-
-- Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
 
 ## Migration Steps
 
@@ -5511,6 +5356,161 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
+# v3.4.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.4.0/
+
+## 🛠️ Crop trigger control and Node.js 24.
+
+**Release date:** April 6, 2026
+
+This release adds control over how cropping is triggered and supports Node.js 24.x LTS.
+
+## Changes
+
+### Disable the Ctrl/Cmd Trigger for Cropping
+
+The Ctrl/Cmd key trigger for cropping image nodes can now be disabled.
+
+[https://github.com/InditexTech/weavejs/issues/1001](https://github.com/InditexTech/weavejs/issues/1001)
+
+### Node.js 24.x LTS Support
+
+Weave.js now supports Node.js 24.x LTS.
+
+[https://github.com/InditexTech/weavejs/issues/1005](https://github.com/InditexTech/weavejs/issues/1005)
+
+## Fixes
+
+- Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.6.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.6.0/
+
+## 📤 Export a canvas area.
+
+**Release date:** April 7, 2026
+
+This release lets you export an arbitrary area of the canvas.
+
+## Changes
+
+### Export an Area of the Canvas
+
+Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+
+[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.7.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.7.0/
+
+## 📄 Pages and client-side rendering.
+
+**Release date:** April 17, 2026
+
+This release adds **multi-page canvas documents** and client-side rendering with several output formats.
+
+## Changes
+
+### Pages Support
+
+Canvas documents can have multiple pages.
+
+[https://github.com/InditexTech/weavejs/issues/993](https://github.com/InditexTech/weavejs/issues/993)
+
+### Client-Side Rendering With Multiple Output Formats
+
+Rendering on the client can output an Image, Blob, Canvas or DataURL.
+
+[https://github.com/InditexTech/weavejs/issues/1016](https://github.com/InditexTech/weavejs/issues/1016)
+
+## Fixes
+
+- Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
+- `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.8.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.8.0/
+
+## ⌨️ Smoother keyboard interaction.
+
+**Release date:** April 24, 2026
+
+This release improves keyboard movement and exposes the room ID.
+
+## Changes
+
+### Stage Keyboard Move Without Shift
+
+The Stage Keyboard Move plugin supports moving nodes without holding Shift.
+
+[https://github.com/InditexTech/weavejs/issues/1029](https://github.com/InditexTech/weavejs/issues/1029)
+
+### `roomId` Getter on the Store
+
+The room ID is exposed from the internal store instance.
+
+[https://github.com/InditexTech/weavejs/issues/1030](https://github.com/InditexTech/weavejs/issues/1030)
+
+## Fixes
+
+- Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.9.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.0/
+
+## ✂️ Crop images from code.
+
+**Release date:** May 13, 2026
+
+This release adds an API to crop images programmatically.
+
+## Changes
+
+### Programmatic Image Crop
+
+A new API crops an image given the image and an element (bounding box).
+
+[https://github.com/InditexTech/weavejs/issues/1057](https://github.com/InditexTech/weavejs/issues/1057)
+
+## Fixes
+
+- Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.9.1
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.1/
@@ -5652,31 +5652,6 @@ const instance = new Weave({
 
 ---
 
-# v5.1.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.1/
-
-## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
-
-**Release date:** June 22, 2026
-
-Security and stability fixes for the stores.
-
-## Fixes
-
-- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
-- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
-
-## Security
-
-- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.0/
@@ -5704,6 +5679,31 @@ If your application worked around the old behaviour (for example by remapping ID
 
 > **Note**
 > The patch releases 5.1.1 to 5.1.5 contain fixes only. See the [Changelog](../../changelog/).
+
+---
+
+# v5.1.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.1/
+
+## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
+
+**Release date:** June 22, 2026
+
+Security and stability fixes for the stores.
+
+## Fixes
+
+- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
+- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
+
+## Security
+
+- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -5843,35 +5843,6 @@ No action is needed otherwise.
 
 ---
 
-# v5.13.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.13.0/
-
-## 🤖 Build with a coding agent
-
-**Release date:** December 2, 2026
-
-This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
-
-## Changes
-
-### An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
-
-- **Weave.js Docs MCP.** A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See [Weave.js Docs MCP](../../weave-docs-mcp/).
-- **Agent skills.** Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See [Use Weave.js with AI](../../use-with-ai/).
-- **Quickstart.** It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the [Quickstart](../../quickstart/).
-- **Docs.** The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
-
-Nothing in the SDK API changes, and the existing packages are unaffected.
-
-[https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
-
-## Migration Steps
-
-None.
-
----
-
 # v5.11.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.11.0/
@@ -5945,21 +5916,28 @@ Update every `@inditextech/weave-*` package to 5.13.1. If your backend pins `ws`
 
 ---
 
-# v5.2.1
+# v5.13.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.1/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.13.0/
 
-## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
+## 🤖 Build with a coding agent
 
-**Release date:** August 6, 2026
+**Release date:** December 2, 2026
 
-Three interaction fixes.
+This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
 
-## Fixes
+## Changes
 
-- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
-- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
-- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
+### An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
+
+- **Weave.js Docs MCP.** A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See [Weave.js Docs MCP](../../weave-docs-mcp/).
+- **Agent skills.** Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See [Use Weave.js with AI](../../use-with-ai/).
+- **Quickstart.** It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the [Quickstart](../../quickstart/).
+- **Docs.** The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
+
+Nothing in the SDK API changes, and the existing packages are unaffected.
+
+[https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
 
 ## Migration Steps
 
@@ -5980,6 +5958,28 @@ A dependency update.
 ## Fixes
 
 - Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
+
+## Migration Steps
+
+None.
+
+---
+
+# v5.2.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.1/
+
+## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
+
+**Release date:** August 6, 2026
+
+Three interaction fixes.
+
+## Fixes
+
+- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
+- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
+- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
 
 ## Migration Steps
 
@@ -6176,6 +6176,31 @@ None required. Rich text is opt-in through node configuration.
 
 ---
 
+# v5.7.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.1/
+
+## 🔧 Text V2 fixes and dependency security updates.
+
+**Release date:** October 27, 2026
+
+Text editing fixes and a security update.
+
+## Fixes
+
+- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
+- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
+
+## Security
+
+- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.8.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.8.0/
@@ -6225,31 +6250,6 @@ Optional lifecycle hooks were declared `abstract`, which forced every custom nod
 ## Migration Steps
 
 If you removed empty hook implementations only to satisfy the compiler, no change is needed; you can delete the empty overrides.
-
----
-
-# v5.7.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.1/
-
-## 🔧 Text V2 fixes and dependency security updates.
-
-**Release date:** October 27, 2026
-
-Text editing fixes and a security update.
-
-## Fixes
-
-- Text V2: a newly created node blinked when leaving the first edit session ([#1246](https://github.com/InditexTech/weavejs/issues/1246))
-- Rich text: a new list item after Enter lost its marks (size), and the marker and empty line rendered at base size ([#1245](https://github.com/InditexTech/weavejs/issues/1245))
-
-## Security
-
-- Resolved open Dependabot security alerts (next, zod, @azure/msal-node, fast-uri) ([#1243](https://github.com/InditexTech/weavejs/issues/1243))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -7953,141 +7953,6 @@ The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is em
 
 ---
 
-# WeaveStoreWebsockets
-
-Source: https://inditextech.github.io/weavejs/5.13.1/store-websockets/api-reference/client/weave-store-websockets/
-
-## Overview
-
-The WeaveStoreWebsockets class is a client-side store implementation in the Weave.js ecosystem that enables real-time collaboration using WebSockets. It connects to a compatible WebSocket server—such as [WeaveWebsocketsServer](../../server/weave-websockets-server/) to sync shared canvas state across all connected users.
-
-Built on top of Yjs and y-websocket, it acts as a bridge between the client-side Weave.js app and the remote backend, handling updates, awareness (presence), and document syncing with minimal setup.
-
-## Import
-
-```shell
-import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
-```
-
-## Instantiation
-
-```ts
-const store = new WeaveStoreWebsockets(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, websocketOptions: WeaveStoreWebsocketsOptions);
-```
-
-## Parameters
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
-| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
-| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
-| `websocketOptions.roomId` | `string` | Required |   | Room id that we want to join |
-| `websocketOptions.wsOptions` | `{ serverUrl: string; }` | Required |   | WebSocket underlying client properties |
-| `websocketOptions.callbacks` | `WeaveStoreWebsocketsCallbacks` |   | `{}` | Callbacks defined for the instance |
-
-## TypeScript types
-
-```ts
-type WeaveStoreWebsocketsConnectionStatusKeys =
-  keyof typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS;
-type WeaveStoreWebsocketsConnectionStatus =
-  (typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS)[WeaveStoreWebsocketsConnectionStatusKeys];
-
-type WeaveStoreWebsocketsCallbacks = {
-  onConnectionStatusChange?: (
-    status: WeaveStoreWebsocketsConnectionStatus,
-  ) => void;
-};
-
-type WeaveUser = {
-  name: string;
-  email: string;
-};
-
-type WeaveUndoManagerOptions = {
-  captureTimeout?: number;
-  trackedOrigins?: Set<any>;
-};
-
-type WeaveStoreOptions = {
-  getUser: () => WeaveUser;
-  undoManagerOptions?: WeaveUndoManagerOptions;
-};
-
-type WeaveStoreWebsocketsOptions = {
-  roomId: string;
-  wsOptions: {
-    serverUrl: string;
-  };
-  callbacks?: WeaveStoreWebsocketsCallbacks;
-};
-
-type FetchInitialState = (doc: Doc) => void;
-```
-
-## Events
-
-### onStateChange
-
-```ts
-onStateChange: WeaveStoreOnStateChangeEvent;
-```
-
-The `onStateChange` event is called when the shared-state changes.
-
-### onRoomLoaded
-
-```ts
-onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
-```
-
-The `onRoomLoaded` event is called when the room shared-state is loaded.
-
-### onUndoManagerStatusChange
-
-```ts
-onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
-```
-
-The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
-
-### onNodeChange
-
-```ts
-onNodeChange: WeaveStoreOnNodeChangeEvent;
-```
-
-The `onNodeChange` event is called when there is a single node selected and the node changes.
-
-## Methods
-
-### connect
-
-```ts
-connect(): Promise<void>
-```
-
-The `connect` method is called when an user tries to join a room.
-
-### disconnect
-
-```ts
-disconnect(): Promise<void>
-```
-
-The `disconnect` method is called when an user leaves a room.
-
-### setAwarenessInfo
-
-```ts
-setAwarenessInfo(field: string, value: unknown): void
-```
-
-This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
----
-
 # WeaveStoreAzureWebPubsub
 
 Source: https://inditextech.github.io/weavejs/5.13.1/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub/
@@ -8392,6 +8257,141 @@ Checks whether an IndexedDB database with the given name already contains Weave 
 | `dbName` | `string` | The IndexedDB database name to inspect. Typically the `roomId` or the value of `indexedDb.dbName`. |
 
 Returns `true` if the database exists and the Weave map has at least one entry, `false` otherwise.
+
+---
+
+# WeaveStoreWebsockets
+
+Source: https://inditextech.github.io/weavejs/5.13.1/store-websockets/api-reference/client/weave-store-websockets/
+
+## Overview
+
+The WeaveStoreWebsockets class is a client-side store implementation in the Weave.js ecosystem that enables real-time collaboration using WebSockets. It connects to a compatible WebSocket server—such as [WeaveWebsocketsServer](../../server/weave-websockets-server/) to sync shared canvas state across all connected users.
+
+Built on top of Yjs and y-websocket, it acts as a bridge between the client-side Weave.js app and the remote backend, handling updates, awareness (presence), and document syncing with minimal setup.
+
+## Import
+
+```shell
+import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
+```
+
+## Instantiation
+
+```ts
+const store = new WeaveStoreWebsockets(initialRoomData: Uint8Array | FetchInitialState | undefined, storeOptions: WeaveStoreOptions, websocketOptions: WeaveStoreWebsocketsOptions);
+```
+
+## Parameters
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `initialRoomData` | `Uint8Array \| FetchInitialState \| undefined` | Required |   | If the room is not new, the actual data (snapshot) of the room in binary form. |
+| `storeOptions.getUser` | `() ⇒ WeaveUser` | Required |   | A function that returns a WeaveUser as definition of the metadata of the user that connects to a room |
+| `storeOptions.undoManagerOptions` | `WeaveUndoManagerOptions` |   |   | An object that defines the Undo-Redo manager options |
+| `websocketOptions.roomId` | `string` | Required |   | Room id that we want to join |
+| `websocketOptions.wsOptions` | `{ serverUrl: string; }` | Required |   | WebSocket underlying client properties |
+| `websocketOptions.callbacks` | `WeaveStoreWebsocketsCallbacks` |   | `{}` | Callbacks defined for the instance |
+
+## TypeScript types
+
+```ts
+type WeaveStoreWebsocketsConnectionStatusKeys =
+  keyof typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS;
+type WeaveStoreWebsocketsConnectionStatus =
+  (typeof WEAVE_STORE_WEBSOCKETS_CONNECTION_STATUS)[WeaveStoreWebsocketsConnectionStatusKeys];
+
+type WeaveStoreWebsocketsCallbacks = {
+  onConnectionStatusChange?: (
+    status: WeaveStoreWebsocketsConnectionStatus,
+  ) => void;
+};
+
+type WeaveUser = {
+  name: string;
+  email: string;
+};
+
+type WeaveUndoManagerOptions = {
+  captureTimeout?: number;
+  trackedOrigins?: Set<any>;
+};
+
+type WeaveStoreOptions = {
+  getUser: () => WeaveUser;
+  undoManagerOptions?: WeaveUndoManagerOptions;
+};
+
+type WeaveStoreWebsocketsOptions = {
+  roomId: string;
+  wsOptions: {
+    serverUrl: string;
+  };
+  callbacks?: WeaveStoreWebsocketsCallbacks;
+};
+
+type FetchInitialState = (doc: Doc) => void;
+```
+
+## Events
+
+### onStateChange
+
+```ts
+onStateChange: WeaveStoreOnStateChangeEvent;
+```
+
+The `onStateChange` event is called when the shared-state changes.
+
+### onRoomLoaded
+
+```ts
+onRoomLoaded: WeaveStoreOnRoomLoadedEvent;
+```
+
+The `onRoomLoaded` event is called when the room shared-state is loaded.
+
+### onUndoManagerStatusChange
+
+```ts
+onUndoManagerStatusChange: WeaveStoreOnUndoRedoChangeEvent;
+```
+
+The `onUndoManagerStatusChange` event is called when the undo/redo manager changes. It is also emitted when a room connection begins (on every `connect()` call), resetting all stack counts to `0` and both `canUndo` and `canRedo` to `false`.
+
+### onNodeChange
+
+```ts
+onNodeChange: WeaveStoreOnNodeChangeEvent;
+```
+
+The `onNodeChange` event is called when there is a single node selected and the node changes.
+
+## Methods
+
+### connect
+
+```ts
+connect(): Promise<void>
+```
+
+The `connect` method is called when an user tries to join a room.
+
+### disconnect
+
+```ts
+disconnect(): Promise<void>
+```
+
+The `disconnect` method is called when an user leaves a room.
+
+### setAwarenessInfo
+
+```ts
+setAwarenessInfo(field: string, value: unknown): void
+```
+
+This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
 
 ---
 
@@ -13174,339 +13174,6 @@ We’ve prepared this simple diagram showcasing how the connectivity works on th
 
 ---
 
-# Brush tuning
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/brush-tuning/
-
-## Overview
-
-The [WeaveBrushToolAction](../brush-tool/) has many settings that decide how pen, finger and mouse input becomes a stroke. The SDK publishes them as plain data, so an application can build controls for them, validate values and save configurations without knowing each setting in advance. The SDK itself has no user interface.
-
-Settings come in two kinds:
-
-- **capture** settings belong to an input profile and change which points are saved for **new** strokes.
-- **draw** settings belong to a **look**. A look is saved with each stroke, so every user and every export draws that stroke the same way. Strokes saved without a look are drawn exactly as in earlier releases.
-
-Every default below is the value of the **legacy** preset, which reproduces the behaviour of earlier releases. Nothing changes until an application selects another preset.
-
-> **Note**
-> Some modes are introduced progressively. A setting whose mode is not implemented yet behaves as the legacy mode.
-
-## Import
-
-```ts
-import {
-  BRUSH_TUNABLES,
-  BRUSH_PROFILE_TUNABLES,
-  BRUSH_LOOK_TUNABLES,
-  BRUSH_PROFILE_PRESETS,
-  BRUSH_LOOK_PRESETS,
-  BRUSH_SCENARIOS,
-  WeaveBrushPresetRegistry,
-  validateBrushTunablePatch,
-} from "@inditextech/weave-sdk";
-```
-
-## The list of settings
-
-Each entry of `BRUSH_TUNABLES` has this shape:
-
-```ts
-type WeaveBrushTunable = {
-  key: string; // dotted path of the setting, unique inside its scope
-  scope: "profile" | "look";
-  path: string[];
-  stage: "capture" | "pressure" | "stabilizer" | "finalize" | "touch" | "outline" | "curve" | "width" | "ends" | "detail";
-  group: string; // heading a control is shown under
-  kind: "capture" | "draw";
-  type: "number" | "boolean" | "enum";
-  default: number | boolean | string | null; // value of the legacy preset
-  min?: number; max?: number; step?: number; integer?: boolean;
-  options?: string[];
-  nullable?: boolean;
-  unit?: "px" | "ms" | "Hz" | "fraction" | "canvas units" | "count";
-  help: string;
-  advanced?: boolean; // show in an "advanced" section
-};
-```
-
-A value outside a setting’s range or option list is invalid. `validateBrushTunablePatch(scope, patch)` returns the problems found in a partial profile or look; an empty list means the patch is valid.
-
-### Input profile settings (capture)
-
-These settings live in an input profile, see [Input profiles](../brush-tool/#input-profiles).
-
-| Setting | Values | Default | Unit | Applied | Description |
-| --- | --- | --- | --- | --- | --- |
-| `capture.source` | legacy \| coalesced | `legacy` |   | capture | legacy keeps one position per event; coalesced keeps every batched pen sample with its own position. |
-| `capture.clock` | now \| event | `now` |   | capture | Time base of time-dependent filters: processing time or the time reported by each sample. |
-| `capture.minMovePx` | 0 to 3 | `0` | px | capture | Samples closer than this to the last recorded one are skipped. |
-| `capture.predicted` | off \| tail | `tail` |   | capture | Draw the browser-predicted tail ahead of the pen to hide latency. |
-| `capture.event` | pointermove \| pointerrawupdate | `pointermove` |   | capture | Event that delivers samples. pointerrawupdate lowers latency where supported. (advanced) |
-| `capture.shiftLock` | true \| false | `false` |   | capture | Holding Shift locks a mouse stroke to the nearest of eight headings once the pointer is 16 px from where Shift was pressed. Touch and pen strokes are never locked. |
-| `pressure.zero` | legacy \| keep \| holdLast | `legacy` |   | capture | How a pen pressure of 0 is treated: legacy replaces it with 0.5, keep records it, holdLast repeats the last non-zero value. |
-| `pressure.filter` | legacy \| timeEma \| oneEuro \| none | `legacy` |   | capture | Pressure smoothing: the legacy velocity-adaptive filter, a time-based one, the One Euro filter, or none. |
-| `pressure.timeConstantMs` | 1 to 500 | `40` | ms | capture | Time constant of the timeEma filter; larger is smoother and slower. |
-| `pressure.oneEuro.minCutoff` | 0.01 to 10 | `1` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. (advanced) |
-| `pressure.oneEuro.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. (advanced) |
-| `pressure.floor` | 0 to 0.5 | `0.15` | fraction | capture | Lowest pressure that is recorded; prevents invisible strokes. |
-| `pressure.start` | backfill \| average \| none | `backfill` |   | capture | First point: backfill takes the next real sample, average takes the mean of the first movement readings, none keeps the contact reading. |
-| `pressure.startSamples` | 1 to 10 (whole) | `3` | count | capture | Number of readings averaged by the average start policy. (advanced) |
-| `pressure.end` | backfill \| none | `backfill` |   | capture | Last point: backfill takes the second-to-last pressure, none keeps the lift-off reading. |
-| `pressure.synth` | off \| velocity | `off` |   | capture | Where a device that reports no pressure gets it from: off records a constant, velocity derives it from the pointer speed so fast strokes are thinner. A pen keeps its own pressure. |
-| `stabilizer.type` | none \| oneEuro \| pulledString \| streamline | `none` |   | capture | Smooths the pen position while drawing. |
-| `stabilizer.minCutoff` | 0.1 to 20 | `3` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. |
-| `stabilizer.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. |
-| `stabilizer.dCutoff` | 0.1 to 60 | `1` | Hz | capture | One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen. |
-| `stabilizer.radiusPx` | 0 to 40 | `4` | px | capture | Pulled string leash length: the pen must move this far before the line follows. |
-| `stabilizer.amount` | 0 to 1 | `0.3` | fraction | capture | Streamline strength: 0 follows the pen exactly, 1 is the strongest smoothing. |
-| `stabilizer.zoomAware` | true \| false | `false` |   | capture | Interpret the distances in screen pixels, so the effect on screen is the same at every zoom level. Off: canvas units. |
-| `stabilizer.catchUpOnEnd` | true \| false | `true` |   | capture | Complete the stroke at the position where the pen was lifted. |
-| `finalize.mode` | dp \| dpPressure \| bezierFit \| none | `dp` |   | capture | How points are reduced when the stroke ends: simplification, simplification keeping pressure detail, curve fitting, or nothing. |
-| `finalize.tolerance` | 0 to 20 | `tool-level value` |   | capture | Tolerance of the finishing step. Empty uses the tool-level tolerance. |
-| `finalize.toleranceUnit` | canvas \| screen | `canvas` |   | capture | canvas: tolerance in canvas units. screen: in pixels, converted with the zoom when the stroke ends. |
-| `finalize.pressureWeight` | 0 to 200 | `20` |   | capture | Distance units per pressure unit when simplification keeps pressure detail. (advanced) |
-| `finalize.resampleSpacingPx` | 0.5 to 20 | `2` | px | capture | Spacing of the points a fitted curve is resampled to. (advanced) |
-| `finalize.maxDeviationPx` | 0 to 5 | `tool-level value` | px | capture | Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level `finalizeMaxDeviationPx` (0.25). 0 keeps the result of the finishing step as it is. |
-| `touchGuard.waitMs` | 0 to 500 | `0` | ms | capture | Wait before a finger stroke is committed, so a second finger can cancel it. |
-| `touchGuard.movePx` | 0 to 40 | `0` | px | capture | Movement that commits the stroke before the wait ends. |
-| `touchGuard.cancelOnSecondTouch` | true \| false | `false` |   | capture | Cancel the stroke when a second finger lands during the wait. |
-| `touchGuard.ignoreAfterPen` | true \| false | `false` |   | capture | Finger input does not draw once a pen has been used. |
-
-### Look settings (draw)
-
-These settings live in the look saved with each stroke.
-
-| Setting | Values | Default | Unit | Applied | Description |
-| --- | --- | --- | --- | --- | --- |
-| `outline` | legacy \| round \| freehand | `legacy` |   | draw | Shape of the stroke: legacy ribbon, round (discs and segments, no spikes) or freehand. |
-| `curve` | uniform \| centripetal \| none | `uniform` |   | draw | Curve through the points. centripetal does not overshoot when points are unevenly spaced. |
-| `pressureInterp` | catmullRom \| linear | `catmullRom` |   | draw | How pressure is interpolated between points. linear never bulges. |
-| `zoomAware` | true \| false | `false` |   | draw | Choose spacing and subdivision in screen pixels so smoothness does not depend on zoom. |
-| `spacingPx` | 0.5 to 10 | `2` | px | draw | Minimum spacing between control points. (advanced) |
-| `edgePx` | 0.25 to 5 | `1` | px | draw | Detail of the curve. The centripetal curve keeps every edge within a tenth of this of the true curve; the uniform curve uses it as the target length of an edge. (advanced) |
-| `caps` | separate \| merged | `separate` |   | draw | merged draws the round ends inside the same fill, so translucent colours stay uniform. |
-| `ends` | round \| flat | `round` |   | draw | round draws a disc at the start and end; flat cuts them square. A one-point stroke is always a disc. |
-| `variance` | 0 to 1 | `0` | fraction | draw | Width variation along the stroke, the same for every viewer; 0 for none. |
-| `width.min` | 0 to 1 | `0` | fraction | draw | Width at pressure 0, as a fraction of the stroke width. |
-| `width.max` | 0 to 1 | `1` | fraction | draw | Width at pressure 1, as a fraction of the stroke width. |
-| `width.gamma` | 0.2 to 3 | `1` |   | draw | Response curve: below 1 reacts faster to light pressure, above 1 needs a firmer press. |
-| `width.taperStart` | 0 to 200 | `0` | px | draw | Distance over which the start narrows; 0 for none. |
-| `width.taperEnd` | 0 to 200 | `0` | px | draw | Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion. |
-| `width.easing` | linear \| easeIn \| easeOut \| easeInOut | `easeOut` |   | draw | Shape of the start and end tapers. |
-| `width.nibAngle` | -180 to 180 | `0` |   | draw | Angle of the nib in degrees; the stroke is widest when travelling across it. |
-| `width.nibContrast` | 0 to 1 | `0` | fraction | draw | How much narrower the stroke is when travelling along the nib; 0 for a round nib. |
-
-## Factory presets
-
-A preset is a set of changes relative to the legacy profile or look. The factory presets are read-only. The values are starting points to be tuned on real hardware.
-
-### Profile `mouse`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Stabilized | `stabilized` | Fixed, plus One Euro position smoothing that follows the zoom and a Bézier-fitted finish. |
-| Pulled string | `pulledString` | Fixed, plus a pulled-string stabilizer. |
-
-### Profile `touch`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Guarded | `guarded` | Fixed, plus a short wait that a second finger can cancel. |
-| Smooth | `smooth` | Guarded, plus One Euro position smoothing and a Bézier-fitted finish. |
-
-### Profile `pen.applePencil`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
-| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
-
-### Profile `pen.desktop`
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
-| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
-| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
-| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
-
-### Look
-
-| Preset | Id | Description |
-| --- | --- | --- |
-| Legacy | `legacy` | No look is stored: strokes are drawn as in earlier releases. |
-| Width curve | `widthCurve` | Legacy outline with a minimum width and a pressure curve. |
-| Round | `round` | Round outline: no spikes at turns, uniform translucent colour. |
-| Freehand | `freehand` | Freehand outline. |
-| Illustrator-like | `illustrator` | Round outline with a Size ± Variation style width range. |
-
-## Scenarios
-
-A scenario selects one preset for each profile and one look preset.
-
-| Scenario | `mouse` | `touch` | `pen.applePencil` | `pen.desktop` | Look | Description |
-| --- | --- | --- | --- | --- | --- | --- |
-| A: legacy | legacy | legacy | legacy | legacy | legacy | Today’s behaviour, identical point for point. |
-| B: fixes | fixed | fixed | fixed | fixed | legacy | Every pen sample, event time and zero pressure kept. |
-| C: smooth | stabilized | smooth | smooth | smooth | widthCurve | B plus smoothing and a pressure curve. |
-| D: round | stabilized | smooth | smooth | smooth | round | C plus the round outline. |
-| E: freehand | fixed | fixed | fixed | fixed | freehand | B plus the freehand outline. |
-| F: Illustrator-like | stabilized | smooth | illustrator | illustrator | illustrator | Bézier-fitted finish, streamline stabilizing and a Size ± Variation width. |
-
-Applying scenario A leaves every profile on its legacy preset and stores no look, so strokes are recorded and drawn exactly as in earlier releases.
-
-```ts
-const brush = weave.getActionHandler<WeaveBrushToolAction>("brushTool");
-
-brush.applyScenario("B");
-```
-
-## Custom presets
-
-`WeaveBrushPresetRegistry` holds the factory presets and any custom ones. A factory preset cannot be changed or removed; copy it under a new id and change the copy. Custom presets live in memory: the application decides whether to save them.
-
-```ts
-const registry = new WeaveBrushPresetRegistry();
-
-registry.copyProfilePreset("pen.desktop", "smooth", "my-wacom", "My Wacom");
-registry.setProfilePreset("pen.desktop", "my-wacom", { pressure: { floor: 0.1 } });
-
-brush.applyScenario(
-  { ...BRUSH_SCENARIOS[1], id: "mine", profiles: { ...BRUSH_SCENARIOS[1].profiles, "pen.desktop": "my-wacom" } },
-  registry
-);
-```
-
-## Saving and restoring a configuration
-
-| Method | Description |
-| --- | --- |
-| `exportConfig()` | The four profiles and the look as a document with a `version`. |
-| `exportConfigJson()` | The same document as JSON text. |
-| `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
-| `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
-| `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
-
----
-
-# WeaveConnectorToolAction
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/connector-tool/
-
-## Overview
-
-The [WeaveConnectorToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/connector-tool/connector-tool.ts) class allows users to add connector to the canvas by click-and-click onto pre-defined anchors on the canvas elements.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `connectorTool`.
-
-## Import
-
-```shell
-import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveConnectorToolAction(params?: WeaveConnectorToolActionParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveConnectorToolActionStateKeys = keyof typeof CONNECTOR_TOOL_STATE;
-type WeaveConnectorToolActionState =
-  (typeof CONNECTOR_TOOL_STATE)[WeaveConnectorToolActionStateKeys];
-
-type WeaveConnectorToolActionProperties = {
-  style: {
-    anchor: {
-      radius: number;
-      stroke: string;
-      strokeWidth: number;
-      fill: string;
-      selectedFill: string;
-      hoveredFill: string;
-    };
-    line: {
-      stroke: string;
-      strokeWidth: number;
-      dash: number[];
-    };
-  };
-};
-
-type WeaveConnectorToolActionParams = {
-  config: DeepPartial<WeaveConnectorToolActionProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveConnectorToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveConnectorToolActionProperties>` | Required | Config parameters for the tool. |
-
-For `WeaveConnectorToolActionProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style.anchor.radius` | `number` |   | `7` | The anchor radius |
-| `style.anchor.stroke` | `string` |   | `#000000` | The anchor border color |
-| `style.anchor.strokeWidth` | `string` |   | `1` | The anchor border size (px) |
-| `style.anchor.fill` | `string` |   | `#FFFFFF` | The anchor fill color |
-| `style.anchor.selectedFill` | `string` |   | `#1a1aff` | The anchor fill color when selected |
-| `style.anchor.hoveredFill` | `string` |   | `#ff2c2c` | The anchor fill color when hovered |
-| `style.line.stroke` | `string` |   | `#000000` | The temporary connecting line when selecting the end anchor, this defines the border color |
-| `style.line.strokeWidth` | `string` |   | `1` | The temporary connecting line border size |
-| `style.line.dash` | `string` |   | `[]` | The temporary connecting line dash pattern |
-
-## Default values
-
-```ts
-const CONNECTOR_TOOL_ACTION_NAME = "connectorTool";
-
-const CONNECTOR_TOOL_STATE = {
-  ["IDLE"]: "idle",
-  ["SELECTING_INITIAL"]: "selecting_initial",
-  ["SELECTING_FINAL"]: "selecting_final",
-  ["ADDED"]: "added",
-} as const;
-
-const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
-  style: {
-    anchor: {
-      radius: 7,
-      stroke: "#000000",
-      strokeWidth: 1,
-      fill: "#FFFFFF",
-      selectedFill: "#1a1aff",
-      hoveredFill: "#ff2c2c",
-    },
-    line: {
-      stroke: "#000000",
-      strokeWidth: 1,
-      dash: [],
-    },
-  },
-};
-```
-
----
-
 # WeaveBrushToolAction
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/brush-tool/
@@ -13875,6 +13542,339 @@ const BRUSH_TOOL_DEFAULT_CONFIG = {
       touch: BRUSH_LEGACY_INPUT_PROFILE,
       "pen.applePencil": BRUSH_LEGACY_INPUT_PROFILE,
       "pen.desktop": BRUSH_LEGACY_INPUT_PROFILE,
+    },
+  },
+};
+```
+
+---
+
+# Brush tuning
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/brush-tuning/
+
+## Overview
+
+The [WeaveBrushToolAction](../brush-tool/) has many settings that decide how pen, finger and mouse input becomes a stroke. The SDK publishes them as plain data, so an application can build controls for them, validate values and save configurations without knowing each setting in advance. The SDK itself has no user interface.
+
+Settings come in two kinds:
+
+- **capture** settings belong to an input profile and change which points are saved for **new** strokes.
+- **draw** settings belong to a **look**. A look is saved with each stroke, so every user and every export draws that stroke the same way. Strokes saved without a look are drawn exactly as in earlier releases.
+
+Every default below is the value of the **legacy** preset, which reproduces the behaviour of earlier releases. Nothing changes until an application selects another preset.
+
+> **Note**
+> Some modes are introduced progressively. A setting whose mode is not implemented yet behaves as the legacy mode.
+
+## Import
+
+```ts
+import {
+  BRUSH_TUNABLES,
+  BRUSH_PROFILE_TUNABLES,
+  BRUSH_LOOK_TUNABLES,
+  BRUSH_PROFILE_PRESETS,
+  BRUSH_LOOK_PRESETS,
+  BRUSH_SCENARIOS,
+  WeaveBrushPresetRegistry,
+  validateBrushTunablePatch,
+} from "@inditextech/weave-sdk";
+```
+
+## The list of settings
+
+Each entry of `BRUSH_TUNABLES` has this shape:
+
+```ts
+type WeaveBrushTunable = {
+  key: string; // dotted path of the setting, unique inside its scope
+  scope: "profile" | "look";
+  path: string[];
+  stage: "capture" | "pressure" | "stabilizer" | "finalize" | "touch" | "outline" | "curve" | "width" | "ends" | "detail";
+  group: string; // heading a control is shown under
+  kind: "capture" | "draw";
+  type: "number" | "boolean" | "enum";
+  default: number | boolean | string | null; // value of the legacy preset
+  min?: number; max?: number; step?: number; integer?: boolean;
+  options?: string[];
+  nullable?: boolean;
+  unit?: "px" | "ms" | "Hz" | "fraction" | "canvas units" | "count";
+  help: string;
+  advanced?: boolean; // show in an "advanced" section
+};
+```
+
+A value outside a setting’s range or option list is invalid. `validateBrushTunablePatch(scope, patch)` returns the problems found in a partial profile or look; an empty list means the patch is valid.
+
+### Input profile settings (capture)
+
+These settings live in an input profile, see [Input profiles](../brush-tool/#input-profiles).
+
+| Setting | Values | Default | Unit | Applied | Description |
+| --- | --- | --- | --- | --- | --- |
+| `capture.source` | legacy \| coalesced | `legacy` |   | capture | legacy keeps one position per event; coalesced keeps every batched pen sample with its own position. |
+| `capture.clock` | now \| event | `now` |   | capture | Time base of time-dependent filters: processing time or the time reported by each sample. |
+| `capture.minMovePx` | 0 to 3 | `0` | px | capture | Samples closer than this to the last recorded one are skipped. |
+| `capture.predicted` | off \| tail | `tail` |   | capture | Draw the browser-predicted tail ahead of the pen to hide latency. |
+| `capture.event` | pointermove \| pointerrawupdate | `pointermove` |   | capture | Event that delivers samples. pointerrawupdate lowers latency where supported. (advanced) |
+| `capture.shiftLock` | true \| false | `false` |   | capture | Holding Shift locks a mouse stroke to the nearest of eight headings once the pointer is 16 px from where Shift was pressed. Touch and pen strokes are never locked. |
+| `pressure.zero` | legacy \| keep \| holdLast | `legacy` |   | capture | How a pen pressure of 0 is treated: legacy replaces it with 0.5, keep records it, holdLast repeats the last non-zero value. |
+| `pressure.filter` | legacy \| timeEma \| oneEuro \| none | `legacy` |   | capture | Pressure smoothing: the legacy velocity-adaptive filter, a time-based one, the One Euro filter, or none. |
+| `pressure.timeConstantMs` | 1 to 500 | `40` | ms | capture | Time constant of the timeEma filter; larger is smoother and slower. |
+| `pressure.oneEuro.minCutoff` | 0.01 to 10 | `1` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. (advanced) |
+| `pressure.oneEuro.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. (advanced) |
+| `pressure.floor` | 0 to 0.5 | `0.15` | fraction | capture | Lowest pressure that is recorded; prevents invisible strokes. |
+| `pressure.start` | backfill \| average \| none | `backfill` |   | capture | First point: backfill takes the next real sample, average takes the mean of the first movement readings, none keeps the contact reading. |
+| `pressure.startSamples` | 1 to 10 (whole) | `3` | count | capture | Number of readings averaged by the average start policy. (advanced) |
+| `pressure.end` | backfill \| none | `backfill` |   | capture | Last point: backfill takes the second-to-last pressure, none keeps the lift-off reading. |
+| `pressure.synth` | off \| velocity | `off` |   | capture | Where a device that reports no pressure gets it from: off records a constant, velocity derives it from the pointer speed so fast strokes are thinner. A pen keeps its own pressure. |
+| `stabilizer.type` | none \| oneEuro \| pulledString \| streamline | `none` |   | capture | Smooths the pen position while drawing. |
+| `stabilizer.minCutoff` | 0.1 to 20 | `3` | Hz | capture | One Euro minimum cutoff: lower removes more jitter at slow speed. |
+| `stabilizer.beta` | 0 to 1 | `0.01` |   | capture | One Euro speed coefficient: higher removes more lag at high speed. |
+| `stabilizer.dCutoff` | 0.1 to 60 | `1` | Hz | capture | One Euro speed filter cutoff: higher lets the smoothing ease off sooner when the pen speeds up, so a fast stroke lags less behind the pen. |
+| `stabilizer.radiusPx` | 0 to 40 | `4` | px | capture | Pulled string leash length: the pen must move this far before the line follows. |
+| `stabilizer.amount` | 0 to 1 | `0.3` | fraction | capture | Streamline strength: 0 follows the pen exactly, 1 is the strongest smoothing. |
+| `stabilizer.zoomAware` | true \| false | `false` |   | capture | Interpret the distances in screen pixels, so the effect on screen is the same at every zoom level. Off: canvas units. |
+| `stabilizer.catchUpOnEnd` | true \| false | `true` |   | capture | Complete the stroke at the position where the pen was lifted. |
+| `finalize.mode` | dp \| dpPressure \| bezierFit \| none | `dp` |   | capture | How points are reduced when the stroke ends: simplification, simplification keeping pressure detail, curve fitting, or nothing. |
+| `finalize.tolerance` | 0 to 20 | `tool-level value` |   | capture | Tolerance of the finishing step. Empty uses the tool-level tolerance. |
+| `finalize.toleranceUnit` | canvas \| screen | `canvas` |   | capture | canvas: tolerance in canvas units. screen: in pixels, converted with the zoom when the stroke ends. |
+| `finalize.pressureWeight` | 0 to 200 | `20` |   | capture | Distance units per pressure unit when simplification keeps pressure detail. (advanced) |
+| `finalize.resampleSpacingPx` | 0.5 to 20 | `2` | px | capture | Spacing of the points a fitted curve is resampled to. (advanced) |
+| `finalize.maxDeviationPx` | 0 to 5 | `tool-level value` | px | capture | Largest difference, in screen pixels, between the stroke as drawn and as saved, for a thin line; a broad one may move more. When the finishing step would change the line or its width by more, the stroke is rebuilt from the drawn points until it does not. Empty uses the tool-level `finalizeMaxDeviationPx` (0.25). 0 keeps the result of the finishing step as it is. |
+| `touchGuard.waitMs` | 0 to 500 | `0` | ms | capture | Wait before a finger stroke is committed, so a second finger can cancel it. |
+| `touchGuard.movePx` | 0 to 40 | `0` | px | capture | Movement that commits the stroke before the wait ends. |
+| `touchGuard.cancelOnSecondTouch` | true \| false | `false` |   | capture | Cancel the stroke when a second finger lands during the wait. |
+| `touchGuard.ignoreAfterPen` | true \| false | `false` |   | capture | Finger input does not draw once a pen has been used. |
+
+### Look settings (draw)
+
+These settings live in the look saved with each stroke.
+
+| Setting | Values | Default | Unit | Applied | Description |
+| --- | --- | --- | --- | --- | --- |
+| `outline` | legacy \| round \| freehand | `legacy` |   | draw | Shape of the stroke: legacy ribbon, round (discs and segments, no spikes) or freehand. |
+| `curve` | uniform \| centripetal \| none | `uniform` |   | draw | Curve through the points. centripetal does not overshoot when points are unevenly spaced. |
+| `pressureInterp` | catmullRom \| linear | `catmullRom` |   | draw | How pressure is interpolated between points. linear never bulges. |
+| `zoomAware` | true \| false | `false` |   | draw | Choose spacing and subdivision in screen pixels so smoothness does not depend on zoom. |
+| `spacingPx` | 0.5 to 10 | `2` | px | draw | Minimum spacing between control points. (advanced) |
+| `edgePx` | 0.25 to 5 | `1` | px | draw | Detail of the curve. The centripetal curve keeps every edge within a tenth of this of the true curve; the uniform curve uses it as the target length of an edge. (advanced) |
+| `caps` | separate \| merged | `separate` |   | draw | merged draws the round ends inside the same fill, so translucent colours stay uniform. |
+| `ends` | round \| flat | `round` |   | draw | round draws a disc at the start and end; flat cuts them square. A one-point stroke is always a disc. |
+| `variance` | 0 to 1 | `0` | fraction | draw | Width variation along the stroke, the same for every viewer; 0 for none. |
+| `width.min` | 0 to 1 | `0` | fraction | draw | Width at pressure 0, as a fraction of the stroke width. |
+| `width.max` | 0 to 1 | `1` | fraction | draw | Width at pressure 1, as a fraction of the stroke width. |
+| `width.gamma` | 0.2 to 3 | `1` |   | draw | Response curve: below 1 reacts faster to light pressure, above 1 needs a firmer press. |
+| `width.taperStart` | 0 to 200 | `0` | px | draw | Distance over which the start narrows; 0 for none. |
+| `width.taperEnd` | 0 to 200 | `0` | px | draw | Distance over which the end narrows; 0 for none. A stroke shorter than both tapers together shortens them in proportion. |
+| `width.easing` | linear \| easeIn \| easeOut \| easeInOut | `easeOut` |   | draw | Shape of the start and end tapers. |
+| `width.nibAngle` | -180 to 180 | `0` |   | draw | Angle of the nib in degrees; the stroke is widest when travelling across it. |
+| `width.nibContrast` | 0 to 1 | `0` | fraction | draw | How much narrower the stroke is when travelling along the nib; 0 for a round nib. |
+
+## Factory presets
+
+A preset is a set of changes relative to the legacy profile or look. The factory presets are read-only. The values are starting points to be tuned on real hardware.
+
+### Profile `mouse`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Stabilized | `stabilized` | Fixed, plus One Euro position smoothing that follows the zoom and a Bézier-fitted finish. |
+| Pulled string | `pulledString` | Fixed, plus a pulled-string stabilizer. |
+
+### Profile `touch`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Guarded | `guarded` | Fixed, plus a short wait that a second finger can cancel. |
+| Smooth | `smooth` | Guarded, plus One Euro position smoothing and a Bézier-fitted finish. |
+
+### Profile `pen.applePencil`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
+| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
+
+### Profile `pen.desktop`
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | Behaviour of earlier releases, point for point. |
+| Fixed | `fixed` | Keeps every pen sample, uses event time, keeps zero pressure. |
+| Smooth | `smooth` | Fixed, plus One Euro smoothing of pressure and position and a Bézier-fitted finish. |
+| Illustrator-like | `illustrator` | Fixed, plus streamline stabilizing and a Bézier-fitted finish in screen pixels. |
+
+### Look
+
+| Preset | Id | Description |
+| --- | --- | --- |
+| Legacy | `legacy` | No look is stored: strokes are drawn as in earlier releases. |
+| Width curve | `widthCurve` | Legacy outline with a minimum width and a pressure curve. |
+| Round | `round` | Round outline: no spikes at turns, uniform translucent colour. |
+| Freehand | `freehand` | Freehand outline. |
+| Illustrator-like | `illustrator` | Round outline with a Size ± Variation style width range. |
+
+## Scenarios
+
+A scenario selects one preset for each profile and one look preset.
+
+| Scenario | `mouse` | `touch` | `pen.applePencil` | `pen.desktop` | Look | Description |
+| --- | --- | --- | --- | --- | --- | --- |
+| A: legacy | legacy | legacy | legacy | legacy | legacy | Today’s behaviour, identical point for point. |
+| B: fixes | fixed | fixed | fixed | fixed | legacy | Every pen sample, event time and zero pressure kept. |
+| C: smooth | stabilized | smooth | smooth | smooth | widthCurve | B plus smoothing and a pressure curve. |
+| D: round | stabilized | smooth | smooth | smooth | round | C plus the round outline. |
+| E: freehand | fixed | fixed | fixed | fixed | freehand | B plus the freehand outline. |
+| F: Illustrator-like | stabilized | smooth | illustrator | illustrator | illustrator | Bézier-fitted finish, streamline stabilizing and a Size ± Variation width. |
+
+Applying scenario A leaves every profile on its legacy preset and stores no look, so strokes are recorded and drawn exactly as in earlier releases.
+
+```ts
+const brush = weave.getActionHandler<WeaveBrushToolAction>("brushTool");
+
+brush.applyScenario("B");
+```
+
+## Custom presets
+
+`WeaveBrushPresetRegistry` holds the factory presets and any custom ones. A factory preset cannot be changed or removed; copy it under a new id and change the copy. Custom presets live in memory: the application decides whether to save them.
+
+```ts
+const registry = new WeaveBrushPresetRegistry();
+
+registry.copyProfilePreset("pen.desktop", "smooth", "my-wacom", "My Wacom");
+registry.setProfilePreset("pen.desktop", "my-wacom", { pressure: { floor: 0.1 } });
+
+brush.applyScenario(
+  { ...BRUSH_SCENARIOS[1], id: "mine", profiles: { ...BRUSH_SCENARIOS[1].profiles, "pen.desktop": "my-wacom" } },
+  registry
+);
+```
+
+## Saving and restoring a configuration
+
+| Method | Description |
+| --- | --- |
+| `exportConfig()` | The four profiles and the look as a document with a `version`. |
+| `exportConfigJson()` | The same document as JSON text. |
+| `importConfig(documentOrJson)` | Restores a configuration. A document with an unsupported version or invalid values is rejected as a whole and nothing changes. |
+| `getLook()` / `setLook(patch \| null)` | The look saved on new strokes. `null` saves no look. |
+| `applyScenario(idOrScenario` | Applies a scenario. Returns `{ applied, errors }`. |
+
+---
+
+# WeaveConnectorToolAction
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/connector-tool/
+
+## Overview
+
+The [WeaveConnectorToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/connector-tool/connector-tool.ts) class allows users to add connector to the canvas by click-and-click onto pre-defined anchors on the canvas elements.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `connectorTool`.
+
+## Import
+
+```shell
+import { WeaveConnectorToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveConnectorToolAction(params?: WeaveConnectorToolActionParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveConnectorToolActionStateKeys = keyof typeof CONNECTOR_TOOL_STATE;
+type WeaveConnectorToolActionState =
+  (typeof CONNECTOR_TOOL_STATE)[WeaveConnectorToolActionStateKeys];
+
+type WeaveConnectorToolActionProperties = {
+  style: {
+    anchor: {
+      radius: number;
+      stroke: string;
+      strokeWidth: number;
+      fill: string;
+      selectedFill: string;
+      hoveredFill: string;
+    };
+    line: {
+      stroke: string;
+      strokeWidth: number;
+      dash: number[];
+    };
+  };
+};
+
+type WeaveConnectorToolActionParams = {
+  config: DeepPartial<WeaveConnectorToolActionProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveConnectorToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveConnectorToolActionProperties>` | Required | Config parameters for the tool. |
+
+For `WeaveConnectorToolActionProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style.anchor.radius` | `number` |   | `7` | The anchor radius |
+| `style.anchor.stroke` | `string` |   | `#000000` | The anchor border color |
+| `style.anchor.strokeWidth` | `string` |   | `1` | The anchor border size (px) |
+| `style.anchor.fill` | `string` |   | `#FFFFFF` | The anchor fill color |
+| `style.anchor.selectedFill` | `string` |   | `#1a1aff` | The anchor fill color when selected |
+| `style.anchor.hoveredFill` | `string` |   | `#ff2c2c` | The anchor fill color when hovered |
+| `style.line.stroke` | `string` |   | `#000000` | The temporary connecting line when selecting the end anchor, this defines the border color |
+| `style.line.strokeWidth` | `string` |   | `1` | The temporary connecting line border size |
+| `style.line.dash` | `string` |   | `[]` | The temporary connecting line dash pattern |
+
+## Default values
+
+```ts
+const CONNECTOR_TOOL_ACTION_NAME = "connectorTool";
+
+const CONNECTOR_TOOL_STATE = {
+  ["IDLE"]: "idle",
+  ["SELECTING_INITIAL"]: "selecting_initial",
+  ["SELECTING_FINAL"]: "selecting_final",
+  ["ADDED"]: "added",
+} as const;
+
+const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
+  style: {
+    anchor: {
+      radius: 7,
+      stroke: "#000000",
+      strokeWidth: 1,
+      fill: "#FFFFFF",
+      selectedFill: "#1a1aff",
+      hoveredFill: "#ff2c2c",
+    },
+    line: {
+      stroke: "#000000",
+      strokeWidth: 1,
+      dash: [],
     },
   },
 };
@@ -23942,51 +23942,6 @@ When triggered the selected node is cloned on a special layer of the canvas, fit
 
 ---
 
-# Best practices
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/best-practices/
-
-These rules come from the mistakes that are most common when building with Weave.js. They apply to every application, whether a person or an AI coding agent writes it. Each rule links to the page that explains it.
-
-## Pinned releases
-
-- Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
-- Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you. The React package also needs a React `18.x` release from `18.2`. The [requirements](../../requirements/) page has the full list.
-- Read the documentation of the release you installed, not the latest one. The [Weave.js Docs MCP](../../weave-docs-mcp/) does it for your agent.
-- Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
-
-## One instance per canvas
-
-- Create the Weave.js instance, its store and its renderer together, when the canvas mounts, and call `destroy()` when it unmounts. See [Weave](../../../sdk/api-reference/weave/).
-- Destroying an instance destroys its store’s document, so never reuse a store. In React, create it inside the effect that starts Weave.js.
-- Do not wrap the canvas in React StrictMode for now: in development it unmounts the canvas before Weave.js has started, and Weave.js 5.12 logs an error from `destroy()`.
-- Pass a `renderer`. The React provider requires it.
-- Wait for the instance to be running (`onInstanceStatus`) and the room loaded (`onRoomLoaded`) before reading or changing the state. See the [events](../../../sdk/api-reference/weave/events/).
-
-## Register what you use
-
-- Register the nodes, actions and plugins you need, and the ones they depend on. See [what each action needs registered](../actions/#what-each-action-needs-registered).
-- Register one handler per node type. The Text node and the Text V2 node share the type `text`, so choose one.
-- The stage, layer and group nodes are always registered.
-
-## Change the state through the API
-
-- Add, update and remove nodes with `addNode`, `updateNode` and `removeNode`, not by changing Konva nodes directly. See [the state API](../../../sdk/api-reference/state-api/).
-- Group several changes into one transaction with `stateTransactional` and the methods that end in `NT`. A transaction is one undo step and one message to the other users.
-- Subscribe to events with `addEventListener` and remove the listener with `removeEventListener` when your component unmounts.
-
-## Stores and the browser
-
-- Import a store from its `client` entry in the browser and from its `server` entry on the server. The `canvas` package is needed only on the server.
-- To try Weave.js, start with the [Standalone store](../stores/standalone-store/): no backend.
-- When the backend runs more than one instance, rooms need horizontal sync through Redis, which needs the optional `ioredis` package.
-
-## Server-side rendering
-
-- Set up a canvas backend before creating the instance, register every node type the room contains, and wait for the room and its images to load before exporting. See [Server-side rendering](../server-side-rendering/).
-
----
-
 # Group
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/build/nodes/group/
@@ -24058,6 +24013,51 @@ Exit the group context using any of the following:
 ### Programmatic access
 
 The active group context is managed by `WeaveNodesSelectionPlugin`. See the [plugin API reference](../../../../sdk/api-reference/plugins/nodes-selection/#group-context) for the `enterGroupContext`, `exitGroupContext`, and `getActiveGroupContext` methods, as well as the `onGroupContextChange` event.
+
+---
+
+# Best practices
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/best-practices/
+
+These rules come from the mistakes that are most common when building with Weave.js. They apply to every application, whether a person or an AI coding agent writes it. Each rule links to the page that explains it.
+
+## Pinned releases
+
+- Keep every `@inditextech/weave-*` package on the same release, and upgrade them together.
+- Install the exact `konva` and `yjs` releases that the packages pin. They are peer dependencies, so npm does not choose them for you. The React package also needs a React `18.x` release from `18.2`. The [requirements](../../requirements/) page has the full list.
+- Read the documentation of the release you installed, not the latest one. The [Weave.js Docs MCP](../../weave-docs-mcp/) does it for your agent.
+- Do not use an API whose page is titled "(deprecated)". Use the replacement the page names, or ask the MCP for the deprecated list.
+
+## One instance per canvas
+
+- Create the Weave.js instance, its store and its renderer together, when the canvas mounts, and call `destroy()` when it unmounts. See [Weave](../../../sdk/api-reference/weave/).
+- Destroying an instance destroys its store’s document, so never reuse a store. In React, create it inside the effect that starts Weave.js.
+- Do not wrap the canvas in React StrictMode for now: in development it unmounts the canvas before Weave.js has started, and Weave.js 5.12 logs an error from `destroy()`.
+- Pass a `renderer`. The React provider requires it.
+- Wait for the instance to be running (`onInstanceStatus`) and the room loaded (`onRoomLoaded`) before reading or changing the state. See the [events](../../../sdk/api-reference/weave/events/).
+
+## Register what you use
+
+- Register the nodes, actions and plugins you need, and the ones they depend on. See [what each action needs registered](../actions/#what-each-action-needs-registered).
+- Register one handler per node type. The Text node and the Text V2 node share the type `text`, so choose one.
+- The stage, layer and group nodes are always registered.
+
+## Change the state through the API
+
+- Add, update and remove nodes with `addNode`, `updateNode` and `removeNode`, not by changing Konva nodes directly. See [the state API](../../../sdk/api-reference/state-api/).
+- Group several changes into one transaction with `stateTransactional` and the methods that end in `NT`. A transaction is one undo step and one message to the other users.
+- Subscribe to events with `addEventListener` and remove the listener with `removeEventListener` when your component unmounts.
+
+## Stores and the browser
+
+- Import a store from its `client` entry in the browser and from its `server` entry on the server. The `canvas` package is needed only on the server.
+- To try Weave.js, start with the [Standalone store](../stores/standalone-store/): no backend.
+- When the backend runs more than one instance, rooms need horizontal sync through Redis, which needs the optional `ioredis` package.
+
+## Server-side rendering
+
+- Set up a canvas backend before creating the instance, register every node type the room contains, and wait for the room and its images to load before exporting. See [Server-side rendering](../server-side-rendering/).
 
 ---
 
