@@ -22,8 +22,7 @@
 //   - PR mode (`--pr N`): read-only check and preview of a single pull
 //     request. Reports the lines it would generate, their sections and any
 //     warnings. Without a linked issue it warns, or fails with `--enforce`,
-//     unless the PR is bypassed (`skip-release` label, or opened by
-//     Dependabot).
+//     unless the PR was opened by Dependabot.
 //   - Range mode (default): maps every first-parent commit in `--from..--to`
 //     to its merged pull requests and collects their closing issues. `--from`
 //     defaults to the last release tag reachable from `--to`. Used by the
@@ -35,10 +34,9 @@
 // listed there are not repeated, and the rest of the file is left untouched
 // (checked before writing). Running it twice gives the same file.
 //
-// `skip-release` waives the linked-issue rule, it does not drop entries: most
-// PRs are merged with it and released together by a later PR, so the issues
-// they close still belong in that release. A bypassed PR without an issue
-// simply gets no entry.
+// A release happens only when the merged PR has a `release-type/*` label. PRs
+// merged without one are released together later, so the issues they close
+// belong in that release. No label waives the linked-issue rule.
 //
 // Any API or git error exits non-zero, so the release job stops before
 // `bump`, the commit and the tag.
@@ -49,7 +47,7 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { normalizeInvisibleWhitespace } from './sanitize-changelog.mjs';
 
-export const BYPASS_LABEL = 'skip-release';
+const RELEASE_LABEL_PREFIX = 'release-type/';
 
 // Dependabot is `dependabot[bot]` in REST payloads and `dependabot` in GraphQL.
 const EXEMPT_AUTHORS = new Set(['dependabot', 'dependabot[bot]']);
@@ -119,9 +117,6 @@ export function wrapTitles(text) {
 }
 
 export function bypassReason(pr) {
-  if (pr.labels.includes(BYPASS_LABEL)) {
-    return `has the \`${BYPASS_LABEL}\` label`;
-  }
   if (EXEMPT_AUTHORS.has(pr.author)) {
     return 'was opened by Dependabot';
   }
@@ -613,13 +608,9 @@ function renderExcluded(result) {
 export function renderPullRequestReport({ pr, result, enforce }) {
   const out = ['### Changelog', ''];
   const reason = bypassReason(pr);
-  const skipRelease = pr.labels.includes(BYPASS_LABEL);
+  const releases = pr.labels.some((label) => label.startsWith(RELEASE_LABEL_PREFIX));
   if (pr.issues.length === 0 && reason) {
-    out.push(
-      skipRelease
-        ? `This PR has the \`${BYPASS_LABEL}\` label and no linked issue: merging it publishes no release and adds no changelog entry.`
-        : `This PR ${reason}, so it is exempt from the linked-issue rule and gets no changelog entry.`
-    );
+    out.push(`This PR ${reason}, so it is exempt from the linked-issue rule and gets no changelog entry.`);
   } else if (pr.issues.length === 0) {
     out.push(
       `${enforce ? ':x:' : ':warning:'} This PR is not linked to an issue, so it would get no changelog entry.`,
@@ -630,15 +621,15 @@ export function renderPullRequestReport({ pr, result, enforce }) {
           ? ''
           : ` GitHub only reads closing keywords on PRs to the default branch: for \`${pr.baseRefName}\`, use the Development sidebar.`),
       '',
-      `A maintainer can waive the rule with the \`${BYPASS_LABEL}\` label, which also skips the release on merge.`
+      'A change with no changelog entry links an issue labelled `internal`.'
     );
   } else if (result.entries.length === 0) {
     out.push('The issues this PR closes get no changelog entry (see below).', '');
   } else {
     out.push(
-      skipRelease
-        ? `This PR has the \`${BYPASS_LABEL}\` label: merging it publishes no release. These entries go into the next release:`
-        : 'When this PR is released, `code/CHANGELOG.md` gets:',
+      releases
+        ? 'When this PR is released, `code/CHANGELOG.md` gets:'
+        : 'This PR has no `release-type/*` label: merging it publishes no release. These entries go into the next release:',
       '',
       ...renderEntries(result.entries, wrapTitle)
     );
@@ -754,7 +745,7 @@ options:
   --branch <name>      base branch the PRs were merged into (default: main)
   --changelog <file>   write the entries into its [Unreleased] section
   --dry-run            never write; in range mode, compare with the [--to] section of --changelog
-  --enforce            PR mode: fail when the PR has no linked issue and no bypass
+  --enforce            PR mode: fail when the PR has no linked issue (Dependabot exempt)
   --report <file>      also append the Markdown report to this file (e.g. $GITHUB_STEP_SUMMARY)
   --wrap-titles        filter stdin to stdout, putting each entry title in a code span so @mentions
                        do not notify when posted as a PR comment`;

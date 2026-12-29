@@ -12,7 +12,7 @@ concurrency:
 on:
   pull_request:
     # `edited` because the link lives in the PR body; `labeled`/`unlabeled`
-    # because `skip-release` waives the rule.
+    # because the report depends on the `release-type/*` label.
     types: [opened, synchronize, ready_for_review, labeled, unlabeled, edited]
     branches: ['main', 'main-*']
 

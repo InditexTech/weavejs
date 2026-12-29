@@ -114,14 +114,14 @@ describe('buildEntries', () => {
     assert.match(warnings[1], /Section guessed for #5/);
   });
 
-  it('skip-release waives the link rule but keeps the entries of linked issues', () => {
+  it('lets no label waive the link rule and keeps the entries of unreleased PRs', () => {
     const { entries, warnings, bypassed } = buildEntries(
-      [pr(1, [], { labels: ['skip-release'] }), pr(2, [issue(7, 'Seven', ['bug'])], { labels: ['skip-release'] })],
+      [pr(1, [], { labels: ['internal'] }), pr(2, [issue(7, 'Seven', ['bug'])])],
       { repo: REPO }
     );
     assert.deepEqual(entries.map((entry) => entry.pr), [2]);
-    assert.deepEqual(warnings, []);
-    assert.deepEqual(bypassed.map((item) => item.pr), [1]);
+    assert.equal(warnings.length, 1);
+    assert.deepEqual(bypassed, []);
   });
 
   it('lists internal issues as out of scope instead of writing them', () => {
@@ -296,16 +296,23 @@ describe('renderPullRequestReport', () => {
     assert.match(report, /_As of abc123._/);
   });
 
-  it('states both effects of skip-release', () => {
-    const bare = pr(1, [], { labels: ['skip-release'] });
-    assert.match(
-      renderPullRequestReport({ pr: bare, result: buildEntries([bare], { repo: REPO }), enforce: false }),
-      /publishes no release and adds no changelog entry/
-    );
-    const linked = pr(2, [issue(9, 'Nine', ['bug'])], { labels: ['skip-release'] });
-    const report = renderPullRequestReport({ pr: linked, result: buildEntries([linked], { repo: REPO }), enforce: false });
-    assert.match(report, /publishes no release\. These entries go into the next release/);
-    assert.match(report, /\*\*Fixed\*\*\n\n- \[#9\]/);
+  it('says whether merging releases the entries', () => {
+    const unlabelled = pr(2, [issue(9, 'Nine', ['bug'])]);
+    const waiting = renderPullRequestReport({ pr: unlabelled, result: buildEntries([unlabelled], { repo: REPO }), enforce: false });
+    assert.match(waiting, /publishes no release\. These entries go into the next release/);
+    assert.match(waiting, /\*\*Fixed\*\*\n\n- \[#9\]/);
+
+    const labelled = pr(3, [issue(9, 'Nine', ['bug'])], { labels: ['release-type/patch'] });
+    const releasing = renderPullRequestReport({ pr: labelled, result: buildEntries([labelled], { repo: REPO }), enforce: false });
+    assert.match(releasing, /When this PR is released/);
+    assert.doesNotMatch(releasing, /publishes no release/);
+  });
+
+  it('exempts only Dependabot from the report failure', () => {
+    const bot = pr(4, [], { author: 'dependabot' });
+    const report = renderPullRequestReport({ pr: bot, result: buildEntries([bot], { repo: REPO }), enforce: true });
+    assert.match(report, /exempt from the linked-issue rule/);
+    assert.doesNotMatch(report, /:x:/);
   });
 
   it('says why a linked PR gets no entry when its issues are internal', () => {
@@ -358,7 +365,7 @@ describe('createGitHubClient', () => {
     baseRefName: 'main',
     headRefOid: 'sha',
     author: { login: 'dev' },
-    labels: { nodes: [{ name: 'skip-release' }] },
+    labels: { nodes: [{ name: 'release-type/patch' }] },
     closingIssuesReferences: {
       nodes: [{ number: 3, title: 'T', url: 'i', repository: { nameWithOwner: REPO }, labels: { nodes: [{ name: 'bug' }] } }],
     },
@@ -385,7 +392,7 @@ describe('createGitHubClient', () => {
     });
     const result = await client.pullRequest(4);
     assert.deepEqual(delays, [10, 20, 40]);
-    assert.deepEqual(result.labels, ['skip-release']);
+    assert.deepEqual(result.labels, ['release-type/patch']);
     assert.deepEqual(result.issues, [{ number: 3, title: 'T', url: 'i', repo: REPO, labels: ['bug'] }]);
   });
 
