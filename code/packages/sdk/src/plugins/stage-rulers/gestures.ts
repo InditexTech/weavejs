@@ -91,7 +91,7 @@ export const attachRulerGestures = (
   };
 
   const onMove = (event: PointerEvent) => {
-    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    if (gesture?.pointerId !== event.pointerId) return;
     // the moves of a drag go on to the canvas, where the guide follows them
     if (gesture.dragging) return;
 
@@ -110,7 +110,7 @@ export const attachRulerGestures = (
   };
 
   const onUp = (event: PointerEvent) => {
-    if (!gesture || event.pointerId !== gesture.pointerId) return;
+    if (gesture?.pointerId !== event.pointerId) return;
 
     const { area, dragging } = gesture;
     gesture = null;

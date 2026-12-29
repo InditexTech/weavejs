@@ -827,72 +827,76 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
     nodes?: Konva.Node[];
     containerIds?: string[];
   }): WeavePointSnapGuide[] {
-    const guides: WeavePointSnapGuide[] = [];
+    return [
+      ...nodes.flatMap((node) => this.getNodePointGuides(node)),
+      ...containerIds.flatMap((id) => this.getContainerPointGuides(id)),
+    ];
+  }
 
-    for (const node of nodes) {
-      const points =
-        node.getAttrs().nodeType === 'measure' ? [] : node.getSnapPoints();
-      if (points.length === 0) {
-        continue;
-      }
-      const xs = points.map((p) => p.x);
-      const ys = points.map((p) => p.y);
-      const rect = {
-        x: Math.min(...xs),
-        y: Math.min(...ys),
-        width: Math.max(...xs) - Math.min(...xs),
-        height: Math.max(...ys) - Math.min(...ys),
-      };
-      for (const guide of getRectGuides(rect, node.id(), 'mainLayer')) {
-        guides.push({
-          orientation: guide.orientation,
-          value: guide.value,
-          kind: 'static',
-          guideId: guide.guideId,
-          fromNode: true,
-        });
-      }
+  private getNodePointGuides(node: Konva.Node): WeavePointSnapGuide[] {
+    const points =
+      node.getAttrs().nodeType === 'measure' ? [] : node.getSnapPoints();
+    if (points.length === 0) {
+      return [];
+    }
+
+    const xs = points.map((p) => p.x);
+    const ys = points.map((p) => p.y);
+    const rect = {
+      x: Math.min(...xs),
+      y: Math.min(...ys),
+      width: Math.max(...xs) - Math.min(...xs),
+      height: Math.max(...ys) - Math.min(...ys),
+    };
+
+    return getRectGuides(rect, node.id(), 'mainLayer').map((guide) => ({
+      orientation: guide.orientation,
+      value: guide.value,
+      kind: 'static',
+      guideId: guide.guideId,
+      fromNode: true,
+    }));
+  }
+
+  private getContainerPointGuides(containerId: string): WeavePointSnapGuide[] {
+    const manager = this.snappingManagerCustomGuides;
+    if (!manager?.isCustomGuidesVisible(containerId)) {
+      return [];
     }
 
     const stage = this.instance.getStage();
-    const manager = this.snappingManagerCustomGuides;
-
-    for (const containerId of containerIds) {
-      if (!manager?.isCustomGuidesVisible(containerId)) {
-        continue;
-      }
-      const container =
-        containerId === this.instance.getMainLayer()?.id()
-          ? undefined
-          : stage.findOne(`#${containerId}`);
-      const transform = container?.getAbsoluteTransform(stage);
-      if (container && container.getAbsoluteRotation() !== 0) {
-        continue;
-      }
-      const containerGuides = [
-        ...manager.getCustomGuides(containerId),
-        ...(this.config.getStaticGuides?.({
-          instance: this.instance,
-          containerId,
-        }) ?? []),
-      ];
-      for (const guide of containerGuides) {
-        const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
-        const local = vertical
-          ? { x: guide.value, y: 0 }
-          : { x: 0, y: guide.value };
-        const point = transform?.point(local) ?? local;
-        guides.push({
-          orientation: guide.orientation,
-          value: vertical ? point.x : point.y,
-          kind: guide.kind === 'custom' ? 'custom' : 'static',
-          guideId: guide.guideId,
-          fromNode: false,
-        });
-      }
+    const container =
+      containerId === this.instance.getMainLayer()?.id()
+        ? undefined
+        : stage.findOne(`#${containerId}`);
+    if (container && container.getAbsoluteRotation() !== 0) {
+      return [];
     }
 
-    return guides;
+    const transform = container?.getAbsoluteTransform(stage);
+    const containerGuides = [
+      ...manager.getCustomGuides(containerId),
+      ...(this.config.getStaticGuides?.({
+        instance: this.instance,
+        containerId,
+      }) ?? []),
+    ];
+
+    return containerGuides.map((guide) => {
+      const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
+      const local = vertical
+        ? { x: guide.value, y: 0 }
+        : { x: 0, y: guide.value };
+      const point = transform?.point(local) ?? local;
+
+      return {
+        orientation: guide.orientation,
+        value: vertical ? point.x : point.y,
+        kind: guide.kind === 'custom' ? 'custom' : 'static',
+        guideId: guide.guideId,
+        fromNode: false,
+      };
+    });
   }
 
   /**

@@ -44,9 +44,9 @@ export class WeaveNodesSnappingCustomGuides {
   guidesRenderLayer!: Konva.Layer;
   customGuidesVisible!: Record<string, boolean>;
   customGuides!: Record<string, Guide[]>;
-  selectedGuide!: Guide | null;
-  setupEvents!: boolean;
-  isDragging!: boolean;
+  selectedGuide: Guide | null = null;
+  setupEvents = false;
+  isDragging = false;
   guideDistanceToTargetInfo!: WeaveNodesSnappingGuideDistanceToTargetInfo;
   handleOnNodesSelectedChange!: (nodes: WeaveSelection[]) => void;
   handlePointerClick!: (e: KonvaEventObject<PointerEvent, Stage>) => void;
@@ -64,9 +64,6 @@ export class WeaveNodesSnappingCustomGuides {
     this.config = config;
     this.customGuidesVisible = {};
     this.customGuides = {};
-    this.selectedGuide = null;
-    this.setupEvents = false;
-    this.isDragging = false;
 
     this.guidesRenderLayer = layer;
 

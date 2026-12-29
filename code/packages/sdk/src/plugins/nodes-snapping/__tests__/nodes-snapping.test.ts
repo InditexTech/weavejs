@@ -511,25 +511,15 @@ describe('WeaveNodesSnappingPlugin coordinate helpers', () => {
 // ─── isAxisAligned (private) ──────────────────────────────────────────────────
 
 describe('WeaveNodesSnappingPlugin isAxisAligned', () => {
-  it('returns true for 0 degrees', () => {
+  it.each([
+    [0, true],
+    [90, true],
+    [45, false],
+  ])('at %i degrees returns %s', (rotation, expected) => {
     const { plugin } = setup();
-    const node = { rotation: vi.fn().mockReturnValue(0) };
+    const node = { rotation: vi.fn().mockReturnValue(rotation) };
     // @ts-expect-error accessing private for testing
-    expect(plugin.isAxisAligned(node)).toBe(true);
-  });
-
-  it('returns true for 90 degrees', () => {
-    const { plugin } = setup();
-    const node = { rotation: vi.fn().mockReturnValue(90) };
-    // @ts-expect-error accessing private for testing
-    expect(plugin.isAxisAligned(node)).toBe(true);
-  });
-
-  it('returns false for 45 degrees', () => {
-    const { plugin } = setup();
-    const node = { rotation: vi.fn().mockReturnValue(45) };
-    // @ts-expect-error accessing private for testing
-    expect(plugin.isAxisAligned(node)).toBe(false);
+    expect(plugin.isAxisAligned(node)).toBe(expected);
   });
 });
 

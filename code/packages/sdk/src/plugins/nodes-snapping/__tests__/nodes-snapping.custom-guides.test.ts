@@ -1600,26 +1600,21 @@ describe('createGuideNode event handlers', () => {
     return { manager, stage, layer, weave, guide, capturedHandlers, guideNodeMock };
   }
 
-  it('pointerover sets ew-resize cursor for VERTICAL custom guide', () => {
-    const { stage, capturedHandlers } = setupWithCapturedHandlers({ orientation: 'V' });
-    capturedHandlers['pointerover']?.();
-    expect(stage.container().style.cursor).toBe('ew-resize');
-  });
-
-  it('pointerover sets ns-resize cursor for HORIZONTAL custom guide', () => {
-    const { stage, capturedHandlers } = setupWithCapturedHandlers({ orientation: 'H' });
-    capturedHandlers['pointerover']?.();
-    expect(stage.container().style.cursor).toBe('ns-resize');
-  });
-
-  it('pointerover sets pointer cursor for STATIC guide', () => {
-    const { stage, capturedHandlers } = setupWithCapturedHandlers({
-      orientation: 'V',
-      kind: GUIDE_KIND.STATIC,
-    });
-    capturedHandlers['pointerover']?.();
-    expect(stage.container().style.cursor).toBe('pointer');
-  });
+  it.each([
+    ['ew-resize', 'V', GUIDE_KIND.CUSTOM],
+    ['ns-resize', 'H', GUIDE_KIND.CUSTOM],
+    ['pointer', 'V', GUIDE_KIND.STATIC],
+  ] as const)(
+    'pointerover sets the %s cursor for a %s %s guide',
+    (cursor, orientation, kind) => {
+      const { stage, capturedHandlers } = setupWithCapturedHandlers({
+        orientation,
+        kind,
+      });
+      capturedHandlers['pointerover']?.();
+      expect(stage.container().style.cursor).toBe(cursor);
+    }
+  );
 
   it('pointerdown sets selectedGuide', () => {
     const { manager, stage, capturedHandlers, guide } = setupWithCapturedHandlers({ orientation: 'V' });

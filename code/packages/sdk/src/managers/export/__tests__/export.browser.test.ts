@@ -101,10 +101,10 @@ describe('client export settles', () => {
         ? Blob
         : HTMLCanvasElement;
       expect(result).toBeInstanceOf(type);
-      expect(Konva.stages.length).toBe(stages);
-      expect(stage.findOne<Konva.Layer>('#mainLayer')!.children.length).toBe(
-        children
-      );
+      expect(Konva.stages).toHaveLength(stages);
+      expect(
+        stage.findOne<Konva.Layer>('#mainLayer')!.children
+      ).toHaveLength(children);
     }
   );
 
@@ -124,7 +124,7 @@ describe('client export settles', () => {
       );
 
       await rejection(run());
-      expect(Konva.stages.length).toBe(stages);
+      expect(Konva.stages).toHaveLength(stages);
     }
   );
 
@@ -162,7 +162,7 @@ describe('client export settles', () => {
         {}
       )
     );
-    expect(Konva.stages.length).toBe(stages);
+    expect(Konva.stages).toHaveLength(stages);
   });
 });
 
