@@ -1409,8 +1409,8 @@ describe('onNodesChange for a selection set from code', () => {
 
   it('does not loop when a listener sets the same selection', () => {
     const { plugin, weave, a, b, announced, frame } = setup();
-    weave.emitEvent.mockImplementation(() => {
-      plugin.setSelectedNodes([b, a]);
+    weave.emitEvent.mockImplementation((event: string) => {
+      if (event === 'onNodesChange') plugin.setSelectedNodes([b, a]);
     });
 
     plugin.setSelectedNodes([a, b]);
