@@ -25,6 +25,13 @@ const MOCK_BLOB = new Blob(['mock'], { type: 'image/png' });
 const MOCK_CANVAS_ELEMENT = document.createElement('canvas');
 const MOCK_BUFFER = Buffer.from('mockbuffer');
 
+// jsdom does not load images
+Object.defineProperty(MOCK_IMG, 'src', {
+  set() {
+    queueMicrotask(() => MOCK_IMG.onload?.(new Event('load')));
+  },
+});
+
 function makePlugin(enabled = true) {
   return {
     isEnabled: vi.fn().mockReturnValue(enabled),
@@ -43,8 +50,6 @@ function makeStage() {
     position: vi.fn(),
     batchDraw: vi.fn(),
     findOne: vi.fn().mockReturnValue(undefined),
-    toImage: vi.fn(),
-    toBlob: vi.fn(),
     toCanvas: vi.fn(),
     clone: vi.fn(),
     getLayers: vi.fn().mockReturnValue([]),
@@ -110,35 +115,12 @@ describe('WeaveExportManager', () => {
     vi.spyOn(manager, 'getNodesSelectionPlugin').mockReturnValue(undefined);
     vi.spyOn(manager, 'getStageGridPlugin').mockReturnValue(undefined);
 
-    // Default Konva.Group callback mocks
-    vi.spyOn(Konva.Group.prototype, 'toImage').mockImplementation(function (options: Record<string, unknown>) {
-      (options?.callback as (img: typeof MOCK_IMG) => void)?.(MOCK_IMG);
-    });
-    vi.spyOn(Konva.Group.prototype, 'toBlob').mockImplementation(function (options: Record<string, unknown>) {
-      (options?.callback as (blob: Blob) => void)?.(MOCK_BLOB);
-    });
-    vi.spyOn(Konva.Group.prototype, 'toCanvas').mockImplementation(function (options: Record<string, unknown>) {
-      if (options?.callback) {
-        (options.callback as (canvas: typeof MOCK_CANVAS_ELEMENT) => void)(MOCK_CANVAS_ELEMENT);
-        return;
-      }
-      return Promise.resolve({ toBuffer: vi.fn().mockReturnValue(MOCK_BUFFER) });
-    });
-
-    // Default stage callback mocks (for exportArea* methods — called on clonedStage)
-    clonedStage.toImage.mockImplementation((options: Record<string, unknown>) =>
-      (options?.callback as (img: typeof MOCK_IMG) => void)?.(MOCK_IMG)
-    );
-    clonedStage.toBlob.mockImplementation((options: Record<string, unknown>) =>
-      (options?.callback as (blob: Blob) => void)?.(MOCK_BLOB)
-    );
-    clonedStage.toCanvas.mockImplementation((options: Record<string, unknown>) => {
-      if (options?.callback) {
-        (options.callback as (canvas: typeof MOCK_CANVAS_ELEMENT) => void)(MOCK_CANVAS_ELEMENT);
-        return;
-      }
-      return Promise.resolve({ toBuffer: vi.fn().mockReturnValue(MOCK_BUFFER) });
-    });
+    // like Konva, toCanvas returns the canvas and takes no callback
+    vi.spyOn(Konva.Group.prototype, 'toCanvas').mockReturnValue(MOCK_CANVAS_ELEMENT);
+    clonedStage.toCanvas.mockReturnValue(MOCK_CANVAS_ELEMENT);
+    vi.spyOn(MOCK_CANVAS_ELEMENT, 'toBlob').mockImplementation((callback) => callback(MOCK_BLOB));
+    vi.spyOn(MOCK_CANVAS_ELEMENT, 'toDataURL').mockReturnValue('data:image/png;base64,abc');
+    vi.spyOn(Konva.Util, 'createImageElement').mockReturnValue(MOCK_IMG);
   });
 
   afterEach(() => {
@@ -275,10 +257,7 @@ describe('WeaveExportManager', () => {
     });
 
     it('rejects when blob is null', async () => {
-      vi.mocked(Konva.Group.prototype.toBlob as unknown as ReturnType<typeof vi.fn>)
-        .mockImplementation(function (options: Record<string, unknown>) {
-          (options?.callback as (b: null) => void)?.(null);
-        });
+      vi.mocked(MOCK_CANVAS_ELEMENT.toBlob).mockImplementation((callback) => callback(null));
       await expect(manager.exportNodesAsBlob([], bound as never, {})).rejects.toThrow(
         'Failed to generate image blob'
       );
@@ -401,9 +380,7 @@ describe('WeaveExportManager', () => {
     });
 
     it('rejects when blob is null', async () => {
-      clonedStage.toBlob.mockImplementation((options: Record<string, unknown>) =>
-        (options?.callback as (b: null) => void)?.(null)
-      );
+      vi.mocked(MOCK_CANVAS_ELEMENT.toBlob).mockImplementation((callback) => callback(null));
       await expect(manager.exportAreaAsBlob(area, {})).rejects.toThrow('Failed to generate image blob');
     });
 

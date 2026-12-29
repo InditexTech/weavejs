@@ -615,13 +615,19 @@ This method return the Fonts available on the Weave instance.
 exportNodes(
   nodes: WeaveElementInstance[],
   boundingNodes: (nodes: Konva.Node[]) => Konva.Node[],
-  options: WeaveExportNodeOptions
-): Promise<HTMLImageElement>
+  options: WeaveExportNodeOptions,
+  returnFormat?: WeaveExportReturnFormat
+): Promise<HTMLImageElement | Blob | HTMLCanvasElement | string>
 ----
 
-This method exports the specified nodes as an image. You can define the
+This method exports the specified nodes. You can define the
 exportation options and also define which nodes should be allowed on the bounding box
 calculations.
+
+`returnFormat` selects what the promise resolves with: an image (the default), a blob,
+a canvas or a data URL. The promise rejects when the export fails, for example when the
+canvas cannot be read because it holds an image from another origin loaded without
+permission.
 
 ==== exportArea
 
@@ -629,12 +635,16 @@ calculations.
 ----
 exportArea(
     area: { x: number; y: number; width: number; height: number },
-  options: WeaveExportNodeOptions
-): Promise<HTMLImageElement>
+  options: WeaveExportNodeOptions,
+  returnFormat?: WeaveExportReturnFormat
+): Promise<HTMLImageElement | Blob | HTMLCanvasElement | string>
 ----
 
-This method exports the specified stage area as an image. Take into account that the area is
-defined as stage coordinates. You can also define the exportation options.
+This method exports an area of the stage. The area is given in pixels of the stage
+container, so the result holds what is shown in that rectangle at the current zoom and
+pan, over the background color. You can also define the exportation options.
+
+`returnFormat` and failures work as in `exportNodes`.
 
 ==== exportThumbnail
 

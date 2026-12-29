@@ -78,14 +78,11 @@ export class WeaveExportNodesToolAction extends WeaveAction {
       ...options,
     };
 
-    const img = await this.exportNodes(
-      nodes,
-      boundingNodes ?? ((nodes) => nodes)
-    );
-
-    this.cancelAction?.();
-
-    return img;
+    try {
+      return await this.exportNodes(nodes, boundingNodes ?? ((nodes) => nodes));
+    } finally {
+      this.cancelAction?.();
+    }
   }
 
   cleanup(): void {
