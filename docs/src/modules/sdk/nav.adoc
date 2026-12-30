@@ -50,6 +50,7 @@
 ** xref:sdk:api-reference/plugins/users-pointers.adoc[WeaveUsersPointersPlugin]
 ** xref:sdk:api-reference/plugins/users-presence.adoc[WeaveUsersPresencePlugin]
 ** xref:sdk:api-reference/plugins/users-selector.adoc[WeaveUsersSelectionPlugin]
+* xref:sdk:api-reference/arrange-geometry.adoc[Arrange geometry]
 * xref:sdk:api-reference/actions/index.adoc[Actions]
 ** xref:sdk:api-reference/actions/action.adoc[WeaveAction]
 ** xref:sdk:api-reference/actions/align-nodes-tool.adoc[WeaveAlignNodesToolAction]
