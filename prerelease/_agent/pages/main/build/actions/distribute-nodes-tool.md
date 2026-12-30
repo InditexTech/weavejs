@@ -2,6 +2,8 @@
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/distribute-nodes-tool/
 
+![Three rectangles with uneven gaps are selected and distributed so the gaps are equal](https://inditextech.github.io/weavejs/prerelease/main/_images/actions/distribute-nodes-tool-poster-light.png)
+
 ## Introduction
 
 This action spaces the selected nodes horizontally or vertically. Nodes move only along the chosen `axis`.

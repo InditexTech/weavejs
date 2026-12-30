@@ -2,6 +2,8 @@
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/match-size-nodes-tool/
 
+![Three rectangles of different sizes are selected and take the size of the largest](https://inditextech.github.io/weavejs/prerelease/main/_images/actions/match-size-nodes-tool-poster-light.png)
+
 ## Introduction
 
 This action gives the selected nodes the same width, height or both, as set by `dimension`.

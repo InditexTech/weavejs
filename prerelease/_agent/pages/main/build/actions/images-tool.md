@@ -16,6 +16,10 @@ Once added, the images are rendered on a grid pattern where you can define the a
 
 This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
 
+## Where images go
+
+Several images are placed in columns, four by default (`layout.columns`), from the point the user picks. Each column is as wide as its widest image and each row as tall as its tallest, with `style.images.padding` between them.
+
 ## Dependencies
 
 This action needs also registered on the Weave instance the following:

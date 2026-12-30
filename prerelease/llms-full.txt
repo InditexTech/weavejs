@@ -2342,6 +2342,49 @@ Check the:
 
 ---
 
+# Keyboard shortcuts for arranging
+
+Source: https://inditextech.github.io/weavejs/prerelease/main/build/keyboard-shortcuts/
+
+Weave registers no keyboard shortcuts for arranging: your app owns its keyboard. This is a recommended map, close to the one design tools use.
+
+| Shortcut | Action |
+| --- | --- |
+| Alt+A | Align left |
+| Alt+H | Align horizontal centres |
+| Alt+D | Align right |
+| Alt+W | Align top |
+| Alt+V | Align middle |
+| Alt+S | Align bottom |
+| Alt+Shift+H | Distribute horizontally |
+| Alt+Shift+V | Distribute vertically |
+| Alt+G | Arrange in a grid |
+
+On macOS, Alt is Option and changes the character typed, so match the physical key with `event.code`:
+
+```ts
+const SHORTCUTS: Record<string, () => void> = {
+  KeyA: () =>
+    instance.triggerAction("alignNodesTool", { alignTo: "left-horizontal" }),
+  KeyG: () => instance.triggerAction("arrangeNodesTool", { layout: "grid" }),
+};
+
+window.addEventListener("keydown", (event) => {
+  const typing = (event.target as HTMLElement).closest(
+    "input, textarea, [contenteditable]"
+  );
+  const plain = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey;
+  if (typing || !plain || !SHORTCUTS[event.code]) return;
+
+  event.preventDefault();
+  SHORTCUTS[event.code]();
+});
+```
+
+The actions are [align](../actions/align-nodes-tool/), [distribute](../actions/distribute-nodes-tool/) and [arrange](../actions/arrange-nodes-tool/).
+
+---
+
 # Server-side rendering
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/build/server-side-rendering/
@@ -6855,6 +6898,14 @@ The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos a
 
 The new `arrangeNodesTool` action places nodes in a grid with aligned columns, or in rows that wrap at a width such as that of their frame. It takes a number of columns or a width, a gap and the order to follow. `instance.arrangeNodes`, `canArrangeNodes` and `previewArrangeNodes` work by node id. See [Arrange Nodes Tool](../../build/actions/arrange-nodes-tool/). ([#1476](https://github.com/InditexTech/weavejs/issues/1476))
 
+### Images dropped in columns
+
+Images added several at a time line up in aligned columns. ([#1484](https://github.com/InditexTech/weavejs/issues/1484))
+
+### Arrange geometry
+
+`getEnclosingBox`, `getAlignMoves`, `getDistributeMoves`, `getGridMoves`, `getGridPositions` and `getReadingOrder` are exported, to compute positions without a canvas. See [Arrange geometry](../../../sdk/api-reference/arrange-geometry/) and the recommended [keyboard shortcuts](../../build/keyboard-shortcuts/). ([#1484](https://github.com/InditexTech/weavejs/issues/1484))
+
 ### Node types that cannot be arranged
 
 A custom node type can implement `canBeArranged()` to stay out of align, distribute, match size and layouts. ([#1476](https://github.com/InditexTech/weavejs/issues/1476))
@@ -6891,6 +6942,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 
 ## Behavior changes
 
+- **Several images are placed in columns,** each as wide as its widest image. Before, each image followed the previous one in its row.
 - **Minimap size and margin:** without a `height` the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
 - **Minimap content:** when the view is larger than the board or far from it, the map zooms out to show both.
 - **Guides, snap lines and distance indicators are no longer in exported images or the minimap.**
@@ -7518,6 +7570,55 @@ What changed for users in each release, and how to upgrade. Every release gets a
 ### [v1.0.0](1.0.0/)
 
 *October 17, 2025* — Initial stable release of Weave.js
+
+---
+
+# Arrange geometry
+
+Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/arrange-geometry/
+
+## Overview
+
+The functions the align, distribute and arrange actions use to compute positions. They work on plain boxes, need no Weave instance or canvas and run on a server.
+
+```ts
+import { getGridPositions } from "@inditextech/weave-sdk";
+
+const positions = getGridPositions(
+  [{ width: 200, height: 120 }, { width: 80, height: 80 }],
+  4,
+  20,
+  { x: 0, y: 0 }
+);
+```
+
+## Types
+
+```ts
+type BoundingBox = { x: number; y: number; width: number; height: number };
+
+// `index` is the position of the box in the given list
+type WeaveArrangeMove = { index: number; delta: { x: number; y: number } };
+```
+
+## Functions
+
+```ts
+getEnclosingBox(boxes: BoundingBox[]): BoundingBox
+getAlignMoves(boxes, alignTo, target?): WeaveArrangeMove[]
+getDistributeMoves(boxes, options: WeaveDistributeGeometryOptions): WeaveArrangeMove[]
+getGridMoves(boxes, options: WeaveGridGeometryOptions): WeaveArrangeMove[]
+getGridPositions(sizes, columns, gap, origin): { x: number; y: number }[]
+getReadingOrder(boxes, keys?): number[]
+```
+
+- `getAlignMoves` lines boxes up on an edge or centre of `target`, by default the box around them.
+- `getDistributeMoves` spaces boxes along an `axis`, by `mode` and `gap`, as [distribute](../../../main/build/actions/distribute-nodes-tool/) does.
+- `getGridMoves` takes `gap` and either `columns` or `maxWidth`, and optionally the `origin`.
+- `getGridPositions` returns where each size goes in a grid.
+- `getReadingOrder` returns the positions of the boxes in the list, ordered by rows from top to bottom and, in a row, from left to right.
+
+The move functions return only the boxes that change.
 
 ---
 
@@ -8654,6 +8755,8 @@ Then the connector node is added to the canvas as a fully functional node. This 
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/distribute-nodes-tool/
 
+![Three rectangles with uneven gaps are selected and distributed so the gaps are equal](../../../_images/actions/distribute-nodes-tool-poster-light.png)
+
 ## Introduction
 
 This action spaces the selected nodes horizontally or vertically. Nodes move only along the chosen `axis`.
@@ -9519,6 +9622,10 @@ Once added, the images are rendered on a grid pattern where you can define the a
 
 This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
 
+## Where images go
+
+Several images are placed in columns, four by default (`layout.columns`), from the point the user picks. Each column is as wide as its widest image and each row as tall as its tallest, with `style.images.padding` between them.
+
 ## Dependencies
 
 This action needs also registered on the Weave instance the following:
@@ -10112,6 +10219,8 @@ This action integrates seamlessly with Weave.js’s real-time state system, ensu
 # Match Size Nodes Tool
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/match-size-nodes-tool/
+
+![Three rectangles of different sizes are selected and take the size of the largest](../../../_images/actions/match-size-nodes-tool-poster-light.png)
 
 ## Introduction
 

@@ -22,6 +22,7 @@
 - [Weave.js Docs MCP](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/weave-docs-mcp.md): Give your AI coding agent the Weave.js documentation and type signatures of the version your project uses
 - [Best practices](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/best-practices.md): Rules that keep a Weave.js application correct, consistent and easy to upgrade
 - [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/index.md): Build your visual collaborative tool with Weave.js
+- [Keyboard shortcuts for arranging](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/keyboard-shortcuts.md): A recommended shortcut map for align, distribute and arrange
 - [Server-side rendering](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/server-side-rendering.md): Render a Weave.js room headless on Node.js and export it as an image
 - [Weave instance](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/weave.md): Build your visual collaborative tool with Weave.js
 - [Changelog](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/changelog/index.md): Check out the latest changes to Weave.js.
@@ -181,6 +182,7 @@
 
 - [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/index.md): Getting started with Weave.js SDK API
 - [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/setup.md): Weave.js SDK API setup
+- [Arrange geometry](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/arrange-geometry.md): Pure functions that compute where boxes go
 - [Events](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/events.md): API reference for Weave emitted events
 - [WeaveAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/action.md): Blueprint for the Action API
 - [WeaveAlignNodesToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/align-nodes-tool.md): Align selected nodes tool
