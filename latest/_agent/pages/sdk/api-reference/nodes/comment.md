@@ -1,6 +1,6 @@
 # WeaveCommentNode
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/nodes/comment/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/nodes/comment/
 
 ## Overview
 

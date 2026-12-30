@@ -1,6 +1,6 @@
 # WeaveAlignNodesToolAction
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/align-nodes-tool/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/actions/align-nodes-tool/
 
 ## Overview
 
@@ -34,7 +34,15 @@ type WeaveAlignNodesToolActionAlignTo =
 type WeaveAlignNodesToolActionTriggerParams = {
   alignTo: WeaveAlignNodesToolActionAlignTo;
   triggerSelectionTool?: boolean;
+  reference?: WeaveArrangeReference;
+  moveAs?: "each" | "block";
 };
+
+type WeaveArrangeReference =
+  | "selection"
+  | "parent"
+  | { nodeId: string }
+  | { x: number; y: number; width: number; height: number };
 ```
 
 ## Constants
@@ -62,13 +70,18 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 | --- | --- | --- | --- |
 | `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. Without it, or without params, nothing moves. |
 | `triggerSelectionTool` | `boolean` | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`. |
+| `reference` | `WeaveArrangeReference` | Optional | What the nodes align to. See [What nodes align to](../../../main/build/actions/align-nodes-tool.md#what-nodes-align-to). |
+| `moveAs` | `each` | Optional | Whether each node is aligned on its own or all move together. Defaults to `"each"`. See [Move as a block](../../../main/build/actions/align-nodes-tool.md#move-as-a-block). |
 
 ## Methods
 
 ### canAlignSelectedNodes
 
 ```ts
-canAlignSelectedNodes(): boolean;
+canAlignSelectedNodes(options?: {
+  reference?: WeaveArrangeReference;
+  moveAs?: "each" | "block";
+}): boolean;
 ```
 
-Returns `false` when two or more nodes are selected and align would move nothing: fewer than two of them may move, they are in different containers or one of them is busy. With no node or one node selected it returns `true`.
+Returns `true` when align with those options could move one of the selected nodes. Nodes that are already aligned count as movable.

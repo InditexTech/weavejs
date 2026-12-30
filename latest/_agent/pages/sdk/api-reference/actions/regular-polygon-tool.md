@@ -1,6 +1,6 @@
 # WeaveRegularPolygonToolAction (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/regular-polygon-tool/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/actions/regular-polygon-tool/
 
 > **Deprecated**: Use [WeavePolygonToolAction](polygon-tool.md) instead.
 

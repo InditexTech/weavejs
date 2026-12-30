@@ -1,6 +1,6 @@
 # WeaveNode
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/nodes/node/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/nodes/node/
 
 ## Overview
 
@@ -159,6 +159,14 @@ onUpdate(
 This method updates a rendered instance of Konva, that represents a node.
 
 ## Optional Hooks
+
+### canBeArranged
+
+```ts
+canBeArranged?(node: Konva.Node): boolean;
+```
+
+Return `false` to keep nodes of this type out of align, distribute, match size and [layouts](../../../main/build/actions/arrange-nodes-tool.md): they do not move or resize, do not count, are reported as skipped with `"fixed-type"` and cannot be the node others align to. Without this method, nodes can be arranged.
 
 ### initialize
 

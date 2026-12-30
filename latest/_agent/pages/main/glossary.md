@@ -1,6 +1,6 @@
 # Glossary
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/glossary/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/glossary/
 
 ## Canvas
 

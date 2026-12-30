@@ -1,6 +1,6 @@
 # useWeave
 
-Source: https://inditextech.github.io/weavejs/5.17.0/react/api-reference/hooks/use-weave/
+Source: https://inditextech.github.io/weavejs/5.18.0/react/api-reference/hooks/use-weave/
 
 ## Overview
 

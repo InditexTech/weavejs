@@ -1,6 +1,6 @@
 # WeaveCommentsRendererPlugin
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/comments-renderer/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/plugins/comments-renderer/
 
 ## Overview
 

@@ -1,6 +1,6 @@
 # WeaveNodesSelectionPlugin
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/nodes-selection/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/plugins/nodes-selection/
 
 ## Overview
 
@@ -230,7 +230,9 @@ The `onSelectionState` event is called when the user is selecting (true) or not 
 onNodesChange: WeaveNodesSelectionPluginOnNodesChangeEvent;
 ```
 
-The `onNodesChange` event is called when the selected nodes changed.
+The `onNodesChange` event is called when the selected nodes changed, by the user or through `setSelectedNodes`, `selectAll`, `selectNone` or `selectNodesByKey`.
+
+A change made from code is reported on the next frame, and only when the set of selected nodes differs from the last one reported, so a listener can set the selection without looping.
 
 ### onStageSelection
 

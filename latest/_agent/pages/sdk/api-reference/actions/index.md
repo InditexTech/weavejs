@@ -1,6 +1,6 @@
 # Actions
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/actions/
 
 ## Introduction
 
@@ -55,6 +55,24 @@ Layout
 [WeaveAlignNodesToolAction](align-nodes-tool.md)
 
 Allows users to align selected nodes.
+
+Layout
+
+[WeaveDistributeNodesToolAction](distribute-nodes-tool.md)
+
+Spaces the selected nodes evenly or by an exact amount.
+
+Layout
+
+[WeaveMatchSizeNodesToolAction](match-size-nodes-tool.md)
+
+Gives the selected nodes the same width, height or both.
+
+Layout
+
+[WeaveArrangeNodesToolAction](arrange-nodes-tool.md)
+
+Places the selected nodes in a grid or in wrapped rows.
 
 Nodes
 

@@ -1,6 +1,6 @@
 # WeaveMeasureNode
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/nodes/measure/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/nodes/measure/
 
 ## Overview
 
@@ -29,6 +29,10 @@ import { WeaveMeasureNode } from "@inditextech/weave-sdk";
 ```ts
 new WeaveMeasureNode(params?: WeaveMeasureNodeParams);
 ```
+
+## Tight separation
+
+When the separation of a measure is less than half the height of its label box, the text is drawn beside the line on the outer side whatever `style.text.position` says, the line is not broken and ticks are drawn outward only. The measure line stays at its separation. Arrow and dot ends are not changed.
 
 ## TypeScript types
 

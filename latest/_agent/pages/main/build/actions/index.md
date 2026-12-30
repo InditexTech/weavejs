@@ -1,6 +1,6 @@
 # Actions
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/build/actions/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/build/actions/
 
 ## Introduction
 
@@ -190,7 +190,25 @@ Alignment
 
 [Align Nodes Tool](align-nodes-tool.md)
 
-Allows users to users to align selected nodes vertically or horizontally.
+Allows users to align selected nodes vertically or horizontally.
+
+Alignment
+
+[Distribute Nodes Tool](distribute-nodes-tool.md)
+
+Spaces the selected nodes evenly or by an exact amount.
+
+Alignment
+
+[Match Size Nodes Tool](match-size-nodes-tool.md)
+
+Gives the selected nodes the same width, height or both.
+
+Alignment
+
+[Arrange Nodes Tool](arrange-nodes-tool.md)
+
+Places the selected nodes in a grid or in wrapped rows.
 
 Zooming
 

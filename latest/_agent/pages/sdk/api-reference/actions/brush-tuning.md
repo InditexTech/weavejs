@@ -1,6 +1,6 @@
 # Brush tuning
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/brush-tuning/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/actions/brush-tuning/
 
 ## Overview
 

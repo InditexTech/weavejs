@@ -1,8 +1,8 @@
 # Selection Tool
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/build/actions/selection-tool/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/build/actions/selection-tool/
 
-![Rectangles are selected by clicking by shift clicking and by dragging a marquee over empty canvas](https://inditextech.github.io/weavejs/5.17.0/main/_images/actions/selection-tool-poster-light.png)
+![Rectangles are selected by clicking by shift clicking and by dragging a marquee over empty canvas](https://inditextech.github.io/weavejs/5.18.0/main/_images/actions/selection-tool-poster-light.png)
 
 ## Introduction
 

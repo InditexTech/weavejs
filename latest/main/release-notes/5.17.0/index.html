@@ -72,10 +72,10 @@
 
 <title>v5.17.0 | Weave.js</title>
 
-    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.17.0/main/release-notes/5.17.0/">
-    <link rel="prev" href="../">
+    <link rel="canonical" href="https://inditextech.github.io/weavejs/5.18.0/main/release-notes/5.17.0/">
+    <link rel="prev" href="../5.18.0/">
     <link rel="next" href="../5.16.0/">
-    <meta name="description" content="Align moves only what it should, lines nodes up by their shape and is one undo step.">
+    <meta name="description" content="Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -116,7 +116,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.17.0</span>
+    <span class="dt-tag__label">5.18.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -125,9 +125,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.17.0</span>
+      <span class="version__label">5.18.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../5.17.0/main/release-notes/5.17.0/">
+      <span class="version__label">5.17.0</span>
+    </a>
     <a class="version is-missing" href="../../../../5.16.0/">
       <span class="version__label">5.16.0</span>
     </a>
@@ -204,7 +207,7 @@
   </div>
 </header>
 
-<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.17.0.json">
+<dialog id="search-dialog" class="search-dialog" aria-label="Search" data-search-index="ROOT-5.18.0.json">
   <div class="dt-overlay dt-overlay--visible search-dialog__overlay">
     <div class="dt-overlay__content"></div>
     <div class="dt-modal dt-modal--small search-dialog__panel">
@@ -287,7 +290,7 @@
 
 <div class="body">
 
-<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.17.0" data-module="main">
+<div id="side-menu" class="side-menu" data-component="ROOT" data-version="5.18.0" data-module="main">
   <div class="side-menu__header">
     <div class="side-menu__header-start">
       <img class="side-menu__header-logo" src="../../../../_/product-logo.png" width="24" height="24" alt="">
@@ -837,6 +840,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
+        href="../../build/plugins/stage-rulers/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Stage Rulers</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
         href="../../build/plugins/stage-zoom/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">Stage Zoom</span></span>
       </a>
@@ -889,6 +901,33 @@
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
         href="../../build/actions/align-nodes-tool/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">Align Nodes Tool</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
+        href="../../build/actions/distribute-nodes-tool/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Distribute Nodes Tool</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
+        href="../../build/actions/match-size-nodes-tool/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Match Size Nodes Tool</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-1"
+        href="../../build/actions/arrange-nodes-tool/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Arrange Nodes Tool</span></span>
       </a>
     </div>
 
@@ -1209,6 +1248,15 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
+        href="../../build/keyboard-shortcuts/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">Keyboard shortcuts</span></span>
+      </a>
+    </div>
+
+  </li>
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-0"
         href="../../build/best-practices/">
         <span class="dt-list-item__text"><span class="dt-list-item__label">Best practices</span></span>
       </a>
@@ -1246,6 +1294,15 @@
     </div>
 
 <ul class="dt-list side-menu__list" data-depth="2">
+  <li class="side-menu__item">
+    <div class="side-menu__row">
+      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
+        href="../5.18.0/">
+        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.18.0</span></span>
+      </a>
+    </div>
+
+  </li>
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
@@ -1897,7 +1954,7 @@
 
 <div class="page-versions">
   <button type="button" class="dt-tag dt-tag--solid dt-tag--selected header-toolbar__version header-toolbar__version--latest version-menu-toggle" title="Show other versions of page" aria-expanded="false">
-    <span class="dt-tag__label">5.17.0</span>
+    <span class="dt-tag__label">5.18.0</span>
     <span class="dt-tag__icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../_/img/icons.svg#icon-chevron-down"></use></svg></span>
   </button>
   <div class="version-menu">
@@ -1906,9 +1963,12 @@
       <span class="dt-label dt-label--orange"><span class="dt-label__content">Prerelease</span></span>
     </a>
     <span class="version is-current" aria-current="page">
-      <span class="version__label">5.17.0</span>
+      <span class="version__label">5.18.0</span>
       <span class="dt-label dt-label--green"><span class="dt-label__content">Latest</span></span>
           </span>
+    <a class="version" href="../../../../5.17.0/main/release-notes/5.17.0/">
+      <span class="version__label">5.17.0</span>
+    </a>
     <a class="version is-missing" href="../../../../5.16.0/">
       <span class="version__label">5.16.0</span>
     </a>
@@ -1986,7 +2046,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">v5.17.0</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">v5.17.0</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Align moves only what it should, lines nodes up by their shape and is one undo step.</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -2006,13 +2066,27 @@
 
 <article class="doc">
 <div class="sect1">
-<h2 id="todo-headline"><a class="anchor" href="#todo-headline"></a>TODO headline</h2>
+<h2 id="precise-measures-and-a-safer-align"><a class="anchor" href="#precise-measures-and-a-safer-align"></a>Precise measures and a safer align</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Release date:</strong> TODO</p>
+<p><strong>Release date:</strong> December 29, 2026</p>
 </div>
 <div class="paragraph">
-<p>TODO short paragraph: what this release is about and who should care.</p>
+<p>The measure tool now snaps to nodes and guides, locks angles and has an optional three-click mode. Align moves only what it should and is one undo step, and changes made by several users at the same moment are no longer lost. Read the behavior changes if your app styles measures or calls align.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="changes"><a class="anchor" href="#changes"></a>Changes</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="measure-snapping-and-three-click-mode"><a class="anchor" href="#measure-snapping-and-three-click-mode"></a>Measure snapping and three-click mode</h3>
+<div class="paragraph">
+<p>Measure points snap to the corners of nodes and to other measures and, with the nodes snapping plugin, to edges, centers and guides. <code>Shift</code> locks the angle and <code>Cmd</code>/<code>Ctrl</code> ignores node snapping. The new <code>three-click</code> mode places the measure line with a third click, and <code>linear</code> measures read only the width or the height. (<a href="https://github.com/InditexTech/weavejs/issues/1322">#1322</a>)</p>
+</div>
+<div class="paragraph">
+<p>See <a href="../../build/actions/measure-tool/" class="xref page">Measure Tool</a>.</p>
+</div>
 </div>
 </div>
 </div>
@@ -2036,6 +2110,21 @@
 <li>
 <p><code>canAlignSelectedNodes()</code> agrees with what align does when two or more nodes are selected.</p>
 </li>
+<li>
+<p><strong>Guides changed at the same moment are all kept:</strong> users no longer lose each other&#8217;s guides or bring deleted ones back. (<a href="https://github.com/InditexTech/weavejs/issues/1421">#1421</a>)</p>
+</li>
+<li>
+<p><strong>Moving a node keeps a teammate&#8217;s edit</strong> to its text, points or stroke erasures. (<a href="https://github.com/InditexTech/weavejs/issues/1422">#1422</a>)</p>
+</li>
+<li>
+<p><strong>Guides that are not persisted stay</strong> when the room metadata changes.</p>
+</li>
+<li>
+<p><strong>The guide tool no longer blocks <code>Enter</code></strong> in the text fields of your app, leaves no preview line behind and saves guides where they are placed, at any zoom. (<a href="https://github.com/InditexTech/weavejs/issues/1418">#1418</a>)</p>
+</li>
+<li>
+<p><strong>Selecting a measure no longer removes</strong> the selection border and handles of other nodes.</p>
+</li>
 </ul>
 </div>
 </div>
@@ -2045,6 +2134,15 @@
 <div class="sectionbody">
 <div class="ulist">
 <ul>
+<li>
+<p><strong>Measures have a new default look,</strong> also the ones already on a board. An app that only overrides <code>style.text.fill</code> may also need <code>style.label.fill</code>.</p>
+</li>
+<li>
+<p><strong>Measure snapping is on by default.</strong> Disable it with <code>interaction.snapping.enabled</code> on <code>WeaveMeasureNode</code>.</p>
+</li>
+<li>
+<p><strong>A measure belongs to a frame only when all of it fits inside.</strong> Otherwise it goes to the main layer and no longer moves with that frame.</p>
+</li>
 <li>
 <p><strong>Nodes are aligned by their shape:</strong> stroke and shadow no longer count, so stroked and shadowed nodes, such as sticky notes, can land a few pixels from where they did. The right and bottom edges of a frame move in by about 2 px, its border.</p>
 </li>
@@ -2057,10 +2155,16 @@
 <li>
 <p><code>onNodeUpdated</code> is emitted once for each node that moved, not for the content of moved frames and groups.</p>
 </li>
+<li>
+<p><strong>A save that changes nothing sends no update,</strong> so it emits no state change and adds no undo step.</p>
+</li>
+<li>
+<p><strong>Upgrade every user of a room:</strong> users on an earlier version can still overwrite changes to guides and lists.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
-<p>See <a href="../../build/actions/align-nodes-tool/" class="xref page">Align Nodes Tool</a>.</p>
+<p>See <a href="../../build/actions/align-nodes-tool/" class="xref page">Align Nodes Tool</a> and <a href="../../../sdk/api-reference/plugins/nodes-snapping/#persisted-guides" class="xref page">Persisted guides</a>.</p>
 </div>
 </div>
 </div>
@@ -2076,10 +2180,10 @@
 <div class="dt-grid-layout dt-grid-layout--with-margin pagination">
   <div class="dt-grid-layout__item dt-grid-layout__item--span-full pagination__row">
     <div class="pagination__buttons">
-    <a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-icon pagination__prev" href="../">
+    <a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-icon pagination__prev" href="../5.18.0/">
       <span class="dt-button__content">
         <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../_/img/icons.svg#icon-arrow-left"></use></svg></span>
-        <span class="pagination__label-full">Release notes</span>
+        <span class="pagination__label-full">v5.18.0</span>
         <span class="pagination__label-short">Prev</span>
       </span>
     </a>
@@ -2102,7 +2206,7 @@
       </div>
       <div class="page-footer__contribute-buttons">
 
-<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.17.0/docs/src/modules/main/pages/release-notes/5.17.0.adoc">
+<a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-action page-footer__propose-change" href="https://github.com/InditexTech/weavejs/blob/docs/v5.18.0/docs/src/modules/main/pages/release-notes/5.17.0.adoc">
   <span class="dt-button__content">
     Propose a change
     <span class="dt-button__icon dt-button__icon-action"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../_/img/icons.svg#icon-external-link"></use></svg></span>

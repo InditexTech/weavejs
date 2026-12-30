@@ -1,8 +1,8 @@
 # Images Tool
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/build/actions/images-tool/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/build/actions/images-tool/
 
-![The Images tool is picked then three files are chosen in the OS file picker and a stack of cards follows the pointer and a click places the images as one row](https://inditextech.github.io/weavejs/5.17.0/main/_images/actions/images-tool-poster-light.png)
+![The Images tool is picked then three files are chosen in the OS file picker and a stack of cards follows the pointer and a click places the images as one row](https://inditextech.github.io/weavejs/5.18.0/main/_images/actions/images-tool-poster-light.png)
 
 ## Introduction
 
@@ -15,6 +15,10 @@ This action allows users to add multiple images to the canvas by:
 Once added, the images are rendered on a grid pattern where you can define the amount of columns to display, the elements are added as Image Nodes, ready for positioning, resizing, and collaboration.
 
 This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
+
+## Where images go
+
+Several images are placed in columns, four by default (`layout.columns`), from the point the user picks. Each column is as wide as its widest image and each row as tall as its tallest, with `style.images.padding` between them.
 
 ## Dependencies
 

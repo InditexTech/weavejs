@@ -1,6 +1,6 @@
 # WeaveMeasureToolAction
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/actions/measure-tool/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/actions/measure-tool/
 
 ## Overview
 
@@ -33,9 +33,15 @@ type WeaveMeasureToolActionState =
 
 type WeaveMeasureToolMode = "two-click" | "three-click";
 
+type WeaveMeasureToolDirection =
+  | "aligned"
+  | "linear"
+  | "horizontal"
+  | "vertical";
+
 type WeaveMeasureToolProperties = {
   mode: WeaveMeasureToolMode;
-  direction: "aligned" | "linear";
+  direction: WeaveMeasureToolDirection;
   separation: number;
   style: {
     stroke: string;
@@ -60,7 +66,7 @@ For `WeaveMeasureToolActionProperties`:
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `mode` | `WeaveMeasureToolMode` |   | `two-click` | `two-click` creates the measure on the second point, `three-click` then lets the user place it away from the measured points |
-| `direction` | `aligned` |   | `aligned` | `aligned` measures follow the two points, `linear` ones are horizontal or vertical |
+| `direction` | `WeaveMeasureToolDirection` |   | `aligned` | `aligned` measures follow the two points, `linear` ones are horizontal or vertical as the points suggest, `horizontal` and `vertical` fix that axis. Can also be passed when the action is triggered |
 | `separation` | `number` |   | `20` | Canvas px between the measured points and the measure line in `two-click` mode |
 | `style.stroke` | `string` |   | `#FF3366` | Color for the crosshair cursor |
 
@@ -76,3 +82,7 @@ const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
   },
 };
 ```
+
+## Keys
+
+While a point is being picked, `Shift` locks it to one of 8 headings from the first point, `Cmd` or `Ctrl` ignores the nodes when snapping and, in `two-click` mode with the `linear` direction, `Alt` measures the other axis. See the [Measure Tool](../../../main/build/actions/measure-tool.md) guide.

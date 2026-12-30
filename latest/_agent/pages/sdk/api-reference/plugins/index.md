@@ -1,6 +1,6 @@
 # Plugins
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/plugins/
 
 ## Introduction
 
@@ -115,6 +115,12 @@ Stage
 [WeaveStageResizePlugin](stage-resize.md)
 
 Automatically adjusts the canvas size to fit its container or the browser window, ensuring a responsive and adaptive user experience.
+
+Stage
+
+[WeaveStageRulersPlugin](stage-rulers.md)
+
+Draws rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position.
 
 Stage
 

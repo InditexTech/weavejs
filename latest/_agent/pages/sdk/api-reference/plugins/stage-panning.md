@@ -1,6 +1,6 @@
 # WeaveStagePanningPlugin
 
-Source: https://inditextech.github.io/weavejs/5.17.0/sdk/api-reference/plugins/stage-panning/
+Source: https://inditextech.github.io/weavejs/5.18.0/sdk/api-reference/plugins/stage-panning/
 
 ## Overview
 
@@ -81,6 +81,14 @@ isPanning(): boolean
 ```
 
 Returns `true` while the stage is being panned.
+
+### getPerformanceConfig
+
+```ts
+getPerformanceConfig(): WeaveStagePanningPluginConfig["performance"]
+```
+
+Returns how the stage is drawn while it moves. The minimap plugin uses it so that moving the view from the map behaves like panning.
 
 ## Events
 

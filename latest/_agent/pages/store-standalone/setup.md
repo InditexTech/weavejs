@@ -1,6 +1,6 @@
 # Setup
 
-Source: https://inditextech.github.io/weavejs/5.17.0/store-standalone/setup/
+Source: https://inditextech.github.io/weavejs/5.18.0/store-standalone/setup/
 
 ## Dependencies
 

@@ -1,6 +1,6 @@
 # Types
 
-Source: https://inditextech.github.io/weavejs/5.17.0/types/api-reference/types/
+Source: https://inditextech.github.io/weavejs/5.18.0/types/api-reference/types/
 
 ## Types definition
 

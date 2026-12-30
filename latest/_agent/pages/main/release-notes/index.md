@@ -1,14 +1,18 @@
 # Release notes
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/release-notes/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/release-notes/
 
 What changed for users in each release, and how to upgrade. Every release gets a page, whatever its type: major, minor, patch or hotfix. The current major lists all of its versions. Earlier majors list their `.0.0` release, their minors with user-facing changes and their last patch; every other release is in the [Changelog](../changelog/index.md).
 
 ## 5.x
 
+### [v5.18.0](5.18.0.md)
+
+*December 30, 2026* — Rulers with guides that can be locked, a new guide look, distribute, match size, grids, align references and a faster minimap.
+
 ### [v5.17.0](5.17.0.md)
 
-*Not released yet* — Align moves only what it should, lines nodes up by their shape and is one undo step.
+*December 29, 2026* — Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.
 
 ### [v5.16.0](5.16.0.md)
 

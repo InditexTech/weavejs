@@ -1,6 +1,6 @@
 # Requirements
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/requirements/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/requirements/
 
 Before you begin, make sure your system meets the following requirements:
 

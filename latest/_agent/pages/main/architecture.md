@@ -1,6 +1,6 @@
 # Architecture overview
 
-Source: https://inditextech.github.io/weavejs/5.17.0/main/architecture/
+Source: https://inditextech.github.io/weavejs/5.18.0/main/architecture/
 
 This page provides a detailed overview of the Weave.js architecture, including its design principles, key features, and underlying technologies.
 
