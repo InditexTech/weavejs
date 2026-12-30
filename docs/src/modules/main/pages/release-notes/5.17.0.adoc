@@ -1,11 +1,19 @@
 = v5.17.0
-:description: Align moves only what it should, lines nodes up by their shape and is one undo step.
+:description: Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.
 
-== TODO headline
+== Precise measures and a safer align
 
-*Release date:* TODO
+*Release date:* December 29, 2026
 
-TODO short paragraph: what this release is about and who should care.
+The measure tool now snaps to nodes and guides, locks angles and has an optional three-click mode. Align moves only what it should and is one undo step, and changes made by several users at the same moment are no longer lost. Read the behavior changes if your app styles measures or calls align.
+
+== Changes
+
+=== Measure snapping and three-click mode
+
+Measure points snap to the corners of nodes and to other measures and, with the nodes snapping plugin, to edges, centers and guides. `Shift` locks the angle and `Cmd`/`Ctrl` ignores node snapping. The new `three-click` mode places the measure line with a third click, and `linear` measures read only the width or the height. (https://github.com/InditexTech/weavejs/issues/1322[#1322])
+
+See xref:main:build/actions/measure-tool.adoc[Measure Tool].
 
 == Fixes
 
@@ -17,9 +25,14 @@ TODO short paragraph: what this release is about and who should care.
 * *Guides changed at the same moment are all kept:* users no longer lose each other's guides or bring deleted ones back. (https://github.com/InditexTech/weavejs/issues/1421[#1421])
 * *Moving a node keeps a teammate's edit* to its text, points or stroke erasures. (https://github.com/InditexTech/weavejs/issues/1422[#1422])
 * *Guides that are not persisted stay* when the room metadata changes.
+* *The guide tool no longer blocks `Enter`* in the text fields of your app, leaves no preview line behind and saves guides where they are placed, at any zoom. (https://github.com/InditexTech/weavejs/issues/1418[#1418])
+* *Selecting a measure no longer removes* the selection border and handles of other nodes.
 
 == Behavior changes
 
+* *Measures have a new default look,* also the ones already on a board. An app that only overrides `style.text.fill` may also need `style.label.fill`.
+* *Measure snapping is on by default.* Disable it with `interaction.snapping.enabled` on `WeaveMeasureNode`.
+* *A measure belongs to a frame only when all of it fits inside.* Otherwise it goes to the main layer and no longer moves with that frame.
 * *Nodes are aligned by their shape:* stroke and shadow no longer count, so stroked and shadowed nodes, such as sticky notes, can land a few pixels from where they did. The right and bottom edges of a frame move in by about 2 px, its border.
 * *Some nodes no longer move:* connectors, measure lines, comments, locked nodes, hidden nodes and nodes another user is editing stay where they are, and do not set the target edge.
 * *A selection with nodes in different containers,* for example inside and outside a frame, moves nothing. Before, the nodes outside frames moved.
