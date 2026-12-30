@@ -43,7 +43,10 @@ const setup = ({ persistence = true, duplicate = true } = {}) => {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     getEventsController: () => new AbortController(),
-    getStore: () => ({ getDocument: () => doc }),
+    getStore: () => ({
+      getDocument: () => doc,
+      getState: () => ({ weave: {} }),
+    }),
     stateTransactional: (fn: () => void) => doc.transact(fn),
   };
   const manager = new WeaveNodesSnappingCustomGuides(instance as never, layer, {
@@ -53,6 +56,7 @@ const setup = ({ persistence = true, duplicate = true } = {}) => {
   manager.guideDistanceToTargetInfo = {
     handleTarget: vi.fn(),
     cleanup: vi.fn(),
+    cleanupTarget: vi.fn(),
   } as never;
   manager.saveCustomGuide({ ...original });
   manager.setCustomGuidesVisible('mainLayer', true);

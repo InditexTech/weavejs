@@ -21,6 +21,7 @@ vi.mock('konva', () => ({
           .mockReturnValue({ x: 0, y: 0, width: 0, height: 0 }),
         getAttr: vi.fn(),
         setAttrs: vi.fn(),
+        isDragging: vi.fn().mockReturnValue(false),
         destroy: vi.fn(),
         moveToTop: vi.fn(),
       };
@@ -943,13 +944,20 @@ describe('initialize persistence hooks', () => {
     expect(manager.getAllCustomGuides()).toEqual({});
   });
 
-  it('hides and re-renders guides when onStateMetadataChange fires', async () => {
+  it('removes the nodes of deleted guides when onStateMetadataChange fires', async () => {
     const stage = makeStage();
     const weave = makeWeave(stage, {});
     weave.getMetadata.mockReturnValue({});
     const layer = makeLayer();
     const destroyMock = vi.fn();
-    layer.find = vi.fn().mockReturnValue([{ destroy: destroyMock }]);
+    layer.find = vi.fn().mockReturnValue([
+      {
+        destroy: destroyMock,
+        getAttr: vi.fn((key: string) =>
+          key === 'guide' ? { containerId: 'c1', guideId: 'g1' } : undefined
+        ),
+      },
+    ]);
 
     const manager = new WeaveNodesSnappingCustomGuides(
       weave as never,
@@ -962,10 +970,12 @@ describe('initialize persistence hooks', () => {
       }
     );
     await manager.initialize();
+    manager.setCustomGuidesVisible('c1', true);
+    destroyMock.mockClear();
 
     const handler = weave._eventListeners['onStateMetadataChange'][0];
     handler();
-    expect(destroyMock).toHaveBeenCalled(); // hideAllCustomGuides called
+    expect(destroyMock).toHaveBeenCalled();
   });
 });
 
@@ -1177,6 +1187,7 @@ describe('renderGuide via renderCustomGuides', () => {
         .fn()
         .mockReturnValue({ x: 50, y: 30, width: 200, height: 150 }),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
       getAttr: vi.fn(),
     };
     stage.findOne = vi.fn().mockReturnValue(containerMock);
@@ -1198,6 +1209,7 @@ describe('renderGuide via renderCustomGuides', () => {
         .fn()
         .mockReturnValue({ x: 50, y: 30, width: 200, height: 150 }),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
       getAttr: vi.fn(),
     };
     stage.findOne = vi.fn().mockReturnValue(containerMock);
@@ -1216,6 +1228,7 @@ describe('renderGuide via renderCustomGuides', () => {
     const { manager, stage, layer } = setup({ persistence: false });
     const existingNode = {
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
       getAttr: vi.fn().mockReturnValue({ containerId: 'mainLayer' }),
       destroy: vi.fn(),
       getClientRect: vi
@@ -1288,6 +1301,7 @@ describe('renderGuide via renderCustomGuides', () => {
 
     const existingNode = {
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
       getAttr: vi.fn(),
       destroy: vi.fn(),
       getClientRect: vi
@@ -1558,6 +1572,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1582,6 +1597,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1606,6 +1622,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1630,6 +1647,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1654,6 +1672,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1678,6 +1697,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1702,6 +1722,7 @@ describe('arrowKeysHandler', () => {
       x: vi.fn(),
       y: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
     };
     stage.findOne = vi
       .fn()
@@ -1790,6 +1811,7 @@ describe('createGuideNode event handlers', () => {
       getAttr: vi.fn(),
       setAttr: vi.fn(),
       setAttrs: vi.fn(),
+      isDragging: vi.fn().mockReturnValue(false),
       destroy: vi.fn(),
       moveToTop: vi.fn(),
       getClientRect: vi
@@ -1941,7 +1963,7 @@ describe('createGuideNode event handlers', () => {
     });
     stage.findOne = vi.fn().mockReturnValue(null);
     capturedHandlers['dragstart']?.();
-    capturedHandlers['dragend']?.();
+    capturedHandlers['dragend']?.({ evt: {} });
     expect((manager as unknown as { isDragging: boolean }).isDragging).toBe(
       false
     );
@@ -1952,7 +1974,7 @@ describe('createGuideNode event handlers', () => {
       orientation: 'V',
     });
     capturedHandlers['dragstart']?.();
-    capturedHandlers['dragend']?.();
+    capturedHandlers['dragend']?.({ evt: {} });
     const updatedGuide = manager.getAllCustomGuides()['mainLayer']?.[0];
     expect(updatedGuide).toBeDefined();
     expect(typeof updatedGuide?.value).toBe('number');
@@ -1963,7 +1985,7 @@ describe('createGuideNode event handlers', () => {
       orientation: 'H',
     });
     capturedHandlers['dragstart']?.();
-    capturedHandlers['dragend']?.();
+    capturedHandlers['dragend']?.({ evt: {} });
     const updatedGuide = manager.getAllCustomGuides()['mainLayer']?.[0];
     expect(updatedGuide).toBeDefined();
     expect(typeof updatedGuide?.value).toBe('number');
@@ -1975,7 +1997,7 @@ describe('createGuideNode event handlers', () => {
     manager.setDeleteOnDrop(onDrop);
 
     capturedHandlers['dragstart']?.();
-    capturedHandlers['dragend']?.();
+    capturedHandlers['dragend']?.({ evt: {} });
 
     expect(onDrop).toHaveBeenCalledWith(guide);
     // not while the node is still sending its event, or the stage never gets it
@@ -2005,7 +2027,7 @@ describe('createGuideNode event handlers', () => {
     manager.setDeleteOnDrop(() => false);
 
     capturedHandlers['dragstart']?.();
-    capturedHandlers['dragend']?.();
+    capturedHandlers['dragend']?.({ evt: {} });
 
     expect(manager.getAllCustomGuides()['mainLayer']).toHaveLength(1);
   });
@@ -2030,7 +2052,7 @@ describe('createGuideNode event handlers', () => {
     stage.scaleX = vi.fn().mockReturnValue(0.1);
     mockRectAt(guideNodeMock, 412, 0);
     capturedHandlers['dragstart']?.();
-    capturedHandlers['dragend']?.();
+    capturedHandlers['dragend']?.({ evt: {} });
     expect(manager.getAllCustomGuides()['mainLayer']?.[0].value).toBe(412);
   });
 
@@ -2056,7 +2078,7 @@ describe('createGuideNode event handlers', () => {
       line.mockClear();
 
       capturedHandlers['dragstart']?.();
-      capturedHandlers['dragend']?.();
+      capturedHandlers['dragend']?.({ evt: {} });
 
       expect(manager.getAllCustomGuides()['f1']?.[0].value).toBe(value);
       expect(line.mock.calls.at(-1)?.[0].points[points]).toBe(x || y);
