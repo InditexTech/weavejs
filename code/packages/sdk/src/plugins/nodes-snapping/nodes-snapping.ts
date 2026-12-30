@@ -14,6 +14,7 @@ import type {
   GuideOrientation,
   SnapMatch,
   WeavePointSnapGuide,
+  WeaveSnappedGuide,
   WeaveNodesSnappingPluginConfig,
   WeaveNodesSnappingPluginParams,
 } from './types';
@@ -521,14 +522,10 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
         vertical.sort((a, b) => a.diff - b.diff);
         horizontal.sort((a, b) => a.diff - b.diff);
 
-        this.snappingManagerGuides.clearSnapGuides();
-
-        for (const snap of vertical) {
-          this.snappingManagerGuides.renderSnapGuides(this.relativeTo, snap);
-        }
-        for (const snap of horizontal) {
-          this.snappingManagerGuides.renderSnapGuides(this.relativeTo, snap);
-        }
+        this.snappingManagerGuides.showSnapGuides(this.relativeTo, [
+          ...vertical,
+          ...horizontal,
+        ]);
       }
 
       return updatedBox;
@@ -555,6 +552,7 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
       tr.boundBoxFunc(nodesSelectionPlugin.getBoundBoxFunc());
     }
     this.snappingGuides = [];
+    this.clearSnapLines();
   }
 
   private snappingPreCalculations(
@@ -710,9 +708,15 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
 
   private dragEndHandler(): void {
     this.snappingGuides = [];
+    this.clearSnapLines();
   }
 
   private pointerUpHandler(): void {
+    this.clearSnapLines();
+  }
+
+  // a release outside the canvas sends the stage no `pointerup`
+  private clearSnapLines(): void {
     this.snappingManagerDistance.clearSnapDistanceGuides();
     this.snappingManagerGuides.clearSnapGuides();
   }
@@ -908,12 +912,13 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
    */
   showPointSnapGuides(guides: WeavePointSnapGuide[]): void {
     const mainLayer = this.instance.getMainLayer();
-    this.snappingManagerGuides.clearSnapGuides();
     if (!mainLayer) {
+      this.snappingManagerGuides.clearSnapGuides();
       return;
     }
-    for (const guide of guides) {
-      this.snappingManagerGuides.renderSnapGuides(mainLayer, {
+    this.snappingManagerGuides.showSnapGuides(
+      mainLayer,
+      guides.map((guide) => ({
         orientation: guide.orientation,
         guideId: guide.guideId,
         containerId: 'mainLayer',
@@ -921,8 +926,18 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
         offset: 0,
         diff: 0,
         kind: guide.kind,
-      });
-    }
+      }))
+    );
+  }
+
+  /**
+   * Returns the custom guides something is snapped to, those whose snap line is
+   * shown. `snappingManager:onSnappedGuidesChange` is emitted when they change.
+   *
+   * @returns The guides.
+   */
+  getSnappedGuides(): WeaveSnappedGuide[] {
+    return this.snappingManagerGuides?.getSnappedGuides() ?? [];
   }
 
   async copyContainerGuidesToClipboard(containerId: string) {

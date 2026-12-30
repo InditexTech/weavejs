@@ -12,6 +12,7 @@ import type {
   SnapPoint,
   SnapResult,
   VisibleWorldRect,
+  WeaveSnappedGuide,
 } from './types';
 import Konva from 'konva';
 import { WeaveNodesSnappingCustomGuides } from './nodes-snapping.custom-guides';
@@ -24,6 +25,8 @@ export class WeaveNodesSnappingGuides {
   instance: Weave;
   layer!: Konva.Layer;
   customGuidesManager!: WeaveNodesSnappingCustomGuides;
+  private snapped: WeaveSnappedGuide[] = [];
+  private snappedKey = '';
 
   constructor(
     instance: Weave,
@@ -52,14 +55,42 @@ export class WeaveNodesSnappingGuides {
 
     applySnap(nodes, nodesOffsets, snap);
 
-    this.clearSnapGuides();
+    this.showSnapGuides(
+      relativeTo,
+      [snap.vertical, snap.horizontal].filter((match) => !!match)
+    );
+  }
 
-    if (snap.vertical) {
-      this.renderSnapGuides(relativeTo, snap.vertical);
+  /** Replaces the snap lines shown. */
+  showSnapGuides(container: Konva.Container, snaps: SnapMatch[]): void {
+    this.removeSnapLines();
+    for (const snap of snaps) {
+      this.renderSnapGuides(container, snap);
     }
-    if (snap.horizontal) {
-      this.renderSnapGuides(relativeTo, snap.horizontal);
+    this.setSnapped(snaps);
+  }
+
+  /** The custom guides whose snap line is shown. */
+  getSnappedGuides(): WeaveSnappedGuide[] {
+    return this.snapped;
+  }
+
+  // lines are drawn again on every move: report only when the guides change
+  private setSnapped(snaps: SnapMatch[]): void {
+    const snapped = new Map<string, WeaveSnappedGuide>();
+    for (const { kind, guideId, orientation, containerId } of snaps) {
+      if (kind !== GUIDE_KIND.CUSTOM) continue;
+      snapped.set(guideId, { guideId, orientation, containerId });
     }
+
+    const key = [...snapped.keys()].sort((a, b) => a.localeCompare(b)).join();
+    if (key === this.snappedKey) return;
+
+    this.snappedKey = key;
+    this.snapped = [...snapped.values()];
+    this.instance.emitEvent('snappingManager:onSnappedGuidesChange', {
+      guides: this.snapped,
+    });
   }
 
   private getNodeSnapPoints(
@@ -304,6 +335,11 @@ export class WeaveNodesSnappingGuides {
   }
 
   clearSnapGuides(): void {
+    this.removeSnapLines();
+    this.setSnapped([]);
+  }
+
+  private removeSnapLines(): void {
     this.layer.find(`.${GUIDE_NAME}`).forEach((n) => n.destroy());
     this.layer.batchDraw();
   }

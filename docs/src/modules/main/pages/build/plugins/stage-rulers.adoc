@@ -106,10 +106,15 @@ Then, with the rulers enabled:
 
 | Drag a guide onto a ruler
 | The guide is deleted. Both rulers change color while releasing would delete it.
+
+| Drag a guide holding `Alt`
+| A copy of the guide, in the same canvas or frame. The original stays. Hold `Alt` when the
+  drag starts; releasing it on a ruler creates nothing.
 |===
 
 Each ruler marks the guides that cross it, and shows the value of the guide being placed
-or dragged, with the value within its frame too.
+or dragged, with the value within its frame too. While something snaps to a custom guide,
+the mark of that guide is lit.
 
 Gestures that start on the canvas are not affected, also when they cross or end on a
 ruler. The middle button, the space bar and the move tool still pan from a ruler. While
