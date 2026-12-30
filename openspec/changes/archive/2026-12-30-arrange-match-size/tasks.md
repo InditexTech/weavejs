@@ -15,5 +15,5 @@
 - [x] 3.1 Add the build guide and API pages with navigation and index entries, update the instance API page, `CONTEXT.md` and the `AGENTS.md` ledger; verify with the local docs playbook
 - [x] 3.2 Add the section to the release notes of the next version; verify the docs build
 - [x] 3.3 Run both renderers in a real browser: each type, target and dimension, and undo
-- [ ] 3.4 Try a local build in the showcase and confirm no lockfile mentions `localhost`
-- [ ] 3.5 Propose an agent eval run (never run it without confirmation), open a sub-issue of #1339 and a PR that closes it without a release label
+- [x] 3.4 Try a local build in the showcase and confirm no lockfile mentions `localhost`
+- [x] 3.5 Propose an agent eval run (never run it without confirmation), open a sub-issue of #1339 and a PR that closes it without a release label
