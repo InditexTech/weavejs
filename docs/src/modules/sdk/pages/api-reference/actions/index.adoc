@@ -48,6 +48,10 @@ Allows users to enable/disable the selection mode of the canvas. When enabled th
 .xref:sdk:api-reference/actions/align-nodes-tool.adoc[WeaveAlignNodesToolAction]
 Allows users to align selected nodes.
 
+[card,subheader="Layout"]
+.xref:sdk:api-reference/actions/distribute-nodes-tool.adoc[WeaveDistributeNodesToolAction]
+Spaces the selected nodes evenly or by an exact amount.
+
 [card,subheader="Nodes"]
 .xref:sdk:api-reference/actions/brush-tool.adoc[WeaveBrushToolAction]
 Enables users to paint freeform strokes on the canvas, similar to a digital brush.

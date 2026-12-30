@@ -158,7 +158,11 @@ Enables users to create frame nodes by clicking on the canvas.
 
 [card,subheader="Alignment"]
 .xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool]
-Allows users to users to align selected nodes vertically or horizontally.
+Allows users to align selected nodes vertically or horizontally.
+
+[card,subheader="Alignment"]
+.xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]
+Spaces the selected nodes evenly or by an exact amount.
 
 [card,subheader="Zooming"]
 .xref:main:build/actions/fit-to-screen-tool.adoc[Fit to Screen Tool]
