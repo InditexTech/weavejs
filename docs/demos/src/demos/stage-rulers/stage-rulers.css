@@ -27,7 +27,7 @@
 }
 
 .stage-rulers .rulers__cursor {
-  fill: #ff3b30;
+  fill: #70747d;
 }
 
 .stage-rulers .rulers__label {
@@ -45,14 +45,18 @@
 }
 
 .stage-rulers .rulers__pill--pointer rect {
-  fill: #ff3b30;
+  fill: #3c3f46;
 }
 
 .stage-rulers .rulers__guide,
 .stage-rulers .rulers__pin {
-  fill: #ff3b30;
+  fill: #7c4dff;
 }
 
 .stage-rulers .rulers__cue {
   fill: rgba(255, 59, 48, 0.3);
+}
+
+.stage-rulers .rulers__cue-edge {
+  fill: #ff3b30;
 }
