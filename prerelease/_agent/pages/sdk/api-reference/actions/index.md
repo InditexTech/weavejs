@@ -56,6 +56,12 @@ Layout
 
 Allows users to align selected nodes.
 
+Layout
+
+[WeaveDistributeNodesToolAction](distribute-nodes-tool.md)
+
+Spaces the selected nodes evenly or by an exact amount.
+
 Nodes
 
 [WeaveBrushToolAction](brush-tool.md)

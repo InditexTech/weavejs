@@ -6796,11 +6796,11 @@ See [Align Nodes Tool](../../build/actions/align-nodes-tool/) and [Persisted gui
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.18.0/
 
-## Rulers, guides and align references
+## Rulers, guides, distribute and align references
 
 **Release date:** TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute action spaces nodes evenly or by an exact amount. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
 
 ## Changes
 
@@ -6819,6 +6819,10 @@ See [Stage Rulers](../../build/plugins/stage-rulers/).
 Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. ([#1453](https://github.com/InditexTech/weavejs/issues/1453))
 
 See [Nodes Snapping](../../../sdk/api-reference/plugins/nodes-snapping/).
+
+### Distribute
+
+The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See [Distribute Nodes Tool](../../build/actions/distribute-nodes-tool/). ([#1339](https://github.com/InditexTech/weavejs/issues/1339))
 
 ### Align references
 
@@ -6855,6 +6859,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 - **One node selected in a frame aligns to the frame.** Before, nothing moved.
 - **Nodes in different frames align to the same position inside their frames.** Before, nothing moved.
 - **`canAlignSelectedNodes()` returns `false`** with nothing selected, and with one node that is not in a frame. Before, `true`.
+- **`onNodesArranged` also reports distributes.** Check `operation` before assuming an align.
 - **`onNodesChange` is also emitted when the app sets the selection.** Check listeners that assume only the user changes it.
 - **Measures with little or no separation draw their label and ticks outward,** including the ones already on a board. The measure line and the saved data do not change.
 
@@ -7216,7 +7221,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0/)
 
-*Not released yet* — Rulers with guides, a new guide look and align references.
+*Not released yet* — Rulers with guides, a new guide look, distribute and align references.
 
 ### [v5.17.0](5.17.0/)
 
@@ -8492,6 +8497,127 @@ Then the connector node is added to the canvas as a fully functional node. This 
 
 ---
 
+# Distribute Nodes Tool
+
+Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/distribute-nodes-tool/
+
+## Introduction
+
+This action spaces the selected nodes horizontally or vertically. Nodes move only along the chosen `axis`.
+
+```ts
+instance.triggerAction("distributeNodesTool", {
+  axis: DISTRIBUTE_NODES_AXIS.HORIZONTAL,
+});
+```
+
+## What distribute does
+
+The node that starts first and the one that ends last stay, and the others are placed between them, in the order of their current positions. It needs at least three nodes. A node that starts first and also ends last stays, and the others are spread among themselves.
+
+### Modes
+
+The `mode` param says what is made equal:
+
+| Mode | What is equal |
+| --- | --- |
+| `'gaps'` (default) | The space between neighbors. |
+| `'centers'` | The distance between centers. |
+| `'starts'` | The distance between left edges, or top edges. |
+| `'ends'` | The distance between right edges, or bottom edges. |
+
+When the nodes are too big to have equal gaps without overlapping, their centers are spaced evenly instead.
+
+### Exact gap
+
+With `gap`, what the mode makes equal is exactly that far apart, along the axis:
+
+| Mode | The gap is |
+| --- | --- |
+| `'gaps'` (default) | The empty space from one node to the next. |
+| `'centers'` | From center to center. |
+| `'starts'` | From left edge to left edge, or top to top. |
+| `'ends'` | From right edge to right edge, or bottom to bottom. |
+
+One node stays and the rest follow it: with `'gaps'` the one that starts first, with the other modes the one with the first center or edge. Two nodes are enough. Nodes overlap when the gap is smaller than they are, and can end up outside their frame or group. A negative gap places each node before the previous one, so distributing again moves them again.
+
+```ts
+instance.triggerAction("distributeNodesTool", {
+  axis: DISTRIBUTE_NODES_AXIS.VERTICAL,
+  gap: 24,
+});
+```
+
+### Spread over a frame
+
+With `reference: 'parent'` the first node goes against the left or top side of its frame and the last against the right or bottom side, with the others between them. Two nodes are enough. With a `gap`, the left or top side of the first node goes against the start of the frame and the rest follow. With `'centers'` or `'ends'`, a later node bigger than the first can still start before the frame; with a gap of `0` the biggest one goes against the start.
+
+### Nodes in several frames
+
+When the nodes are each directly inside a frame, in two or more frames, each frame’s nodes are distributed among themselves, along the axes of that frame. A frame with too few nodes is left as it is.
+
+### Which nodes move
+
+As with [align](../align-nodes-tool/#which-nodes-move), a selected frame or group moves as one node, and connectors, measure lines, comments, locked and hidden nodes and nodes another user is editing stay where they are and are not counted. Nodes are measured as for align.
+
+Nothing moves when:
+
+- Too few nodes may move: three, or two with a `gap` or `'parent'`.
+- The nodes that may move are in different containers, unless each is directly inside a frame.
+- The reference is `'parent'` and a node is not directly inside a frame.
+- A `gap` is not a finite number.
+- A selected node is busy or holds a busy node.
+
+### Undo and collaboration
+
+One distribute is one undo step that writes only the position of the moved nodes. Nodes already distributed are not written.
+
+### Distribute by id
+
+`distributeNodes` distributes nodes without selecting them, also on a server. `canDistributeNodes` tells whether it could move anything, and `previewDistributeNodes` returns what it would do, without changing the document, in the same shape as [the align preview](../align-nodes-tool/#preview-an-align).
+
+```ts
+const { moves, targets, skipped, reason } = instance.previewDistributeNodes(
+  ids,
+  { axis: DISTRIBUTE_NODES_AXIS.HORIZONTAL }
+);
+```
+
+The targets are the room the nodes take once spread, or each frame with `'parent'`. Every distribute emits `onNodesArranged` with `operation: 'distribute'`.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Nodes selection](../../plugins/nodes-selection/) plugin
+
+## Usage
+
+Register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance:
+
+```ts
+import { WeaveDistributeNodesToolAction } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveDistributeNodesToolAction(),
+  ]
+})
+```
+
+Then trigger it from the UI. Without an `axis`, nothing moves. Use `canDistributeSelectedNodes()` to disable the controls, passing `{ reference, gap }` when you use them:
+
+```ts
+const distribute =
+  instance.getActionHandler<WeaveDistributeNodesToolAction>("distributeNodesTool");
+
+const enabled = distribute?.canDistributeSelectedNodes() ?? false;
+```
+
+---
+
 # Ellipse Tool
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/ellipse-tool/
@@ -9594,7 +9720,13 @@ Alignment
 
 [Align Nodes Tool](align-nodes-tool/)
 
-Allows users to users to align selected nodes vertically or horizontally.
+Allows users to align selected nodes vertically or horizontally.
+
+Alignment
+
+[Distribute Nodes Tool](distribute-nodes-tool/)
+
+Spaces the selected nodes evenly or by an exact amount.
 
 Zooming
 
@@ -16078,6 +16210,92 @@ const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
 
 ---
 
+# WeaveDistributeNodesToolAction
+
+Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/actions/distribute-nodes-tool/
+
+## Overview
+
+The [WeaveDistributeNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/distribute-nodes-tool/distribute-nodes-tool.ts) class spaces the selected nodes horizontally or vertically. For which nodes move and where they go, see [Distribute Nodes Tool](../../../../main/build/actions/distribute-nodes-tool/).
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `distributeNodesTool`.
+
+## Import
+
+```ts
+import { WeaveDistributeNodesToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveDistributeNodesToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveDistributeNodesOptions = {
+  axis: "horizontal" | "vertical";
+  mode?: "gaps" | "centers" | "starts" | "ends";
+  gap?: number;
+  reference?: "selection" | "parent";
+};
+
+type WeaveDistributeNodesToolActionTriggerParams = WeaveDistributeNodesOptions & {
+  triggerSelectionTool?: boolean;
+};
+```
+
+## Constants
+
+```ts
+const DISTRIBUTE_NODES_AXIS = {
+  ["HORIZONTAL"]: "horizontal",
+  ["VERTICAL"]: "vertical",
+} as const;
+
+const DISTRIBUTE_NODES_MODE = {
+  ["GAPS"]: "gaps",
+  ["CENTERS"]: "centers",
+  ["STARTS"]: "starts",
+  ["ENDS"]: "ends",
+} as const;
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveDistributeNodesToolActionTriggerParams): void;
+```
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `axis` | `horizontal` | Required | The axis nodes are spaced along. Without it, nothing moves. |
+| `mode` | `gaps` | Optional | What is made equal. Defaults to `"gaps"`. |
+| `gap` | `number` | Optional | Exact distance between neighbors: the space between them with `"gaps"`, otherwise from center to center or edge to edge. See [Exact gap](../../../../main/build/actions/distribute-nodes-tool/#exact-gap). |
+| `reference` | `selection` | Optional | What the nodes are spread over. Defaults to `"selection"`. |
+| `triggerSelectionTool` | `boolean` | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`. |
+
+## Methods
+
+### canDistributeSelectedNodes
+
+```ts
+canDistributeSelectedNodes(options?: {
+  reference?: "selection" | "parent";
+  gap?: number;
+}): boolean;
+```
+
+Returns `true` when distribute with those options could move one of the selected nodes. Nodes that are already distributed count as movable.
+
+---
+
 # WeaveEllipseToolAction
 
 Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/actions/ellipse-tool/
@@ -16956,6 +17174,12 @@ Layout
 [WeaveAlignNodesToolAction](align-nodes-tool/)
 
 Allows users to align selected nodes.
+
+Layout
+
+[WeaveDistributeNodesToolAction](distribute-nodes-tool/)
+
+Spaces the selected nodes evenly or by an exact amount.
 
 Nodes
 
@@ -26001,6 +26225,7 @@ type WeaveArrangeResult = {
     | "busy"
     | "invalid-reference"
     | "block-needs-reference"
+    | "invalid-gap"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -26051,6 +26276,19 @@ type WeaveAlignPreview = {
 ```
 
 Each list of corners is in board coordinates, in the order top-left, top-right, bottom-right and bottom-left of the space the boxes are compared in: the board, or a frame, which may be rotated. `moves` and `targets` are empty when `reason` is set.
+
+#### distributeNodes, canDistributeNodes, previewDistributeNodes
+
+```ts
+distributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveArrangeResult
+canDistributeNodes(
+  nodeIds: string[],
+  options?: { reference?: "selection" | "parent"; gap?: number }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewDistributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveAlignPreview
+```
+
+The same as the align methods, for [distribute](../actions/distribute-nodes-tool/). A `gap` is the exact distance between neighbors in what the `mode` makes equal, and is refused (`invalid-gap`) only when it is not a finite number. `onNodesArranged` is emitted with `operation: 'distribute'`. See [Distribute Nodes Tool](../../../main/build/actions/distribute-nodes-tool/).
 
 ### Group management
 

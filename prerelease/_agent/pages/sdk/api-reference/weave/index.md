@@ -411,6 +411,7 @@ type WeaveArrangeResult = {
     | "busy"
     | "invalid-reference"
     | "block-needs-reference"
+    | "invalid-gap"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -461,6 +462,19 @@ type WeaveAlignPreview = {
 ```
 
 Each list of corners is in board coordinates, in the order top-left, top-right, bottom-right and bottom-left of the space the boxes are compared in: the board, or a frame, which may be rotated. `moves` and `targets` are empty when `reason` is set.
+
+#### distributeNodes, canDistributeNodes, previewDistributeNodes
+
+```ts
+distributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveArrangeResult
+canDistributeNodes(
+  nodeIds: string[],
+  options?: { reference?: "selection" | "parent"; gap?: number }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewDistributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveAlignPreview
+```
+
+The same as the align methods, for [distribute](../actions/distribute-nodes-tool.md). A `gap` is the exact distance between neighbors in what the `mode` makes equal, and is refused (`invalid-gap`) only when it is not a finite number. `onNodesArranged` is emitted with `operation: 'distribute'`. See [Distribute Nodes Tool](../../../main/build/actions/distribute-nodes-tool.md).
 
 ### Group management
 

@@ -190,7 +190,13 @@ Alignment
 
 [Align Nodes Tool](align-nodes-tool.md)
 
-Allows users to users to align selected nodes vertically or horizontally.
+Allows users to align selected nodes vertically or horizontally.
+
+Alignment
+
+[Distribute Nodes Tool](distribute-nodes-tool.md)
+
+Spaces the selected nodes evenly or by an exact amount.
 
 Zooming
 
