@@ -474,6 +474,9 @@ export class WeaveGuideToolAction extends WeaveAction {
         skipStroke: true,
       });
 
+      // it has the id of the guide, so a redraw would take it for the guide
+      this.guideLine.destroy();
+
       const snappingManager = this.getSnappingManagerPlugin();
       if (nodeRect && snappingManager) {
         const guidesManager = snappingManager.getGuidesManager();
@@ -490,13 +493,12 @@ export class WeaveGuideToolAction extends WeaveAction {
           containerId: this.container.id(),
         });
 
-        if (!guidesManager.isCustomGuidesVisible(this.container.id())) {
+        // showing the guides draws them; guides already shown need a redraw
+        if (guidesManager.isCustomGuidesVisible(this.container.id())) {
+          guidesManager.renderAllVisibleCustomGuides();
+        } else {
           guidesManager.toggleCustomGuides(this.container.id());
         }
-      }
-
-      if (this.guideLine) {
-        this.guideLine.destroy();
       }
     }
 
