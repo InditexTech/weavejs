@@ -5,7 +5,7 @@
 
 *Release date:* TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute action spaces nodes evenly or by an exact amount. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute action spaces nodes evenly or by an exact amount. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
 
 == Changes
 
@@ -45,6 +45,10 @@ With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to
 
 `instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.
 
+=== Width or height measures
+
+The measure tool `direction` also accepts `horizontal` and `vertical`. With `linear` in `two-click` mode, the measure is previewed on the second point and `Alt` (`Option` on macOS) measures the other axis. (https://github.com/InditexTech/weavejs/issues/1456[#1456])
+
 == Fixes
 
 * *Guides can be selected while a node is selected:* the selection box no longer covers them. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
@@ -62,5 +66,7 @@ With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to
 * *`canAlignSelectedNodes()` returns `false`* with nothing selected, and with one node that is not in a frame. Before, `true`.
 * *`onNodesArranged` also reports distributes.* Check `operation` before assuming an align.
 * *`onNodesChange` is also emitted when the app sets the selection.* Check listeners that assume only the user changes it.
+* *Measures with little or no separation draw their label and ticks outward,* including the ones already on a board. The measure line and the saved data do not change.
 
-See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool].
+See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool] and
+xref:main:build/actions/measure-tool.adoc[Measure Tool].

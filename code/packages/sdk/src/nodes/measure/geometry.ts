@@ -30,6 +30,8 @@ export type MeasureLayout = {
   angle: number;
   distance: number;
   textFits: boolean;
+  /** An inline text would cross the measured points. */
+  tight: boolean;
   fromBase: Point;
   toBase: Point;
   fromStart: Point;
@@ -145,7 +147,8 @@ export const getMeasureLayout = ({
     );
   const textFits = textSize.width <= distanceBetween(fromDot, toDot);
 
-  const above = textPosition === 'above';
+  const tight = separation < textSize.height / 2;
+  const above = textPosition === 'above' || tight;
   const gap = textFits && !above ? textSize.width / 2 + textPadding : 0;
   const length = distanceBetween(fromDot, toDot);
   const direction =
@@ -160,6 +163,7 @@ export const getMeasureLayout = ({
     angle: measureAngle(fromBase, toBase),
     distance,
     textFits,
+    tight,
     fromBase,
     toBase,
     fromStart: startOf(from, fromBase),

@@ -370,6 +370,22 @@ export class WeaveMeasureNode extends WeaveNode {
       find<Konva.Shape>(name)?.position(position);
       find<Konva.Shape>(name)?.rotation(rotation);
     }
+    const { type: endType, size: endSize } = this.getEndStyle();
+    if (endType === 'tick') {
+      // the second end is turned around, so its outer side is the opposite one
+      const outer = ((props.orientation ?? -1) * endSize) / 2;
+      for (const [name, side] of [
+        ['fromCircle', outer],
+        ['toCircle', -outer],
+      ] as const) {
+        find<Konva.Line>(name)?.points([
+          0,
+          layout.tight ? 0 : -Math.abs(side),
+          0,
+          layout.tight ? side : Math.abs(side),
+        ]);
+      }
+    }
     find<Konva.Line>('lineLeft')?.points(
       segment(layout.fromDot, layout.leftEnd)
     );

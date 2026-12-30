@@ -18,6 +18,7 @@ const { MockGroup, MockLine, MockCircle } = vi.hoisted(() => {
 
   const makeLineInstance = () => ({
     points: vi.fn(),
+    visible: vi.fn(),
     x: vi.fn().mockReturnValue(10),
     y: vi.fn().mockReturnValue(20),
     moveToBottom: vi.fn(),
@@ -808,6 +809,146 @@ describe('WeaveMeasureToolAction', () => {
       );
 
       expect(props.direction).toBe('horizontal');
+    });
+  });
+
+  describe('choosing the axis', () => {
+    const preview = { destroy: vi.fn(), visible: vi.fn() };
+
+    const at = (
+      event: string,
+      x: number,
+      y: number,
+      evt?: Record<string, unknown>
+    ) => {
+      mockWeave._stage.getRelativePointerPosition.mockReturnValue({ x, y });
+      mockWeave._stageHandlers[event]?.(evt ? { evt } : undefined);
+    };
+
+    const start = (config: Record<string, unknown>) => {
+      action = new WeaveMeasureToolAction({ config });
+      (action as unknown as R)['instance'] = mockWeave;
+      action.trigger(vi.fn());
+      at('pointerclick', 0, 0);
+    };
+
+    const created = () => mockWeave._nodeHandler.create.mock.calls.at(-1)?.[1];
+    const previewed = () =>
+      mockWeave._nodeHandler.createPreview.mock.calls.at(-1)?.[0];
+
+    beforeEach(() => {
+      mockWeave._nodeHandler.createPreview.mockReturnValue(preview);
+    });
+
+    it.each([
+      ['vertical', { x: 200, y: 100 }],
+      ['horizontal', { x: 100, y: 200 }],
+    ])('measures %s even along the shorter side', (direction, to) => {
+      start({ direction });
+      at('pointerclick', to.x, to.y);
+
+      expect(created()).toMatchObject({ direction, toPoint: to });
+    });
+
+    it('ignores a second point with nothing to measure on the fixed axis', () => {
+      start({ direction: 'horizontal' });
+      at('pointerclick', 0, 100);
+
+      expect(mockWeave.addNode).not.toHaveBeenCalled();
+      expect((action as unknown as R)['state']).toBe(MEASURE_TOOL_STATE.SET_TO);
+    });
+
+    it('keeps the fixed axis while the third point is placed', () => {
+      start({ mode: 'three-click', direction: 'horizontal' });
+      at('pointerclick', 200, 100);
+      at('pointerclick', 300, 50);
+
+      expect(created()).toMatchObject({ direction: 'horizontal' });
+    });
+
+    it.each([
+      [{ x: 200, y: 100 }, 'vertical'],
+      [{ x: 100, y: 200 }, 'horizontal'],
+      [{ x: 200, y: 0 }, 'horizontal'],
+    ])('measures the other axis of %o with Alt', (to, direction) => {
+      start({ direction: 'linear' });
+      at('pointerclick', to.x, to.y, { altKey: true });
+
+      expect(created()).toMatchObject({ direction });
+    });
+
+    it('ignores Alt on a fixed axis', () => {
+      start({ direction: 'horizontal' });
+      at('pointerclick', 200, 100, { altKey: true });
+
+      expect(created()).toMatchObject({ direction: 'horizontal' });
+    });
+
+    it('previews a linear measure while the second point is picked', () => {
+      start({ direction: 'linear' });
+      at('pointermove', 200, 100);
+
+      expect(previewed()).toMatchObject({
+        direction: 'horizontal',
+        separation: 20,
+        toPoint: { x: 200, y: 100 },
+      });
+      expect(mockWeave.addNode).not.toHaveBeenCalled();
+    });
+
+    it('swaps the preview when Alt is pressed without moving', () => {
+      start({ direction: 'linear' });
+      at('pointermove', 200, 100);
+      const preventDefault = vi.fn();
+
+      capturedKeydownHandler?.({
+        code: 'AltLeft',
+        key: 'Alt',
+        altKey: true,
+        preventDefault,
+      } as unknown as KeyboardEvent);
+
+      expect(preventDefault).toHaveBeenCalled();
+      expect(mockWeave._nodeHandler.updatePreview).toHaveBeenLastCalledWith(
+        preview,
+        expect.objectContaining({ direction: 'vertical' })
+      );
+    });
+
+    it('hides the preview when there is nothing to measure', () => {
+      start({ direction: 'vertical' });
+      at('pointermove', 100, 100);
+      at('pointermove', 100, 0);
+
+      expect(preview.visible).toHaveBeenLastCalledWith(false);
+    });
+
+    it('does not preview an aligned measure on the second point', () => {
+      start({});
+      at('pointermove', 200, 100);
+
+      expect(mockWeave._nodeHandler.createPreview).not.toHaveBeenCalled();
+    });
+
+    it('goes to the default side when the third point is on the segment', () => {
+      start({ mode: 'three-click' });
+      at('pointerclick', 100, 0);
+      at('pointerclick', 50, 0);
+
+      expect(created()).toMatchObject({ separation: 0, orientation: -1 });
+    });
+
+    it('goes away from the node when the third point is on the segment', () => {
+      start({ mode: 'three-click' });
+      (action as unknown as R)['snapSession'] = {
+        resolve: (point: unknown) => point,
+        getOutwardOrientation: () => 1,
+        clear: vi.fn(),
+      };
+      at('pointerclick', 100, 0);
+      at('pointerclick', 50, 0);
+
+      expect(created()).toMatchObject({ separation: 0, orientation: 1 });
     });
   });
 });
