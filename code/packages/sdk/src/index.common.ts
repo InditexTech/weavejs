@@ -211,8 +211,32 @@ export * from './actions/export-stage-tool/types';
 export { WeaveExportNodesToolAction } from './actions/export-nodes-tool/export-nodes-tool';
 export * from './actions/export-nodes-tool/types';
 export { WeaveAlignNodesToolAction } from './actions/align-nodes-tool/align-nodes-tool';
+export type {
+  WeaveAlignNodesOptions,
+  WeaveAlignPreview,
+  WeaveAlignPreviewMove,
+  WeaveAlignPreviewTarget,
+  WeaveArrangeMoveAs,
+  WeaveArrangeReference,
+  WeaveArrangeRefusal,
+  WeaveArrangeResult,
+  WeaveArrangeSkipped,
+  WeaveArrangeSkipReason,
+  WeaveNodesArrangedEvent,
+  WeaveDistributeNodesOptions,
+} from './managers/arrange';
 export * from './actions/align-nodes-tool/constants';
 export * from './actions/align-nodes-tool/types';
+export { WeaveDistributeNodesToolAction } from './actions/distribute-nodes-tool/distribute-nodes-tool';
+export * from './actions/distribute-nodes-tool/constants';
+export * from './actions/distribute-nodes-tool/types';
+export { WeaveMatchSizeNodesToolAction } from './actions/match-size-nodes-tool/match-size-nodes-tool';
+export * from './actions/match-size-nodes-tool/constants';
+export * from './actions/match-size-nodes-tool/types';
+export type {
+  WeaveMatchSizeNodesOptions,
+  WeaveMatchSizeTarget,
+} from './managers/arrange-size';
 export { WeaveCommentToolAction } from './actions/comment-tool/comment-tool';
 export * from './actions/comment-tool/constants';
 export * from './actions/comment-tool/types';
@@ -226,6 +250,10 @@ export { WeaveConnectorToolAction } from './actions/connector-tool/connector-too
 export * from './actions/connector-tool/constants';
 export * from './actions/connector-tool/types';
 export { WeaveGuideToolAction } from './actions/guide-tool/guide-tool';
+export type {
+  GuideToolActionTriggerParams,
+  GuideToolPlacingGuide,
+} from './actions/guide-tool/types';
 export * from './actions/guide-tool/constants';
 export * from './actions/guide-tool/types';
 export { WeaveStickyNoteToolAction } from './actions/sticky-note-tool/sticky-note-tool';

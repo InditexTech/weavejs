@@ -269,6 +269,12 @@ export class WeaveEllipseNode extends WeaveNode {
     return ellipse;
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { radiusX, radiusY } = node.getAttrs();
+
+    return { radiusX: radiusX * scale.x, radiusY: radiusY * scale.y };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes

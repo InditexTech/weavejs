@@ -49,6 +49,20 @@ import type { WeaveDuplicateNodeOptions } from './managers/cloning.types';
 import { WeaveFontsManager } from './managers/fonts';
 import { WeaveZIndexManager } from './managers/zindex';
 import { WeaveStateManager } from './managers/state';
+import {
+  WeaveArrangeManager,
+  type WeaveAlignNodesOptions,
+  type WeaveAlignPreview,
+  type WeaveArrangeMoveAs,
+  type WeaveArrangeReference,
+  type WeaveArrangeRefusal,
+  type WeaveArrangeResult,
+  type WeaveDistributeNodesOptions,
+} from './managers/arrange';
+import {
+  WeaveArrangeSizeManager,
+  type WeaveMatchSizeNodesOptions,
+} from './managers/arrange-size';
 import { WeaveRegisterManager } from './managers/register';
 import { WeaveSetupManager } from './managers/setup';
 import { WeaveStageManager } from './managers/stage';
@@ -1333,6 +1347,154 @@ export class Weave {
     this.stateManager.updateNodePosition(nodeId, position);
   }
 
+  /** @internal Writes only those props, without opening a transaction. */
+  updateNodePropsNT(nodeId: string, props: Record<string, unknown>): void {
+    this.stateManager.updateNodeProps(nodeId, props);
+  }
+
+  /**
+   * Aligns nodes by id, as the align action does with a selection. It needs no
+   * selection, so it also works server-side. All moves are one undo step.
+   *
+   * @param nodeIds - Ids of the nodes to align.
+   * @param options - Where to align to, and the reference.
+   * @returns The ids moved, the nodes skipped and, when nothing could be done,
+   *   why.
+   */
+  alignNodes(
+    nodeIds: string[],
+    options: WeaveAlignNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeManager(this).alignNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `alignNodes` with these nodes and options could move one of them.
+   * Nothing is written.
+   */
+  canAlignNodes(
+    nodeIds: string[],
+    options?: {
+      reference?: WeaveArrangeReference;
+      moveAs?: WeaveArrangeMoveAs;
+    }
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeManager(this).canAlignNodes(
+      nodeIds,
+      options?.reference,
+      options?.moveAs
+    );
+  }
+
+  /**
+   * What `alignNodes` would do with these nodes, to show it before doing it.
+   * The shared document is not changed. A document change still waiting to be
+   * drawn is drawn first, so the preview matches what align would measure.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - Where to align to, and the reference.
+   * @returns The boxes of the nodes that would move, now and after, what they
+   *   would be aligned to, the nodes skipped and, when align would do nothing
+   *   at all, why.
+   */
+  previewAlignNodes(
+    nodeIds: string[],
+    options: WeaveAlignNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeManager(this).previewAlignNodes(nodeIds, options);
+  }
+
+  /**
+   * Distributes nodes by id, as the distribute action does with a selection. It
+   * needs no selection plugin or registered action.
+   *
+   * @param nodeIds - Ids of the nodes to distribute.
+   * @param options - Axis, mode, gap and reference.
+   * @returns The nodes moved, the nodes skipped and, when nothing could be done,
+   *   why.
+   */
+  distributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeManager(this).distributeNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `distributeNodes` with these nodes and options could move one of
+   * them. Nothing is written.
+   */
+  canDistributeNodes(
+    nodeIds: string[],
+    options?: Pick<WeaveDistributeNodesOptions, 'reference' | 'gap'>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeManager(this).canDistributeNodes(nodeIds, options);
+  }
+
+  /**
+   * What `distributeNodes` would do with these nodes, to show it before doing
+   * it. The shared document is not changed.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - Axis, mode, gap and reference.
+   */
+  previewDistributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeManager(this).previewDistributeNodes(
+      nodeIds,
+      options
+    );
+  }
+
+  /**
+   * Gives nodes the same width, height or both, as the match size action does
+   * with a selection. It needs no selection plugin or registered action.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - What to match, and the size to take.
+   * @returns The nodes resized, the nodes skipped and, when nothing could be
+   *   done, why.
+   */
+  matchSizeNodes(
+    nodeIds: string[],
+    options: WeaveMatchSizeNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeSizeManager(this).matchSizeNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `matchSizeNodes` with these nodes and target could resize one of
+   * them. Nothing is written.
+   */
+  canMatchSizeNodes(
+    nodeIds: string[],
+    options?: Pick<WeaveMatchSizeNodesOptions, 'to'>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeSizeManager(this).canMatchSizeNodes(
+      nodeIds,
+      options
+    );
+  }
+
+  /**
+   * What `matchSizeNodes` would do with these nodes, to show it before doing
+   * it. The shared document is not changed.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - What to match, and the size to take.
+   */
+  previewMatchSizeNodes(
+    nodeIds: string[],
+    options: WeaveMatchSizeNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeSizeManager(this).previewMatchSizeNodes(
+      nodeIds,
+      options
+    );
+  }
+
   /**
    * Removes a node from the shared state inside a single transaction and
    * clears the selection.
@@ -2529,9 +2691,7 @@ export class Weave {
   isNodeBusy(nodeId: string): boolean {
     const node = this.getStage().findOne(`#${nodeId}`);
 
-    return node
-      ? isBusy(this, node)
-      : this.getBusyNodeIds().includes(nodeId);
+    return node ? isBusy(this, node) : this.getBusyNodeIds().includes(nodeId);
   }
 
   /** Returns the ids of the nodes marked as busy by any user. */

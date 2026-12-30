@@ -45,6 +45,9 @@ export class WeaveMeasureToolAction extends WeaveAction {
   protected pointer!: Konva.Vector2d | null;
   protected shiftPressed: boolean = false;
   protected bypassPressed: boolean = false;
+  protected altPressed: boolean = false;
+  /** Side away from the measured node, read on the second point. */
+  protected outward: 1 | -1 | undefined;
   protected snapSession!: WeaveMeasureSnapSession | null;
   protected preview!: Konva.Group | null;
   protected crosshairCursor!: Konva.Group | null;
@@ -74,6 +77,8 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.pointer = null;
     this.shiftPressed = false;
     this.bypassPressed = false;
+    this.altPressed = false;
+    this.outward = undefined;
     this.snapSession = null;
     this.preview = null;
     this.crosshairCursor = null;
@@ -100,14 +105,19 @@ export class WeaveMeasureToolAction extends WeaveAction {
 
     const onModifier = (e: KeyboardEvent) => {
       if (
-        !['Shift', 'Control', 'Meta'].includes(e.key) ||
+        !['Shift', 'Control', 'Meta', 'Alt'].includes(e.key) ||
         this.instance.getActiveAction() !== MEASURE_TOOL_ACTION_NAME ||
         this.state === MEASURE_TOOL_STATE.IDLE
       ) {
         return;
       }
+      if (e.key === 'Alt') {
+        // keeps the browser menu from taking the focus
+        e.preventDefault();
+      }
       this.shiftPressed = !!e.shiftKey;
       this.bypassPressed = !!(e.ctrlKey || e.metaKey);
+      this.altPressed = !!e.altKey;
       this.refreshPreview();
     };
 
@@ -196,6 +206,8 @@ export class WeaveMeasureToolAction extends WeaveAction {
     this.pointer = null;
     this.shiftPressed = false;
     this.bypassPressed = false;
+    this.altPressed = false;
+    this.outward = undefined;
 
     const interaction = this.getNodeHandler()?.getInteractionConfig();
     this.snapSession = interaction
@@ -263,6 +275,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
     if (e?.evt) {
       this.shiftPressed = !!e.evt.shiftKey;
       this.bypassPressed = !!(e.evt.ctrlKey || e.evt.metaKey);
+      this.altPressed = !!e.evt.altKey;
     }
   }
 
@@ -306,7 +319,36 @@ export class WeaveMeasureToolAction extends WeaveAction {
         (point.x - this.measureLine.x()) * stage.scaleX(),
         (point.y - this.measureLine.y()) * stage.scaleY(),
       ]);
+      this.previewSecondPoint(point);
     }
+  }
+
+  private getFixedAxis(): WeaveMeasureDirection | undefined {
+    return this.direction === 'horizontal' || this.direction === 'vertical'
+      ? this.direction
+      : undefined;
+  }
+
+  /** Whether two points are apart enough to be measured. */
+  private canMeasure(from: Konva.Vector2d, to: Konva.Vector2d): boolean {
+    const [a, b] = getMeasureBase(from, to, 1, this.getFixedAxis());
+    return distanceBetween(a, b) * this.instance.getStage().scaleX() >= 1;
+  }
+
+  /** Shows a linear measure as it would be created on `to`. */
+  private previewSecondPoint(to: Konva.Vector2d): void {
+    if (this.config.mode === 'three-click' || this.direction === 'aligned') {
+      return;
+    }
+
+    const from = this.fromPoint!;
+    const visible = this.canMeasure(from, to);
+    if (visible) {
+      this.outward = this.snapSession?.getOutwardOrientation(from, to);
+      this.showPreview(to, this.getDefaultPlacement(from, to));
+    }
+    this.preview?.visible(visible);
+    this.measureLine?.visible(!visible);
   }
 
   private handleSetFrom() {
@@ -354,14 +396,17 @@ export class WeaveMeasureToolAction extends WeaveAction {
     }
 
     const point = this.resolvePoint();
-    const scale = this.instance.getStage().scaleX();
 
-    // wait for a second point that is not the first one
-    if (distanceBetween(this.fromPoint, point) * scale < 1) {
+    // wait for a second point that leaves something to measure
+    if (!this.canMeasure(this.fromPoint, point)) {
       return;
     }
 
     this.toPoint = point;
+    this.outward = this.snapSession?.getOutwardOrientation(
+      this.fromPoint,
+      point
+    );
 
     if (this.config.mode !== 'three-click') {
       this.createMeasure(this.getDefaultPlacement(this.fromPoint, point));
@@ -378,36 +423,49 @@ export class WeaveMeasureToolAction extends WeaveAction {
   }
 
   /** A linear axis along which the two points do not coincide. */
-  private getAxis(preferred: WeaveMeasureDirection): WeaveMeasureDirection {
-    const from = this.fromPoint!;
-    const to = this.toPoint!;
+  private getAxis(
+    from: Konva.Vector2d,
+    to: Konva.Vector2d,
+    preferred: WeaveMeasureDirection
+  ): WeaveMeasureDirection {
     const scale = this.instance.getStage().scaleX();
     if (Math.abs(to.x - from.x) * scale < 1) return 'vertical';
     if (Math.abs(to.y - from.y) * scale < 1) return 'horizontal';
     return preferred;
   }
 
-  /** Placement of a measure created on its second point. */
-  private getDefaultPlacement(
+  /** The longer side, or the other one while `Alt` is held. */
+  private getSuggestedAxis(
     from: Konva.Vector2d,
     to: Konva.Vector2d
+  ): WeaveMeasureDirection {
+    const wider = Math.abs(to.x - from.x) >= Math.abs(to.y - from.y);
+    return this.getAxis(
+      from,
+      to,
+      wider !== this.altPressed ? 'horizontal' : 'vertical'
+    );
+  }
+
+  /** Placement of a measure that is not placed with the pointer. */
+  private getDefaultPlacement(
+    from: Konva.Vector2d,
+    to: Konva.Vector2d,
+    axis?: WeaveMeasureDirection
   ): {
     separation: number;
     orientation: number;
     direction?: WeaveMeasureDirection;
   } {
     const { separation } = this.config;
-    const outward = this.snapSession?.getOutwardOrientation(from, to);
+    const outward = this.outward;
 
-    if (this.direction !== 'linear') {
+    if (this.direction === 'aligned') {
       return { separation, orientation: outward ?? -1 };
     }
 
-    const direction = this.getAxis(
-      Math.abs(to.x - from.x) >= Math.abs(to.y - from.y)
-        ? 'horizontal'
-        : 'vertical'
-    );
+    const direction =
+      axis ?? this.getFixedAxis() ?? this.getSuggestedAxis(from, to);
     const normal = normalOf(...getMeasureBase(from, to, 1, direction));
     // away from the measured node, else above or left of the points
     const side = outward ? normalOf(from, to) : { x: -1, y: -1 };
@@ -426,7 +484,7 @@ export class WeaveMeasureToolAction extends WeaveAction {
     const to = this.toPoint!;
     const pointer = this.pointer ?? from;
 
-    let direction: WeaveMeasureDirection | undefined;
+    let direction = this.getFixedAxis();
     if (this.direction === 'linear') {
       // above or below the points measures the width, beside them the height
       const outside = (axis: 'x' | 'y') =>
@@ -436,6 +494,8 @@ export class WeaveMeasureToolAction extends WeaveAction {
           0
         );
       direction = this.getAxis(
+        from,
+        to,
         outside('y') >= outside('x') ? 'horizontal' : 'vertical'
       );
     }
@@ -454,21 +514,43 @@ export class WeaveMeasureToolAction extends WeaveAction {
       separation = Math.round(separation / step) * step;
     }
 
+    // on the measured segment the pointer is on neither side of it
+    if (separation * this.instance.getStage().scaleX() < 1) {
+      return {
+        ...this.getDefaultPlacement(from, to, direction),
+        separation: 0,
+      };
+    }
+
     return { separation, orientation, direction };
   }
 
   private updatePreview(): void {
+    if (!this.fromPoint || !this.toPoint) {
+      return;
+    }
+    this.showPreview(this.toPoint, this.getOffset());
+  }
+
+  private showPreview(
+    toPoint: Konva.Vector2d,
+    placement: {
+      separation: number;
+      orientation: number;
+      direction?: WeaveMeasureDirection;
+    }
+  ): void {
     const nodeHandler = this.getNodeHandler();
-    if (!nodeHandler || !this.fromPoint || !this.toPoint) {
+    if (!nodeHandler) {
       return;
     }
 
     const props = {
       ...this.props,
-      ...this.getOffset(),
+      ...placement,
       id: PREVIEW_ID,
       fromPoint: this.fromPoint,
-      toPoint: this.toPoint,
+      toPoint,
     };
 
     if (this.preview) {

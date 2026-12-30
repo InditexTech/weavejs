@@ -4,6 +4,7 @@
 
 // @vitest-environment jsdom
 
+import Konva from 'konva';
 import { describe, it, expect, vi } from 'vitest';
 
 // ─── mocks ────────────────────────────────────────────────────────────────────
@@ -47,6 +48,7 @@ vi.mock('../nodes-snapping.guides', () => ({
       clearSnapGuides: vi.fn(),
       getGuidesFromOtherNodes: vi.fn().mockReturnValue([]),
       renderSnapGuides: vi.fn(),
+      showSnapGuides: vi.fn(),
       copyContainerGuidesToClipboard: vi.fn().mockResolvedValue(undefined),
       pasteGuidesFromClipboard: vi.fn().mockResolvedValue(undefined),
     };
@@ -207,6 +209,17 @@ describe('WeaveNodesSnappingPlugin.onInit', () => {
     plugin.onInit();
 
     expect(stage.add).toHaveBeenCalled();
+  });
+
+  it('leaves the guides layer out of captures', () => {
+    const { plugin, weave } = setup();
+    plugin.instance = weave as never;
+    vi.mocked(Konva.Layer).mockClear();
+    plugin.onInit();
+
+    expect(Konva.Layer).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'snappingLayer', weaveOverlayLayer: true })
+    );
   });
 
   it('emits snappingManager:onInitialized event', () => {
@@ -499,25 +512,15 @@ describe('WeaveNodesSnappingPlugin coordinate helpers', () => {
 // ─── isAxisAligned (private) ──────────────────────────────────────────────────
 
 describe('WeaveNodesSnappingPlugin isAxisAligned', () => {
-  it('returns true for 0 degrees', () => {
+  it.each([
+    [0, true],
+    [90, true],
+    [45, false],
+  ])('at %i degrees returns %s', (rotation, expected) => {
     const { plugin } = setup();
-    const node = { rotation: vi.fn().mockReturnValue(0) };
+    const node = { rotation: vi.fn().mockReturnValue(rotation) };
     // @ts-expect-error accessing private for testing
-    expect(plugin.isAxisAligned(node)).toBe(true);
-  });
-
-  it('returns true for 90 degrees', () => {
-    const { plugin } = setup();
-    const node = { rotation: vi.fn().mockReturnValue(90) };
-    // @ts-expect-error accessing private for testing
-    expect(plugin.isAxisAligned(node)).toBe(true);
-  });
-
-  it('returns false for 45 degrees', () => {
-    const { plugin } = setup();
-    const node = { rotation: vi.fn().mockReturnValue(45) };
-    // @ts-expect-error accessing private for testing
-    expect(plugin.isAxisAligned(node)).toBe(false);
+    expect(plugin.isAxisAligned(node)).toBe(expected);
   });
 });
 
@@ -759,10 +762,20 @@ describe('WeaveNodesSnappingPlugin point snapping', () => {
       },
     ]);
 
-    expect(plugin.snappingManagerGuides.clearSnapGuides).toHaveBeenCalled();
-    expect(plugin.snappingManagerGuides.renderSnapGuides).toHaveBeenCalledWith(
+    expect(plugin.snappingManagerGuides.showSnapGuides).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ guide: 30, containerId: 'mainLayer' })
+      [expect.objectContaining({ guide: 30, containerId: 'mainLayer' })]
     );
   });
+
+  it.each(['dragEndHandler', 'transformEndHandler'] as const)(
+    'clears the snap lines in %s, without a stage pointerup',
+    (handler) => {
+      const { plugin } = init();
+
+      (plugin as unknown as Record<string, () => void>)[handler].call(plugin);
+
+      expect(plugin.snappingManagerGuides.clearSnapGuides).toHaveBeenCalled();
+    }
+  );
 });

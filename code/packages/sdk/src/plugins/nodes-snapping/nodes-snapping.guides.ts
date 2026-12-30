@@ -12,6 +12,7 @@ import type {
   SnapPoint,
   SnapResult,
   VisibleWorldRect,
+  WeaveSnappedGuide,
 } from './types';
 import Konva from 'konva';
 import { WeaveNodesSnappingCustomGuides } from './nodes-snapping.custom-guides';
@@ -24,6 +25,8 @@ export class WeaveNodesSnappingGuides {
   instance: Weave;
   layer!: Konva.Layer;
   customGuidesManager!: WeaveNodesSnappingCustomGuides;
+  private snapped: WeaveSnappedGuide[] = [];
+  private snappedKey = '';
 
   constructor(
     instance: Weave,
@@ -52,14 +55,42 @@ export class WeaveNodesSnappingGuides {
 
     applySnap(nodes, nodesOffsets, snap);
 
-    this.clearSnapGuides();
+    this.showSnapGuides(
+      relativeTo,
+      [snap.vertical, snap.horizontal].filter((match) => !!match)
+    );
+  }
 
-    if (snap.vertical) {
-      this.renderSnapGuides(relativeTo, snap.vertical);
+  /** Replaces the snap lines shown. */
+  showSnapGuides(container: Konva.Container, snaps: SnapMatch[]): void {
+    this.removeSnapLines();
+    for (const snap of snaps) {
+      this.renderSnapGuides(container, snap);
     }
-    if (snap.horizontal) {
-      this.renderSnapGuides(relativeTo, snap.horizontal);
+    this.setSnapped(snaps);
+  }
+
+  /** The custom guides whose snap line is shown. */
+  getSnappedGuides(): WeaveSnappedGuide[] {
+    return this.snapped;
+  }
+
+  // lines are drawn again on every move: report only when the guides change
+  private setSnapped(snaps: SnapMatch[]): void {
+    const snapped = new Map<string, WeaveSnappedGuide>();
+    for (const { kind, guideId, orientation, containerId } of snaps) {
+      if (kind !== GUIDE_KIND.CUSTOM) continue;
+      snapped.set(guideId, { guideId, orientation, containerId });
     }
+
+    const key = [...snapped.keys()].sort((a, b) => a.localeCompare(b)).join();
+    if (key === this.snappedKey) return;
+
+    this.snappedKey = key;
+    this.snapped = [...snapped.values()];
+    this.instance.emitEvent('snappingManager:onSnappedGuidesChange', {
+      guides: this.snapped,
+    });
   }
 
   private getNodeSnapPoints(
@@ -223,6 +254,8 @@ export class WeaveNodesSnappingGuides {
     const visible = this.getVisibleStageRect(container);
 
     const snapKind = snap.kind as GuideKindOnlyCustomOrStatic;
+    const style =
+      this.config.style[snapKind].snap ?? this.config.style[snapKind].selected;
 
     if (snap.orientation === GUIDE_ORIENTATION.VERTICAL) {
       let value = snap.guide;
@@ -259,13 +292,10 @@ export class WeaveNodesSnappingGuides {
         new Konva.Line({
           name: GUIDE_NAME,
           points: [value, visible.y, value, visible.y + visible.height],
-          stroke: this.config.style[snapKind].selected.stroke,
-          strokeWidth:
-            this.config.style[snapKind].selected.strokeWidth / stage.scaleX(), // keeps it thin on zoom
-          dash: this.config.style[snapKind].selected.dash?.map(
-            (d) => d / stage.scaleX()
-          ),
-          opacity: this.config.style[snapKind].selected.opacity,
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth / stage.scaleX(), // keeps it thin on zoom
+          dash: style.dash?.map((d) => d / stage.scaleX()),
+          opacity: style.opacity,
           listening: false,
         })
       );
@@ -292,13 +322,10 @@ export class WeaveNodesSnappingGuides {
         new Konva.Line({
           name: GUIDE_NAME,
           points: [visible.x, value, visible.x + visible.width, value],
-          stroke: this.config.style[snapKind].selected.stroke,
-          strokeWidth:
-            this.config.style[snapKind].selected.strokeWidth / stage.scaleX(), // keeps it thin on zoom
-          dash: this.config.style[snapKind].selected.dash?.map(
-            (d) => d / stage.scaleX()
-          ),
-          opacity: this.config.style[snapKind].selected.opacity,
+          stroke: style.stroke,
+          strokeWidth: style.strokeWidth / stage.scaleX(), // keeps it thin on zoom
+          dash: style.dash?.map((d) => d / stage.scaleX()),
+          opacity: style.opacity,
           listening: false,
         })
       );
@@ -308,6 +335,11 @@ export class WeaveNodesSnappingGuides {
   }
 
   clearSnapGuides(): void {
+    this.removeSnapLines();
+    this.setSnapped([]);
+  }
+
+  private removeSnapLines(): void {
     this.layer.find(`.${GUIDE_NAME}`).forEach((n) => n.destroy());
     this.layer.batchDraw();
   }

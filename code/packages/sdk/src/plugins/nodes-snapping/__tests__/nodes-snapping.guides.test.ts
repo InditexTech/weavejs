@@ -380,6 +380,81 @@ describe('WeaveNodesSnappingGuides.renderSnapGuides', () => {
   });
 });
 
+// ─── snapped guides ───────────────────────────────────────────────────────────
+
+describe('WeaveNodesSnappingGuides snapped guides', () => {
+  const match = (guideId: string, kind: 'custom' | 'static' = 'custom') => ({
+    orientation: GUIDE_ORIENTATION.VERTICAL,
+    guideId,
+    containerId: 'mainLayer',
+    guide: 10,
+    offset: 0,
+    diff: 0,
+    kind,
+  });
+
+  const init = () => {
+    const { guidesManager, stage, layer } = setup();
+    const emitEvent = vi.fn();
+    guidesManager.instance.emitEvent = emitEvent;
+    layer.find = vi.fn().mockReturnValue([]);
+    const show = (...matches: ReturnType<typeof match>[]) =>
+      guidesManager.showSnapGuides(stage as never, matches);
+
+    return { guidesManager, stage, emitEvent, show };
+  };
+
+  it('reports the custom guides once, while they do not change', () => {
+    const { guidesManager, emitEvent, show } = init();
+
+    show(match('a'), match('a'), match('node', 'static'), match('b'));
+    show(match('b'), match('a'));
+
+    expect(guidesManager.getSnappedGuides().map((g) => g.guideId)).toEqual([
+      'a',
+      'b',
+    ]);
+    expect(emitEvent).toHaveBeenCalledTimes(1);
+    expect(emitEvent).toHaveBeenCalledWith(
+      'snappingManager:onSnappedGuidesChange',
+      { guides: guidesManager.getSnappedGuides() }
+    );
+  });
+
+  it('reports none once the lines are cleared', () => {
+    const { guidesManager, emitEvent, show } = init();
+
+    show(match('a'));
+    guidesManager.clearSnapGuides();
+    guidesManager.clearSnapGuides();
+
+    expect(guidesManager.getSnappedGuides()).toEqual([]);
+    expect(emitEvent).toHaveBeenCalledTimes(2);
+  });
+
+  it('reports the guide a moved node snaps to', () => {
+    const { guidesManager, stage } = init();
+    vi.mocked(getNodeRect).mockReturnValue({
+      x: 10,
+      y: 10,
+      width: 80,
+      height: 40,
+    });
+    const guide = { ...makeConcreteGuide('V', 12), kind: 'custom' as const };
+
+    guidesManager.performSnapping(
+      [makeNode('n1')] as never,
+      [{ x: 0, y: 0 }],
+      stage as never,
+      [guide]
+    );
+
+    expect(guidesManager.getSnappedGuides()).toEqual([
+      expect.objectContaining({ guideId: guide.guideId }),
+    ]);
+  });
+});
+
 // ─── performSnapping ──────────────────────────────────────────────────────────
 
 describe('WeaveNodesSnappingGuides.performSnapping', () => {

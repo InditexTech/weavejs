@@ -24,6 +24,29 @@ export type WeaveStageRulersDrawState = {
   selection: { x: number; y: number; width: number; height: number } | null;
   /** Pointer position in stage coordinates. */
   pointer: { x: number; y: number } | null;
+  /** Marks of the guides, at canvas coordinates. */
+  pins?: WeaveStageRulersPin[];
+  /** Guide being placed: replaces the pointer value of its ruler. */
+  tag?: WeaveStageRulersTag | null;
+  /** Shows that dropping here deletes the guide being dragged. */
+  deleteCue?: boolean;
+};
+
+export type WeaveStageRulersPin = {
+  axis: WeaveStageRulersAxis;
+  value: number;
+  color: string;
+  opacity: number;
+  /** Something is snapped to the guide. */
+  lit?: boolean;
+};
+
+export type WeaveStageRulersTag = {
+  axis: WeaveStageRulersAxis;
+  /** Canvas coordinate of the guide. */
+  value: number;
+  text: string;
+  style: WeaveStageRulersLabelStyle & { fontFamily: string };
 };
 
 const PILL_GAP = 2;
@@ -46,8 +69,8 @@ const drawAxis = (
   const offset = horizontal ? view.x : view.y;
   const toScreen = (value: number) => offset + value * view.scale;
   const toValue = (screen: number) => (screen - offset) / view.scale;
-  const font = (fontSize: number) =>
-    `${style.labels.fontStyle} ${px(fontSize)}px ${style.labels.fontFamily}`;
+  const font = (fontSize: number, family = style.labels.fontFamily) =>
+    `${style.labels.fontStyle} ${px(fontSize)}px ${family}`;
 
   // Positions are given along the ruler and across it, from its outer edge.
   const fill = (
@@ -80,12 +103,11 @@ const drawAxis = (
   };
 
   const pill = (
-    value: number,
-    labelStyle: WeaveStageRulersLabelStyle,
+    text: string,
+    labelStyle: WeaveStageRulersLabelStyle & { fontFamily?: string },
     place: (width: number) => number
   ) => {
-    context.font = font(labelStyle.fontSize);
-    const text = formatLabel(Math.round(value), axis);
+    context.font = font(labelStyle.fontSize, labelStyle.fontFamily);
     const padding = px(labelStyle.padding);
     const width = context.measureText(text).width + padding * 2;
     const height = px(labelStyle.fontSize) + padding * 2;
@@ -106,6 +128,40 @@ const drawAxis = (
   };
 
   const width = px(style.ticks.width);
+
+  const label = (value: number) => formatLabel(Math.round(value), axis);
+
+  const drawPins = (lit: boolean) => {
+    const pinSize = px(style.pins.size);
+    for (const pin of state.pins ?? []) {
+      if (pin.axis !== axis || !!pin.lit !== lit) continue;
+      context.globalAlpha = pin.opacity;
+      if (lit) {
+        fill(toScreen(pin.value) - px(1), 0, px(2), size, pin.color);
+      }
+      fill(
+        toScreen(pin.value) - pinSize / 2,
+        size - pinSize,
+        pinSize,
+        pinSize,
+        pin.color
+      );
+    }
+    context.globalAlpha = 1;
+  };
+
+  const drawPointer = () => {
+    const tag = state.tag?.axis === axis ? state.tag : null;
+    if (tag) {
+      const along = toScreen(tag.value);
+      pill(tag.text, tag.style, () => along + PILL_GAP);
+      return;
+    }
+    if (!pointer) return;
+    const along = horizontal ? pointer.x : pointer.y;
+    fill(along, 0, width, size, style.hover.tickColor);
+    pill(label(toValue(along)), style.hover.label, () => along + PILL_GAP);
+  };
 
   const drawTicks = () => {
     const spacing = px(style.labels.minSpacing);
@@ -180,14 +236,18 @@ const drawAxis = (
     const to = toScreen(band.to);
     fill(from, 0, width, size, style.selection.edgeColor);
     fill(to, 0, width, size, style.selection.edgeColor);
-    pill(band.from, style.selection.label, (w) => from - PILL_GAP - w);
-    pill(band.to, style.selection.label, () => to + PILL_GAP);
+    pill(label(band.from), style.selection.label, (w) => from - PILL_GAP - w);
+    pill(label(band.to), style.selection.label, () => to + PILL_GAP);
   }
 
-  if (pointer) {
-    const along = horizontal ? pointer.x : pointer.y;
-    fill(along, 0, width, size, style.hover.tickColor);
-    pill(toValue(along), style.hover.label, () => along + PILL_GAP);
+  drawPins(false);
+  drawPointer();
+  // last, so nothing covers it
+  drawPins(true);
+
+  if (state.deleteCue) {
+    fill(start, 0, end - start, size, style.deleteCue.background);
+    fill(start, size - px(2), end - start, px(2), style.deleteCue.color);
   }
 
   context.restore();

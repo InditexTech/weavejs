@@ -201,6 +201,15 @@ export class WeaveRectangleNode extends WeaveNode {
     return rectangle;
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { width, height } = node.getAttrs() as {
+      width: number;
+      height: number;
+    };
+
+    return { width: width * scale.x, height: height * scale.y };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes

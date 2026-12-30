@@ -808,6 +808,16 @@ describe('WeaveStagePanningPlugin - dragstart', () => {
     expect(plugin.stageScrollInterval).toBe(interval1);
   });
 
+  it('does not pan for a node that turns edge panning off', () => {
+    const { plugin, stageHandlers } = setup();
+    const target = makeTarget('node-1');
+    target.getAttrs = () => ({ id: 'node-1', weaveNoEdgePan: true });
+
+    stageHandlers['dragstart']({ target });
+
+    expect(plugin.stageScrollInterval).toBeUndefined();
+  });
+
   it('12.2 stageScrollInterval already exists → new target added, but no new interval', () => {
     const { plugin, stageHandlers } = setup();
     stageHandlers['dragstart']({ target: makeTarget('node-1') });

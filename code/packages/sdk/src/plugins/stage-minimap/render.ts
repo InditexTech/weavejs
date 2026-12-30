@@ -5,7 +5,10 @@
 import Konva from 'konva';
 import type { SceneCanvas } from 'konva/lib/Canvas';
 import type { Weave } from '@/weave';
-import { WEAVE_LOW_QUALITY_RENDER_ATTR } from '@/constants';
+import {
+  WEAVE_LOW_QUALITY_RENDER_ATTR,
+  WEAVE_OVERLAY_LAYER_ATTR,
+} from '@/constants';
 import { prepareForCapture } from '@/utils/capture';
 import { fitScale, unionBoxes, type Box, type MapSize } from './geometry';
 
@@ -17,11 +20,17 @@ export type MinimapPicture = {
 
 const COMMENT_NODE_TYPE = 'comment';
 
-// temporary shapes of the tools have no type
+// temporary shapes of the tools have no type, and overlay items such as guides
+// are not content
 const boardNodes = (layer: Konva.Layer) =>
   layer.getChildren().filter((node) => {
-    const nodeType = node.getAttrs().nodeType;
-    return !!nodeType && nodeType !== COMMENT_NODE_TYPE && node.isVisible();
+    const { nodeType, [WEAVE_OVERLAY_LAYER_ATTR]: overlay } = node.getAttrs();
+    return (
+      !!nodeType &&
+      nodeType !== COMMENT_NODE_TYPE &&
+      !overlay &&
+      node.isVisible()
+    );
   });
 
 const contentBox = (

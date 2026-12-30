@@ -77,9 +77,19 @@ describe('stage motion', () => {
     expect(getFullPixelRatio(layer.canvas as never)).toBe(2);
   });
 
-  it('keeps the resolution of overlay layers', () => {
+  it('lowers the resolution of a layer that is only left out of captures', () => {
+    const layer = makeLayer(true, 2);
+    layer.getAttr = (name: string) => name === 'weaveOverlayLayer';
+    const stage = makeStage([layer]);
+
+    beginStageMotion(stage, 'panning', OPTIONS);
+    expect(layer.canvas.pixelRatio).toBe(1);
+    endStageMotion(stage, 'panning');
+  });
+
+  it('keeps the resolution of the layers that ask for it', () => {
     const overlay = makeLayer(false, 2);
-    overlay.getAttr = () => true;
+    overlay.getAttr = (name: string) => name === 'weaveFullResolutionLayer';
     const stage = makeStage([overlay]);
 
     beginStageMotion(stage, 'panning', OPTIONS);

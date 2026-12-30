@@ -128,7 +128,7 @@ describe('WeaveAlignNodesToolAction', () => {
     Object.assign(t.weave, { getPlugin: () => undefined });
 
     expect(() => align()).not.toThrow();
-    expect(action.canAlignSelectedNodes()).toBe(true);
+    expect(action.canAlignSelectedNodes()).toBe(false);
   });
 });
 
@@ -275,14 +275,14 @@ describe('frames and groups', () => {
     expect(xs('a', 'b', 'inside')).toEqual([500, 600, 10]);
   });
 
-  it('moves nothing when the nodes are in two frames', () => {
+  it('lines nodes of two frames up inside their frames', () => {
     t.add.frame('f2', { x: 400 });
     t.add.rect('elsewhere', { x: 90 }, 'f2');
     t.select('inside', 'elsewhere');
 
     align();
 
-    expect(xs('inside', 'elsewhere')).toEqual([10, 90]);
+    expect(xs('inside', 'elsewhere')).toEqual([10, 10]);
   });
 
   it('aligns the nodes of a frame when an excluded node is elsewhere', () => {
@@ -344,6 +344,43 @@ describe('undo and writes', () => {
   });
 });
 
+describe('align to a reference', () => {
+  it('passes it on', () => {
+    t.add.rect('a', { x: 40 });
+    t.select('a');
+
+    t.weave.triggerAction(ALIGN_NODES_TOOL_ACTION_NAME, {
+      alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+      reference: { x: 5, y: 0, width: 10, height: 10 },
+    });
+
+    expect(xs('a')).toEqual([5]);
+  });
+});
+
+describe('align as a block', () => {
+  beforeEach(() => {
+    t.add.rect('a', { x: 40 });
+    t.add.rect('b', { x: 90 });
+    t.select('a', 'b');
+  });
+
+  it('passes it on', () => {
+    t.weave.triggerAction(ALIGN_NODES_TOOL_ACTION_NAME, {
+      alignTo: ALIGN_NODES_ALIGN_TO.LEFT_HORIZONTAL,
+      reference: { x: 0, y: 0, width: 10, height: 10 },
+      moveAs: 'block',
+    });
+
+    expect(xs('a', 'b')).toEqual([0, 50]);
+  });
+
+  it('is part of the check', () => {
+    expect(action.canAlignSelectedNodes({ moveAs: 'block' })).toBe(false);
+    expect(action.canAlignSelectedNodes({ moveAs: 'each' })).toBe(true);
+  });
+});
+
 describe('canAlignSelectedNodes', () => {
   beforeEach(() => {
     t.add.rect('a');
@@ -354,8 +391,10 @@ describe('canAlignSelectedNodes', () => {
   });
 
   it.each([
-    ['nothing is selected', [], true],
-    ['one node is selected', ['locked'], true],
+    ['nothing is selected', [], false],
+    ['one node of the board is selected', ['a'], false],
+    ['one node of a frame is selected', ['inside'], true],
+    ['one locked node is selected', ['locked'], false],
     ['two nodes of one frame are selected', ['inside', 'inside2'], true],
     ['one of the two is locked', ['a', 'locked'], false],
     ['the nodes are in different containers', ['a', 'inside'], false],
@@ -363,6 +402,23 @@ describe('canAlignSelectedNodes', () => {
     t.select(...ids);
 
     expect(action.canAlignSelectedNodes()).toBe(expected);
+  });
+
+  it('is true with a node in each of two frames', () => {
+    t.add.frame('f2', { x: 400 });
+    t.add.rect('elsewhere', {}, 'f2');
+    t.select('inside', 'elsewhere');
+
+    expect(action.canAlignSelectedNodes()).toBe(true);
+  });
+
+  it('checks the given reference', () => {
+    t.select('inside');
+
+    expect(action.canAlignSelectedNodes({ reference: 'selection' })).toBe(
+      false
+    );
+    expect(action.canAlignSelectedNodes({ reference: 'parent' })).toBe(true);
   });
 
   it('is false when a selected node is busy', () => {

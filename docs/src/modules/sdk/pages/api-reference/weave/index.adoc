@@ -437,6 +437,121 @@ bringToFront(node: WeaveElementInstance | WeaveElementInstance[]): void
 
 This method brings up the node to the front of the z-axis, being the closest node from the user perspective.
 
+=== Arrange management
+
+==== alignNodes
+
+[source,ts]
+----
+alignNodes(
+  nodeIds: string[],
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
+): WeaveArrangeResult
+----
+
+Aligns nodes by id, without a selection, as xref:sdk:api-reference/actions/align-nodes-tool.adoc[the align action] does. With `moveAs: "block"` the box around the nodes is aligned and they move together, see xref:main:build/actions/align-nodes-tool.adoc#move-as-a-block[Move as a block]; the default is `"each"`. All moves are one undo step. It emits `onNodesArranged`, whose payload is the result plus `operation: 'align'`.
+
+[source,ts]
+----
+type WeaveArrangeResult = {
+  moved: string[];
+  skipped: {
+    id: string;
+    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user" | "not-resizable";
+  }[];
+  reason?:
+    | "busy"
+    | "invalid-reference"
+    | "block-needs-reference"
+    | "invalid-gap"
+    | "invalid-size"
+    | "no-dimension"
+    | "not-enough-nodes"
+    | "different-containers"
+    | "not-in-frame"
+    | "no-direction";
+};
+----
+
+`reason` is set when nothing could be done. `fixed-type` means a connector, measure line or comment.
+
+==== canAlignNodes
+
+[source,ts]
+----
+canAlignNodes(
+  nodeIds: string[],
+  options?: { reference?: WeaveArrangeReference; moveAs?: "each" | "block" }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+----
+
+Whether `alignNodes` could move one of the nodes, without writing anything.
+
+==== previewAlignNodes
+
+[source,ts]
+----
+previewAlignNodes(
+  nodeIds: string[],
+  options: {
+    alignTo: WeaveAlignNodesToolActionAlignTo;
+    reference?: WeaveArrangeReference;
+    moveAs?: "each" | "block";
+  }
+): WeaveAlignPreview
+----
+
+What `alignNodes` would do with the same arguments. It does not change the document, adds no undo step and does not emit `onNodesArranged`. A document change still waiting for the next frame is drawn first, as `alignNodes` does, so `onStateChange` can be emitted during the call.
+
+[source,ts]
+----
+type WeaveAlignPreview = {
+  moves: { id: string; from: Vector2d[]; to: Vector2d[] }[];
+  targets: {
+    type: "selection" | "frame" | "node" | "rect";
+    nodeId?: string; // the frame or the chosen node
+    frameId?: string; // across frames, the frame of this copy of the target
+    corners: Vector2d[];
+  }[];
+  skipped: WeaveArrangeResult["skipped"];
+  reason?: WeaveArrangeResult["reason"];
+};
+----
+
+Each list of corners is in board coordinates, in the order top-left, top-right, bottom-right and bottom-left of the space the boxes are compared in: the board, or a frame, which may be rotated. `moves` and `targets` are empty when `reason` is set.
+
+==== distributeNodes, canDistributeNodes, previewDistributeNodes
+
+[source,ts]
+----
+distributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveArrangeResult
+canDistributeNodes(
+  nodeIds: string[],
+  options?: { reference?: "selection" | "parent"; gap?: number }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewDistributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveAlignPreview
+----
+
+The same as the align methods, for xref:sdk:api-reference/actions/distribute-nodes-tool.adoc[distribute]. A `gap` is the exact distance between neighbors in what the `mode` makes equal, and is refused (`invalid-gap`) only when it is not a finite number. `onNodesArranged` is emitted with `operation: 'distribute'`. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool].
+
+==== matchSizeNodes, canMatchSizeNodes, previewMatchSizeNodes
+
+[source,ts]
+----
+matchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): WeaveArrangeResult
+canMatchSizeNodes(
+  nodeIds: string[],
+  options?: { to?: WeaveMatchSizeTarget }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewMatchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): WeaveAlignPreview
+----
+
+The same as the align methods, for xref:sdk:api-reference/actions/match-size-nodes-tool.adoc[match size]. `moved` holds the ids of the resized nodes and `onNodesArranged` is emitted with `operation: 'match-size'`. See xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool].
+
 === Group management
 
 ==== group

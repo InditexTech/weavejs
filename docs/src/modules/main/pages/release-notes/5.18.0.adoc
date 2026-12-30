@@ -1,21 +1,92 @@
 = v5.18.0
-:description: A stage minimap that stays fast on large boards and lets users move around from it.
+:description: Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.
 
-== A faster minimap you can navigate with
+== Rulers, guides and arranging nodes
 
-*Release date:* TODO
+*Release date:* December 30, 2026
 
-The stage minimap no longer gets slower as the board grows, and users can now click or drag it to move the view.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to `onNodesChange`.
 
-== Minimap
+== Changes
 
-* *Fast on large boards:* the map is drawn at its own size, so its cost no longer grows with the size of the board. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
-* *Navigation:* click the map to jump, or drag the outline to move the view.
-* *Fixes:* the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, `disable()` works, it no longer needs the zoom or resize plugin, and it cleans up after `destroy()` and `switchRoom()`.
+=== Rulers
+
+`WeaveStageRulersPlugin` draws rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position. It is disabled by default. (https://github.com/InditexTech/weavejs/issues/1430[#1430])
+
+=== Guides from the rulers
+
+With the nodes snapping plugin and the guide tool registered, drag or click a ruler to create a guide, and drop a guide on a ruler to delete it. The rulers mark the guides and show the value of the one being placed. (https://github.com/InditexTech/weavejs/issues/1324[#1324])
+
+See xref:main:build/plugins/stage-rulers.adoc[Stage Rulers].
+
+=== Duplicate guides and see what you snap to
+
+With the rulers enabled, drag a guide holding `Alt` to copy it. While something snaps to a custom guide, its mark on the ruler is lit. The snapping plugin reports those guides with `getSnappedGuides` and `snappingManager:onSnappedGuidesChange`. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
+
+=== Guide look
+
+Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
+
+See xref:sdk:api-reference/plugins/nodes-snapping.adoc[Nodes Snapping].
+
+=== A faster minimap you can navigate with
+
+The stage minimap is drawn at its own size, so its cost no longer grows with the size of the board. Click it to jump, or drag the outline to move the view. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
 
 See xref:main:build/plugins/stage-minimap.adoc[Stage minimap].
+
+=== Distribute
+
+The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+
+=== Match size
+
+The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos and frames the same width, height or both: the largest, the smallest, that of a chosen node or exact numbers. `instance.matchSizeNodes`, `canMatchSizeNodes` and `previewMatchSizeNodes` work by node id. Frames now redraw when their size changes. See xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+
+=== Align references
+
+The align action takes a `reference`: the selection, each node's frame, a chosen node or a rectangle. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+
+=== Move as a block
+
+With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to the frame, the chosen node or the rectangle, and they keep their layout. The default, `'each'`, aligns every node on its own.
+
+=== Align by node id
+
+`instance.alignNodes(ids, options)` and `instance.canAlignNodes(ids, options)` work without a selection, also server-side. The new `onNodesArranged` event reports what moved and what was skipped, and why.
+
+=== Align preview
+
+`instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.
+
+=== Width or height measures
+
+The measure tool `direction` also accepts `horizontal` and `vertical`. With `linear` in `two-click` mode, the measure is previewed on the second point and `Alt` (`Option` on macOS) measures the other axis. (https://github.com/InditexTech/weavejs/issues/1456[#1456])
+
+== Fixes
+
+* *Guides can be selected while a node is selected:* the selection box no longer covers them. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
+* *Client exports always settle:* they reject when they fail instead of staying pending. (https://github.com/InditexTech/weavejs/issues/1441[#1441])
+* *`exportArea` returns the content of the area,* not only the background color. (https://github.com/InditexTech/weavejs/issues/1443[#1443])
+* *The multi-selection outline stays on its node:* it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. (https://github.com/InditexTech/weavejs/issues/1431[#1431])
+* *Dragging a guide is no longer cut off* when the board changes, for example while other users edit. A drag that is interrupted no longer moves or deletes the guide. (https://github.com/InditexTech/weavejs/issues/1457[#1457])
+* *Snap lines no longer stay on screen* when a node is released outside the canvas. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
+* *Minimap fixes:* the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, `disable()` works, it no longer needs the zoom or resize plugin, and it cleans up after `destroy()` and `switchRoom()`. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
 
 == Behavior changes
 
 * *Minimap size and margin:* the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
 * *Minimap content:* when the view is larger than the board or far from it, the map zooms out to show both.
+
+* *Guides, snap lines and distance indicators are no longer in exported images or the minimap.*
+* *New default guide colors.* Apps that use the snapping plugin without their own style change look. Overriding the `selected` style no longer changes snap lines: use `snap`.
+* *Static guides ignore the pointer.* They can't be selected or dragged, so clicking one no longer emits `onCustomGuideSelected`.
+* *One node selected in a frame aligns to the frame.* Before, nothing moved.
+* *Nodes in different frames align to the same position inside their frames.* Before, nothing moved.
+* *`canAlignSelectedNodes()` returns `false`* with nothing selected, and with one node that is not in a frame. Before, `true`.
+* *`onNodesArranged` also reports distributes and size matches.* Check `operation` before assuming an align.
+* *`onNodesChange` is also emitted when the app sets the selection.* Check listeners that assume only the user changes it.
+* *Measures with little or no separation draw their label and ticks outward,* including the ones already on a board. The measure line and the saved data do not change.
+
+See xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool] and
+xref:main:build/actions/measure-tool.adoc[Measure Tool].

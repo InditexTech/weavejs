@@ -725,6 +725,15 @@ export class WeaveVideoNode extends WeaveNode {
     return this.videoSource[videoId];
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { width, height } = node.getAttrs() as {
+      width: number;
+      height: number;
+    };
+
+    return { width: width * scale.x, height: height * scale.y };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes

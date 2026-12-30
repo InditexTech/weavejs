@@ -140,6 +140,12 @@ describe('stage minimap', () => {
     expect(hide).not.toHaveBeenCalled();
   });
 
+  it('leaves out overlay items of the board layer', async () => {
+    await started({}, { weaveOverlayLayer: true });
+
+    expect(harness.picture().visible()).toBe(false);
+  });
+
   it('waits for its container', async () => {
     await started({ containerReady: false });
     expect(harness.mapElement()).toBeNull();

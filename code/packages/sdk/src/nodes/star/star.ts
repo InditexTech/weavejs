@@ -130,6 +130,15 @@ export class WeaveStarNode extends WeaveNode {
     return star;
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { outerRadius, innerRadius } = node.getAttrs();
+
+    return {
+      outerRadius: outerRadius * scale.x,
+      innerRadius: innerRadius * scale.x,
+    };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes

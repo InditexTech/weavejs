@@ -1311,6 +1311,25 @@ export class WeaveImageNode extends WeaveNode {
     this.renderCropAnchors(layer, node);
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { width, height, uncroppedImage } = node.getAttrs() as {
+      width: number;
+      height: number;
+      uncroppedImage?: { width: number; height: number };
+    };
+
+    return {
+      width: width * scale.x,
+      height: height * scale.y,
+      ...(uncroppedImage && {
+        uncroppedImage: {
+          width: uncroppedImage.width * scale.x,
+          height: uncroppedImage.height * scale.y,
+        },
+      }),
+    };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes

@@ -50,39 +50,60 @@ export const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
     delta: 0.5,
     shiftDelta: 10,
   },
+  staticGuidesVisibility: 'always',
   style: {
     [GUIDE_KIND.CUSTOM]: {
       default: {
-        stroke: '#FF3B30',
-        strokeWidth: 0.5,
+        stroke: '#7C4DFF',
+        strokeWidth: 1.2,
+        dash: [],
+        opacity: 0.9,
+      },
+      hover: {
+        stroke: '#7C4DFF',
+        strokeWidth: 2.2,
         dash: [],
         opacity: 1,
       },
       selected: {
-        stroke: '#0D99FF',
-        strokeWidth: 1,
+        stroke: '#7C4DFF',
+        strokeWidth: 2,
+        dash: [],
+        opacity: 1,
+      },
+      snap: {
+        stroke: '#FF2D87',
+        strokeWidth: 1.5,
         dash: [],
         opacity: 1,
       },
     },
     [GUIDE_KIND.STATIC]: {
       default: {
-        stroke: '#FF3B30',
-        strokeWidth: 0.5,
-        dash: [6, 6],
+        stroke: '#8A8F98',
+        strokeWidth: 1.5,
+        dash: [1, 4],
         opacity: 1,
+        lineCap: 'round',
       },
       selected: {
-        stroke: '#0D99FF',
-        strokeWidth: 1,
-        dash: [6, 6],
+        stroke: '#8A8F98',
+        strokeWidth: 2,
+        dash: [1, 4],
+        opacity: 1,
+        lineCap: 'round',
+      },
+      snap: {
+        stroke: '#FF2D87',
+        strokeWidth: 1.5,
+        dash: [4, 4],
         opacity: 1,
       },
     },
   },
   targetDistanceStyle: {
     target: {
-      stroke: '#FF3B30',
+      stroke: '#FF2D87',
       strokeWidth: 1,
       dash: [],
       opacity: 1,
@@ -90,7 +111,7 @@ export const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
     distance: {
       opacity: 1,
       line: {
-        stroke: '#FF3B30',
+        stroke: '#FF2D87',
         strokeWidth: 1,
         dash: [],
         opacity: 1,
@@ -102,9 +123,9 @@ export const DEFAULT_SNAPPING_MANAGER_CONFIG: WeaveNodesSnappingPluginConfig = {
         opacity: 1,
       },
       background: {
-        fill: '#FF3B30',
+        fill: '#FF2D87',
         cornerRadius: 4,
-        stroke: '#FF3B30',
+        stroke: '#FF2D87',
         strokeWidth: 0,
         opacity: 1,
       },

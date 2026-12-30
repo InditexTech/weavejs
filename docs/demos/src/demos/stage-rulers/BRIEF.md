@@ -12,15 +12,17 @@
 
 ## Story
 
-The rulers show where the selection and the pointer are.
+The rulers show where the selection and the pointer are, and give guides.
 
-Beats (about 13 s):
+Beats (about 20 s):
 
 1. Rulers on a canvas with two nodes; the pointer value follows the cursor.
 2. The cursor selects the rectangle: a band and its two edge values appear on each ruler.
 3. It drags the rectangle: band and values follow.
-4. Payoff: the cursor moves to empty canvas, the pointer value parts from the selection values (holds 1.8 s).
-5. Reset with a cause: the rectangle is dragged back and a click on empty canvas deselects it.
+4. The cursor moves to empty canvas, the pointer value parts from the selection values.
+5. Payoff: a horizontal guide is dragged out of the top ruler; its value and its mark show on the left ruler (holds 1.6 s).
+6. The guide is dragged back onto the ruler, which turns red, and is deleted.
+7. Reset with a cause: the rectangle is dragged back and a click on empty canvas deselects it.
 
 ## Screen
 
@@ -38,4 +40,4 @@ The first frame of the loop, exported with `?frame=initial`.
 
 ## Out of scope
 
-Guides, zoom, styling.
+Vertical and frame guides, click to create, zoom, styling.
