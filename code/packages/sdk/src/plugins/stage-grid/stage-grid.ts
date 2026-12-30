@@ -36,6 +36,8 @@ const defined = <T extends object>(values: T): Partial<T> =>
     Object.entries(values).filter(([, value]) => value !== undefined)
   ) as Partial<T>;
 
+const isValidSize = (size: number) => Number.isFinite(size) && size > 0;
+
 /**
  * Draws a grid of lines, dots or crosses behind the board.
  *
@@ -55,7 +57,7 @@ export class WeaveStageGridPlugin extends WeavePlugin {
     this.overrides = defined(
       (params?.config ?? {}) as Partial<WeaveStageGridPluginConfig>
     );
-    if (!((this.overrides.gridSize ?? 1) > 0)) {
+    if (!isValidSize(this.overrides.gridSize ?? 1)) {
       delete this.overrides.gridSize;
     }
     this.resolveConfig();
@@ -195,7 +197,7 @@ export class WeaveStageGridPlugin extends WeavePlugin {
    * @param size - The new size in board units.
    */
   setGridSize(size: number): void {
-    if (!(size > 0)) return;
+    if (!isValidSize(size)) return;
     this.set('gridSize', size);
   }
 
