@@ -1,11 +1,11 @@
 = v5.18.0
-:description: Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, and a faster minimap.
+:description: Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, a faster minimap and a new stage grid.
 
 == Rulers, guides and arranging nodes
 
 *Release date:* TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size, and arrange places them in a grid. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size, and arrange places them in a grid. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. The stage grid is quieter, much faster to draw and can be restyled at runtime. Read the behavior changes if your app uses guides, exports or the grid, uses the minimap, calls align or listens to `onNodesChange`.
 
 == Changes
 
@@ -40,6 +40,12 @@ See xref:sdk:api-reference/plugins/nodes-snapping.adoc[Nodes Snapping].
 The stage minimap is drawn at its own size, so its cost no longer grows with the size of the board. Click it to jump, or drag the outline to move the view. Give it any size with the new `height` option or `setSize(width, height?)`, or let it follow the shape of the stage. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
 
 See xref:main:build/plugins/stage-minimap.adoc[Stage minimap].
+
+=== Stage grid
+
+The grid is drawn with a single shape, so panning costs a fraction of what it did and the grid stays sharp while the board moves. It can be drawn as `crosses`, has a `dark` theme, can follow the ruler ticks with `spacingMode: 'rulers'`, and apps can change it at runtime with `setStyle`, `setTheme`, `setGridSize` and `toggle`, listening to `onStageGridChange`. (https://github.com/InditexTech/weavejs/issues/1490[#1490], https://github.com/InditexTech/weavejs/issues/1491[#1491], https://github.com/InditexTech/weavejs/issues/1492[#1492])
+
+See xref:sdk:api-reference/plugins/stage-grid.adoc[WeaveStageGridPlugin].
 
 === Distribute
 
@@ -100,7 +106,12 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 * *Snap lines no longer stay on screen* when a node is released outside the canvas. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
 * *Minimap fixes:* the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, `disable()` works, it no longer needs the zoom or resize plugin, and it cleans up after `destroy()` and `switchRoom()`. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
 
+* *Stage grid fixes:* it is drawn when a board opens, covers the whole board after a resize, keeps the origin on top, spaces dots like lines, does not take pointer input, and warns when the room has no `gridLayer`. (https://github.com/InditexTech/weavejs/issues/1489[#1489])
+
 == Behavior changes
+
+* *The grid looks quieter* unless your app sets its colors. Dots are further apart and no longer highlight whole rows and columns, and a finer level fades in on zoom.
+* *`initLayer()` of the grid plugin was removed.* The layer comes from the room data.
 
 * *Several images are placed in columns,* each as wide as its widest image. Before, each image followed the previous one in its row.
 * *Minimap size and margin:* without a `height` the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
