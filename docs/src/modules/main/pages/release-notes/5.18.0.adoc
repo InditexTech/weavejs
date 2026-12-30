@@ -1,11 +1,11 @@
 = v5.18.0
-:description: Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.
+:description: Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, and a faster minimap.
 
 == Rulers, guides and arranging nodes
 
-*Release date:* December 30, 2026
+*Release date:* TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size, and arrange places them in a grid. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to `onNodesChange`.
 
 == Changes
 
@@ -42,6 +42,14 @@ The new `distributeNodesTool` action spaces nodes horizontally or vertically: eq
 === Match size
 
 The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos and frames the same width, height or both: the largest, the smallest, that of a chosen node or exact numbers. `instance.matchSizeNodes`, `canMatchSizeNodes` and `previewMatchSizeNodes` work by node id. Frames now redraw when their size changes. See xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+
+=== Grid and wrapped rows
+
+The new `arrangeNodesTool` action places nodes in a grid with aligned columns, or in rows that wrap at a width such as that of their frame. It takes a number of columns or a width, a gap and the order to follow. `instance.arrangeNodes`, `canArrangeNodes` and `previewArrangeNodes` work by node id. See xref:main:build/actions/arrange-nodes-tool.adoc[Arrange Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1476[#1476])
+
+=== Node types that cannot be arranged
+
+A custom node type can implement `canBeArranged()` to stay out of align, distribute, match size and layouts. (https://github.com/InditexTech/weavejs/issues/1476[#1476])
 
 === Align references
 
@@ -84,7 +92,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 * *One node selected in a frame aligns to the frame.* Before, nothing moved.
 * *Nodes in different frames align to the same position inside their frames.* Before, nothing moved.
 * *`canAlignSelectedNodes()` returns `false`* with nothing selected, and with one node that is not in a frame. Before, `true`.
-* *`onNodesArranged` also reports distributes and size matches.* Check `operation` before assuming an align.
+* *`onNodesArranged` also reports distributes, size matches and layouts.* Check `operation` before assuming an align. Code that handles every operation or refusal reason must add the new ones.
 * *`onNodesChange` is also emitted when the app sets the selection.* Check listeners that assume only the user changes it.
 * *Measures with little or no separation draw their label and ticks outward,* including the ones already on a board. The measure line and the saved data do not change.
 
