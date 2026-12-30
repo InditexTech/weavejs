@@ -72,9 +72,9 @@
 
 <title>v5.18.0 | Weave.js</title>
 
-    <link rel="prev" href="../5.19.0/">
+    <link rel="prev" href="../">
     <link rel="next" href="../5.17.0/">
-    <meta name="description" content="Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.">
+    <meta name="description" content="Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, and a faster minimap.">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1284,15 +1284,6 @@
   <li class="side-menu__item">
     <div class="side-menu__row">
       <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
-        href="../5.19.0/">
-        <span class="dt-list-item__text"><span class="dt-list-item__label">v5.19.0</span></span>
-      </a>
-    </div>
-
-  </li>
-  <li class="side-menu__item">
-    <div class="side-menu__row">
-      <a class="dt-list-item side-menu__link dt-list-item--tree--level-2"
         href="./" aria-current="page">
         <span class="dt-list-item__text"><span class="dt-list-item__label">v5.18.0</span></span>
       </a>
@@ -2039,7 +2030,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">v5.18.0</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">v5.18.0</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, and a faster minimap.</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -2062,10 +2053,10 @@
 <h2 id="rulers-guides-and-arranging-nodes"><a class="anchor" href="#rulers-guides-and-arranging-nodes"></a>Rulers, guides and arranging nodes</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Release date:</strong> December 30, 2026</p>
+<p><strong>Release date:</strong> TODO</p>
 </div>
 <div class="paragraph">
-<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to <code>onNodesChange</code>.</p>
+<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size, and arrange places them in a grid. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to <code>onNodesChange</code>.</p>
 </div>
 </div>
 </div>
@@ -2121,6 +2112,18 @@
 <h3 id="match-size"><a class="anchor" href="#match-size"></a>Match size</h3>
 <div class="paragraph">
 <p>The new <code>matchSizeNodesTool</code> action gives shapes, sticky notes, images, videos and frames the same width, height or both: the largest, the smallest, that of a chosen node or exact numbers. <code>instance.matchSizeNodes</code>, <code>canMatchSizeNodes</code> and <code>previewMatchSizeNodes</code> work by node id. Frames now redraw when their size changes. See <a href="../../build/actions/match-size-nodes-tool/" class="xref page">Match Size Nodes Tool</a>. (<a href="https://github.com/InditexTech/weavejs/issues/1339">#1339</a>)</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="grid-and-wrapped-rows"><a class="anchor" href="#grid-and-wrapped-rows"></a>Grid and wrapped rows</h3>
+<div class="paragraph">
+<p>The new <code>arrangeNodesTool</code> action places nodes in a grid with aligned columns, or in rows that wrap at a width such as that of their frame. It takes a number of columns or a width, a gap and the order to follow. <code>instance.arrangeNodes</code>, <code>canArrangeNodes</code> and <code>previewArrangeNodes</code> work by node id. See <a href="../../build/actions/arrange-nodes-tool/" class="xref page">Arrange Nodes Tool</a>. (<a href="https://github.com/InditexTech/weavejs/issues/1476">#1476</a>)</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="node-types-that-cannot-be-arranged"><a class="anchor" href="#node-types-that-cannot-be-arranged"></a>Node types that cannot be arranged</h3>
+<div class="paragraph">
+<p>A custom node type can implement <code>canBeArranged()</code> to stay out of align, distribute, match size and layouts. (<a href="https://github.com/InditexTech/weavejs/issues/1476">#1476</a>)</p>
 </div>
 </div>
 <div class="sect2">
@@ -2215,7 +2218,7 @@
 <p><strong><code>canAlignSelectedNodes()</code> returns <code>false</code></strong> with nothing selected, and with one node that is not in a frame. Before, <code>true</code>.</p>
 </li>
 <li>
-<p><strong><code>onNodesArranged</code> also reports distributes and size matches.</strong> Check <code>operation</code> before assuming an align.</p>
+<p><strong><code>onNodesArranged</code> also reports distributes, size matches and layouts.</strong> Check <code>operation</code> before assuming an align. Code that handles every operation or refusal reason must add the new ones.</p>
 </li>
 <li>
 <p><strong><code>onNodesChange</code> is also emitted when the app sets the selection.</strong> Check listeners that assume only the user changes it.</p>
@@ -2243,10 +2246,10 @@
 <div class="dt-grid-layout dt-grid-layout--with-margin pagination">
   <div class="dt-grid-layout__item dt-grid-layout__item--span-full pagination__row">
     <div class="pagination__buttons">
-    <a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-icon pagination__prev" href="../5.19.0/">
+    <a class="dt-button dt-button--ghost dt-button--icon-and-label dt-button--icon-icon pagination__prev" href="../">
       <span class="dt-button__content">
         <span class="dt-button__icon dt-button__icon-icon"><svg class="dt-icon" aria-hidden="true" focusable="false"><use href="../../../../_/img/icons.svg#icon-arrow-left"></use></svg></span>
-        <span class="pagination__label-full">v5.19.0</span>
+        <span class="pagination__label-full">Release notes</span>
         <span class="pagination__label-short">Prev</span>
       </span>
     </a>

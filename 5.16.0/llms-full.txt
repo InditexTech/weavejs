@@ -1702,6 +1702,285 @@ npm install @inditextech/weave-react;
 
 ---
 
+# Overview
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/build/
+
+## Building blocks
+
+A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
+
+![Canvas primitives and their node hierarchy, with a circle selected](../_images/build/abstract-nodes.png)
+
+[Nodes](nodes/)
+
+Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
+
+![Selection, pan, zoom and grid plugins connected to a collaborative canvas](../_images/build/abstract-plugins.png)
+
+[Plugins](plugins/)
+
+Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
+
+![Tool selections create and move a canvas node through a sequence of actions](../_images/build/abstract-actions.png)
+
+[Actions](actions/)
+
+Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
+
+![Two collaborative canvases synchronize shared node state through a central store](../_images/build/abstract-stores.png)
+
+[Stores](stores/)
+
+Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
+
+## Example of building blocks
+
+- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
+- A **Plugin** that handles zooming is a building block for *enhancing logic*.
+- An **Action** to add a Node to the canvas is a building block for *user workflows*.
+
+Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
+
+## How to start building with Weave.js?
+
+Weave.js is supported by a frontend-backend architecture, so in order to start building your collaborative application you need to setup Weave in both the backend and the frontend side of your application.
+
+Let’s see what we need on both ends to start using Weave.js
+
+> **Tip**
+> Looking for working examples? The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend)
+> and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are complete,
+> CI-built applications you can read, run or point your coding agent at.
+
+### Backend-side
+
+On the backend-side you’ll use a [Store](stores/), that will help setup almost everything you need on this side of your application. Weave.js Stores will handle and provide the basic tasks performed backend-side for you:
+
+- A real-time transport where clients can connect to.
+- Defines the initial state of a [room](../glossary/#room).
+- Handling the merging of the changes of the shared-state and sharing them with other peers.
+- Persistence and retrieval of your application data.
+- Handling the awareness messages among all the peers.
+
+Getting running a store is pretty simple, just checkout our documentation about them, select the one that best suits your project and follow the setup guide to get started in no time.
+
+### Frontend-side
+
+Being more a frontend-heavy application, on the frontend-side you’ll need to setup more stuff, but it’s still pretty simple, so lets get started.
+
+#### 1. Setup the container element
+
+First you need to setup an `<div />` element on the HTML structure of your application:
+
+```html
+<div id="my-weave-id"></div>
+```
+
+> **Note**
+> Element Id
+>
+> Remember to setup and `id` to the HTML `<div />` element
+
+This element is called the **Weave.js container** and it is used on the [Weave](../../sdk/api-reference/weave/) class instance, the Weave instance will setup everything you need to get the collaborative canvas application running in no time.
+
+So lets as you probably guess the next step is to setup the Weave class instance, but no, before instantiating the Weave class lets first create the [Store](stores/) client.
+
+#### 2. Setup the Store client
+
+The [Store](stores/) is the one that communicates all the changes on the shared-state to the central server, also receives changes from others peers and always maintain a stable and correct shared-state. We need to define to which [room](../glossary/#room) we want to connect.
+
+This is a simplified example of the instantiation of the [Store](stores/) client using the [WeaveStoreWebsockets](../../store-websockets/) store:
+
+```ts
+// Import the store dependency, in this case the client one.
+import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
+// Import the renderer dependency, in this case the base one.
+import { WeaveKonvaBaseRenderer } from "@inditextech/weave-renderer-konva-base";
+
+// Define a function needed by the store that provides
+// metadata of the user of the instance
+const getUser = () => { email: "user-email@domain.com", name: "User name" };
+
+// Define the id of the room that to connect to
+const roomId = "my-room";
+
+// Instantiate the store
+const store = new WeaveStoreWebsockets(
+  {
+    // We pass the defined user metadata function to the store
+    getUser,
+  },
+  {
+    // We pass to which room we want to connect
+    roomId,
+    wsOptions: {
+      // We define the URL where the store is running server-side, learn more at the store documentation
+      serverUrl: `http://localhost:8080/sync/rooms`,
+    },
+  }
+);
+
+// Instantiate the renderer
+const renderer = new WeaveKonvaBaseRenderer();
+```
+
+#### 3. Instantiate the Weave class
+
+The [Weave](../../sdk/api-reference/weave/) class is the central object in a Weave.js collaborative canvas. It represents the active canvas environment and acts as the core controller and API, orchestrating everything from element creation to user input and shared state updates.
+
+To instantiate the Weave class:
+
+- Define on which container element the collaborative application will run.
+- Define which [Store](stores/) to use for backend connection and shared-state handling.
+- Define which Renderer to use for reconciliation of the shared state.
+
+Optionally, you can also:
+
+- Register which [Nodes](nodes/) the application will use.
+- Register which [Plugins](plugins/) the application will use.
+- Register which [Actions](actions/) the application will use.
+- Define which fonts are available in the canvas.
+
+For this example, this is the instantiation of the Weave class:
+
+```ts
+// Import the Weave class dependency and two important nodes Stage and Layer
+import { Weave, WeaveStageNode, WeaveLayerNode } from "@inditextech/weave-sdk";
+
+// store definition (omitted)
+
+// We instantiate the Weave class
+const myWeaveInstance = new Weave(
+  {
+    // We pass the store instantiated previously
+    store,
+    renderer,
+    nodes: [new WeaveStageNode(), new WeaveLayerNode()],
+  },
+  {
+    container: containerId,
+    width: 1920,
+    height: 1080,
+  },
+);
+```
+
+The class is instantiated without registering any:
+
+- [Actions](actions/), or
+- [Plugins](plugins/)
+
+Only the [Stage](nodes/stage/) and [Layer](nodes/layer/) nodes are registered, because they are already defined in the Store [initial state](../../store-websockets/api-reference/server/weave-websockets-server/#shared-state-initial-value).
+
+> **Note**
+> What this means?
+>
+> This means the application will render, but users will not be able to interact with it yet.
+
+#### 4. Start the instance
+
+Finally to get all up-and-running you need to start the instance, this is done by calling the `start()` provided API.
+
+```ts
+myWeaveInstance.start();
+```
+
+#### Complete example
+
+Putting all together this will be all the code to setup Weave.js on the frontend-side (vanilla).
+
+```ts
+import { Weave, WeaveStageNode, WeaveLayerNode } from "@inditextech/weave-sdk";
+import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
+import { WeaveKonvaBaseRenderer } from "@inditextech/weave-renderer-konva-base";
+
+const getUser = () => { email: "user-email@domain.com", name: "User name" };
+
+const roomId = "my-room";
+
+const store = new WeaveStoreWebsockets(
+  {
+    getUser,
+  },
+  {
+    roomId,
+    wsOptions: {
+      serverUrl: `http://localhost:8080/sync/rooms`,
+    },
+  }
+);
+
+const renderer = new WeaveKonvaBaseRenderer();
+
+const myWeaveInstance = new Weave(
+  {
+    // We pass the store instantiated previously
+    store,
+    renderer,
+    nodes: [
+      new WeaveStageNode(),
+      new WeaveLayerNode(),
+    ]
+  },
+  {
+    container: containerId,
+    width: 1920,
+    height: 1080,
+  }
+);
+
+myWeaveInstance.start();
+```
+
+## Next Steps
+
+Check the:
+
+- [Nodes](nodes/) section to learn how to add more nodes to your application,
+- [Actions](actions/) section to learn how to add or interact with the nodes of your application,
+- [Plugins](plugins/) section to learn how to add control behaviors to your application (zoom, panning, selection and more)
+
+---
+
+# Weave instance
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/build/weave/
+
+## Weave instance
+
+In order to start using Weave.js, first you need to instantiate the Weave class.
+
+## Building blocks
+
+A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
+
+[Nodes](../nodes/)
+
+Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
+
+[Plugins](../plugins/)
+
+Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
+
+[Actions](../actions/)
+
+Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
+
+[Stores](../stores/)
+
+Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
+
+## Example of building blocks
+
+- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
+- A **Plugin** that handles zooming is a building block for *enhancing logic*.
+- An **Action** to add a Node to the canvas is a building block for *user workflows*.
+
+Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
+
+---
+
 # Changelog
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/changelog/
@@ -3818,285 +4097,6 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 
 ---
 
-# Overview
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/
-
-## Building blocks
-
-A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
-
-![Canvas primitives and their node hierarchy, with a circle selected](../_images/build/abstract-nodes.png)
-
-[Nodes](nodes/)
-
-Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
-
-![Selection, pan, zoom and grid plugins connected to a collaborative canvas](../_images/build/abstract-plugins.png)
-
-[Plugins](plugins/)
-
-Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
-
-![Tool selections create and move a canvas node through a sequence of actions](../_images/build/abstract-actions.png)
-
-[Actions](actions/)
-
-Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
-
-![Two collaborative canvases synchronize shared node state through a central store](../_images/build/abstract-stores.png)
-
-[Stores](stores/)
-
-Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
-
-## Example of building blocks
-
-- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
-- A **Plugin** that handles zooming is a building block for *enhancing logic*.
-- An **Action** to add a Node to the canvas is a building block for *user workflows*.
-
-Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
-
-## How to start building with Weave.js?
-
-Weave.js is supported by a frontend-backend architecture, so in order to start building your collaborative application you need to setup Weave in both the backend and the frontend side of your application.
-
-Let’s see what we need on both ends to start using Weave.js
-
-> **Tip**
-> Looking for working examples? The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend)
-> and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are complete,
-> CI-built applications you can read, run or point your coding agent at.
-
-### Backend-side
-
-On the backend-side you’ll use a [Store](stores/), that will help setup almost everything you need on this side of your application. Weave.js Stores will handle and provide the basic tasks performed backend-side for you:
-
-- A real-time transport where clients can connect to.
-- Defines the initial state of a [room](../glossary/#room).
-- Handling the merging of the changes of the shared-state and sharing them with other peers.
-- Persistence and retrieval of your application data.
-- Handling the awareness messages among all the peers.
-
-Getting running a store is pretty simple, just checkout our documentation about them, select the one that best suits your project and follow the setup guide to get started in no time.
-
-### Frontend-side
-
-Being more a frontend-heavy application, on the frontend-side you’ll need to setup more stuff, but it’s still pretty simple, so lets get started.
-
-#### 1. Setup the container element
-
-First you need to setup an `<div />` element on the HTML structure of your application:
-
-```html
-<div id="my-weave-id"></div>
-```
-
-> **Note**
-> Element Id
->
-> Remember to setup and `id` to the HTML `<div />` element
-
-This element is called the **Weave.js container** and it is used on the [Weave](../../sdk/api-reference/weave/) class instance, the Weave instance will setup everything you need to get the collaborative canvas application running in no time.
-
-So lets as you probably guess the next step is to setup the Weave class instance, but no, before instantiating the Weave class lets first create the [Store](stores/) client.
-
-#### 2. Setup the Store client
-
-The [Store](stores/) is the one that communicates all the changes on the shared-state to the central server, also receives changes from others peers and always maintain a stable and correct shared-state. We need to define to which [room](../glossary/#room) we want to connect.
-
-This is a simplified example of the instantiation of the [Store](stores/) client using the [WeaveStoreWebsockets](../../store-websockets/) store:
-
-```ts
-// Import the store dependency, in this case the client one.
-import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
-// Import the renderer dependency, in this case the base one.
-import { WeaveKonvaBaseRenderer } from "@inditextech/weave-renderer-konva-base";
-
-// Define a function needed by the store that provides
-// metadata of the user of the instance
-const getUser = () => { email: "user-email@domain.com", name: "User name" };
-
-// Define the id of the room that to connect to
-const roomId = "my-room";
-
-// Instantiate the store
-const store = new WeaveStoreWebsockets(
-  {
-    // We pass the defined user metadata function to the store
-    getUser,
-  },
-  {
-    // We pass to which room we want to connect
-    roomId,
-    wsOptions: {
-      // We define the URL where the store is running server-side, learn more at the store documentation
-      serverUrl: `http://localhost:8080/sync/rooms`,
-    },
-  }
-);
-
-// Instantiate the renderer
-const renderer = new WeaveKonvaBaseRenderer();
-```
-
-#### 3. Instantiate the Weave class
-
-The [Weave](../../sdk/api-reference/weave/) class is the central object in a Weave.js collaborative canvas. It represents the active canvas environment and acts as the core controller and API, orchestrating everything from element creation to user input and shared state updates.
-
-To instantiate the Weave class:
-
-- Define on which container element the collaborative application will run.
-- Define which [Store](stores/) to use for backend connection and shared-state handling.
-- Define which Renderer to use for reconciliation of the shared state.
-
-Optionally, you can also:
-
-- Register which [Nodes](nodes/) the application will use.
-- Register which [Plugins](plugins/) the application will use.
-- Register which [Actions](actions/) the application will use.
-- Define which fonts are available in the canvas.
-
-For this example, this is the instantiation of the Weave class:
-
-```ts
-// Import the Weave class dependency and two important nodes Stage and Layer
-import { Weave, WeaveStageNode, WeaveLayerNode } from "@inditextech/weave-sdk";
-
-// store definition (omitted)
-
-// We instantiate the Weave class
-const myWeaveInstance = new Weave(
-  {
-    // We pass the store instantiated previously
-    store,
-    renderer,
-    nodes: [new WeaveStageNode(), new WeaveLayerNode()],
-  },
-  {
-    container: containerId,
-    width: 1920,
-    height: 1080,
-  },
-);
-```
-
-The class is instantiated without registering any:
-
-- [Actions](actions/), or
-- [Plugins](plugins/)
-
-Only the [Stage](nodes/stage/) and [Layer](nodes/layer/) nodes are registered, because they are already defined in the Store [initial state](../../store-websockets/api-reference/server/weave-websockets-server/#shared-state-initial-value).
-
-> **Note**
-> What this means?
->
-> This means the application will render, but users will not be able to interact with it yet.
-
-#### 4. Start the instance
-
-Finally to get all up-and-running you need to start the instance, this is done by calling the `start()` provided API.
-
-```ts
-myWeaveInstance.start();
-```
-
-#### Complete example
-
-Putting all together this will be all the code to setup Weave.js on the frontend-side (vanilla).
-
-```ts
-import { Weave, WeaveStageNode, WeaveLayerNode } from "@inditextech/weave-sdk";
-import { WeaveStoreWebsockets } from "@inditextech/weave-store-websockets/client";
-import { WeaveKonvaBaseRenderer } from "@inditextech/weave-renderer-konva-base";
-
-const getUser = () => { email: "user-email@domain.com", name: "User name" };
-
-const roomId = "my-room";
-
-const store = new WeaveStoreWebsockets(
-  {
-    getUser,
-  },
-  {
-    roomId,
-    wsOptions: {
-      serverUrl: `http://localhost:8080/sync/rooms`,
-    },
-  }
-);
-
-const renderer = new WeaveKonvaBaseRenderer();
-
-const myWeaveInstance = new Weave(
-  {
-    // We pass the store instantiated previously
-    store,
-    renderer,
-    nodes: [
-      new WeaveStageNode(),
-      new WeaveLayerNode(),
-    ]
-  },
-  {
-    container: containerId,
-    width: 1920,
-    height: 1080,
-  }
-);
-
-myWeaveInstance.start();
-```
-
-## Next Steps
-
-Check the:
-
-- [Nodes](nodes/) section to learn how to add more nodes to your application,
-- [Actions](actions/) section to learn how to add or interact with the nodes of your application,
-- [Plugins](plugins/) section to learn how to add control behaviors to your application (zoom, panning, selection and more)
-
----
-
-# Weave instance
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/weave/
-
-## Weave instance
-
-In order to start using Weave.js, first you need to instantiate the Weave class.
-
-## Building blocks
-
-A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
-
-[Nodes](../nodes/)
-
-Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
-
-[Plugins](../plugins/)
-
-Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
-
-[Actions](../actions/)
-
-Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
-
-[Stores](../stores/)
-
-Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
-
-## Example of building blocks
-
-- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
-- A **Plugin** that handles zooming is a building block for *enhancing logic*.
-- An **Action** to add a Node to the canvas is a building block for *user workflows*.
-
-Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
-
----
-
 # v1.0.0
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/1.0.0/
@@ -4164,27 +4164,6 @@ We’re excited to see what you build with **Weave.js 1.0**.
 
 ---
 
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v1.3.0
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/1.3.0/
@@ -4202,6 +4181,27 @@ This release improves the feedback shown when several nodes are selected.
 Multi-selection feedback was improved.
 
 [https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
+
+## Migration Steps
+
+None.
+
+---
+
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
 
 ## Migration Steps
 
@@ -4303,6 +4303,34 @@ None.
 
 ---
 
+# v2.11.0
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/2.11.0/
+
+## 📐 Measure.
+
+**Release date:** December 15, 2025
+
+This release adds a way to measure on the canvas.
+
+## Changes
+
+### Measure Node and Action
+
+A new measure node and its action.
+
+[https://github.com/InditexTech/weavejs/issues/847](https://github.com/InditexTech/weavejs/issues/847)
+
+## Fixes
+
+- The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.12.0
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/2.12.0/
@@ -4326,34 +4354,6 @@ A new connector node and action join shapes on the canvas.
 The styles of the line, arrow and pen tools were homogenized.
 
 [https://github.com/InditexTech/weavejs/issues/857](https://github.com/InditexTech/weavejs/issues/857)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.11.0
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/2.11.0/
-
-## 📐 Measure.
-
-**Release date:** December 15, 2025
-
-This release adds a way to measure on the canvas.
-
-## Changes
-
-### Measure Node and Action
-
-A new measure node and its action.
-
-[https://github.com/InditexTech/weavejs/issues/847](https://github.com/InditexTech/weavejs/issues/847)
-
-## Fixes
-
-- The resize plugin did not change the stage size when no upscaling was defined ([#853](https://github.com/InditexTech/weavejs/issues/853))
 
 ## Migration Steps
 
@@ -4861,35 +4861,6 @@ None.
 
 ---
 
-# v3.1.0
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/3.1.0/
-
-## 📝 A smarter text node.
-
-**Release date:** March 6, 2026
-
-This release reworks the layout and interaction of the text node.
-
-## Changes
-
-### Smart Layout and UX for the Text Node
-
-The text node has a new smart layout and an improved editing experience.
-
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.0.0
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/3.0.0/
@@ -5195,6 +5166,35 @@ const reactReconcilerRenderer = new WeaveKonvaReactReconcilerRenderer();
 2. Instantiate a renderer / reconciler and pass it on the `renderer` property of Weave.js constructor or React provider.
 
 This change gives applications **full control over renderer / reconciler**, simplifies and streamlines the Image Tool UX and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v3.1.0
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/3.1.0/
+
+## 📝 A smarter text node.
+
+**Release date:** March 6, 2026
+
+This release reworks the layout and interaction of the text node.
+
+## Changes
+
+### Smart Layout and UX for the Text Node
+
+The text node has a new smart layout and an improved editing experience.
+
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -6089,26 +6089,6 @@ None.
 
 ---
 
-# v5.2.2
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/5.2.2/
-
-## 🔧 Dependency security upgrades.
-
-**Release date:** September 2, 2026
-
-A dependency update.
-
-## Fixes
-
-- Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.3.0
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/5.3.0/
@@ -6143,6 +6123,26 @@ See [Nodes Selection](../../build/plugins/nodes-selection/).
 ## Migration Steps
 
 None. The default behaviour is unchanged.
+
+---
+
+# v5.2.2
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/release-notes/5.2.2/
+
+## 🔧 Dependency security upgrades.
+
+**Release date:** September 2, 2026
+
+A dependency update.
+
+## Fixes
+
+- Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -7446,6 +7446,53 @@ We provide an action named [Arrow Tool](../../actions/arrow-tool/) that allows u
 
 ---
 
+# Measure
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/build/nodes/measure/
+
+![A measure node sits along the top of a rectangle and its end is dragged to the rectangle corner so it reads the rectangle width](../../../_images/nodes/measure-poster-light.png)
+
+The Measure node is a complex node used to render a representation of the the distance between two points on the canvas. It needs:
+
+- A measure unit, e.g. meters, centimeters, milimeters, or inches.
+- A reference measure. A distance you previously know based on the measure unit.
+- A reference distance. The distance between two points on the canvas that represent the reference measure.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveMeasureNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveMeasureNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Measure Tool](../../actions/measure-tool/) that allows users to add Measure nodes to the application in a simple way.
+
+---
+
 # Layer
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/build/nodes/layer/
@@ -7540,53 +7587,6 @@ We provide two actions:
 
 - [Pen Tool](../../actions/pen-tool/) that allows users to add Line nodes, to the application by specifying all segments one-by-one (a line is a collection of points, and lines are rendered among them).
 - [Brush Tool](../../actions/brush-tool/) that allows users to add Line nodes, to the application by free-hand (mouse or digital pencil).
-
----
-
-# Measure
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/nodes/measure/
-
-![A measure node sits along the top of a rectangle and its end is dragged to the rectangle corner so it reads the rectangle width](../../../_images/nodes/measure-poster-light.png)
-
-The Measure node is a complex node used to render a representation of the the distance between two points on the canvas. It needs:
-
-- A measure unit, e.g. meters, centimeters, milimeters, or inches.
-- A reference measure. A distance you previously know based on the measure unit.
-- A reference distance. The distance between two points on the canvas that represent the reference measure.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveMeasureNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveMeasureNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Measure Tool](../../actions/measure-tool/) that allows users to add Measure nodes to the application in a simple way.
 
 ---
 
@@ -9542,103 +9542,6 @@ We’ve prepared this simple diagram showcasing how the connectivity works on th
 
 ---
 
-# WeaveAlignNodesToolAction
-
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/align-nodes-tool/
-
-## Overview
-
-The [WeaveAlignNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts) class that allows users to align selected nodes vertically or horizontally.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `alignNodesTool`.
-
-## Import
-
-```shell
-import { WeaveAlignNodesToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveAlignNodesToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveAlignNodesToolActionAlignToKeys = keyof typeof ALIGN_NODES_ALIGN_TO;
-type WeaveAlignNodesToolActionAlignTo =
-  (typeof ALIGN_NODES_ALIGN_TO)[WeaveAlignNodesToolActionAlignToKeys];
-
-type WeaveAlignNodesToolActionTriggerParams = {
-  alignTo: WeaveAlignNodesToolActionAlignTo;
-  triggerSelectionTool?: boolean;
-};
-```
-
-## Constants
-
-```ts
-const ALIGN_NODES_ALIGN_TO = {
-  ["LEFT_HORIZONTAL"]: "left-horizontal",
-  ["CENTER_HORIZONTAL"]: "center-horizontal",
-  ["RIGHT_HORIZONTAL"]: "right-horizontal",
-  ["TOP_VERTICAL"]: "top-vertical",
-  ["CENTER_VERTICAL"]: "center-vertical",
-  ["BOTTOM_VERTICAL"]: "bottom-vertical",
-} as const;
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveAlignNodesToolActionTriggerParams): void;
-```
-
-For `WeaveAlignNodesToolActionTriggerParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
-| `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
-
----
-
-# WeaveArrowToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/arrow-tool/
-
-## Overview
-
-The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
-
-Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `arrowTool`.
-
-## Import
-
-```shell
-import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveArrowToolAction();
-```
-
----
-
 # WeaveAction
 
 Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/action/
@@ -9810,6 +9713,103 @@ cleanup?(): void
 ```
 
 This method is called when the action finishes or is cancelled, allowing developers to cleanup events o reseting the action internals for next uses.
+
+---
+
+# WeaveAlignNodesToolAction
+
+Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/align-nodes-tool/
+
+## Overview
+
+The [WeaveAlignNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/align-nodes-tool/align-nodes-tool.ts) class that allows users to align selected nodes vertically or horizontally.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `alignNodesTool`.
+
+## Import
+
+```shell
+import { WeaveAlignNodesToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveAlignNodesToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveAlignNodesToolActionAlignToKeys = keyof typeof ALIGN_NODES_ALIGN_TO;
+type WeaveAlignNodesToolActionAlignTo =
+  (typeof ALIGN_NODES_ALIGN_TO)[WeaveAlignNodesToolActionAlignToKeys];
+
+type WeaveAlignNodesToolActionTriggerParams = {
+  alignTo: WeaveAlignNodesToolActionAlignTo;
+  triggerSelectionTool?: boolean;
+};
+```
+
+## Constants
+
+```ts
+const ALIGN_NODES_ALIGN_TO = {
+  ["LEFT_HORIZONTAL"]: "left-horizontal",
+  ["CENTER_HORIZONTAL"]: "center-horizontal",
+  ["RIGHT_HORIZONTAL"]: "right-horizontal",
+  ["TOP_VERTICAL"]: "top-vertical",
+  ["CENTER_VERTICAL"]: "center-vertical",
+  ["BOTTOM_VERTICAL"]: "bottom-vertical",
+} as const;
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveAlignNodesToolActionTriggerParams): void;
+```
+
+For `WeaveAlignNodesToolActionTriggerParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
+| `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
+
+---
+
+# WeaveArrowToolAction (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/actions/arrow-tool/
+
+## Overview
+
+The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
+
+Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `arrowTool`.
+
+## Import
+
+```shell
+import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveArrowToolAction();
+```
 
 ---
 
@@ -14758,6 +14758,84 @@ Once the plugin is registered you have an API to control when to render the comm
 
 ---
 
+# Context Menu
+
+Source: https://inditextech.github.io/weavejs/5.16.0/main/build/plugins/context-menu/
+
+![A right click on a rectangle opens a menu with Copy Paste and Delete and Delete removes the rectangle](../../../_images/plugins/context-menu-poster-light.png)
+
+## Introduction
+
+This plugin adds custom right-click menus to the canvas, enabling users to access context-specific actions—like deleting nodes, duplicating elements, or triggering custom workflows. It enhances usability by offering quick access to relevant tools based on the current selection or interaction.
+
+Fully customizable and extensible, making it easy to tailor the experience to your application’s needs.
+
+> **Note**
+> UI Agnostic
+>
+> This plugin only returns metadata that allows developers to render a context menu on the [room](../../../glossary/#room), it doesn’t provide an UI.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveContextMenuPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered you can add a listener with the [Weave](../../../../sdk/api-reference/weave/) instance [Events API](../../../../sdk/api-reference/weave/#events) that listen to the event named `onNodeContextMenu`.
+
+```ts
+// Import types
+import type {
+  WeaveContextMenuPlugin,
+  WeaveStageContextMenuPluginOnNodeContextMenuEvent,
+} from "@inditextech/weave-sdk";
+
+instance.addEventListener<WeaveConnectedUsersChangeEvent>(
+  "onNodeContextMenu",
+  ({
+    selection,
+    point,
+    visible,
+  }: WeaveStageContextMenuPluginOnNodeContextMenuEvent) => {
+    // Returns what is selected, the point where the user press the mouse button or
+    // touched and if is visible or not, useful when for example the user touches
+    // the stage to close the contextual menu.
+    console.log({
+      selection,
+      point,
+      visible,
+    });
+  }
+);
+```
+
+With this callback you can trigger your own Context Menu UI.
+
+---
+
 # Connected Users
 
 Source: https://inditextech.github.io/weavejs/5.16.0/main/build/plugins/connected-users/
@@ -14839,84 +14917,6 @@ instance.addEventListener<WeaveConnectedUsersChangeEvent>(
 ```
 
 With this callback you can save this information on the UI state and render accordingly, whenever it changes your UI will remain updated.
-
----
-
-# Context Menu
-
-Source: https://inditextech.github.io/weavejs/5.16.0/main/build/plugins/context-menu/
-
-![A right click on a rectangle opens a menu with Copy Paste and Delete and Delete removes the rectangle](../../../_images/plugins/context-menu-poster-light.png)
-
-## Introduction
-
-This plugin adds custom right-click menus to the canvas, enabling users to access context-specific actions—like deleting nodes, duplicating elements, or triggering custom workflows. It enhances usability by offering quick access to relevant tools based on the current selection or interaction.
-
-Fully customizable and extensible, making it easy to tailor the experience to your application’s needs.
-
-> **Note**
-> UI Agnostic
->
-> This plugin only returns metadata that allows developers to render a context menu on the [room](../../../glossary/#room), it doesn’t provide an UI.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveContextMenuPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered you can add a listener with the [Weave](../../../../sdk/api-reference/weave/) instance [Events API](../../../../sdk/api-reference/weave/#events) that listen to the event named `onNodeContextMenu`.
-
-```ts
-// Import types
-import type {
-  WeaveContextMenuPlugin,
-  WeaveStageContextMenuPluginOnNodeContextMenuEvent,
-} from "@inditextech/weave-sdk";
-
-instance.addEventListener<WeaveConnectedUsersChangeEvent>(
-  "onNodeContextMenu",
-  ({
-    selection,
-    point,
-    visible,
-  }: WeaveStageContextMenuPluginOnNodeContextMenuEvent) => {
-    // Returns what is selected, the point where the user press the mouse button or
-    // touched and if is visible or not, useful when for example the user touches
-    // the stage to close the contextual menu.
-    console.log({
-      selection,
-      point,
-      visible,
-    });
-  }
-);
-```
-
-With this callback you can trigger your own Context Menu UI.
 
 ---
 
@@ -26242,129 +26242,6 @@ See the [WeaveImageNode API reference](../../../../sdk/api-reference/nodes/image
 
 ---
 
-# Home
-
-Source: https://inditextech.github.io/weavejs/5.16.0/
-
-Created for developers, Weave.js is an open-source library that provides all the building blocks, plugins, and APIs to develop visual collaborative tools at the speed of light.
-
-Weave.js abstracts the complexity of building real-time, collaborative apps from scratch by handling the three core pillars of any collaborative visual tool:
-
-- **Shared state model that allows collaboration**. A structured data layer to model your applications' needs.
-- **Real-time shared state synchronization**. Built-in mechanisms for syncing shared-state across clients using atomic diffs and pluggable transport layers.
-- **Rendering and interactions (User Interface)**. A decoupled rendering and interaction layer with a simple API to handle shared state changes, user interactions, and custom behaviors. A headless solution (in terms of UI).
-
-## Get started
-
-![A room is created, a canvas node is added and a second collaborator connects](_images/card-quickstart-flat.png)
-
-Start here
-
-[Quickstart](main/quickstart/)
-
-Set up a room, render a canvas and invite a second participant.
-
-![The shared state model connects nodes, actions, plugins and canvas rendering primitives](_images/card-sdk-flat.png)
-
-Reference
-
-[SDK](sdk/)
-
-The headless library the canvas is built on.
-
-![React components connect into a Weave.js collaborative canvas](_images/card-react-flat.png)
-
-Integration
-
-[React Helper](react/)
-
-Components for integrating Weave.js into a React application.
-
-![Two clients synchronize the same room state through a central store transport](_images/card-stores-flat.png)
-
-Transport
-
-[Stores](main/build/stores/)
-
-How a room’s state reaches every participant, and which transport to pick.
-
-## Examples
-
-See Weave.js in a complete application. The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are working, CI-built examples you can read, run or point your coding agent at.
-
-## Build collaborative whiteboard applications
-
-- [UI-agnostic](#feature-tabs-panel-1)
-- [Powerful abstractions](#feature-tabs-panel-2)
-- [React Helper library](#feature-tabs-panel-3)
-- [Light & well-built](#feature-tabs-panel-4)
-
-![A Weave.js canvas rendered through several UI frameworks](_images/feature-1.png)![feature 1 dark](_images/feature-1-dark.png)
-
-Change the UI using our included primitives or build a new one. With Weave.js, you get a unified system that includes a high-performance, fully customizable whiteboard so you can focus on building the product.
-
-[Learn more](main/architecture/)
-
-![The store](_images/feature-2.png)![feature 2 dark](_images/feature-2-dark.png)
-
-Keep what you need, discard the rest, and build your own. Stores handle the real-time sync complexity while nodes, plugins, and actions allow for selection, drawing, erasing, creating geometric shapes, and perfect freehand drawing to smooth development.
-
-[Learn more](main/build/)
-
-![Weave.js components rendered inside a React application](_images/feature-3.png)![feature 3 dark](_images/feature-3-dark.png)
-
-Our React Helper library provides all the necessary components to easily integrate Weave.js on top of React projects.
-
-[Learn more](react/)
-
-![Atomic diffs travelling between two clients of a room](_images/feature-4.png)![feature 4 dark](_images/feature-4-dark.png)
-
-Weave.js only syncs minimal state changes — not the full tree. It uses a custom React Reconciler under the hood to detect and transmit mutations with maximum efficiency. Lower overhead, higher performance for live collaboration.
-
-[Learn more](react/)
-
-## Open source
-
-Weave.js is actively maintained and open for contributions.
-
-It comes with best-in-class documentation and developer experience.
-
-[Create a fork](https://github.com/InditexTech/weavejs-frontend/fork)
-
-## Frequently asked questions
-
-Have more questions? Contact us and we’ll respond as quickly as possible.
-
-What type of applications can I create with Weave.js?
-
-Weave.js is aimed at developers. It provides a framework with all the components, plugins, and tools to build custom whiteboards, canvas, and collaborative visual tools for your applications. It provides a set of nodes, actions, and plugins you can choose from and extend to your needs, so you can easily build the perfect whiteboard solution.
-
-Although we provide a default UI, you can customize it so the visual collaborative tool you build has the look & feel of your liking or matches your corporate identity.
-
-Can I use Weave.js in frontend frameworks other than React?
-
-Yes, you can use Weave.js with any UI framework, but we recommend using it with React.
-
-Weave.js is framework-agnostic at its core, meaning the rendering and collaboration logic can be integrated into different environments. However, we provide and maintain a React utility to make the integration with React more seamless.
-
-If you’re using another framework (like Vue or Svelte), integration is possible, but may require additional setup or custom wrappers not provided by Weave.js documentation.
-
-Is Weave.js free to use and open source?
-
-Yes, Weave.js is free to use and open source. It is distributed under the Apache 2.0 License, which means you can use, modify, and distribute the software. When using Weave.js, remember to comply with the license: simply provide a copy of the License, include the required notices, and indicate any modifications you make to the Weave.js code.
-
-Can I use Weave.js in a commercial application?
-
-Yes, you can use Weave.js in a commercial application. The Apache 2.0 License is a permissive license that allows its use in all types of applications.
-
-How do I request a feature for Weave.js?
-
-You can find us on [GitHub](https://github.com/InditexTech/weavejs-frontend), where you can request new features, contribute with your own, find support, and open discussions that will help us improve our product further.
-
-If you like it, don’t forget to give us a star ;-)
-
----
-
 # WeaveNode
 
 Source: https://inditextech.github.io/weavejs/5.16.0/sdk/api-reference/nodes/node/
@@ -26664,6 +26541,129 @@ updatePosition(): void
 ```
 
 Function that is called when a node updates its position, its useful when trying to move Nodes my its children and not its parents, check how the [Frame](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/frame/frame.ts) node is coded and look for how it uses the `updatePosition` callback.
+
+---
+
+# Home
+
+Source: https://inditextech.github.io/weavejs/5.16.0/
+
+Created for developers, Weave.js is an open-source library that provides all the building blocks, plugins, and APIs to develop visual collaborative tools at the speed of light.
+
+Weave.js abstracts the complexity of building real-time, collaborative apps from scratch by handling the three core pillars of any collaborative visual tool:
+
+- **Shared state model that allows collaboration**. A structured data layer to model your applications' needs.
+- **Real-time shared state synchronization**. Built-in mechanisms for syncing shared-state across clients using atomic diffs and pluggable transport layers.
+- **Rendering and interactions (User Interface)**. A decoupled rendering and interaction layer with a simple API to handle shared state changes, user interactions, and custom behaviors. A headless solution (in terms of UI).
+
+## Get started
+
+![A room is created, a canvas node is added and a second collaborator connects](_images/card-quickstart-flat.png)
+
+Start here
+
+[Quickstart](main/quickstart/)
+
+Set up a room, render a canvas and invite a second participant.
+
+![The shared state model connects nodes, actions, plugins and canvas rendering primitives](_images/card-sdk-flat.png)
+
+Reference
+
+[SDK](sdk/)
+
+The headless library the canvas is built on.
+
+![React components connect into a Weave.js collaborative canvas](_images/card-react-flat.png)
+
+Integration
+
+[React Helper](react/)
+
+Components for integrating Weave.js into a React application.
+
+![Two clients synchronize the same room state through a central store transport](_images/card-stores-flat.png)
+
+Transport
+
+[Stores](main/build/stores/)
+
+How a room’s state reaches every participant, and which transport to pick.
+
+## Examples
+
+See Weave.js in a complete application. The [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) showcase repositories are working, CI-built examples you can read, run or point your coding agent at.
+
+## Build collaborative whiteboard applications
+
+- [UI-agnostic](#feature-tabs-panel-1)
+- [Powerful abstractions](#feature-tabs-panel-2)
+- [React Helper library](#feature-tabs-panel-3)
+- [Light & well-built](#feature-tabs-panel-4)
+
+![A Weave.js canvas rendered through several UI frameworks](_images/feature-1.png)![feature 1 dark](_images/feature-1-dark.png)
+
+Change the UI using our included primitives or build a new one. With Weave.js, you get a unified system that includes a high-performance, fully customizable whiteboard so you can focus on building the product.
+
+[Learn more](main/architecture/)
+
+![The store](_images/feature-2.png)![feature 2 dark](_images/feature-2-dark.png)
+
+Keep what you need, discard the rest, and build your own. Stores handle the real-time sync complexity while nodes, plugins, and actions allow for selection, drawing, erasing, creating geometric shapes, and perfect freehand drawing to smooth development.
+
+[Learn more](main/build/)
+
+![Weave.js components rendered inside a React application](_images/feature-3.png)![feature 3 dark](_images/feature-3-dark.png)
+
+Our React Helper library provides all the necessary components to easily integrate Weave.js on top of React projects.
+
+[Learn more](react/)
+
+![Atomic diffs travelling between two clients of a room](_images/feature-4.png)![feature 4 dark](_images/feature-4-dark.png)
+
+Weave.js only syncs minimal state changes — not the full tree. It uses a custom React Reconciler under the hood to detect and transmit mutations with maximum efficiency. Lower overhead, higher performance for live collaboration.
+
+[Learn more](react/)
+
+## Open source
+
+Weave.js is actively maintained and open for contributions.
+
+It comes with best-in-class documentation and developer experience.
+
+[Create a fork](https://github.com/InditexTech/weavejs-frontend/fork)
+
+## Frequently asked questions
+
+Have more questions? Contact us and we’ll respond as quickly as possible.
+
+What type of applications can I create with Weave.js?
+
+Weave.js is aimed at developers. It provides a framework with all the components, plugins, and tools to build custom whiteboards, canvas, and collaborative visual tools for your applications. It provides a set of nodes, actions, and plugins you can choose from and extend to your needs, so you can easily build the perfect whiteboard solution.
+
+Although we provide a default UI, you can customize it so the visual collaborative tool you build has the look & feel of your liking or matches your corporate identity.
+
+Can I use Weave.js in frontend frameworks other than React?
+
+Yes, you can use Weave.js with any UI framework, but we recommend using it with React.
+
+Weave.js is framework-agnostic at its core, meaning the rendering and collaboration logic can be integrated into different environments. However, we provide and maintain a React utility to make the integration with React more seamless.
+
+If you’re using another framework (like Vue or Svelte), integration is possible, but may require additional setup or custom wrappers not provided by Weave.js documentation.
+
+Is Weave.js free to use and open source?
+
+Yes, Weave.js is free to use and open source. It is distributed under the Apache 2.0 License, which means you can use, modify, and distribute the software. When using Weave.js, remember to comply with the license: simply provide a copy of the License, include the required notices, and indicate any modifications you make to the Weave.js code.
+
+Can I use Weave.js in a commercial application?
+
+Yes, you can use Weave.js in a commercial application. The Apache 2.0 License is a permissive license that allows its use in all types of applications.
+
+How do I request a feature for Weave.js?
+
+You can find us on [GitHub](https://github.com/InditexTech/weavejs-frontend), where you can request new features, contribute with your own, find support, and open discussions that will help us improve our product further.
+
+If you like it, don’t forget to give us a star ;-)
 
 ---
 

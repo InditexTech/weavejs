@@ -6,13 +6,9 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ## 5.x
 
-### [v5.19.0](5.19.0.md)
-
-*Not released yet* — Arrange nodes in a grid or in wrapped rows.
-
 ### [v5.18.0](5.18.0.md)
 
-*December 30, 2026* — Rulers with guides, a new guide look, distribute, match size, align references and a faster minimap.
+*Not released yet* — Rulers with guides, a new guide look, distribute, match size, grids, align references and a faster minimap.
 
 ### [v5.17.0](5.17.0.md)
 
