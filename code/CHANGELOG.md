@@ -13,6 +13,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.18.0] - 2026-12-30
+
+### Added
+
+- [#1490](https://github.com/InditexTech/weavejs/issues/1490) Improve panning and zooming performance with the stage grid
+- [#1491](https://github.com/InditexTech/weavejs/issues/1491) Add crosses, a dark style, runtime style changes and ruler-aligned spacing to the stage grid
+- [#1496](https://github.com/InditexTech/weavejs/issues/1496) Lock custom guides so they can't be moved or deleted by accident
+- [#1485](https://github.com/InditexTech/weavejs/issues/1485) Arrange elements in masonry columns or justified rows
+- [#1484](https://github.com/InditexTech/weavejs/issues/1484) Dropped images line up in columns, and arrange geometry is exported
+- [#1476](https://github.com/InditexTech/weavejs/issues/1476) Arrange elements into a grid or wrapped rows
+- [#1428](https://github.com/InditexTech/weavejs/issues/1428) Make the stage minimap fast on large boards and let users navigate with it
+- [#1466](https://github.com/InditexTech/weavejs/issues/1466) Give elements the same width or height
+- [#1447](https://github.com/InditexTech/weavejs/issues/1447) Rulers: Alt-drag to duplicate a guide and highlight the guide being snapped to
+- [#1451](https://github.com/InditexTech/weavejs/issues/1451) Distribute elements evenly or by an exact gap
+- [#1456](https://github.com/InditexTech/weavejs/issues/1456) Measure tool: choose the axis of linear measures and keep labels off the measured elements at zero separation
+- [#1324](https://github.com/InditexTech/weavejs/issues/1324) Add a rulers plugin with drag-to-create guides, live guide feedback and runtime styling
+- [#1453](https://github.com/InditexTech/weavejs/issues/1453) Snapping guides: clearer colors, value on hover and optional static guides only while dragging
+- [#1440](https://github.com/InditexTech/weavejs/issues/1440) Align to a frame, a chosen node or a rectangle, across frames and by node id
+- [#1430](https://github.com/InditexTech/weavejs/issues/1430) Rulers plugin showing scale, selection extent and pointer position
+
+### Changed
+
+- [#1492](https://github.com/InditexTech/weavejs/issues/1492) Stage grid has a quieter default look
+
+### Fixed
+
+- [#1489](https://github.com/InditexTech/weavejs/issues/1489) Stage grid is blank when a board opens, cuts the origin axis and spaces dots differently from lines
+- [#1498](https://github.com/InditexTech/weavejs/issues/1498) Guide added with persistence disabled is not drawn until the next redraw
+- [#1487](https://github.com/InditexTech/weavejs/issues/1487) Undoing a resize leaves the picture of an image at the new size
+- [#1457](https://github.com/InditexTech/weavejs/issues/1457) Dragging a guide is interrupted when the document changes
+- [#1441](https://github.com/InditexTech/weavejs/issues/1441) Exporting nodes or an area as a canvas never resolves
+- [#1443](https://github.com/InditexTech/weavejs/issues/1443) Exporting an area returns only the background color
+- [#1431](https://github.com/InditexTech/weavejs/issues/1431) Multi-selection outline stays on its node after align, undo and inside groups
+
 ## [5.17.0] - 2026-12-29
 
 ### Added
@@ -2110,7 +2144,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - [#24](https://github.com/InditexTech/weavejs/issues/24) Bug when loading rooms with text or images
 - [#18](https://github.com/InditexTech/weavejs/issues/18) Fix awareness not working on store-azure-web-pubsub
 
-[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.17.0...HEAD
+[Unreleased]: https://github.com/InditexTech/weavejs/compare/5.18.0...HEAD
+
+[5.18.0]: https://github.com/InditexTech/weavejs/compare/5.17.0...5.18.0
 
 [5.17.0]: https://github.com/InditexTech/weavejs/compare/5.16.0...5.17.0
 
