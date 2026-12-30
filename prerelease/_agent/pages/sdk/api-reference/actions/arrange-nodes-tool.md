@@ -28,9 +28,11 @@ new WeaveArrangeNodesToolAction();
 
 ```ts
 type WeaveArrangeNodesOptions = {
-  layout: "grid";
+  layout: "grid" | "masonry" | "justified";
   columns?: number;
   maxWidth?: number;
+  columnWidth?: number;
+  rowHeight?: number;
   gap?: number;
   order?: "position" | "given";
   reference?: "selection" | "parent";
@@ -46,6 +48,8 @@ type WeaveArrangeNodesToolActionTriggerParams = WeaveArrangeNodesOptions & {
 ```ts
 const ARRANGE_NODES_LAYOUT = {
   ["GRID"]: "grid",
+  ["MASONRY"]: "masonry",
+  ["JUSTIFIED"]: "justified",
 } as const;
 
 const ARRANGE_NODES_ORDER = {
@@ -65,8 +69,10 @@ trigger(cancelAction: () => void, params?: WeaveArrangeNodesToolActionTriggerPar
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
 | `layout` | `grid` | Required | The layout. Without it, nothing changes. |
-| `columns` | `number` | Optional | Columns of the grid. Defaults to the square root of the number of nodes, rounded up. |
-| `maxWidth` | `number` | Optional | Width at which rows wrap, instead of columns. |
+| `columns` | `number` | Optional | Columns of the grid or the masonry. Defaults to the square root of the number of nodes, rounded up. |
+| `maxWidth` | `number` | Optional | Width at which grid rows wrap, instead of columns, or that justified rows fill. |
+| `columnWidth` | `number` | Optional | Width of the masonry columns. Defaults to the median width. |
+| `rowHeight` | `number` | Optional | Height justified rows aim for. Defaults to the median height. |
 | `gap` | `number` | Optional | Space between columns and rows. Defaults to `20`. |
 | `order` | `position` | Optional | Current reading order (default) or the order the nodes are given in. |
 | `reference` | `selection` | Optional | `"parent"` lays each node out inside its frame. |

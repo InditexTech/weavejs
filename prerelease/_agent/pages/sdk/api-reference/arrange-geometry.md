@@ -35,6 +35,9 @@ getDistributeMoves(boxes, options: WeaveDistributeGeometryOptions): WeaveArrange
 getGridMoves(boxes, options: WeaveGridGeometryOptions): WeaveArrangeMove[]
 getGridPositions(sizes, columns, gap, origin): { x: number; y: number }[]
 getReadingOrder(boxes, keys?): number[]
+getMasonryBoxes(boxes, options: WeaveMasonryGeometryOptions): BoundingBox[]
+getMasonryOrder(boxes, columns?, keys?): number[]
+getJustifiedBoxes(boxes, options: WeaveJustifiedGeometryOptions): BoundingBox[]
 ```
 
 - `getAlignMoves` lines boxes up on an edge or centre of `target`, by default the box around them.
@@ -42,5 +45,7 @@ getReadingOrder(boxes, keys?): number[]
 - `getGridMoves` takes `gap` and either `columns` or `maxWidth`, and optionally the `origin`.
 - `getGridPositions` returns where each size goes in a grid.
 - `getReadingOrder` returns the positions of the boxes in the list, ordered by rows from top to bottom and, in a row, from left to right.
+- `getMasonryBoxes` and `getJustifiedBoxes` return the new box of each one, keeping its proportions.
+- `getMasonryOrder` is the order masonry fills its columns with.
 
 The move functions return only the boxes that change.

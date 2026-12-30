@@ -1573,6 +1573,44 @@ export const WEAVE_NODE_CUSTOM_EVENTS = {
 
 ---
 
+# Weave instance
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/weave/
+
+## Weave instance
+
+In order to start using Weave.js, first you need to instantiate the Weave class.
+
+## Building blocks
+
+A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
+
+[Nodes](../nodes/)
+
+Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
+
+[Plugins](../plugins/)
+
+Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
+
+[Actions](../actions/)
+
+Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
+
+[Stores](../stores/)
+
+Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
+
+## Example of building blocks
+
+- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
+- A **Plugin** that handles zooming is a building block for *enhancing logic*.
+- An **Action** to add a Node to the canvas is a building block for *user workflows*.
+
+Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
+
+---
+
 # Changelog
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/changelog/
@@ -3689,44 +3727,6 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 
 ---
 
-# Weave instance
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/weave/
-
-## Weave instance
-
-In order to start using Weave.js, first you need to instantiate the Weave class.
-
-## Building blocks
-
-A building block is typically a simple, well-defined unit—like a shape, a UI component, or a plugin—that does one thing well. You can mix and match these blocks to assemble more advanced features or entire applications. **Weave.js** provides a set of well-defined building blocks:
-
-[Nodes](../nodes/)
-
-Nodes are the fundamental visual building blocks in Weave.js. They are primarily based on Konva.js primitives (shapes and groups) and represent everything rendered on the canvas.
-
-[Plugins](../plugins/)
-
-Plugins extend and enhance Weave.js’s core functionality. Whether it’s selection handling, canvas panning, zooming, or custom behaviors, plugins allow you to modular add or override features without cluttering the core logic.
-
-[Actions](../actions/)
-
-Actions are how user interactions are interpreted and executed within Weave.js. From adding new Nodes to the canvas to triggering selection or transformation, Actions provide a clean and consistent way to handle event-driven logic.
-
-[Stores](../stores/)
-
-Stores are responsible for managing the shared-state, persist it and the real-time communication between peers. A Store on the backend, manages the application’s shared-state, real-time synchronization and persistence, on the frontend, a client is provided to connect to the backend.
-
-## Example of building blocks
-
-- A **Node** like a rectangle or text element is a building block of the *visual canvas*.
-- A **Plugin** that handles zooming is a building block for *enhancing logic*.
-- An **Action** to add a Node to the canvas is a building block for *user workflows*.
-
-Just like LEGO pieces, these building blocks are designed to fit together, letting developers construct complex behavior without starting from scratch each time.
-
----
-
 # Events
 
 Source: https://inditextech.github.io/weavejs/5.10.0/sdk/api-reference/events/
@@ -5051,6 +5051,35 @@ None.
 
 ---
 
+# v2.14.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
+
+## 🪵 Per-logger log levels.
+
+**Release date:** January 15, 2026
+
+This release makes logging easier to tune and fixes collaboration issues.
+
+## Changes
+
+### Log Level per Child Logger
+
+The log level can be set per child logger.
+
+[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
+
+## Fixes
+
+- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
+- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.13.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.13.0/
@@ -5074,35 +5103,6 @@ A mechanism avoids clashes when several users handle or edit the same element.
 A new plugin tracks users present in the room.
 
 [https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.14.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.14.0/
-
-## 🪵 Per-logger log levels.
-
-**Release date:** January 15, 2026
-
-This release makes logging easier to tune and fixes collaboration issues.
-
-## Changes
-
-### Log Level per Child Logger
-
-The log level can be set per child logger.
-
-[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
-
-## Fixes
-
-- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
-- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
 
 ## Migration Steps
 
@@ -5212,34 +5212,6 @@ None.
 
 ---
 
-# v2.20.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.20.0/
-
-## 🔍 Cached image pixel ratio.
-
-**Release date:** February 12, 2026
-
-This release refines image caching.
-
-## Changes
-
-### Pixel Ratio for Cached Images
-
-When using the image cache, a config sets the pixel ratio of cached images.
-
-[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
-
-## Fixes
-
-- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.2.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.2.0/
@@ -5263,6 +5235,34 @@ The Azure Web PubSub store splits big messages into chunks.
 State operations are more transactional.
 
 [https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.20.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.20.0/
+
+## 🔍 Cached image pixel ratio.
+
+**Release date:** February 12, 2026
+
+This release refines image caching.
+
+## Changes
+
+### Pixel Ratio for Cached Images
+
+When using the image cache, a config sets the pixel ratio of cached images.
+
+[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
+
+## Fixes
+
+- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
 
 ## Migration Steps
 
@@ -5306,6 +5306,26 @@ None.
 
 ---
 
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.22.0/
@@ -5335,26 +5355,6 @@ On Image nodes, the `urlTransform` property now also receives the node.
 The crop is adjusted when an image is downscaled, keeping its aspect ratio.
 
 [https://github.com/InditexTech/weavejs/issues/935](https://github.com/InditexTech/weavejs/issues/935)
-
-## Migration Steps
-
-None.
-
----
-
-# v2.21.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.21.1/
-
-## 🔧 Stage window event setup.
-
-**Release date:** February 24, 2026
-
-One fix.
-
-## Fixes
-
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -5497,53 +5497,6 @@ The app templates and docs were polished.
 ## Fixes
 
 - Line size handlers were not positioned correctly inside a frame ([#806](https://github.com/InditexTech/weavejs/issues/806))
-
-## Migration Steps
-
-None.
-
----
-
-# v2.9.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.9.0/
-
-## 🔧 New APIs and a friendlier Standalone Store.
-
-**Release date:** December 3, 2025
-
-This release adds new APIs and polishes the stores.
-
-## Changes
-
-### Zoom to a Specific Scale
-
-`WeaveStageZoomPlugin` exposes a function to zoom to a specific scale.
-
-[https://github.com/InditexTech/weavejs/issues/830](https://github.com/InditexTech/weavejs/issues/830)
-
-### Convert Between JSON and Yjs Binary
-
-A new API converts from JSON to Yjs binary and back.
-
-[https://github.com/InditexTech/weavejs/issues/831](https://github.com/InditexTech/weavejs/issues/831)
-
-### Standalone Store Usability
-
-The Standalone Store is easier to use.
-
-[https://github.com/InditexTech/weavejs/issues/825](https://github.com/InditexTech/weavejs/issues/825)
-
-### No Buffer Dependency in the Azure Web PubSub Browser Client
-
-The Azure Web PubSub store no longer depends on `Buffer` in the browser.
-
-[https://github.com/InditexTech/weavejs/issues/828](https://github.com/InditexTech/weavejs/issues/828)
-
-## Fixes
-
-- Text editing position now accounts for the canvas parent offset from the window ([#827](https://github.com/InditexTech/weavejs/issues/827))
-- Cropping failed to activate ([#829](https://github.com/InditexTech/weavejs/issues/829))
 
 ## Migration Steps
 
@@ -5859,6 +5812,53 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
+# v2.9.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/2.9.0/
+
+## 🔧 New APIs and a friendlier Standalone Store.
+
+**Release date:** December 3, 2025
+
+This release adds new APIs and polishes the stores.
+
+## Changes
+
+### Zoom to a Specific Scale
+
+`WeaveStageZoomPlugin` exposes a function to zoom to a specific scale.
+
+[https://github.com/InditexTech/weavejs/issues/830](https://github.com/InditexTech/weavejs/issues/830)
+
+### Convert Between JSON and Yjs Binary
+
+A new API converts from JSON to Yjs binary and back.
+
+[https://github.com/InditexTech/weavejs/issues/831](https://github.com/InditexTech/weavejs/issues/831)
+
+### Standalone Store Usability
+
+The Standalone Store is easier to use.
+
+[https://github.com/InditexTech/weavejs/issues/825](https://github.com/InditexTech/weavejs/issues/825)
+
+### No Buffer Dependency in the Azure Web PubSub Browser Client
+
+The Azure Web PubSub store no longer depends on `Buffer` in the browser.
+
+[https://github.com/InditexTech/weavejs/issues/828](https://github.com/InditexTech/weavejs/issues/828)
+
+## Fixes
+
+- Text editing position now accounts for the canvas parent offset from the window ([#827](https://github.com/InditexTech/weavejs/issues/827))
+- Cropping failed to activate ([#829](https://github.com/InditexTech/weavejs/issues/829))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.1.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.1.0/
@@ -5946,30 +5946,6 @@ None.
 
 ---
 
-# v3.6.0
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.6.0/
-
-## 📤 Export a canvas area.
-
-**Release date:** April 7, 2026
-
-This release lets you export an arbitrary area of the canvas.
-
-## Changes
-
-### Export an Area of the Canvas
-
-Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
-
-[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
-
-## Migration Steps
-
-None.
-
----
-
 # v3.4.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.4.0/
@@ -5997,6 +5973,30 @@ Weave.js now supports Node.js 24.x LTS.
 ## Fixes
 
 - Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.6.0
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/3.6.0/
+
+## 📤 Export a canvas area.
+
+**Release date:** April 7, 2026
+
+This release lets you export an arbitrary area of the canvas.
+
+## Changes
+
+### Export an Area of the Canvas
+
+Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+
+[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
 
 ## Migration Steps
 
@@ -6511,26 +6511,6 @@ None.
 
 ---
 
-# v5.4.1
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.4.1/
-
-## 🔧 Brush tool pressure smoothing and performance.
-
-**Release date:** September 16, 2026
-
-One brush tool fix.
-
-## Fixes
-
-- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.6.0
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.6.0/
@@ -6584,6 +6564,26 @@ Node event listeners were registered on every render and never removed on destro
 
 1. If you load a Weave.js package with `require()`, make sure you run Node.js 20.19+ or 22.12+, or switch to `import`.
 2. If you render on the server, install the native canvas peer yourself. See [Server-side rendering](../../build/server-side-rendering/).
+
+---
+
+# v5.4.1
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/release-notes/5.4.1/
+
+## 🔧 Brush tool pressure smoothing and performance.
+
+**Release date:** September 16, 2026
+
+One brush tool fix.
+
+## Fixes
+
+- Brush tool: fix stroke pressure smoothing, finished-stroke rendering accuracy, and drawing performance ([#1174](https://github.com/InditexTech/weavejs/issues/1174))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -12114,84 +12114,6 @@ Once the plugin is registered you have an API to control when to render the comm
 
 ---
 
-# Context Menu
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/context-menu/
-
-![A right click on a rectangle opens a menu with Copy Paste and Delete and Delete removes the rectangle](../../../_images/plugins/context-menu-poster-light.png)
-
-## Introduction
-
-This plugin adds custom right-click menus to the canvas, enabling users to access context-specific actions—like deleting nodes, duplicating elements, or triggering custom workflows. It enhances usability by offering quick access to relevant tools based on the current selection or interaction.
-
-Fully customizable and extensible, making it easy to tailor the experience to your application’s needs.
-
-> **Note**
-> UI Agnostic
->
-> This plugin only returns metadata that allows developers to render a context menu on the [room](../../../glossary/#room), it doesn’t provide an UI.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveContextMenuPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered you can add a listener with the [Weave](../../../../sdk/api-reference/weave/) instance [Events API](../../../../sdk/api-reference/weave/#events) that listen to the event named `onNodeContextMenu`.
-
-```ts
-// Import types
-import type {
-  WeaveContextMenuPlugin,
-  WeaveStageContextMenuPluginOnNodeContextMenuEvent,
-} from "@inditextech/weave-sdk";
-
-instance.addEventListener<WeaveConnectedUsersChangeEvent>(
-  "onNodeContextMenu",
-  ({
-    selection,
-    point,
-    visible,
-  }: WeaveStageContextMenuPluginOnNodeContextMenuEvent) => {
-    // Returns what is selected, the point where the user press the mouse button or
-    // touched and if is visible or not, useful when for example the user touches
-    // the stage to close the contextual menu.
-    console.log({
-      selection,
-      point,
-      visible,
-    });
-  }
-);
-```
-
-With this callback you can trigger your own Context Menu UI.
-
----
-
 # Connected Users
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/connected-users/
@@ -12273,6 +12195,84 @@ instance.addEventListener<WeaveConnectedUsersChangeEvent>(
 ```
 
 With this callback you can save this information on the UI state and render accordingly, whenever it changes your UI will remain updated.
+
+---
+
+# Context Menu
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/plugins/context-menu/
+
+![A right click on a rectangle opens a menu with Copy Paste and Delete and Delete removes the rectangle](../../../_images/plugins/context-menu-poster-light.png)
+
+## Introduction
+
+This plugin adds custom right-click menus to the canvas, enabling users to access context-specific actions—like deleting nodes, duplicating elements, or triggering custom workflows. It enhances usability by offering quick access to relevant tools based on the current selection or interaction.
+
+Fully customizable and extensible, making it easy to tailor the experience to your application’s needs.
+
+> **Note**
+> UI Agnostic
+>
+> This plugin only returns metadata that allows developers to render a context menu on the [room](../../../glossary/#room), it doesn’t provide an UI.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveContextMenuPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveContextMenuPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered you can add a listener with the [Weave](../../../../sdk/api-reference/weave/) instance [Events API](../../../../sdk/api-reference/weave/#events) that listen to the event named `onNodeContextMenu`.
+
+```ts
+// Import types
+import type {
+  WeaveContextMenuPlugin,
+  WeaveStageContextMenuPluginOnNodeContextMenuEvent,
+} from "@inditextech/weave-sdk";
+
+instance.addEventListener<WeaveConnectedUsersChangeEvent>(
+  "onNodeContextMenu",
+  ({
+    selection,
+    point,
+    visible,
+  }: WeaveStageContextMenuPluginOnNodeContextMenuEvent) => {
+    // Returns what is selected, the point where the user press the mouse button or
+    // touched and if is visible or not, useful when for example the user touches
+    // the stage to close the contextual menu.
+    console.log({
+      selection,
+      point,
+      visible,
+    });
+  }
+);
+```
+
+With this callback you can trigger your own Context Menu UI.
 
 ---
 
@@ -12910,6 +12910,30 @@ Once the plugin is registered if more than one users are connected to the [room]
 
 ---
 
+# Standalone
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/stores/standalone-store/
+
+![Room data goes into the standalone store which renders it and an image comes out](../../../_images/stores/standalone-store-poster-light.png)
+
+## Introduction
+
+The Standalone Store is store for Weave.js that directly renders a room, just pass the room data and it will render it.
+
+This store is ideal for server-side export of images.
+
+## Usage
+
+Check the [Standalone store](../../../../store-standalone/) package API reference.
+
+## Use cases
+
+### Server-side image exporting
+
+The Standalone Store is the store behind server-side rendering. Follow the [Server-side rendering](../../server-side-rendering/) guide to render a room on the server and export it as an image.
+
+---
+
 # Stores
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/stores/
@@ -12996,30 +13020,6 @@ setAwarenessInfo(field: string, value: unknown): void
 ```
 
 This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
----
-
-# Standalone
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/stores/standalone-store/
-
-![Room data goes into the standalone store which renders it and an image comes out](../../../_images/stores/standalone-store-poster-light.png)
-
-## Introduction
-
-The Standalone Store is store for Weave.js that directly renders a room, just pass the room data and it will render it.
-
-This store is ideal for server-side export of images.
-
-## Usage
-
-Check the [Standalone store](../../../../store-standalone/) package API reference.
-
-## Use cases
-
-### Server-side image exporting
-
-The Standalone Store is the store behind server-side rendering. Follow the [Server-side rendering](../../server-side-rendering/) guide to render a room on the server and export it as an image.
 
 ---
 
@@ -17237,6 +17237,91 @@ Then the arrow with the N defined segments is added to the canvas as a fully fun
 
 ---
 
+# Ellipse Tool
+
+Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/ellipse-tool/
+
+![A ellipse is drawn on the canvas: the Ellipse tool is picked in the toolbar and dragged out with the crosshair and the new shape is selected with its handles](../../../_images/actions/ellipse-tool-poster-light.png)
+
+## Introduction
+
+This action enables users to create new ellipses nodes on the canvas.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Ellipse](../../nodes/ellipse/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveEllipseToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveEllipseToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("ellipseTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyEllipseToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("ellipseTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Ellipse Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user can:
+
+- **Click** on the canvas, it will create a ellipse with a default size.
+- **Touch** on the canvas, it will create a ellipse with a default size.
+- **Click & drag** to create a ellipse and define its radius on both axis (X axis control the x-radius and y axis controls the y-radius, if both radius are the same you have a circle).
+- Hold **Shift** while dragging to constrain it to a circle.
+- Hold **Alt/Option** while dragging to draw outward from the initial click, which stays at the ellipse’s center.
+- Hold **Shift + Alt/Option** to draw a centered circle.
+
+Once clicked or click-drag finishes, the ellipse is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Comment Tool
 
 Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/comment-tool/
@@ -17338,91 +17423,6 @@ When an user triggers the action:
 - The mouse pointer is changed, indicating that it can now add comments.
 - When click or tap on the stage (if not a comment), then a callback function is called so you can render your *create comment UI*.
 - After setting the comment, you can retrieve the comments and render them with the [Comments renderer](../../plugins/comments-renderer/) plugin.
-
----
-
-# Ellipse Tool
-
-Source: https://inditextech.github.io/weavejs/5.10.0/main/build/actions/ellipse-tool/
-
-![A ellipse is drawn on the canvas: the Ellipse tool is picked in the toolbar and dragged out with the crosshair and the new shape is selected with its handles](../../../_images/actions/ellipse-tool-poster-light.png)
-
-## Introduction
-
-This action enables users to create new ellipses nodes on the canvas.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following elements:
-
-- [Ellipse](../../nodes/ellipse/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveEllipseToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveEllipseToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("ellipseTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyEllipseToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("ellipseTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Ellipse Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user can:
-
-- **Click** on the canvas, it will create a ellipse with a default size.
-- **Touch** on the canvas, it will create a ellipse with a default size.
-- **Click & drag** to create a ellipse and define its radius on both axis (X axis control the x-radius and y axis controls the y-radius, if both radius are the same you have a circle).
-- Hold **Shift** while dragging to constrain it to a circle.
-- Hold **Alt/Option** while dragging to draw outward from the initial click, which stays at the ellipse’s center.
-- Hold **Shift + Alt/Option** to draw a centered circle.
-
-Once clicked or click-drag finishes, the ellipse is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 

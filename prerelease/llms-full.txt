@@ -6906,6 +6906,10 @@ Images added several at a time line up in aligned columns. ([#1484](https://gith
 
 `getEnclosingBox`, `getAlignMoves`, `getDistributeMoves`, `getGridMoves`, `getGridPositions` and `getReadingOrder` are exported, to compute positions without a canvas. See [Arrange geometry](../../../sdk/api-reference/arrange-geometry/) and the recommended [keyboard shortcuts](../../build/keyboard-shortcuts/). ([#1484](https://github.com/InditexTech/weavejs/issues/1484))
 
+### Masonry and justified rows
+
+Arrange also takes the layouts `masonry`, with columns of one width, and `justified`, with rows of one height each that fill a width. Both resize nodes keeping their proportions. ([#1485](https://github.com/InditexTech/weavejs/issues/1485))
+
 ### Node types that cannot be arranged
 
 A custom node type can implement `canBeArranged()` to stay out of align, distribute, match size and layouts. ([#1476](https://github.com/InditexTech/weavejs/issues/1476))
@@ -6932,6 +6936,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 
 ## Fixes
 
+- **Undoing a resize restores the picture of an image,** not only its box. ([#1487](https://github.com/InditexTech/weavejs/issues/1487))
 - **Guides can be selected while a node is selected:** the selection box no longer covers them. ([#1453](https://github.com/InditexTech/weavejs/issues/1453))
 - **Client exports always settle:** they reject when they fail instead of staying pending. ([#1441](https://github.com/InditexTech/weavejs/issues/1441))
 - **`exportArea` returns the content of the area,** not only the background color. ([#1443](https://github.com/InditexTech/weavejs/issues/1443))
@@ -7610,6 +7615,9 @@ getDistributeMoves(boxes, options: WeaveDistributeGeometryOptions): WeaveArrange
 getGridMoves(boxes, options: WeaveGridGeometryOptions): WeaveArrangeMove[]
 getGridPositions(sizes, columns, gap, origin): { x: number; y: number }[]
 getReadingOrder(boxes, keys?): number[]
+getMasonryBoxes(boxes, options: WeaveMasonryGeometryOptions): BoundingBox[]
+getMasonryOrder(boxes, columns?, keys?): number[]
+getJustifiedBoxes(boxes, options: WeaveJustifiedGeometryOptions): BoundingBox[]
 ```
 
 - `getAlignMoves` lines boxes up on an edge or centre of `target`, by default the box around them.
@@ -7617,6 +7625,8 @@ getReadingOrder(boxes, keys?): number[]
 - `getGridMoves` takes `gap` and either `columns` or `maxWidth`, and optionally the `origin`.
 - `getGridPositions` returns where each size goes in a grid.
 - `getReadingOrder` returns the positions of the boxes in the list, ordered by rows from top to bottom and, in a row, from left to right.
+- `getMasonryBoxes` and `getJustifiedBoxes` return the new box of each one, keeping its proportions.
+- `getMasonryOrder` is the order masonry fills its columns with.
 
 The move functions return only the boxes that change.
 
@@ -8276,7 +8286,7 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/arra
 
 ## Introduction
 
-This action places the selected nodes in a layout. The only layout for now is `'grid'`.
+This action places the selected nodes in a layout: `'grid'`, `'masonry'` or `'justified'`. A grid only moves nodes; masonry and justified rows also resize them.
 
 ```ts
 instance.triggerAction("arrangeNodesTool", {
@@ -8317,6 +8327,30 @@ The grid starts at the top-left corner of the box around the nodes.
 With `reference: 'parent'` it starts one gap inside the top-left corner of the frame of the nodes and, without `columns` or `maxWidth`, wraps one gap before its right side. The frame keeps its size, so nodes that do not fit end up outside it.
 
 Nodes in several frames get one grid per frame.
+
+## Masonry and justified rows
+
+Both resize each node, keeping its proportions.
+
+`masonry` gives every node the same width and puts each one, in reading order, in the column that is shortest so far.
+
+```ts
+instance.triggerAction("arrangeNodesTool", { layout: "masonry", columns: 4, columnWidth: 240 });
+```
+
+Without `columns` there are as many as the square root of the number of nodes, rounded up. Without `columnWidth` the columns take the median width of the nodes.
+
+`justified` puts the nodes in rows that fill a width, all the nodes of a row with the same height. The last row is not stretched.
+
+```ts
+instance.triggerAction("arrangeNodesTool", { layout: "justified", rowHeight: 200, maxWidth: 1000 });
+```
+
+`rowHeight` is the height rows aim for, by default the median height of the nodes; each row ends a bit above or below it to fill the width. `maxWidth` is that width, by default the width of the box around the nodes.
+
+With `reference: 'parent'` the columns or rows fit the width of the frame, one gap in.
+
+They apply to shapes, sticky notes, images and videos. Frames, and nodes that match size cannot resize, such as text and groups, stay and are reported as skipped with `not-resizable`. A sticky note or a shape whose text no longer fits grows to hold it.
 
 ## Which nodes move
 
@@ -15781,9 +15815,11 @@ new WeaveArrangeNodesToolAction();
 
 ```ts
 type WeaveArrangeNodesOptions = {
-  layout: "grid";
+  layout: "grid" | "masonry" | "justified";
   columns?: number;
   maxWidth?: number;
+  columnWidth?: number;
+  rowHeight?: number;
   gap?: number;
   order?: "position" | "given";
   reference?: "selection" | "parent";
@@ -15799,6 +15835,8 @@ type WeaveArrangeNodesToolActionTriggerParams = WeaveArrangeNodesOptions & {
 ```ts
 const ARRANGE_NODES_LAYOUT = {
   ["GRID"]: "grid",
+  ["MASONRY"]: "masonry",
+  ["JUSTIFIED"]: "justified",
 } as const;
 
 const ARRANGE_NODES_ORDER = {
@@ -15818,8 +15856,10 @@ trigger(cancelAction: () => void, params?: WeaveArrangeNodesToolActionTriggerPar
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
 | `layout` | `grid` | Required | The layout. Without it, nothing changes. |
-| `columns` | `number` | Optional | Columns of the grid. Defaults to the square root of the number of nodes, rounded up. |
-| `maxWidth` | `number` | Optional | Width at which rows wrap, instead of columns. |
+| `columns` | `number` | Optional | Columns of the grid or the masonry. Defaults to the square root of the number of nodes, rounded up. |
+| `maxWidth` | `number` | Optional | Width at which grid rows wrap, instead of columns, or that justified rows fill. |
+| `columnWidth` | `number` | Optional | Width of the masonry columns. Defaults to the median width. |
+| `rowHeight` | `number` | Optional | Height justified rows aim for. Defaults to the median height. |
 | `gap` | `number` | Optional | Space between columns and rows. Defaults to `20`. |
 | `order` | `position` | Optional | Current reading order (default) or the order the nodes are given in. |
 | `reference` | `selection` | Optional | `"parent"` lays each node out inside its frame. |

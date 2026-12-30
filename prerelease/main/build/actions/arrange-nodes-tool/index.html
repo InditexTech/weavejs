@@ -74,7 +74,7 @@
 
     <link rel="prev" href="../match-size-nodes-tool/">
     <link rel="next" href="../brush-tool/">
-    <meta name="description" content="Place the selected nodes in a grid or in wrapped rows">
+    <meta name="description" content="Place the selected nodes in a grid, masonry columns or justified rows">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2038,7 +2038,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">Arrange Nodes Tool</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">Arrange Nodes Tool</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Place the selected nodes in a grid or in wrapped rows</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Place the selected nodes in a grid, masonry columns or justified rows</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -2061,7 +2061,7 @@
 <h2 id="introduction"><a class="anchor" href="#introduction"></a>Introduction</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This action places the selected nodes in a layout. The only layout for now is <code>'grid'</code>.</p>
+<p>This action places the selected nodes in a layout: <code>'grid'</code>, <code>'masonry'</code> or <code>'justified'</code>. A grid only moves nodes; masonry and justified rows also resize them.</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -2120,6 +2120,42 @@
 <div class="paragraph">
 <p>Nodes in several frames get one grid per frame.</p>
 </div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="masonry-and-justified-rows"><a class="anchor" href="#masonry-and-justified-rows"></a>Masonry and justified rows</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Both resize each node, keeping its proportions.</p>
+</div>
+<div class="paragraph">
+<p><code>masonry</code> gives every node the same width and puts each one, in reading order, in the column that is shortest so far.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"arrangeNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">layout:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "masonry"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">columns:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 4</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">columnWidth:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 240</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Without <code>columns</code> there are as many as the square root of the number of nodes, rounded up. Without <code>columnWidth</code> the columns take the median width of the nodes.</p>
+</div>
+<div class="paragraph">
+<p><code>justified</code> puts the nodes in rows that fill a width, all the nodes of a row with the same height. The last row is not stretched.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"arrangeNodesTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">layout:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "justified"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">rowHeight:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 200</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">maxWidth:</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8"> 1000</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>rowHeight</code> is the height rows aim for, by default the median height of the nodes; each row ends a bit above or below it to fill the width. <code>maxWidth</code> is that width, by default the width of the box around the nodes.</p>
+</div>
+<div class="paragraph">
+<p>With <code>reference: 'parent'</code> the columns or rows fit the width of the frame, one gap in.</p>
+</div>
+<div class="paragraph">
+<p>They apply to shapes, sticky notes, images and videos. Frames, and nodes that match size cannot resize, such as text and groups, stay and are reported as skipped with <code>not-resizable</code>. A sticky note or a shape whose text no longer fits grows to hold it.</p>
 </div>
 </div>
 </div>

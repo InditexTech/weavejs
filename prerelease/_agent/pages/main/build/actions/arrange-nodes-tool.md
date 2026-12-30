@@ -4,7 +4,7 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/arra
 
 ## Introduction
 
-This action places the selected nodes in a layout. The only layout for now is `'grid'`.
+This action places the selected nodes in a layout: `'grid'`, `'masonry'` or `'justified'`. A grid only moves nodes; masonry and justified rows also resize them.
 
 ```ts
 instance.triggerAction("arrangeNodesTool", {
@@ -45,6 +45,30 @@ The grid starts at the top-left corner of the box around the nodes.
 With `reference: 'parent'` it starts one gap inside the top-left corner of the frame of the nodes and, without `columns` or `maxWidth`, wraps one gap before its right side. The frame keeps its size, so nodes that do not fit end up outside it.
 
 Nodes in several frames get one grid per frame.
+
+## Masonry and justified rows
+
+Both resize each node, keeping its proportions.
+
+`masonry` gives every node the same width and puts each one, in reading order, in the column that is shortest so far.
+
+```ts
+instance.triggerAction("arrangeNodesTool", { layout: "masonry", columns: 4, columnWidth: 240 });
+```
+
+Without `columns` there are as many as the square root of the number of nodes, rounded up. Without `columnWidth` the columns take the median width of the nodes.
+
+`justified` puts the nodes in rows that fill a width, all the nodes of a row with the same height. The last row is not stretched.
+
+```ts
+instance.triggerAction("arrangeNodesTool", { layout: "justified", rowHeight: 200, maxWidth: 1000 });
+```
+
+`rowHeight` is the height rows aim for, by default the median height of the nodes; each row ends a bit above or below it to fill the width. `maxWidth` is that width, by default the width of the box around the nodes.
+
+With `reference: 'parent'` the columns or rows fit the width of the frame, one gap in.
+
+They apply to shapes, sticky notes, images and videos. Frames, and nodes that match size cannot resize, such as text and groups, stay and are reported as skipped with `not-resizable`. A sticky note or a shape whose text no longer fits grows to hold it.
 
 ## Which nodes move
 

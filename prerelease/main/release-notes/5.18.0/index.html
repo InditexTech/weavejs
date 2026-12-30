@@ -2142,6 +2142,12 @@
 </div>
 </div>
 <div class="sect2">
+<h3 id="masonry-and-justified-rows"><a class="anchor" href="#masonry-and-justified-rows"></a>Masonry and justified rows</h3>
+<div class="paragraph">
+<p>Arrange also takes the layouts <code>masonry</code>, with columns of one width, and <code>justified</code>, with rows of one height each that fill a width. Both resize nodes keeping their proportions. (<a href="https://github.com/InditexTech/weavejs/issues/1485">#1485</a>)</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="node-types-that-cannot-be-arranged"><a class="anchor" href="#node-types-that-cannot-be-arranged"></a>Node types that cannot be arranged</h3>
 <div class="paragraph">
 <p>A custom node type can implement <code>canBeArranged()</code> to stay out of align, distribute, match size and layouts. (<a href="https://github.com/InditexTech/weavejs/issues/1476">#1476</a>)</p>
@@ -2184,6 +2190,9 @@
 <div class="sectionbody">
 <div class="ulist">
 <ul>
+<li>
+<p><strong>Undoing a resize restores the picture of an image,</strong> not only its box. (<a href="https://github.com/InditexTech/weavejs/issues/1487">#1487</a>)</p>
+</li>
 <li>
 <p><strong>Guides can be selected while a node is selected:</strong> the selection box no longer covers them. (<a href="https://github.com/InditexTech/weavejs/issues/1453">#1453</a>)</p>
 </li>

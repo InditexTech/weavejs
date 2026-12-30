@@ -91,7 +91,7 @@
 - [v5.9.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.9.0.md): The sticky note node and tool, and a server-side rendering fix.
 - [Release notes](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/index.md): Discover what's new in Weave.js
 - [Align Nodes Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/align-nodes-tool.md): Select nodes and align among them
-- [Arrange Nodes Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/arrange-nodes-tool.md): Place the selected nodes in a grid or in wrapped rows
+- [Arrange Nodes Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/arrange-nodes-tool.md): Place the selected nodes in a grid, masonry columns or justified rows
 - [Arrow Tool (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/arrow-tool.md): Add an arrow to the canvas (deprecated)
 - [Brush Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/brush-tool.md): Paint freeform strokes on the canvas
 - [Comment Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/comment-tool.md): Allow users to comment on top of the stage content.
