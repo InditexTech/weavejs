@@ -41,7 +41,23 @@ When the nodes are too big to have equal gaps without overlapping, their centers
 
 === Exact gap
 
-With `gap`, the node that starts first stays and each of the others starts that far after the previous one ends. Two nodes are enough, and a negative gap overlaps them. It only works with `'gaps'`. Nodes can end up outside their frame or group.
+With `gap`, what the mode makes equal is exactly that far apart, along the axis:
+
+[cols="1,3"]
+|===
+| Mode | The gap is
+
+| `'gaps'` (default)
+| The empty space from one node to the next.
+| `'centers'`
+| From center to center.
+| `'starts'`
+| From left edge to left edge, or top to top.
+| `'ends'`
+| From right edge to right edge, or bottom to bottom.
+|===
+
+One node stays and the rest follow it: with `'gaps'` the one that starts first, with the other modes the one with the first center or edge. Two nodes are enough. Nodes overlap when the gap is smaller than they are, and can end up outside their frame or group. A negative gap places each node before the previous one, so distributing again moves them again.
 
 [source,ts]
 ----
@@ -53,7 +69,7 @@ instance.triggerAction("distributeNodesTool", {
 
 === Spread over a frame
 
-With `reference: 'parent'` the first node goes against the left or top side of its frame and the last against the right or bottom side, with the others between them. Two nodes are enough. With a `gap`, the first node goes against the start of the frame and the rest follow.
+With `reference: 'parent'` the first node goes against the left or top side of its frame and the last against the right or bottom side, with the others between them. Two nodes are enough. With a `gap`, the left or top side of the first node goes against the start of the frame and the rest follow. With `'centers'` or `'ends'`, a later node bigger than the first can still start before the frame; with a gap of `0` the biggest one goes against the start.
 
 === Nodes in several frames
 
@@ -68,7 +84,7 @@ Nothing moves when:
 * Too few nodes may move: three, or two with a `gap` or `'parent'`.
 * The nodes that may move are in different containers, unless each is directly inside a frame.
 * The reference is `'parent'` and a node is not directly inside a frame.
-* A `gap` is not a number, or comes with another mode.
+* A `gap` is not a finite number.
 * A selected node is busy or holds a busy node.
 
 === Undo and collaboration

@@ -40,18 +40,22 @@ When equal gaps would be negative and no gap is given, the system SHALL space th
 - **THEN** their centres are evenly spaced
 
 ### Requirement: Exact gap
-With a `gap`, the node that starts first SHALL stay and each following node SHALL start that distance after the previous one ends. It SHALL need at least two nodes that may move and MAY be negative. A gap with a mode other than `'gaps'`, or that is not a finite number, SHALL move nothing.
+With a finite `gap`, neighbouring nodes SHALL be exactly that far apart in what the mode makes equal: empty space with `'gaps'`, centre to centre with `'centers'`, left or top edges with `'starts'`, right or bottom edges with `'ends'`. With `'gaps'` the node that starts first SHALL stay and the others follow in the order of their centres. With another mode the first node in the order of its centre or edge SHALL stay and the others follow. It SHALL need at least two nodes that may move and MAY be negative. A gap that is not a finite number SHALL move nothing, with the reason `invalid-gap`.
 
 #### Scenario: Gap of 24
 - **WHEN** three nodes are distributed with a gap of 24
 - **THEN** both spaces are 24 and the first node has not moved
 
-#### Scenario: Gap with another mode
-- **WHEN** a gap is given with `'centers'`
+#### Scenario: Gap between centres
+- **WHEN** nodes of different widths are distributed with `'centers'` and a gap of 24
+- **THEN** neighbouring centres are 24 apart, even if the nodes overlap
+
+#### Scenario: Gap that is not a number
+- **WHEN** a gap of `Infinity` is given
 - **THEN** nothing moves and the reason is `invalid-gap`
 
 ### Requirement: Distribute across the frame
-With the reference `'parent'`, the system SHALL place the first node against the left or top side of its frame and the last against the right or bottom side, and space the others between them. It SHALL need at least two nodes that may move in the same frame. With a gap, the first node SHALL be placed against the start of the frame and the rest follow. It SHALL move nothing when a node that may move is not directly inside a frame.
+With the reference `'parent'`, the system SHALL place the first node against the left or top side of its frame and the last against the right or bottom side, and space the others between them. It SHALL need at least two nodes that may move in the same frame. With a gap, the left or top side of the first node in the mode's order SHALL be placed against the start of the frame and the rest follow. With a gap of 0 between centres or right edges, no node SHALL start before the frame. It SHALL move nothing when a node that may move is not directly inside a frame.
 
 #### Scenario: Spread in a frame
 - **WHEN** three nodes of a frame are distributed horizontally with `'parent'`

@@ -76,7 +76,7 @@ trigger(cancelAction: () => void, params?: WeaveDistributeNodesToolActionTrigger
 
 | mono:[axis] | mono:["horizontal" \| "vertical"] | label:green[Required] | The axis nodes are spaced along. Without it, nothing moves.
 | mono:[mode] | mono:["gaps" \| "centers" \| "starts" \| "ends"] | Optional | What is made equal. Defaults to `"gaps"`.
-| mono:[gap] | mono:[number] | Optional | Exact space between neighbors, only with `"gaps"`.
+| mono:[gap] | mono:[number] | Optional | Exact distance between neighbors: the space between them with `"gaps"`, otherwise from center to center or edge to edge. See xref:main:build/actions/distribute-nodes-tool.adoc#exact-gap[Exact gap].
 | mono:[reference] | mono:["selection" \| "parent"] | Optional | What the nodes are spread over. Defaults to `"selection"`.
 | mono:[triggerSelectionTool] | mono:[boolean] | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`.
 |===

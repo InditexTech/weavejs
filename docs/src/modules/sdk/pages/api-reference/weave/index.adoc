@@ -534,7 +534,7 @@ canDistributeNodes(
 previewDistributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions): WeaveAlignPreview
 ----
 
-The same as the align methods, for xref:sdk:api-reference/actions/distribute-nodes-tool.adoc[distribute]. `onNodesArranged` is emitted with `operation: 'distribute'`. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool].
+The same as the align methods, for xref:sdk:api-reference/actions/distribute-nodes-tool.adoc[distribute]. A `gap` is the exact distance between neighbors in what the `mode` makes equal, and is refused (`invalid-gap`) only when it is not a finite number. `onNodesArranged` is emitted with `operation: 'distribute'`. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool].
 
 === Group management
 

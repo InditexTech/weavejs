@@ -27,7 +27,7 @@ See xref:sdk:api-reference/plugins/nodes-snapping.adoc[Nodes Snapping].
 
 === Distribute
 
-The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, or an exact `gap`, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
 
 === Align references
 

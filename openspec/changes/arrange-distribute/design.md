@@ -24,6 +24,8 @@
 
 **Fallback to even centres only without a gap.** An explicit negative gap is what the user asked for.
 
+**A gap between centres or edges keeps the mode's order.** The first node in that order stays. Keeping the one that starts first, as `'gaps'` does, would reorder a wide node and move it again on a second run.
+
 **One frame or one group uses screen axes; several frames or `'parent'` use frame axes.** The same rule as align.
 
 **Preview reuses the align types.** `moves`, `targets` (`'selection'` or `'frame'`), `skipped`, `reason`, so an app draws both the same way.

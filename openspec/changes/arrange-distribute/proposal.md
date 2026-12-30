@@ -7,7 +7,7 @@ Align lines elements up but cannot space them. Spacing them evenly, or by an exa
 ## What Changes
 
 - New action `distributeNodesTool`, horizontal or vertical, with four modes: equal gaps (default), equal distance between centres, between left/top edges and between right/bottom edges.
-- With equal gaps, an exact `gap` can be given. The first element stays and the rest follow.
+- In every mode, an exact `gap` can be given: empty space, or the distance between centres or edges. The first element stays and the rest follow.
 - Reference `'selection'` (default) spreads between the two outermost elements; `'parent'` spreads from one side of the frame to the other.
 - Elements in several frames are distributed frame by frame.
 - When equal gaps would make elements overlap, their centres are spaced evenly instead.
