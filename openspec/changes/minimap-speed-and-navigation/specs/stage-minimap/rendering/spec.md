@@ -26,11 +26,30 @@ The minimap SHALL show the visible board content of the main layer, and MUST NOT
 - **THEN** the content looks the same
 
 ### Requirement: Map size
-The map SHALL have the configured width and the aspect ratio of the stage, be sharp at the device pixel ratio, and follow changes of the stage size.
+The map SHALL have the configured width and be sharp at the device pixel ratio. With a configured height it SHALL be exactly that width and height whatever the shape of the stage. Without one it SHALL have the aspect ratio of the stage and follow its size. Content and outline SHALL be fitted inside the map, centred and never stretched.
 
 #### Scenario: Stage resized
-- **WHEN** the stage changes size
+- **WHEN** no height is set and the stage changes size
 - **THEN** the map takes the new aspect ratio and the outline matches the new visible area
+
+#### Scenario: Fixed height
+- **WHEN** a height is set and the stage changes size
+- **THEN** the map keeps its width and height
+
+#### Scenario: Container detached and moved
+- **WHEN** the container is not in the document when the map is created, and is moved between parents later
+- **THEN** the map shows the board and navigation works
+
+### Requirement: Changing the size
+`setSize(width, height?)` SHALL resize the map and redraw it at once. Without a height the map SHALL follow the stage ratio again. A width or height that is not finite and positive SHALL make the call do nothing.
+
+#### Scenario: Before the map exists
+- **WHEN** `setSize` is called before the map is created
+- **THEN** the map is created with that size
+
+#### Scenario: While disabled
+- **WHEN** `setSize` is called while the plugin is disabled
+- **THEN** the map stays hidden and is shown with the new size once enabled
 
 ### Requirement: Drawing cost and side effects
 Refreshing the map MUST NOT allocate canvases that grow with the board size, redraw the live board, or hide live layers.

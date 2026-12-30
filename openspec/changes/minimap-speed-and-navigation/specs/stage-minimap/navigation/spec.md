@@ -39,6 +39,17 @@ The map MUST keep its scale and position from pointer down to pointer up, and SH
 - **WHEN** the user holds the pointer still after dragging past the content
 - **THEN** the view stays still
 
+### Requirement: Accuracy at any shape
+Click and drag SHALL reach the board point under the pointer whatever the shapes of the stage and the map, also when the map element is scaled with CSS, evenly or not.
+
+#### Scenario: Tall stage, wide map
+- **WHEN** the stage is taller than wide, the map is 16:9 and the element is scaled with CSS
+- **THEN** a click centers the view on the clicked point
+
+#### Scenario: Size changed while pressed
+- **WHEN** the map changes size while a pointer is pressed on it
+- **THEN** the press ends and the view stays where it is
+
 ### Requirement: Navigation behaves as panning
 Moving the view from the map SHALL update what follows panning, such as the grid and custom guides, and navigation MUST be unavailable while the plugin is disabled.
 

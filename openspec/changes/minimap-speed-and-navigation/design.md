@@ -59,6 +59,10 @@ The picture and the outline are both placed with it. Stage `x`, `y`, `scale`, `w
 
 The alternative of covering the content plus only the view center keeps the board larger when zoomed out, but clips the outline.
 
+### Size
+
+`config.width` and `config.height` hold the wanted size; `setSize` writes them. A missing height means the stage ratio. Applying a size resizes the element and the map stage, sets the canvas pixel ratio to the current `devicePixelRatio` (Konva reads it once, at import), ends any press on the map (its frozen transform belongs to the old size) and, from `setSize`, draws synchronously without waiting for the board to be still: it is an explicit call. A fixed size is never changed by stage resizes. Pointer positions are converted to map pixels per axis, so an unevenly CSS-scaled element stays accurate.
+
 ### Navigation
 
 ```text

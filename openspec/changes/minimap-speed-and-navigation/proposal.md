@@ -10,7 +10,7 @@ The stage minimap costs grow with the board, not with the map: one update of a 1
 - The picture is refreshed only when the board is still, at most every 500 ms. Moving the view updates only the outline.
 - The map always covers the content plus the current view, with one transform for picture and outline.
 - Users can click the map to jump, and drag the outline to move the view. On by default, with no new option.
-- The map takes the aspect ratio of the stage and follows its size.
+- The map takes the aspect ratio of the stage and follows its size, unless a `height` is configured. `setSize(width, height?)` changes the size at runtime.
 - Fixes: misaligned outline with `fitToContentPadding`, leaked blob URLs, layers left hidden on very large boards, stale picture after deleting everything or after images load, `disable()` doing nothing, map only appearing with the zoom or resize plugin, remote cursors and guides in the picture, listeners and worker never cleaned up, and semi-transparent or shadowed shapes missing from the picture when the board is panned past them.
 - `fitToContentPadding` now means the empty margin inside the map, in map pixels.
 
@@ -28,7 +28,7 @@ None.
 ## Impact
 
 - `code/packages/sdk/src/plugins/stage-minimap/` rewritten; `stage-minimap.worker.ts` and its `tsdown.config.ts` entry removed.
-- No change to the public configuration types.
+- Public API: optional `height` in the plugin config, and `setSize()` on the plugin.
 - Real browser tests (Chromium and WebKit) replace the tests that mock Konva.
 - Docs: plugin guide, API page, demo brief, 5.18.0 release notes and the ledger in `AGENTS.md`.
 - Follow-up outside this repository: enable the minimap again in the `weavejs-frontend` showcase.

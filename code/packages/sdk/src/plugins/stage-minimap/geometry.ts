@@ -9,6 +9,9 @@ export type MapTransform = { scale: number; x: number; y: number };
 
 export type MapSize = { width: number; height: number };
 
+export const isMapDimension = (value: unknown): value is number =>
+  Number.isFinite(value) && (value as number) > 0;
+
 export const unionBoxes = (a: Box, b: Box): Box => {
   const x = Math.min(a.x, b.x);
   const y = Math.min(a.y, b.y);

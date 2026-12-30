@@ -27,3 +27,10 @@
 - [x] 5.1 Update the plugin guide and API page (navigation, sizing, `fitToContentPadding`), add the change to the 5.18.0 release notes and add the ledger rows in `AGENTS.md`; verify the docs build succeeds
 - [x] 5.2 Update the minimap demo brief and demo so clicking the map is no longer out of scope, following the `weave-demos` skill; verify the demo runs and the posters are exported
 - [x] 5.3 Benchmark one refresh in a real browser at 200, 1,000 and 2,000 nodes and with an image-heavy board; verify it is under 50 ms at 2,000 nodes or record the result and agree the next step
+
+## 6. Any size and shape
+
+- [x] 6.1 Write failing unit and browser tests for `height`, `setSize`, fitting, navigation on shapes that differ and the detached container
+- [x] 6.2 Implement `height` and `setSize`; verify tests, types, lint and build
+- [x] 6.3 Update the API page, guide, 5.18.0 release notes and ledger
+- [x] 6.4 Publish a snapshot to the local Verdaccio

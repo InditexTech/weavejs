@@ -12,7 +12,7 @@ import type { WeaveStageZoomPlugin } from '@/plugins/stage-zoom/stage-zoom';
 import { WEAVE_STAGE_ZOOM_KEY } from '@/plugins/stage-zoom/constants';
 import { beginStageMotion, endStageMotion } from '@/utils/stage-motion';
 import { STAGE_MINIMAP_CLICK_DISTANCE } from './constants';
-import type { Box, MapTransform } from './geometry';
+import type { Box, MapSize, MapTransform } from './geometry';
 
 const MOTION_REASON = 'minimap';
 
@@ -34,11 +34,14 @@ export type MinimapNavigationParams = {
   isEnabled: () => boolean;
   getTransform: () => MapTransform;
   getView: () => Box;
-  getMapWidth: () => number;
+  getMapSize: () => MapSize;
   hold: (transform: MapTransform | undefined) => void;
 };
 
-/** Click the map to center the view there, or drag to move it. */
+/**
+ * Click the map to center the view there, or drag to move it. `cancel` ends a
+ * press, leaving the view where it is.
+ */
 export const setupMinimapNavigation = (
   element: HTMLElement,
   instance: Weave,
@@ -53,11 +56,11 @@ export const setupMinimapNavigation = (
 
   const mapPoint = (event: PointerEvent): Point => {
     const rect = element.getBoundingClientRect();
-    // the map may be scaled by CSS
-    const scale = params.getMapWidth() / (rect.width || 1);
+    // the map may be scaled by CSS, not always evenly
+    const { width, height } = params.getMapSize();
     return {
-      x: (event.clientX - rect.left) * scale,
-      y: (event.clientY - rect.top) * scale,
+      x: ((event.clientX - rect.left) * width) / (rect.width || width),
+      y: ((event.clientY - rect.top) * height) / (rect.height || height),
     };
   };
 
@@ -80,8 +83,8 @@ export const setupMinimapNavigation = (
     centerView({ x: board.x - offset.x, y: board.y - offset.y });
   };
 
-  const end = (event: PointerEvent, cancelled: boolean) => {
-    if (event.pointerId !== press?.pointerId) return;
+  const finish = (cancelled: boolean) => {
+    if (!press) return;
 
     const released = press;
     press = undefined;
@@ -99,6 +102,10 @@ export const setupMinimapNavigation = (
     instance
       .getPlugin<WeaveStageZoomPlugin>(WEAVE_STAGE_ZOOM_KEY)
       ?.updateMinimumZoomStep();
+  };
+
+  const end = (event: PointerEvent, cancelled: boolean) => {
+    if (event.pointerId === press?.pointerId) finish(cancelled);
   };
 
   element.addEventListener(
@@ -191,4 +198,6 @@ export const setupMinimapNavigation = (
     }
     press = undefined;
   });
+
+  return { cancel: () => finish(true) };
 };

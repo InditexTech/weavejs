@@ -31,7 +31,7 @@ See xref:sdk:api-reference/plugins/nodes-snapping.adoc[Nodes Snapping].
 
 === A faster minimap you can navigate with
 
-The stage minimap is drawn at its own size, so its cost no longer grows with the size of the board. Click it to jump, or drag the outline to move the view. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
+The stage minimap is drawn at its own size, so its cost no longer grows with the size of the board. Click it to jump, or drag the outline to move the view. Give it any size with the new `height` option or `setSize(width, height?)`, or let it follow the shape of the stage. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
 
 See xref:main:build/plugins/stage-minimap.adoc[Stage minimap].
 
@@ -75,7 +75,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 
 == Behavior changes
 
-* *Minimap size and margin:* the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
+* *Minimap size and margin:* without a `height` the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
 * *Minimap content:* when the view is larger than the board or far from it, the map zooms out to show both.
 
 * *Guides, snap lines and distance indicators are no longer in exported images or the minimap.*

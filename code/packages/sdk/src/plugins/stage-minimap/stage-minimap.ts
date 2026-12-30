@@ -18,9 +18,11 @@ import { mergeExceptArrays } from '@/utils/utils';
 import { isStageMoving } from '@/utils/stage-motion';
 import {
   fitTransform,
+  isMapDimension,
   toMap,
   unionBoxes,
   type Box,
+  type MapSize,
   type MapTransform,
 } from './geometry';
 import { renderMinimapPicture, type MinimapPicture } from './render';
@@ -34,6 +36,7 @@ type Minimap = {
   picture: Konva.Image;
   outline: Konva.Rect;
   controller: AbortController;
+  navigation: ReturnType<typeof setupMinimapNavigation>;
 };
 
 const STAGE_VIEW_EVENTS = [
@@ -116,6 +119,34 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
     }
   }
 
+  /**
+   * Changes the size of the map and redraws it. Without a `height` the map
+   * follows the aspect ratio of the stage. Sizes that are not finite and
+   * positive are ignored.
+   */
+  setSize(width: number, height?: number): void {
+    if (
+      !isMapDimension(width) ||
+      (height !== undefined && !isMapDimension(height))
+    ) {
+      return;
+    }
+
+    this.config.width = width;
+    this.config.height = height;
+
+    if (!this.minimap) return;
+
+    this.resize();
+    this.placeView();
+    this.dirty = true;
+
+    if (!this.enabled) return;
+
+    this.draw();
+    this.minimap?.layer.draw();
+  }
+
   private readonly handleContentChange = () => {
     this.setup();
     this.dirty = true;
@@ -157,7 +188,24 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
     });
     layer.add(picture, outline);
 
+    if (!this.enabled) {
+      element.style.display = 'none';
+    }
+
     const controller = new AbortController();
+    this.watchPointers(controller.signal);
+    const navigation = setupMinimapNavigation(element, this.instance, {
+      signal: controller.signal,
+      isEnabled: () => this.enabled,
+      getTransform: () => this.getTransform(),
+      getView: () => this.getView(),
+      getMapSize: () => stage.size(),
+      hold: (transform) => {
+        this.heldTransform = transform;
+        this.handleViewChange();
+      },
+    });
+
     this.minimap = {
       element,
       createdElement,
@@ -166,24 +214,8 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
       picture,
       outline,
       controller,
+      navigation,
     };
-
-    if (!this.enabled) {
-      element.style.display = 'none';
-    }
-
-    this.watchPointers(controller.signal);
-    setupMinimapNavigation(element, this.instance, {
-      signal: controller.signal,
-      isEnabled: () => this.enabled,
-      getTransform: () => this.getTransform(),
-      getView: () => this.getView(),
-      getMapWidth: () => stage.width(),
-      hold: (transform) => {
-        this.heldTransform = transform;
-        this.handleViewChange();
-      },
-    });
 
     this.instance.getStage().on(STAGE_VIEW_EVENTS, this.handleViewChange);
 
@@ -304,21 +336,43 @@ export class WeaveStageMinimapPlugin extends WeavePlugin {
     });
   };
 
-  // the map has the aspect ratio of the board view
-  private resize(): boolean {
-    const { element, stage } = this.minimap!;
+  // the configured size, or the aspect ratio of the board view without a height
+  private getMapSize(): MapSize {
     const board = this.instance.getStage();
     const ratio =
       board.width() > 0 && board.height() > 0
         ? board.height() / board.width()
         : 9 / 16;
-    const width = this.config.width;
-    const height = Math.max(1, Math.round(width * ratio));
+    const width = Math.max(1, this.config.width);
+    const height = isMapDimension(this.config.height)
+      ? this.config.height
+      : Math.round(width * ratio);
 
-    if (stage.height() === height && element.style.height) return false;
+    return { width, height: Math.max(1, height) };
+  }
+
+  private resize(): boolean {
+    const { element, stage, layer, navigation } = this.minimap!;
+    const { width, height } = this.getMapSize();
+    // Konva reads it only once, when it is loaded
+    const pixelRatio = window.devicePixelRatio || 1;
+
+    if (
+      stage.width() === width &&
+      stage.height() === height &&
+      layer.getCanvas().getPixelRatio() === pixelRatio &&
+      element.style.width &&
+      element.style.height
+    ) {
+      return false;
+    }
+
+    // the transform held by a press belongs to the old size
+    navigation.cancel();
 
     element.style.width = `${width}px`;
     element.style.height = `${height}px`;
+    layer.getCanvas().setPixelRatio(pixelRatio);
     stage.size({ width, height });
 
     return true;

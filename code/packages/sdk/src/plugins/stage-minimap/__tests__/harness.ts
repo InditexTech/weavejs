@@ -39,6 +39,8 @@ export function rect(attrs: Konva.RectConfig = {}) {
 type Options = {
   config?: Partial<WeaveStageMinimapPluginConfig>;
   containerReady?: boolean;
+  /** Leave the container of the map out of the document. */
+  detached?: boolean;
   nodeHandlers?: Record<string, unknown>;
   plugins?: Record<string, unknown>;
 };
@@ -48,7 +50,8 @@ let mapCount = 0;
 export function createHarness(options: Options = {}) {
   const stageContainer = document.createElement('div');
   const mapContainer = document.createElement('div');
-  document.body.append(stageContainer, mapContainer);
+  document.body.append(stageContainer);
+  if (!options.detached) document.body.append(mapContainer);
 
   const stage = new Konva.Stage({
     container: stageContainer,
@@ -107,7 +110,10 @@ export function createHarness(options: Options = {}) {
   });
   plugin.register(instance as never);
 
-  const mapElement = () => document.getElementById(id);
+  // also finds it while its container is out of the document
+  const mapElement = () =>
+    mapContainer.querySelector<HTMLElement>(`#${id}`) ??
+    document.getElementById(id);
 
   const mapStage = () =>
     Konva.stages.find(
@@ -119,7 +125,7 @@ export function createHarness(options: Options = {}) {
   const pixel = (x: number, y: number) => {
     const canvas = mapElement()?.querySelector('canvas');
     if (!canvas) return [0, 0, 0, 0];
-    const ratio = canvas.width / MAP_WIDTH;
+    const ratio = canvas.width / parseFloat(canvas.style.width);
     return Array.from(
       canvas
         .getContext('2d')!

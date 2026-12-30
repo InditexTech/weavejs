@@ -249,6 +249,65 @@ describe('stage minimap', () => {
   });
 });
 
+describe('stage minimap size', () => {
+  const size = () => harness.mapStage()!.size();
+
+  it('takes the configured height, whatever the stage does', async () => {
+    await started({ config: { height: 120 } });
+    harness.stage.size({ width: 300, height: 900 });
+    await settle();
+
+    expect(size()).toEqual({ width: MAP_WIDTH, height: 120 });
+  });
+
+  it('resizes and redraws at once', async () => {
+    await started();
+    const first = image();
+
+    harness.plugin.setSize(320, 180);
+    expect(size()).toEqual({ width: 320, height: 180 });
+    expect(image()).not.toBe(first);
+
+    harness.plugin.setSize(400);
+    expect(size()).toEqual({ width: 400, height: 300 });
+  });
+
+  it('keeps a size set before the map exists', async () => {
+    await started({ containerReady: false });
+    harness.plugin.setSize(120, 80);
+    harness.setContainerReady();
+    harness.emit('onRender');
+
+    expect(size()).toEqual({ width: 120, height: 80 });
+  });
+
+  it('ignores sizes that are not finite and positive', async () => {
+    await started();
+
+    harness.plugin.setSize(0);
+    harness.plugin.setSize(100, -1);
+    harness.plugin.setSize(Infinity, 100);
+    harness.plugin.setSize(100, NaN);
+
+    expect(size()).toEqual({ width: MAP_WIDTH, height: 150 });
+  });
+
+  it('only resizes while disabled, and ends a press', async () => {
+    await started();
+    const first = image();
+    pointer('pointerdown', 20, 15);
+
+    harness.plugin.setSize(320, 180);
+    harness.plugin.disable();
+    harness.plugin.setSize(100, 100);
+    pointer('pointermove', 90, 90);
+
+    expectCenter(400, 300);
+    expect(size()).toEqual({ width: 100, height: 100 });
+    expect(image()).not.toBe(first);
+  });
+});
+
 describe('stage minimap navigation', () => {
   it('centers the view on a click', async () => {
     await started();
