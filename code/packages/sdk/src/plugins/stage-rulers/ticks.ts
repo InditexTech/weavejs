@@ -15,6 +15,23 @@ const STEPS = [
   { factor: 10, divisions: 5 },
 ];
 
+/** The distance between labelled ticks, and the parts it is split in. */
+export const getTickStep = (
+  scale: number,
+  minSpacing: number
+): { step: number; divisions: number } | null => {
+  const minStep = minSpacing / scale;
+
+  if (!Number.isFinite(minStep) || minStep <= 0) return null;
+
+  const power = 10 ** Math.floor(Math.log10(minStep));
+  const { factor, divisions } =
+    STEPS.find((candidate) => candidate.factor * power >= minStep - 1e-9) ??
+    STEPS.at(-1)!;
+
+  return { step: Number((factor * power).toPrecision(12)), divisions };
+};
+
 export const getTicks = ({
   from,
   to,
@@ -26,18 +43,13 @@ export const getTicks = ({
   scale: number;
   minSpacing: number;
 }): WeaveStageRulersTicks => {
-  const minStep = minSpacing / scale;
+  const tickStep = getTickStep(scale, minSpacing);
 
-  if (!Number.isFinite(minStep) || minStep <= 0) {
+  if (!tickStep) {
     return { step: 0, major: [], minor: [] };
   }
 
-  const power = 10 ** Math.floor(Math.log10(minStep));
-  const { factor, divisions } =
-    STEPS.find((candidate) => candidate.factor * power >= minStep - 1e-9) ??
-    STEPS.at(-1)!;
-
-  const step = Number((factor * power).toPrecision(12));
+  const { step, divisions } = tickStep;
   const gap = step / divisions;
   const decimals = Math.max(0, Math.ceil(-Math.log10(gap)) + 1);
 

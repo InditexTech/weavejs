@@ -4,59 +4,61 @@
 
 import Konva from 'konva';
 import { WeavePlugin } from '@/plugins/plugin';
+import { WEAVE_FULL_RESOLUTION_LAYER_ATTR } from '@/constants';
 import {
+  WEAVE_STAGE_RULERS_DEFAULT_STYLE,
+  WEAVE_STAGE_RULERS_PLUGIN_KEY,
+} from '@/plugins/stage-rulers/constants';
+import type { WeaveStageRulersPlugin } from '@/plugins/stage-rulers/stage-rulers';
+import { getTickStep } from '@/plugins/stage-rulers/ticks';
+import {
+  WEAVE_GRID_DEFAULT_CONFIG,
+  WEAVE_GRID_DEFAULT_STYLES,
   WEAVE_GRID_LAYER_ID,
+  WEAVE_GRID_SPACING_MODES,
   WEAVE_GRID_TYPES,
   WEAVE_STAGE_GRID_PLUGIN_KEY,
-  WEAVE_GRID_DEFAULT_CONFIG,
-  WEAVE_GRID_DOT_TYPES,
 } from './constants';
-import {
-  type WeaveStageGridDotType,
-  type WeaveStageGridPluginConfig,
-  type WeaveStageGridPluginParams,
-  type WeaveStageGridType,
+import { drawGrid, type WeaveStageGridTileCache } from './draw';
+import type {
+  WeaveStageGridChangeEvent,
+  WeaveStageGridDotType,
+  WeaveStageGridPluginConfig,
+  WeaveStageGridPluginParams,
+  WeaveStageGridSpacingMode,
+  WeaveStageGridStyle,
+  WeaveStageGridTheme,
+  WeaveStageGridType,
 } from './types';
-import throttle from 'lodash/throttle';
-import { MOVE_TOOL_ACTION_NAME } from '@/actions/move-tool/constants';
-import { DEFAULT_THROTTLE_MS } from '@/constants';
-import { mergeExceptArrays } from '@/index.node';
 
+const defined = <T extends object>(values: T): Partial<T> =>
+  Object.fromEntries(
+    Object.entries(values).filter(([, value]) => value !== undefined)
+  ) as Partial<T>;
+
+/**
+ * Draws a grid of lines, dots or crosses behind the board.
+ *
+ * @see https://inditextech.github.io/weavejs/latest/sdk/api-reference/plugins/stage-grid/
+ */
 export class WeaveStageGridPlugin extends WeavePlugin {
-  private moveToolActive!: boolean;
-  private isMouseMiddleButtonPressed!: boolean;
-  private isSpaceKeyPressed!: boolean;
-  private actStageZoomX!: number;
-  private actStageZoomY!: number;
-  private actStagePosX!: number;
-  private actStagePosY!: number;
-  private readonly config!: WeaveStageGridPluginConfig;
-  private forceStageChange!: boolean;
+  // only what the app set, the rest follows the theme and the type
+  private overrides: Partial<WeaveStageGridPluginConfig>;
+  private config!: WeaveStageGridPluginConfig;
+  private shape: Konva.Shape | null = null;
+  private readonly tileCache: WeaveStageGridTileCache = {};
+  private warnedMissingLayer = false;
 
   constructor(params?: Partial<WeaveStageGridPluginParams>) {
     super();
 
-    const { config } = params ?? {};
-
-    this.moveToolActive = false;
-    this.isMouseMiddleButtonPressed = false;
-    this.isSpaceKeyPressed = false;
-    this.forceStageChange = false;
-
-    this.config = mergeExceptArrays(WEAVE_GRID_DEFAULT_CONFIG, config);
-
-    this.initialize();
-  }
-
-  initialize(): void {
-    this.moveToolActive = false;
-    this.isMouseMiddleButtonPressed = false;
-    this.isSpaceKeyPressed = false;
-    this.forceStageChange = false;
-    this.actStagePosX = 0;
-    this.actStagePosY = 0;
-    this.actStageZoomX = 1;
-    this.actStageZoomY = 1;
+    this.overrides = defined(
+      (params?.config ?? {}) as Partial<WeaveStageGridPluginConfig>
+    );
+    if (!((this.overrides.gridSize ?? 1) > 0)) {
+      delete this.overrides.gridSize;
+    }
+    this.resolveConfig();
   }
 
   getName(): string {
@@ -67,434 +69,88 @@ export class WeaveStageGridPlugin extends WeavePlugin {
     return WEAVE_GRID_LAYER_ID;
   }
 
-  initLayer(): void {
-    const stage = this.instance.getStage();
-
-    const layer = new Konva.Layer({
-      id: this.getLayerName(),
-      listening: false,
-    });
-
-    layer.moveToBottom();
-
-    stage.add(layer);
-  }
-
   onInit(): void {
-    this.initEvents();
-    this.renderGrid();
-  }
+    if (this.instance.isServerSide()) return;
 
-  private initEvents() {
-    const stage = this.instance.getStage();
-
-    window.addEventListener(
-      'keydown',
-      (e) => {
-        if (e.code === 'Space') {
-          this.isSpaceKeyPressed = true;
-        }
-      },
-      { signal: this.instance.getEventsController().signal }
-    );
-
-    window.addEventListener(
-      'keyup',
-      (e) => {
-        if (e.code === 'Space') {
-          this.isSpaceKeyPressed = false;
-        }
-      },
-      { signal: this.instance.getEventsController().signal }
-    );
-
-    this.instance.addEventListener('onStageMove', () => {
-      this.onRender();
+    this.shape = new Konva.Shape({
+      listening: false,
+      perfectDrawEnabled: false,
+      visible: this.enabled,
+      sceneFunc: (context, shape) => this.paint(context._context, shape),
     });
 
-    stage.on('pointerdown', (e) => {
-      const activeAction = this.instance.getActiveAction();
+    // the layer comes from the room data, it can be created again
+    this.instance.addEventListener('onStateChange', () => this.attach());
 
-      if (e && e?.evt?.button === 0 && activeAction === MOVE_TOOL_ACTION_NAME) {
-        this.moveToolActive = true;
-      }
-
-      if (e && (e?.evt?.button === 2 || e?.evt?.buttons === 4)) {
-        this.isMouseMiddleButtonPressed = true;
-      }
-    });
-
-    stage.on('pointerup', (e) => {
-      const activeAction = this.instance.getActiveAction();
-
-      if (e && e?.evt?.button === 0 && activeAction === MOVE_TOOL_ACTION_NAME) {
-        this.moveToolActive = false;
-      }
-
-      if (e && (e?.evt?.button === 1 || e?.evt?.buttons === 0)) {
-        this.isMouseMiddleButtonPressed = false;
-      }
-    });
-
-    const handleMouseMove = () => {
-      if (
-        !this.enabled ||
-        !(
-          this.isSpaceKeyPressed ||
-          this.isMouseMiddleButtonPressed ||
-          this.moveToolActive
-        )
-      ) {
-        return;
-      }
-
-      this.onRender();
-    };
-
-    stage.on('pointermove', throttle(handleMouseMove, DEFAULT_THROTTLE_MS));
-
-    stage.on('pointermove', () => {
-      if (this.enabled) {
-        this.onRender();
-      }
-    });
+    this.attach();
   }
 
   getLayer(): Konva.Layer | undefined {
     const stage = this.instance.getStage();
-    const layer = stage.findOne(`#${WEAVE_GRID_LAYER_ID}`) as
-      | Konva.Layer
-      | undefined;
-    return layer;
+    return stage.findOne(`#${WEAVE_GRID_LAYER_ID}`) as Konva.Layer | undefined;
   }
 
-  getShapeAdaptiveSpacing(baseSpacing: number, scale: number): number {
-    const factor = Math.pow(2, Math.floor(Math.log2(1 / scale)));
-    return baseSpacing * factor;
-  }
-
+  /**
+   * Returns the distance between grid lines for a zoom level in `adaptive`
+   * mode: the grid size, doubled or halved to stay on screen between the grid
+   * size and twice the grid size.
+   *
+   * @param scale - The zoom level.
+   * @returns The distance in board units.
+   */
   getAdaptiveSpacing(scale: number): number {
-    const baseGridSpacing = this.config.gridSize;
+    const size = this.config.gridSize;
 
-    const minPixelSpacing = this.config.gridSize;
-    const maxPixelSpacing = this.config.gridSize * 2;
-
-    let spacing = baseGridSpacing;
-    let pixelSpacing = spacing * scale;
-
-    // Zoomed out → spacing too small on screen, make grid coarser
-    while (pixelSpacing < minPixelSpacing) {
+    let spacing = size;
+    while (spacing * scale < size) {
       spacing *= 2;
-      pixelSpacing = spacing * scale;
     }
-
-    // Zoomed in → spacing too big on screen, make grid finer
-    while (pixelSpacing > maxPixelSpacing && spacing > baseGridSpacing / 16) {
+    while (spacing * scale > size * 2 && spacing > size / 16) {
       spacing /= 2;
-      pixelSpacing = spacing * scale;
     }
 
-    // Snap to nearest power-of-two multiple of baseGridSpacing
-    const logFactor = Math.round(Math.log2(spacing / baseGridSpacing));
-    const snappedSpacing = baseGridSpacing * Math.pow(2, logFactor);
-
-    return snappedSpacing;
+    return spacing;
   }
 
-  private renderGridLines(): void {
-    const stage = this.instance.getStage();
-    const gridLayer = this.getLayer();
-
-    if (!gridLayer) {
-      return;
-    }
-
-    gridLayer.destroyChildren(); // Clear previous grid
-
-    if (!this.enabled) {
-      return;
-    }
-
-    const scale = stage.scaleX();
-    const spacing = this.getAdaptiveSpacing(scale);
-    const invScale = this.config.gridStroke / scale;
-
-    const offsetX = -stage.x() / stage.scaleX();
-    const offsetY = -stage.y() / stage.scaleY();
-
-    const margin = 2; // how many screen widths/heights to extend in each direction
-    const worldWidth = stage.width() * invScale;
-    const worldHeight = stage.height() * invScale;
-
-    const startX =
-      Math.floor((offsetX - margin * worldWidth) / spacing) * spacing;
-    const startY =
-      Math.floor((offsetY - margin * worldHeight) / spacing) * spacing;
-    const endX = offsetX + (1 + margin) * worldWidth;
-    const endY = offsetY + (1 + margin) * worldHeight;
-
-    const highlightEvery = this.config.gridMajorEvery;
-
-    for (let x = startX; x <= endX; x += spacing) {
-      const index = Math.round(x / spacing);
-      const isHighlight = index % highlightEvery === 0;
-      const isOrigin = Math.abs(x) < spacing / 2;
-
-      let stroke = this.config.gridColor;
-      if (isOrigin) {
-        stroke = this.config.gridOriginColor;
-      } else if (isHighlight) {
-        stroke = this.config.gridMajorColor;
-      }
-
-      let strokeWidth = invScale;
-      if (isHighlight || isOrigin) {
-        strokeWidth = invScale * this.config.gridMajorRatio;
-      }
-
-      let zIndex = 1;
-      if (isOrigin) {
-        zIndex = 3;
-      } else if (isHighlight) {
-        zIndex = 2;
-      }
-
-      const line = new Konva.Line({
-        points: [x, startY, x, endY],
-        stroke,
-        strokeWidth,
-        listening: false,
-        zIndex,
-      });
-      gridLayer.add(line);
-    }
-
-    for (let y = startY; y <= endY; y += spacing) {
-      const index = Math.round(y / spacing);
-      const isHighlight = index % highlightEvery === 0;
-      const isOrigin = Math.abs(y) < spacing / 2;
-
-      let stroke = this.config.gridColor;
-      if (isOrigin) {
-        stroke = this.config.gridOriginColor;
-      } else if (isHighlight) {
-        stroke = this.config.gridMajorColor;
-      }
-
-      let strokeWidth = invScale;
-      if (isHighlight || isOrigin) {
-        strokeWidth = invScale * this.config.gridMajorRatio;
-      }
-
-      let zIndex = 1;
-      if (isOrigin) {
-        zIndex = 3;
-      } else if (isHighlight) {
-        zIndex = 2;
-      }
-
-      const line = new Konva.Line({
-        points: [startX, y, endX, y],
-        stroke,
-        strokeWidth,
-        listening: false,
-        zIndex,
-      });
-      gridLayer.add(line);
-    }
+  /**
+   * @deprecated Lines and dots share one spacing, use `getAdaptiveSpacing`.
+   */
+  getShapeAdaptiveSpacing(_baseSpacing: number, scale: number): number {
+    return this.getAdaptiveSpacing(scale);
   }
 
-  private renderGridDots(): void {
-    const stage = this.instance.getStage();
-    const gridLayer = this.getLayer();
-
-    if (!gridLayer) {
-      return;
-    }
-
-    gridLayer.destroyChildren(); // Clear previous grid
-
-    if (!this.enabled) {
-      return;
-    }
-
-    const grid = new Konva.Shape({
-      // opacity: 0.5,
-      listening: false,
-      sceneFunc: (ctx) => {
-        const dotType = this.config.gridDotType;
-
-        const scale = stage.scaleX();
-        const pos = stage.position();
-
-        const baseSpacing = this.config.gridSize;
-        const spacing = this.getShapeAdaptiveSpacing(baseSpacing, scale);
-
-        const highlightEvery = this.config.gridMajorEvery;
-
-        const defaultColor = this.config.gridColor;
-        const majorColor = this.config.gridMajorColor;
-        const centerColor = this.config.gridOriginColor;
-
-        if (dotType === WEAVE_GRID_DOT_TYPES.CIRCLE) {
-          const scale = stage.scaleX();
-          const pos = stage.position();
-          // 👇 THIS is the key
-          const topLeftX = -pos.x / scale;
-          const topLeftY = -pos.y / scale;
-          const viewWidth = stage.width() / scale;
-          const viewHeight = stage.height() / scale;
-          const startX = Math.floor(topLeftX / spacing) * spacing;
-          const startY = Math.floor(topLeftY / spacing) * spacing;
-
-          const dotRadius = this.config.gridDotRadius;
-          const dotMajorRadius = dotRadius * this.config.gridMajorRatio;
-
-          for (let x = startX; x < topLeftX + viewWidth; x += spacing) {
-            for (let y = startY; y < topLeftY + viewHeight; y += spacing) {
-              const indexX = Math.round(x / spacing);
-              const indexY = Math.round(y / spacing);
-              const isHighlightX = indexX % highlightEvery === 0;
-              const isHighlightY = indexY % highlightEvery === 0;
-              const isHighlight = isHighlightX || isHighlightY;
-
-              const isOriginX = Math.abs(x) < spacing / 2;
-              const isOriginY = Math.abs(y) < spacing / 2;
-              const isOrigin = isOriginX || isOriginY;
-
-              let fillStyle = defaultColor;
-              if (isOrigin) {
-                fillStyle = centerColor;
-              } else if (isHighlight) {
-                fillStyle = majorColor;
-              }
-
-              ctx.fillStyle = fillStyle;
-
-              ctx.beginPath();
-              ctx.arc(
-                x,
-                y,
-                (isHighlight ? dotMajorRadius : dotRadius) / scale,
-                0,
-                Math.PI * 2
-              );
-              ctx.fill();
-            }
-          }
-        }
-
-        if (dotType === WEAVE_GRID_DOT_TYPES.SQUARE) {
-          const topLeftX = -pos.x / scale;
-          const topLeftY = -pos.y / scale;
-
-          const viewWidth = stage.width() / scale;
-          const viewHeight = stage.height() / scale;
-
-          const startX = Math.floor(topLeftX / spacing) * spacing;
-          const startY = Math.floor(topLeftY / spacing) * spacing;
-
-          const defaultSize = this.config.gridDotRectSize;
-          const majorSize = defaultSize * this.config.gridMajorRatio;
-
-          for (let x = startX; x < topLeftX + viewWidth; x += spacing) {
-            for (let y = startY; y < topLeftY + viewHeight; y += spacing) {
-              const sx = Math.round(x * scale) / scale;
-              const sy = Math.round(y * scale) / scale;
-
-              const indexX = Math.round(sx / spacing);
-              const indexY = Math.round(sy / spacing);
-              const isHighlightX = indexX % highlightEvery === 0;
-              const isHighlightY = indexY % highlightEvery === 0;
-              const isHighlight = isHighlightX || isHighlightY;
-
-              const isOriginX = Math.abs(sx) < spacing / 2;
-              const isOriginY = Math.abs(sy) < spacing / 2;
-              const isOrigin = isOriginX || isOriginY;
-
-              let fillStyle = defaultColor;
-              if (isOrigin) {
-                fillStyle = centerColor;
-              } else if (isHighlight) {
-                fillStyle = majorColor;
-              }
-
-              ctx.fillStyle = fillStyle;
-
-              const size = (isHighlight ? majorSize : defaultSize) / scale;
-
-              ctx.fillRect(sx - size / 2, sy - size / 2, size, size);
-            }
-          }
-        }
-      },
-    });
-
-    gridLayer.add(grid);
+  /**
+   * Returns the distance between grid lines at the current zoom.
+   *
+   * @returns The distance in board units.
+   */
+  getSpacing(): number {
+    return this.getLevels(this.instance.getStage()).spacing;
   }
 
-  private hasStageChanged(): boolean {
-    if (this.forceStageChange) {
-      this.forceStageChange = false;
-      return true;
-    }
-
-    const stage = this.instance.getStage();
-    const actualScaleX = stage.scaleX();
-    const actualScaleY = stage.scaleY();
-    const actualPosX = stage.x();
-    const actualPosY = stage.y();
-
-    if (
-      this.actStageZoomX === actualScaleX &&
-      this.actStageZoomY === actualScaleY &&
-      this.actStagePosX === actualPosX &&
-      this.actStagePosY === actualPosY
-    ) {
-      return false;
-    }
-
-    this.actStageZoomX = actualScaleX;
-    this.actStageZoomY = actualScaleY;
-    this.actStagePosX = actualPosX;
-    this.actStagePosY = actualPosY;
-
-    return true;
-  }
-
+  /** Redraws the grid. It also redraws by itself when the stage moves. */
   renderGrid(): void {
-    if (!this.hasStageChanged()) {
-      return;
-    }
+    if (!this.shape) return;
 
-    switch (this.config.type) {
-      case WEAVE_GRID_TYPES.LINES:
-        this.renderGridLines();
-        break;
-      case WEAVE_GRID_TYPES.DOTS:
-        this.renderGridDots();
-        break;
-      default:
-        break;
-    }
+    this.attach();
+    this.shape.getLayer()?.batchDraw();
   }
 
   onRender(): void {
     this.renderGrid();
   }
 
-  enable(): void {
-    this.enabled = true;
-    this.getLayer()?.show();
-    this.forceStageChange = true;
-    this.onRender();
+  enable(options?: { silent?: boolean }): void {
+    this.setEnabled(true, options?.silent);
   }
 
-  disable(): void {
-    this.enabled = false;
-    this.getLayer()?.hide();
-    this.forceStageChange = true;
-    this.onRender();
+  disable(options?: { silent?: boolean }): void {
+    this.setEnabled(false, options?.silent);
+  }
+
+  /** Enables the grid when it is disabled and disables it otherwise. */
+  toggle(): void {
+    this.setEnabled(!this.enabled);
   }
 
   getType(): WeaveStageGridType {
@@ -502,9 +158,7 @@ export class WeaveStageGridPlugin extends WeavePlugin {
   }
 
   setType(type: WeaveStageGridType): void {
-    this.config.type = type;
-    this.forceStageChange = true;
-    this.onRender();
+    this.set('type', type);
   }
 
   getDotsType(): WeaveStageGridDotType {
@@ -512,8 +166,216 @@ export class WeaveStageGridPlugin extends WeavePlugin {
   }
 
   setDotsType(type: WeaveStageGridDotType): void {
-    this.config.gridDotType = type;
-    this.forceStageChange = true;
-    this.onRender();
+    this.set('gridDotType', type);
+  }
+
+  getTheme(): WeaveStageGridTheme {
+    return this.config.theme;
+  }
+
+  setTheme(theme: WeaveStageGridTheme): void {
+    this.set('theme', theme);
+  }
+
+  getSpacingMode(): WeaveStageGridSpacingMode {
+    return this.config.spacingMode;
+  }
+
+  setSpacingMode(mode: WeaveStageGridSpacingMode): void {
+    this.set('spacingMode', mode);
+  }
+
+  getGridSize(): number {
+    return this.config.gridSize;
+  }
+
+  /**
+   * Changes the grid size. Values that are not positive are ignored.
+   *
+   * @param size - The new size in board units.
+   */
+  setGridSize(size: number): void {
+    if (!(size > 0)) return;
+    this.set('gridSize', size);
+  }
+
+  /**
+   * Changes some values of the style. They stay when the theme or type change.
+   *
+   * @param style - The values to change. The others keep their value.
+   */
+  setStyle(style: Partial<WeaveStageGridStyle>): void {
+    Object.assign(this.overrides, defined(style));
+    this.apply();
+  }
+
+  /**
+   * Returns the style the grid is drawn with.
+   *
+   * @returns A copy of the style.
+   */
+  getStyle(): WeaveStageGridStyle {
+    const {
+      gridColor,
+      gridMajorColor,
+      gridOriginColor,
+      gridMajorRatio,
+      gridStroke,
+      gridDotRadius,
+      gridDotRectSize,
+      gridCrossSize,
+    } = this.config;
+
+    return {
+      gridColor,
+      gridMajorColor,
+      gridOriginColor,
+      gridMajorRatio,
+      gridStroke,
+      gridDotRadius,
+      gridDotRectSize,
+      gridCrossSize,
+    };
+  }
+
+  private set<K extends keyof WeaveStageGridPluginConfig>(
+    key: K,
+    value: WeaveStageGridPluginConfig[K]
+  ): void {
+    if (this.config[key] === value) return;
+
+    this.overrides[key] = value;
+    this.apply();
+  }
+
+  private setEnabled(enabled: boolean, silent?: boolean): void {
+    if (this.enabled === enabled) return;
+
+    this.enabled = enabled;
+    this.shape?.visible(enabled);
+    this.renderGrid();
+    if (!silent) this.notify();
+  }
+
+  private apply(): void {
+    this.resolveConfig();
+    this.renderGrid();
+    this.notify();
+  }
+
+  private resolveConfig(): void {
+    const theme = this.overrides.theme ?? WEAVE_GRID_DEFAULT_CONFIG.theme;
+    const type = this.overrides.type ?? WEAVE_GRID_DEFAULT_CONFIG.type;
+    const styles = WEAVE_GRID_DEFAULT_STYLES[theme];
+
+    this.config = {
+      ...WEAVE_GRID_DEFAULT_CONFIG,
+      ...(type === WEAVE_GRID_TYPES.LINES ? styles.lines : styles.points),
+      ...this.overrides,
+    };
+  }
+
+  private notify(): void {
+    if (!this.shape) return;
+
+    const event: WeaveStageGridChangeEvent = {
+      enabled: this.enabled,
+      type: this.config.type,
+      dotType: this.config.gridDotType,
+      theme: this.config.theme,
+      spacingMode: this.config.spacingMode,
+      gridSize: this.config.gridSize,
+    };
+    this.instance.emitEvent<WeaveStageGridChangeEvent>(
+      'onStageGridChange',
+      event
+    );
+  }
+
+  private attach(): void {
+    if (!this.shape) return;
+
+    const layer = this.getLayer();
+    if (!layer) {
+      if (!this.warnedMissingLayer) {
+        this.warnedMissingLayer = true;
+        this.getLogger().warn(
+          `The room data has no [${WEAVE_GRID_LAYER_ID}] layer, the grid is not drawn`
+        );
+      }
+      return;
+    }
+
+    if (this.shape.getLayer() === layer) return;
+
+    layer.listening(false);
+    // cheap to draw, so it stays sharp while the stage moves
+    layer.setAttr(WEAVE_FULL_RESOLUTION_LAYER_ATTR, true);
+    layer.add(this.shape);
+    layer.batchDraw();
+  }
+
+  private getLevels(stage: Konva.Stage): {
+    spacing: number;
+    majorEvery: number;
+    fade: number;
+  } {
+    const scale = stage.scaleX();
+
+    if (this.config.spacingMode === WEAVE_GRID_SPACING_MODES.RULERS) {
+      const rulers = this.instance.getPlugin<WeaveStageRulersPlugin>(
+        WEAVE_STAGE_RULERS_PLUGIN_KEY
+      );
+      const minSpacing =
+        rulers?.getStyle().labels.minSpacing ??
+        WEAVE_STAGE_RULERS_DEFAULT_STYLE.labels.minSpacing;
+      const ticks = getTickStep(
+        scale,
+        minSpacing / (stage.getAttr('upscaleScale') || 1)
+      );
+
+      if (ticks) {
+        return {
+          spacing: ticks.step / ticks.divisions,
+          majorEvery: ticks.divisions,
+          fade: 0,
+        };
+      }
+    }
+
+    const size = this.config.gridSize;
+    const spacing = this.getAdaptiveSpacing(scale);
+    // 0 when the finer level is half the grid size on screen, 1 when it is
+    // about to become the grid
+    const fade =
+      spacing / 2 >= size / 16
+        ? Math.min(Math.max((spacing * scale) / size - 1, 0), 1)
+        : 0;
+
+    return { spacing, majorEvery: this.config.gridMajorEvery, fade };
+  }
+
+  private paint(context: CanvasRenderingContext2D, shape: Konva.Shape): void {
+    const stage = this.instance.getStage();
+    const layer = shape.getLayer();
+    if (!layer) return;
+
+    drawGrid(
+      context,
+      {
+        width: stage.width(),
+        height: stage.height(),
+        x: stage.x(),
+        y: stage.y(),
+        scaleX: stage.scaleX(),
+        scaleY: stage.scaleY(),
+        pixelRatio: layer.getCanvas().getPixelRatio(),
+        type: this.config.type,
+        dotType: this.config.gridDotType,
+        style: this.getStyle(),
+        ...this.getLevels(stage),
+      },
+      this.tileCache
+    );
   }
 }
