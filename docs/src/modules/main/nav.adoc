@@ -56,6 +56,7 @@
 * xref:main:build/actions/index.adoc[Actions]
 ** xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool]
 ** xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]
+** xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]
 ** xref:main:build/actions/brush-tool.adoc[Brush Tool]
 ** xref:main:build/actions/connector-tool.adoc[Connector Tool]
 ** xref:main:build/actions/comment-tool.adoc[Comment Tool]
