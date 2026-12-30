@@ -310,7 +310,9 @@ export function getReadingOrder(
         inSameRow(getBand(row.map((item) => boxes[item])), boxes[index]);
       (joins ? row : others).push(index);
     }
-    order.push(...row.sort((a, b) => boxes[a].x - boxes[b].x || byKey(a, b)));
+    order.push(
+      ...row.toSorted((a, b) => boxes[a].x - boxes[b].x || byKey(a, b))
+    );
     left = others;
   }
 
