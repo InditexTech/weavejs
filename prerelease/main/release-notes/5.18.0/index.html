@@ -2029,7 +2029,7 @@
 <p><strong>Release date:</strong> TODO</p>
 </div>
 <div class="paragraph">
-<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app uses guides or exports, calls align or listens to <code>onNodesChange</code>.</p>
+<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to <code>onNodesChange</code>.</p>
 </div>
 </div>
 </div>
@@ -2084,6 +2084,12 @@
 <p><code>instance.previewAlignNodes(ids, options)</code> returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="width-or-height-measures"><a class="anchor" href="#width-or-height-measures"></a>Width or height measures</h3>
+<div class="paragraph">
+<p>The measure tool <code>direction</code> also accepts <code>horizontal</code> and <code>vertical</code>. With <code>linear</code> in <code>two-click</code> mode, the measure is previewed on the second point and <code>Alt</code> (<code>Option</code> on macOS) measures the other axis. (<a href="https://github.com/InditexTech/weavejs/issues/1456">#1456</a>)</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -2133,10 +2139,14 @@
 <li>
 <p><strong><code>onNodesChange</code> is also emitted when the app sets the selection.</strong> Check listeners that assume only the user changes it.</p>
 </li>
+<li>
+<p><strong>Measures with little or no separation draw their label and ticks outward,</strong> including the ones already on a board. The measure line and the saved data do not change.</p>
+</li>
 </ul>
 </div>
 <div class="paragraph">
-<p>See <a href="../../build/actions/align-nodes-tool/" class="xref page">Align Nodes Tool</a>.</p>
+<p>See <a href="../../build/actions/align-nodes-tool/" class="xref page">Align Nodes Tool</a> and
+<a href="../../build/actions/measure-tool/" class="xref page">Measure Tool</a>.</p>
 </div>
 </div>
 </div>

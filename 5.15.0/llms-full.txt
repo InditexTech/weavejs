@@ -789,32 +789,6 @@ We use [SyncedStore](https://syncedstore.org/docs), an API for Yjs, to provide a
 
 ---
 
-# Glossary
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/glossary/
-
-## Canvas
-
-The [HTML5 Canvas](https://developer.mozilla.org/es/docs/Web/HTML/Reference/Elements/canvas) is a powerful web API that provides a drawing surface within the browser. It allows developers to render 2D graphics, such as shapes, images, animations, and visual interfaces, using JavaScript.
-
-Unlike HTML elements, canvas content is pixel-based and doesn’t retain a DOM structure, making it ideal for high-performance, dynamic visuals like games, design tools, and collaborative drawing apps—like those built with Weave.js.
-
-## CRDT
-
-A CRDT (Conflict-free Replicated Data Type) is a data structure designed to automatically resolve conflicts in distributed systems, especially in real-time collaborative applications. It allows multiple users to update shared data simultaneously, and guarantees that all changes will merge consistently across devices—without requiring a central server or manual conflict resolution.
-
-CRDTs are the foundation of real-time sync in Weave.js (via [Yjs](https://yjs.dev)), making collaboration smooth, reliable, and resilient—even under network latency or disconnection.
-
-## Room
-
-In Weave.js, a room refers to the collaborative session context — it’s the space where:
-
-- Multiple users join and interact in real time
-- Shared canvas state is synchronized
-- Presence, awareness, and operations are scoped
-
----
-
 # Contributing
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/contributing/
@@ -863,6 +837,32 @@ If you’re more visual, here’s a flowchart for the collaboration process:
 ## Weave.js is a community effort.
 
 We believe that the best tools are built together — and we would love for you to be part of this journey. No contribution is too small — even a typo fix matters!
+
+---
+
+# Glossary
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/glossary/
+
+## Canvas
+
+The [HTML5 Canvas](https://developer.mozilla.org/es/docs/Web/HTML/Reference/Elements/canvas) is a powerful web API that provides a drawing surface within the browser. It allows developers to render 2D graphics, such as shapes, images, animations, and visual interfaces, using JavaScript.
+
+Unlike HTML elements, canvas content is pixel-based and doesn’t retain a DOM structure, making it ideal for high-performance, dynamic visuals like games, design tools, and collaborative drawing apps—like those built with Weave.js.
+
+## CRDT
+
+A CRDT (Conflict-free Replicated Data Type) is a data structure designed to automatically resolve conflicts in distributed systems, especially in real-time collaborative applications. It allows multiple users to update shared data simultaneously, and guarantees that all changes will merge consistently across devices—without requiring a central server or manual conflict resolution.
+
+CRDTs are the foundation of real-time sync in Weave.js (via [Yjs](https://yjs.dev)), making collaboration smooth, reliable, and resilient—even under network latency or disconnection.
+
+## Room
+
+In Weave.js, a room refers to the collaborative session context — it’s the space where:
+
+- Multiple users join and interact in real time
+- Shared canvas state is synchronized
+- Presence, awareness, and operations are scoped
 
 ---
 
@@ -5261,23 +5261,29 @@ None.
 
 ---
 
-# v2.15.0
+# v2.13.0
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.15.0/
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.13.0/
 
-## 📡 User change events.
+## 👥 Presence and conflict avoidance.
 
-**Release date:** January 19, 2026
+**Release date:** January 14, 2026
 
-This release exposes the changes a user makes.
+This release helps collaborators avoid clashes and shows who is present.
 
 ## Changes
 
-### Event for Atomic User Changes
+### Mutex to Avoid Edit Clashes
 
-An event sends the atomic changes performed by the user instance.
+A mechanism avoids clashes when several users handle or edit the same element.
 
-[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
+[https://github.com/InditexTech/weavejs/issues/861](https://github.com/InditexTech/weavejs/issues/861)
+
+### Users Presence Plugin
+
+A new plugin tracks users present in the room.
+
+[https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
 
 ## Migration Steps
 
@@ -5314,29 +5320,47 @@ None.
 
 ---
 
-# v2.13.0
+# v2.17.0
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.13.0/
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.17.0/
 
-## 👥 Presence and conflict avoidance.
+## 🗂️ Store document access.
 
-**Release date:** January 14, 2026
+**Release date:** February 5, 2026
 
-This release helps collaborators avoid clashes and shows who is present.
+This release adds direct access to a store’s document.
 
 ## Changes
 
-### Mutex to Avoid Edit Clashes
+### API to Get a Store’s Document
 
-A mechanism avoids clashes when several users handle or edit the same element.
+A new API returns the document of a store.
 
-[https://github.com/InditexTech/weavejs/issues/861](https://github.com/InditexTech/weavejs/issues/861)
+[https://github.com/InditexTech/weavejs/issues/895](https://github.com/InditexTech/weavejs/issues/895)
 
-### Users Presence Plugin
+## Migration Steps
 
-A new plugin tracks users present in the room.
+None.
 
-[https://github.com/InditexTech/weavejs/issues/863](https://github.com/InditexTech/weavejs/issues/863)
+---
+
+# v2.15.0
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.15.0/
+
+## 📡 User change events.
+
+**Release date:** January 19, 2026
+
+This release exposes the changes a user makes.
+
+## Changes
+
+### Event for Atomic User Changes
+
+An event sends the atomic changes performed by the user instance.
+
+[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
 
 ## Migration Steps
 
@@ -5374,23 +5398,29 @@ None.
 
 ---
 
-# v2.17.0
+# v2.2.0
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.17.0/
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.2.0/
 
-## 🗂️ Store document access.
+## ☁️ Large messages on Azure Web PubSub.
 
-**Release date:** February 5, 2026
+**Release date:** November 6, 2025
 
-This release adds direct access to a store’s document.
+This release handles big messages on the Azure Web PubSub store and hardens state operations.
 
 ## Changes
 
-### API to Get a Store’s Document
+### Big Messages Handled as Chunks
 
-A new API returns the document of a store.
+The Azure Web PubSub store splits big messages into chunks.
 
-[https://github.com/InditexTech/weavejs/issues/895](https://github.com/InditexTech/weavejs/issues/895)
+[https://github.com/InditexTech/weavejs/issues/786](https://github.com/InditexTech/weavejs/issues/786)
+
+### Improved Transactional State Operations
+
+State operations are more transactional.
+
+[https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
 
 ## Migration Steps
 
@@ -5422,36 +5452,6 @@ None.
 
 ---
 
-# v2.2.0
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.2.0/
-
-## ☁️ Large messages on Azure Web PubSub.
-
-**Release date:** November 6, 2025
-
-This release handles big messages on the Azure Web PubSub store and hardens state operations.
-
-## Changes
-
-### Big Messages Handled as Chunks
-
-The Azure Web PubSub store splits big messages into chunks.
-
-[https://github.com/InditexTech/weavejs/issues/786](https://github.com/InditexTech/weavejs/issues/786)
-
-### Improved Transactional State Operations
-
-State operations are more transactional.
-
-[https://github.com/InditexTech/weavejs/issues/784](https://github.com/InditexTech/weavejs/issues/784)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.20.0
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.20.0/
@@ -5473,6 +5473,26 @@ When using the image cache, a config sets the pixel ratio of cached images.
 ## Fixes
 
 - Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -5516,26 +5536,6 @@ None.
 
 ---
 
-# v2.21.1
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.21.1/
-
-## 🔧 Stage window event setup.
-
-**Release date:** February 24, 2026
-
-One fix.
-
-## Fixes
-
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.22.0/
@@ -5565,6 +5565,30 @@ On Image nodes, the `urlTransform` property now also receives the node.
 The crop is adjusted when an image is downscaled, keeping its aspect ratio.
 
 [https://github.com/InditexTech/weavejs/issues/935](https://github.com/InditexTech/weavejs/issues/935)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.3.0
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.3.0/
+
+## 📦 Container movement rules.
+
+**Release date:** November 17, 2025
+
+This release adds control over moving nodes to or from a container.
+
+## Changes
+
+### Lock Nodes and Control Container Moves
+
+Nodes can be locked, and can define whether they may move to a container.
+
+[https://github.com/InditexTech/weavejs/issues/790](https://github.com/InditexTech/weavejs/issues/790)
 
 ## Migration Steps
 
@@ -5626,30 +5650,6 @@ None.
 
 ---
 
-# v2.3.0
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.3.0/
-
-## 📦 Container movement rules.
-
-**Release date:** November 17, 2025
-
-This release adds control over moving nodes to or from a container.
-
-## Changes
-
-### Lock Nodes and Control Container Moves
-
-Nodes can be locked, and can define whether they may move to a container.
-
-[https://github.com/InditexTech/weavejs/issues/790](https://github.com/InditexTech/weavejs/issues/790)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.5.0
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.5.0/
@@ -5667,6 +5667,46 @@ This release lets users copy and paste images to and from other applications.
 Images can be copied from and pasted into the canvas from external applications.
 
 [https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.7.0
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.7.0/
+
+## 🧲 Center guides in frames.
+
+**Release date:** November 24, 2025
+
+This release adds center alignment guides while dragging inside a frame.
+
+## Changes
+
+### Center Alignment Guides Inside a Frame
+
+Center alignment guides show while dragging an element inside a frame.
+
+[https://github.com/InditexTech/weavejs/issues/809](https://github.com/InditexTech/weavejs/issues/809)
+
+### Websockets Store Loads Initial Room State Like Azure Web PubSub
+
+Both stores now load the initial room state the same way.
+
+[https://github.com/InditexTech/weavejs/issues/808](https://github.com/InditexTech/weavejs/issues/808)
+
+### Polished create-apps and Docs
+
+The app templates and docs were polished.
+
+[https://github.com/InditexTech/weavejs/issues/804](https://github.com/InditexTech/weavejs/issues/804)
+
+## Fixes
+
+- Line size handlers were not positioned correctly inside a frame ([#806](https://github.com/InditexTech/weavejs/issues/806))
 
 ## Migration Steps
 
@@ -5714,6 +5754,35 @@ The Azure Web PubSub store no longer depends on `Buffer` in the browser.
 
 - Text editing position now accounts for the canvas parent offset from the window ([#827](https://github.com/InditexTech/weavejs/issues/827))
 - Cropping failed to activate ([#829](https://github.com/InditexTech/weavejs/issues/829))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.1.0
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.1.0/
+
+## 📝 A smarter text node.
+
+**Release date:** March 6, 2026
+
+This release reworks the layout and interaction of the text node.
+
+## Changes
+
+### Smart Layout and UX for the Text Node
+
+The text node has a new smart layout and an improved editing experience.
+
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
+
+## Fixes
+
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
 
 ## Migration Steps
 
@@ -6029,75 +6098,6 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v2.7.0
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/2.7.0/
-
-## 🧲 Center guides in frames.
-
-**Release date:** November 24, 2025
-
-This release adds center alignment guides while dragging inside a frame.
-
-## Changes
-
-### Center Alignment Guides Inside a Frame
-
-Center alignment guides show while dragging an element inside a frame.
-
-[https://github.com/InditexTech/weavejs/issues/809](https://github.com/InditexTech/weavejs/issues/809)
-
-### Websockets Store Loads Initial Room State Like Azure Web PubSub
-
-Both stores now load the initial room state the same way.
-
-[https://github.com/InditexTech/weavejs/issues/808](https://github.com/InditexTech/weavejs/issues/808)
-
-### Polished create-apps and Docs
-
-The app templates and docs were polished.
-
-[https://github.com/InditexTech/weavejs/issues/804](https://github.com/InditexTech/weavejs/issues/804)
-
-## Fixes
-
-- Line size handlers were not positioned correctly inside a frame ([#806](https://github.com/InditexTech/weavejs/issues/806))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.1.0
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.1.0/
-
-## 📝 A smarter text node.
-
-**Release date:** March 6, 2026
-
-This release reworks the layout and interaction of the text node.
-
-## Changes
-
-### Smart Layout and UX for the Text Node
-
-The text node has a new smart layout and an improved editing experience.
-
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.2.0
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.2.0/
@@ -6125,30 +6125,6 @@ The Image Tool API and its user experience were improved.
 ## Fixes
 
 - Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.3.0
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.3.0/
-
-## 📐 Angle lock when drawing strokes.
-
-**Release date:** March 18, 2026
-
-A small drawing improvement for stroke-based tools.
-
-## Changes
-
-### Lock on Angles While Holding Shift
-
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
-
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -6190,23 +6166,23 @@ None.
 
 ---
 
-# v3.6.0
+# v3.3.0
 
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.6.0/
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.3.0/
 
-## 📤 Export a canvas area.
+## 📐 Angle lock when drawing strokes.
 
-**Release date:** April 7, 2026
+**Release date:** March 18, 2026
 
-This release lets you export an arbitrary area of the canvas.
+A small drawing improvement for stroke-based tools.
 
 ## Changes
 
-### Export an Area of the Canvas
+### Lock on Angles While Holding Shift
 
-Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
 
-[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -6283,6 +6259,50 @@ None.
 
 ---
 
+# v3.6.0
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.6.0/
+
+## 📤 Export a canvas area.
+
+**Release date:** April 7, 2026
+
+This release lets you export an arbitrary area of the canvas.
+
+## Changes
+
+### Export an Area of the Canvas
+
+Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+
+[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.9.1
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.9.1/
+
+## 🔧 Azure Web PubSub client logging.
+
+**Release date:** May 13, 2026
+
+One cleanup.
+
+## Fixes
+
+- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.9.0
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.9.0/
@@ -6304,26 +6324,6 @@ A new API crops an image given the image and an element (bounding box).
 ## Fixes
 
 - Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.9.1
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/3.9.1/
-
-## 🔧 Azure Web PubSub client logging.
-
-**Release date:** May 13, 2026
-
-One cleanup.
-
-## Fixes
-
-- Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
 
 ## Migration Steps
 
@@ -6548,6 +6548,26 @@ None.
 
 ---
 
+# v5.1.4
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.1.4/
+
+## 🔧 Azure Web PubSub room setup order.
+
+**Release date:** July 13, 2026
+
+One store fix.
+
+## Fixes
+
+- The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.1.5
 
 Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.1.5/
@@ -6562,26 +6582,6 @@ Two selection fixes.
 
 - Text selection: the cursor had to be inside the text box to select from the first character; it now matches PowerPoint/Illustrator behavior ([#1130](https://github.com/InditexTech/weavejs/issues/1130))
 - `onNodesChange` was not emitted on single-click selection of a draggable node (regression) ([#1131](https://github.com/InditexTech/weavejs/issues/1131))
-
-## Migration Steps
-
-None.
-
----
-
-# v5.1.4
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.1.4/
-
-## 🔧 Azure Web PubSub room setup order.
-
-**Release date:** July 13, 2026
-
-One store fix.
-
-## Fixes
-
-- The Azure Web PubSub store set up the room in memory before its persisted state was loaded ([#1128](https://github.com/InditexTech/weavejs/issues/1128))
 
 ## Migration Steps
 
@@ -6610,6 +6610,36 @@ A maintenance release with no feature changes.
 ## Migration Steps
 
 None.
+
+---
+
+# v5.12.0
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.12.0/
+
+## 🔧 ioredis is now an optional peer
+
+**Release date:** December 1, 2026
+
+A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
+
+## Fixes
+
+- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
+
+`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
+
+See [WebSockets store setup](../../../store-websockets/setup/).
+
+## Migration Steps
+
+If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
+
+```shell
+npm install ioredis
+```
+
+No action is needed otherwise.
 
 ---
 
@@ -6656,36 +6686,6 @@ See [Stroke eraser tool](../../build/actions/stroke-eraser-tool/).
 Register `WeaveStrokeEraserToolAction` to use the stroke eraser. No action is needed otherwise.
 
 Viewers on a release before 5.11.0 draw erased and split strokes in full, so an erased part shows again and the pieces of a split stroke are drawn over each other. Update every viewer, server-side renderers included, before relying on the eraser.
-
----
-
-# v5.12.0
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.12.0/
-
-## 🔧 ioredis is now an optional peer
-
-**Release date:** December 1, 2026
-
-A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
-
-## Fixes
-
-- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
-
-`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
-
-See [WebSockets store setup](../../../store-websockets/setup/).
-
-## Migration Steps
-
-If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
-
-```shell
-npm install ioredis
-```
-
-No action is needed otherwise.
 
 ---
 
@@ -6742,6 +6742,28 @@ Nothing in the SDK API changes.
 ## Migration Steps
 
 Update every `@inditextech/weave-*` package to 5.13.1. If your backend pins `ws` itself, or a lockfile or an `overrides` entry keeps an older copy, make sure it resolves to 8.23.0 or later.
+
+---
+
+# v5.2.1
+
+Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.2.1/
+
+## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
+
+**Release date:** August 6, 2026
+
+Three interaction fixes.
+
+## Fixes
+
+- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
+- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
+- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -6839,28 +6861,6 @@ See [Comment](../../build/nodes/comment/).
 ## Migration Steps
 
 None required. To let users rename frames, set `titleEdit: { enabled: true }` on `WeaveFrameNode`.
-
----
-
-# v5.2.1
-
-Source: https://inditextech.github.io/weavejs/5.15.0/main/release-notes/5.2.1/
-
-## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
-
-**Release date:** August 6, 2026
-
-Three interaction fixes.
-
-## Fixes
-
-- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
-- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
-- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
-
-## Migration Steps
-
-None.
 
 ---
 
@@ -8714,36 +8714,6 @@ This method is called when the action finishes or is cancelled, allowing develop
 
 ---
 
-# WeaveArrowToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/actions/arrow-tool/
-
-## Overview
-
-The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
-
-Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `arrowTool`.
-
-## Import
-
-```shell
-import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveArrowToolAction();
-```
-
----
-
 # WeaveAlignNodesToolAction
 
 Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/actions/align-nodes-tool/
@@ -8808,6 +8778,36 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 | --- | --- | --- | --- |
 | `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
 | `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
+
+---
+
+# WeaveArrowToolAction (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/actions/arrow-tool/
+
+## Overview
+
+The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
+
+Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `arrowTool`.
+
+## Import
+
+```shell
+import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveArrowToolAction();
+```
 
 ---
 
@@ -15001,513 +15001,6 @@ The `setDragAndDropProperties` method set the necessary properties when drag & d
 
 ---
 
-# Plugins
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/
-
-## Introduction
-
-Plugins are the modular pieces that extend and enhance the functionality of Weave.js. They allow you to add behavior to the canvas: like selection, zooming, snapping, panning, keyboard shortcuts, and more, without modifying the core system.
-
-Plugins are designed to be lightweight, composable, and easy to integrate, making it simple to build rich, interactive experiences. Whether you’re enabling multi-selection, managing drag-and-drop, or integrating custom logic, Plugins are how you supercharge your canvas with reusable, context-aware features.
-
-Weave.js includes a set of built-in plugins, but you can also create your own to tailor functionality to your specific application needs.
-
-## Available plugins
-
-Weave.js team maintain a set of **plugins**, think of them as added functionality to build visual collaborative applications. This are the plugins:
-
-Base
-
-[WeavePlugin](plugin/)
-
-The WeavePlugin node is the abstract class that defines the blueprint of a plugin in Weave.js.
-
-Awareness
-
-[WeaveConnectedUsersPlugin](connected-users/)
-
-Gives the list of users currently active in a collaborative session. Ideal as source information to paint the user list on the UI.
-
-Awareness
-
-[WeaveUsersPointersPlugin](users-pointers/)
-
-Displays real-time cursors or pointers for all connected users on the canvas.
-
-Awareness
-
-[WeaveUsersPresencePlugin](users-presence/)
-
-Displays what users are doing real-time for all connected users on the canvas. For example when an element is dragged or transformed.
-
-Collaboration
-
-[WeaveCommentsRendererPlugin](comments-renderer/)
-
-Renders the provider comments on a special layer in order to manage them.
-
-UX
-
-[WeaveContextMenuPlugin](context-menu/)
-
-Adds custom right-click menus to the canvas, enabling users to access context-specific actions
-
-UX
-
-[WeaveCopyPasteNodesPlugin](copy-paste-nodes/)
-
-Enables users to copy & paste selected nodes using familiar keyboard shortcuts like Ctrl/Cmd + C and Ctrl/Cmd + V or through actions on the context menu.
-
-UX
-
-[WeaveNodesSelectionPlugin](nodes-selection/)
-
-Enables users to select one or multiple nodes on the canvas through clicks, shift-clicks, or drag-selection (marquee).
-
-UX
-
-[WeaveNodesMultiSelectionFeedbackPlugin](nodes-multi-selection-feedback/)
-
-Enables more feedback to end users when multi-selecting nodes.
-
-UX
-
-[WeaveNodesSnappingPlugin](nodes-snapping/)
-
-Adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. Also allows the support to create custom horizontal and vertical guides onto containers.
-
-UX
-
-[WeaveNodesEdgeSnappingPlugin](nodes-edge-snapping/)
-
-Adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized.
-
-UX
-
-[WeaveNodesDistanceSnappingPlugin](nodes-distance-snapping/)
-
-Adds smart alignment assistance by enabling nodes to snap to distance guides for peers nodes of the target dragged node (vertically and horizontally).
-
-Stage
-
-[WeaveStageDropAreaPlugin](stage-drop-area/)
-
-Enables drag-and-drop support on the canvas, allowing users to drop elements—such as shapes, files, or custom components—directly onto the canvas.
-
-Stage
-
-[WeaveStageGridPlugin](stage-grid/)
-
-Adds a visual background grid to the canvas stage, helping users align and position elements more precisely.
-
-Stage
-
-[WeaveStageKeyboardMovePlugin](stage-keyboard-move/)
-
-Enables to move selected nodes by a delta when pressing shift + keyboard arrows.
-
-Stage
-
-[WeaveStagePanningPlugin](stage-panning/)
-
-Enables users to navigate the canvas by dragging to move around the Stage.
-
-Stage
-
-[WeaveStageResizePlugin](stage-resize/)
-
-Automatically adjusts the canvas size to fit its container or the browser window, ensuring a responsive and adaptive user experience.
-
-Stage
-
-[WeaveStageZoomPlugin](stage-zoom/)
-
-Enables smooth zooming in and out of the canvas, allowing users to focus on details or get an overview of the entire workspace.
-
-Experimental
-
-[WeaveStageMinimapPlugin](stage-minimap/)
-
-Provides a scaled-down preview of the stage content, useful for quick navigation and orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently visible region.
-
----
-
-# WeaveNodesEdgeSnappingPlugin
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/nodes-edge-snapping/
-
-## Overview
-
-The [WeaveNodesEdgeSnappingPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-edge-snapping/nodes-edge-snapping.ts) class that enables smart snapping behavior when users move or resize nodes. It helps align nodes with each other, grids, or guides automatically, improving layout precision and visual consistency across the canvas.
-
-Snapping provides users with subtle, intuitive assistance when organizing elements, making building clean and aligned interfaces much easier—especially in collaborative environments.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesEdgeSnapping`.
-
-## Import
-
-```shell
-import { WeaveNodesEdgeSnappingPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesEdgeSnappingPlugin(params?: WeaveNodesEdgeSnappingPluginParams);
-```
-
-## TypeScript types
-
-```ts
-const GUIDE_LINE_DEFAULT_CONFIG: Required<
-  Pick<Konva.LineConfig, "stroke" | "strokeWidth" | "dash">
-> = {
-  stroke: "#ff0000",
-  strokeWidth: 1,
-  dash: [],
-};
-const GUIDE_LINE_DRAG_SNAPPING_THRESHOLD = 3;
-const GUIDE_LINE_TRANSFORM_SNAPPING_THRESHOLD = 3;
-
-type NodeSnapKeys = keyof typeof NODE_SNAP;
-type NodeSnap = (typeof NODE_SNAP)[NodeSnapKeys];
-
-type NodeSnappingEdge = {
-  nodeId: string;
-  guide: number;
-  offset: number;
-  snap: NodeSnap;
-};
-
-type NodeSnappingEdges = {
-  vertical: NodeSnappingEdge[];
-  horizontal: NodeSnappingEdge[];
-};
-
-type LineGuideStop = {
-  vertical: number[];
-  horizontal: number[];
-};
-
-type LineGuide = {
-  nodeId: string;
-  lineGuide: number;
-  diff: number;
-  snap: NodeSnap;
-  offset: number;
-};
-
-type GuideOrientationKeys = keyof typeof GUIDE_ORIENTATION;
-type GuideOrientation = (typeof GUIDE_ORIENTATION)[GuideOrientationKeys];
-
-type Guide = {
-  lineGuide: number;
-  offset: number;
-  orientation: GuideOrientation;
-  snap: NodeSnap;
-};
-
-type WeaveNodesEdgeSnappingPluginConfig = {
-  guideLine: Konva.LineConfig;
-  dragSnappingThreshold: number;
-  transformSnappingThreshold: number;
-};
-
-type WeaveNodesEdgeSnappingPluginParams = {
-  config?: WeaveNodesEdgeSnappingPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesEdgeSnappingPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesEdgeSnappingPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesEdgeSnappingPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `guideLine` | `Konva.LineConfig` |   | `{ stroke: "rgb(0` | Guide lines configuration, extend from Konva.Line |
-| `dragSnappingThreshold` | `number` |   | `10` | Drag snapping threshold (in px) to the guides. |
-| `transformSnappingThreshold` | `number` |   | `10` | Transform (resize) snapping threshold (in px) to the guides. |
-
----
-
-# WeaveNodesMultiSelectionFeedbackPlugin
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/nodes-multi-selection-feedback/
-
-## Overview
-
-The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
-
-Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesMultiSelectionFeedback`.
-
-## Import
-
-```shell
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodesMultiSelectionFeedbackStyle = {
-  stroke: string;
-  strokeWidth: number;
-  fill: string;
-};
-
-type WeaveNodesMultiSelectionFeedbackConfig = {
-  style: WeaveNodesMultiSelectionFeedbackStyle;
-};
-
-type WeaveNodesMultiSelectionFeedbackPluginConfig =
-  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
-
-type WeaveNodesMultiSelectionFeedbackPluginParams = {
-  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveNodesMultiSelectionFeedbackPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
-
-For `WeaveNodesMultiSelectionFeedbackStyle`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
-| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
-| `fill` | `string` |   | `transparent` | The fill of the selector |
-
----
-
-# WeaveStageKeyboardMovePlugin
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/stage-keyboard-move/
-
-## Overview
-
-The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageKeyboardMove`.
-
-## Import
-
-```shell
-import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveMoveOrientation = "up" | "down" | "left" | "right";
-
-type WeaveStageKeyboardMovePluginConfig = {
-  movementDelta: number;
-};
-
-type WeaveStageKeyboardMovePluginParams = {
-  config?: WeaveStageKeyboardMovePluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveStageKeyboardMovePluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveStageKeyboardMovePluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
-
----
-
-# WeaveUsersPresencePlugin
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/users-presence/
-
-## Overview
-
-The [WeaveUsersPresencePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/users-presence/users-presence.ts) class that enables real-time sharing of operations data (drag, transform, etc.) across all connected users on the collaborative canvas. It will then display this changes as awareness without merging them on the room state.
-
-This plugin helps create a shared sense of presence, making collaborative tools feel dynamic, interactive, and truly multi-user.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `usersPresence`.
-
-## Import
-
-```shell
-import { WeaveUsersPresencePlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveUsersPresencePlugin(params: WeaveUsersPresencePluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveUser = {
-  [key: string]: any;
-  name: string;
-  email: string;
-};
-
-type WeaveUsersPresencePluginConfig = {
-  awarenessThrottleMs: number;
-  getUser: () => WeaveUser;
-};
-
-type WeaveUsersPresencePluginParams = {
-  config: Pick<WeaveUsersPresencePluginConfig, "getUser"> &
-    Partial<Omit<WeaveUsersPresencePluginConfig, "getUser">>;
-};
-
-type WeaveUserPresenceInformation = Record<string, WeaveUserPresence<unknown>>;
-
-type WeaveUserPresence<T> = {
-  userId: string;
-  nodeId: string;
-  attrs: T;
-};
-
-type WeaveUserPresenceKey = typeof WEAVE_USER_PRESENCE_KEY;
-```
-
-## Parameters
-
-For `WeaveUsersPresencePluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveUsersPresencePluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveUsersPresencePluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `getUser` | `() ⇒ WeaveUser` |   | A function that returns the actual instance user metadata. |
-
----
-
-# WeaveUsersSelectionPlugin
-
-Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/users-selector/
-
-## Overview
-
-The [WeaveUsersSelectionPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/users-selector/users-selector.ts) class that enables real-time user selection sharing across all connected users on the collaborative canvas. It displays live what each user is selecting, allowing participants to see each other’s activity and collaborate more intuitively.
-
-This plugin helps create a shared sense of presence, making collaborative tools feel dynamic, interactive, and truly multi-user.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `usersSelection`.
-
-## Import
-
-```shell
-import { WeaveUsersSelectionPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveUsersSelectionPlugin(params: WeaveUsersSelectionPluginParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveUser = {
-  [key: string]: any;
-  name: string;
-  email: string;
-};
-
-type WeaveUsersSelectionPluginConfig = {
-  getUser: () => WeaveUser;
-  getUserColor: (user: WeaveUser) => string | CanvasGradient | undefined;
-};
-
-type WeaveUsersSelectionPluginParams = {
-  config: WeaveUsersSelectionPluginConfig;
-};
-```
-
-## Parameters
-
-For `WeaveUsersSelectionPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveUsersSelectionPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveUsersSelectionPluginConfig`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `getUser` | `() ⇒ WeaveUser` |   | A function that returns the actual instance user metadata. |
-| `getUserColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` |   | A function that returns the color (#RGB or #RGBA) to use to set the selector for the user. |
-
----
-
 # Weave
 
 Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/weave/
@@ -16596,6 +16089,513 @@ export declare type WeaveConfig = {
   logger?: WeaveLoggerConfig;
 };
 ```
+
+---
+
+# Plugins
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/
+
+## Introduction
+
+Plugins are the modular pieces that extend and enhance the functionality of Weave.js. They allow you to add behavior to the canvas: like selection, zooming, snapping, panning, keyboard shortcuts, and more, without modifying the core system.
+
+Plugins are designed to be lightweight, composable, and easy to integrate, making it simple to build rich, interactive experiences. Whether you’re enabling multi-selection, managing drag-and-drop, or integrating custom logic, Plugins are how you supercharge your canvas with reusable, context-aware features.
+
+Weave.js includes a set of built-in plugins, but you can also create your own to tailor functionality to your specific application needs.
+
+## Available plugins
+
+Weave.js team maintain a set of **plugins**, think of them as added functionality to build visual collaborative applications. This are the plugins:
+
+Base
+
+[WeavePlugin](plugin/)
+
+The WeavePlugin node is the abstract class that defines the blueprint of a plugin in Weave.js.
+
+Awareness
+
+[WeaveConnectedUsersPlugin](connected-users/)
+
+Gives the list of users currently active in a collaborative session. Ideal as source information to paint the user list on the UI.
+
+Awareness
+
+[WeaveUsersPointersPlugin](users-pointers/)
+
+Displays real-time cursors or pointers for all connected users on the canvas.
+
+Awareness
+
+[WeaveUsersPresencePlugin](users-presence/)
+
+Displays what users are doing real-time for all connected users on the canvas. For example when an element is dragged or transformed.
+
+Collaboration
+
+[WeaveCommentsRendererPlugin](comments-renderer/)
+
+Renders the provider comments on a special layer in order to manage them.
+
+UX
+
+[WeaveContextMenuPlugin](context-menu/)
+
+Adds custom right-click menus to the canvas, enabling users to access context-specific actions
+
+UX
+
+[WeaveCopyPasteNodesPlugin](copy-paste-nodes/)
+
+Enables users to copy & paste selected nodes using familiar keyboard shortcuts like Ctrl/Cmd + C and Ctrl/Cmd + V or through actions on the context menu.
+
+UX
+
+[WeaveNodesSelectionPlugin](nodes-selection/)
+
+Enables users to select one or multiple nodes on the canvas through clicks, shift-clicks, or drag-selection (marquee).
+
+UX
+
+[WeaveNodesMultiSelectionFeedbackPlugin](nodes-multi-selection-feedback/)
+
+Enables more feedback to end users when multi-selecting nodes.
+
+UX
+
+[WeaveNodesSnappingPlugin](nodes-snapping/)
+
+Adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized. Also allows the support to create custom horizontal and vertical guides onto containers.
+
+UX
+
+[WeaveNodesEdgeSnappingPlugin](nodes-edge-snapping/)
+
+Adds smart alignment assistance by enabling nodes to snap to guides or other nodes as they are moved or resized.
+
+UX
+
+[WeaveNodesDistanceSnappingPlugin](nodes-distance-snapping/)
+
+Adds smart alignment assistance by enabling nodes to snap to distance guides for peers nodes of the target dragged node (vertically and horizontally).
+
+Stage
+
+[WeaveStageDropAreaPlugin](stage-drop-area/)
+
+Enables drag-and-drop support on the canvas, allowing users to drop elements—such as shapes, files, or custom components—directly onto the canvas.
+
+Stage
+
+[WeaveStageGridPlugin](stage-grid/)
+
+Adds a visual background grid to the canvas stage, helping users align and position elements more precisely.
+
+Stage
+
+[WeaveStageKeyboardMovePlugin](stage-keyboard-move/)
+
+Enables to move selected nodes by a delta when pressing shift + keyboard arrows.
+
+Stage
+
+[WeaveStagePanningPlugin](stage-panning/)
+
+Enables users to navigate the canvas by dragging to move around the Stage.
+
+Stage
+
+[WeaveStageResizePlugin](stage-resize/)
+
+Automatically adjusts the canvas size to fit its container or the browser window, ensuring a responsive and adaptive user experience.
+
+Stage
+
+[WeaveStageZoomPlugin](stage-zoom/)
+
+Enables smooth zooming in and out of the canvas, allowing users to focus on details or get an overview of the entire workspace.
+
+Experimental
+
+[WeaveStageMinimapPlugin](stage-minimap/)
+
+Provides a scaled-down preview of the stage content, useful for quick navigation and orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently visible region.
+
+---
+
+# WeaveNodesEdgeSnappingPlugin
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/nodes-edge-snapping/
+
+## Overview
+
+The [WeaveNodesEdgeSnappingPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-edge-snapping/nodes-edge-snapping.ts) class that enables smart snapping behavior when users move or resize nodes. It helps align nodes with each other, grids, or guides automatically, improving layout precision and visual consistency across the canvas.
+
+Snapping provides users with subtle, intuitive assistance when organizing elements, making building clean and aligned interfaces much easier—especially in collaborative environments.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesEdgeSnapping`.
+
+## Import
+
+```shell
+import { WeaveNodesEdgeSnappingPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesEdgeSnappingPlugin(params?: WeaveNodesEdgeSnappingPluginParams);
+```
+
+## TypeScript types
+
+```ts
+const GUIDE_LINE_DEFAULT_CONFIG: Required<
+  Pick<Konva.LineConfig, "stroke" | "strokeWidth" | "dash">
+> = {
+  stroke: "#ff0000",
+  strokeWidth: 1,
+  dash: [],
+};
+const GUIDE_LINE_DRAG_SNAPPING_THRESHOLD = 3;
+const GUIDE_LINE_TRANSFORM_SNAPPING_THRESHOLD = 3;
+
+type NodeSnapKeys = keyof typeof NODE_SNAP;
+type NodeSnap = (typeof NODE_SNAP)[NodeSnapKeys];
+
+type NodeSnappingEdge = {
+  nodeId: string;
+  guide: number;
+  offset: number;
+  snap: NodeSnap;
+};
+
+type NodeSnappingEdges = {
+  vertical: NodeSnappingEdge[];
+  horizontal: NodeSnappingEdge[];
+};
+
+type LineGuideStop = {
+  vertical: number[];
+  horizontal: number[];
+};
+
+type LineGuide = {
+  nodeId: string;
+  lineGuide: number;
+  diff: number;
+  snap: NodeSnap;
+  offset: number;
+};
+
+type GuideOrientationKeys = keyof typeof GUIDE_ORIENTATION;
+type GuideOrientation = (typeof GUIDE_ORIENTATION)[GuideOrientationKeys];
+
+type Guide = {
+  lineGuide: number;
+  offset: number;
+  orientation: GuideOrientation;
+  snap: NodeSnap;
+};
+
+type WeaveNodesEdgeSnappingPluginConfig = {
+  guideLine: Konva.LineConfig;
+  dragSnappingThreshold: number;
+  transformSnappingThreshold: number;
+};
+
+type WeaveNodesEdgeSnappingPluginParams = {
+  config?: WeaveNodesEdgeSnappingPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesEdgeSnappingPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesEdgeSnappingPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesEdgeSnappingPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `guideLine` | `Konva.LineConfig` |   | `{ stroke: "rgb(0` | Guide lines configuration, extend from Konva.Line |
+| `dragSnappingThreshold` | `number` |   | `10` | Drag snapping threshold (in px) to the guides. |
+| `transformSnappingThreshold` | `number` |   | `10` | Transform (resize) snapping threshold (in px) to the guides. |
+
+---
+
+# WeaveNodesMultiSelectionFeedbackPlugin
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/nodes-multi-selection-feedback/
+
+## Overview
+
+The [WeaveNodesMultiSelectionFeedbackPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-multi-selection-feedback/nodes-multi-selection-feedback.ts) class that provides feedback to the end-users when multi-selecting nodes on the canvas.
+
+Selection is a critical foundation for enabling further interactions like moving, grouping, deleting, copying, or applying bulk actions on nodes.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesMultiSelectionFeedback`.
+
+## Import
+
+```shell
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveNodesMultiSelectionFeedbackPlugin(params?: WeaveNodesMultiSelectionFeedbackPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodesMultiSelectionFeedbackStyle = {
+  stroke: string;
+  strokeWidth: number;
+  fill: string;
+};
+
+type WeaveNodesMultiSelectionFeedbackConfig = {
+  style: WeaveNodesMultiSelectionFeedbackStyle;
+};
+
+type WeaveNodesMultiSelectionFeedbackPluginConfig =
+  DeepPartial<WeaveNodesMultiSelectionFeedbackConfig>;
+
+type WeaveNodesMultiSelectionFeedbackPluginParams = {
+  config?: WeaveNodesMultiSelectionFeedbackPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveNodesMultiSelectionFeedbackPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesMultiSelectionFeedbackPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesMultiSelectionFeedbackPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `style` | `WeaveNodesMultiSelectionFeedbackStyle` |   | Selector config (Konva Transformer configuration). |
+
+For `WeaveNodesMultiSelectionFeedbackStyle`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `stroke` | `string` |   | `#ff2c2cff` | The color of the stroke (edge) |
+| `strokeWidth` | `number` |   | `2` | The width of the stroke (edge) |
+| `fill` | `string` |   | `transparent` | The fill of the selector |
+
+---
+
+# WeaveStageKeyboardMovePlugin
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/stage-keyboard-move/
+
+## Overview
+
+The [WeaveStageKeyboardMovePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-keyboard-move/stage-keyboard-move.ts) class that enables the movement of nodes by a delta (by default 5) when pressing shift + keyboard arrow keys.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageKeyboardMove`.
+
+## Import
+
+```shell
+import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageKeyboardMovePlugin(params?: WeaveStageKeyboardMovePluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveMoveOrientation = "up" | "down" | "left" | "right";
+
+type WeaveStageKeyboardMovePluginConfig = {
+  movementDelta: number;
+};
+
+type WeaveStageKeyboardMovePluginParams = {
+  config?: WeaveStageKeyboardMovePluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveStageKeyboardMovePluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveStageKeyboardMovePluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveStageKeyboardMovePluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `movementDelta` | `number` |   | `5` | Delta to move the selected nodes. |
+
+---
+
+# WeaveUsersPresencePlugin
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/users-presence/
+
+## Overview
+
+The [WeaveUsersPresencePlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/users-presence/users-presence.ts) class that enables real-time sharing of operations data (drag, transform, etc.) across all connected users on the collaborative canvas. It will then display this changes as awareness without merging them on the room state.
+
+This plugin helps create a shared sense of presence, making collaborative tools feel dynamic, interactive, and truly multi-user.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `usersPresence`.
+
+## Import
+
+```shell
+import { WeaveUsersPresencePlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveUsersPresencePlugin(params: WeaveUsersPresencePluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveUser = {
+  [key: string]: any;
+  name: string;
+  email: string;
+};
+
+type WeaveUsersPresencePluginConfig = {
+  awarenessThrottleMs: number;
+  getUser: () => WeaveUser;
+};
+
+type WeaveUsersPresencePluginParams = {
+  config: Pick<WeaveUsersPresencePluginConfig, "getUser"> &
+    Partial<Omit<WeaveUsersPresencePluginConfig, "getUser">>;
+};
+
+type WeaveUserPresenceInformation = Record<string, WeaveUserPresence<unknown>>;
+
+type WeaveUserPresence<T> = {
+  userId: string;
+  nodeId: string;
+  attrs: T;
+};
+
+type WeaveUserPresenceKey = typeof WEAVE_USER_PRESENCE_KEY;
+```
+
+## Parameters
+
+For `WeaveUsersPresencePluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveUsersPresencePluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveUsersPresencePluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `getUser` | `() ⇒ WeaveUser` |   | A function that returns the actual instance user metadata. |
+
+---
+
+# WeaveUsersSelectionPlugin
+
+Source: https://inditextech.github.io/weavejs/5.15.0/sdk/api-reference/plugins/users-selector/
+
+## Overview
+
+The [WeaveUsersSelectionPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/users-selector/users-selector.ts) class that enables real-time user selection sharing across all connected users on the collaborative canvas. It displays live what each user is selecting, allowing participants to see each other’s activity and collaborate more intuitively.
+
+This plugin helps create a shared sense of presence, making collaborative tools feel dynamic, interactive, and truly multi-user.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `usersSelection`.
+
+## Import
+
+```shell
+import { WeaveUsersSelectionPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveUsersSelectionPlugin(params: WeaveUsersSelectionPluginParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveUser = {
+  [key: string]: any;
+  name: string;
+  email: string;
+};
+
+type WeaveUsersSelectionPluginConfig = {
+  getUser: () => WeaveUser;
+  getUserColor: (user: WeaveUser) => string | CanvasGradient | undefined;
+};
+
+type WeaveUsersSelectionPluginParams = {
+  config: WeaveUsersSelectionPluginConfig;
+};
+```
+
+## Parameters
+
+For `WeaveUsersSelectionPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveUsersSelectionPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveUsersSelectionPluginConfig`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `getUser` | `() ⇒ WeaveUser` |   | A function that returns the actual instance user metadata. |
+| `getUserColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` |   | A function that returns the color (#RGB or #RGBA) to use to set the selector for the user. |
 
 ---
 

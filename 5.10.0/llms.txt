@@ -27,25 +27,25 @@
 - [About Weave.js](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/index.md): Build collaborative canvas applications
 - [Quickstart](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/quickstart.md): Build a real-time collaborative canvas application in minutes
 - [Requirements](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/requirements.md): Required system dependencies and versions
-- [Weave instance](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/weave.md): Build your visual collaborative tool with Weave.js
 - [Changelog](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/changelog/index.md): Check out the latest changes to Weave.js.
+- [Weave instance](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/weave.md): Build your visual collaborative tool with Weave.js
 - [Overview](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/index.md): Build your visual collaborative tool with Weave.js
 - [Server-side rendering](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/build/server-side-rendering.md): Render a Weave.js room headless on Node.js and export it as an image
 - [Set up the backend](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/manual-installation/backend.md): Learn how to set up the backend of a Weave.js app on Next.js
 - [v1.0.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/1.0.0.md): Initial stable release of Weave.js
-- [v1.3.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/1.3.0.md): Better multi-selection feedback.
 - [v1.3.1](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/1.3.1.md): Image preload and edge panning fixes.
-- [v2.0.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.0.0.md): Improved scalability when using the Azure Web PubSub store
+- [v1.3.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/1.3.0.md): Better multi-selection feedback.
 - [v2.10.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.10.0.md): Upscale through CSS transforms.
+- [v2.0.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.0.0.md): Improved scalability when using the Azure Web PubSub store
 - [v2.11.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.11.0.md): The measure node and action.
 - [v2.12.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.12.0.md): Connector node and action, and consistent line styles.
 - [v2.13.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.13.0.md): Mutex for concurrent edits and the Users Presence plugin.
 - [v2.14.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.14.0.md): Per-logger log levels and mutex and selection fixes.
-- [v2.15.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.15.0.md): An event with the atomic changes made by a user.
 - [v2.17.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.17.0.md): Get the document of a store.
+- [v2.15.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.15.0.md): An event with the atomic changes made by a user.
 - [v2.18.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.18.0.md): Frame export bounding box helpers.
-- [v2.19.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.19.0.md): Image node caching.
 - [v2.2.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.2.0.md): Chunked large messages on Azure Web PubSub and better transactional operations.
+- [v2.19.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.19.0.md): Image node caching.
 - [v2.20.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.20.0.md): Pixel ratio for cached images.
 - [v2.21.0](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.21.0.md): Unified stroke tool, axis-constrained dragging and crop from corners.
 - [v2.21.1](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/main/release-notes/2.21.1.md): Stage window event setup.
@@ -269,8 +269,8 @@
 
 - [Overview](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/store-azure-web-pubsub/index.md): Getting started with Weave.js Azure Web PubSub store
 - [Setup](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/store-azure-web-pubsub/setup.md): Azure Web PubSub Store API setup
-- [WeaveStoreAzureWebPubsub](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub.md): API reference for WeaveStoreAzureWebPubsub class
 - [WeaveAzureWebPubsubServer](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server.md): API reference for the WeaveAzureWebPubsubServer class
+- [WeaveStoreAzureWebPubsub](https://inditextech.github.io/weavejs/5.10.0/_agent/pages/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub.md): API reference for WeaveStoreAzureWebPubsub class
 
 ## Weave.js
 

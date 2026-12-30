@@ -4197,51 +4197,6 @@ Every entry is `- [#ISSUE_ID](ISSUE_URL) DESCRIPTION`, linking the tracking issu
 
 ---
 
-# v1.3.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.0/
-
-## 🔷 Multi-selection feedback.
-
-**Release date:** October 23, 2025
-
-This release improves the feedback shown when several nodes are selected.
-
-## Changes
-
-### Improved Multi-Selection Feedback
-
-Multi-selection feedback was improved.
-
-[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
-
-## Migration Steps
-
-None.
-
----
-
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v1.0.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.0.0/
@@ -4306,6 +4261,30 @@ The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
 This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
 
 We’re excited to see what you build with **Weave.js 1.0**.
+
+---
+
+# v1.3.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.0/
+
+## 🔷 Multi-selection feedback.
+
+**Release date:** October 23, 2025
+
+This release improves the feedback shown when several nodes are selected.
+
+## Changes
+
+### Improved Multi-Selection Feedback
+
+Multi-selection feedback was improved.
+
+[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -4376,6 +4355,27 @@ const store = new AzureWebPubSubStore(roomData,
 2. Pass the retrieved state using the `initialRoomData` constructor option.
 
 This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v1.3.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/1.3.1/
+
+## 🔧 Image preload and edge panning fixes.
+
+**Release date:** October 27, 2025
+
+Two fixes.
+
+## Fixes
+
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -4461,6 +4461,35 @@ None.
 
 ---
 
+# v2.14.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.14.0/
+
+## 🪵 Per-logger log levels.
+
+**Release date:** January 15, 2026
+
+This release makes logging easier to tune and fixes collaboration issues.
+
+## Changes
+
+### Log Level per Child Logger
+
+The log level can be set per child logger.
+
+[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
+
+## Fixes
+
+- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
+- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
+
+## Migration Steps
+
+None.
+
+---
+
 # v2.13.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.13.0/
@@ -4491,52 +4520,23 @@ None.
 
 ---
 
-# v2.14.0
+# v2.15.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.14.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.15.0/
 
-## 🪵 Per-logger log levels.
+## 📡 User change events.
 
-**Release date:** January 15, 2026
+**Release date:** January 19, 2026
 
-This release makes logging easier to tune and fixes collaboration issues.
-
-## Changes
-
-### Log Level per Child Logger
-
-The log level can be set per child logger.
-
-[https://github.com/InditexTech/weavejs/issues/870](https://github.com/InditexTech/weavejs/issues/870)
-
-## Fixes
-
-- The app sometimes blocked on mutex operations ([#867](https://github.com/InditexTech/weavejs/issues/867))
-- Selection is cleaned up when users disconnect or reconnect ([#868](https://github.com/InditexTech/weavejs/issues/868))
-
-## Migration Steps
-
-None.
-
----
-
-# v2.17.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.17.0/
-
-## 🗂️ Store document access.
-
-**Release date:** February 5, 2026
-
-This release adds direct access to a store’s document.
+This release exposes the changes a user makes.
 
 ## Changes
 
-### API to Get a Store’s Document
+### Event for Atomic User Changes
 
-A new API returns the document of a store.
+An event sends the atomic changes performed by the user instance.
 
-[https://github.com/InditexTech/weavejs/issues/895](https://github.com/InditexTech/weavejs/issues/895)
+[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
 
 ## Migration Steps
 
@@ -4574,30 +4574,6 @@ None.
 
 ---
 
-# v2.15.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.15.0/
-
-## 📡 User change events.
-
-**Release date:** January 19, 2026
-
-This release exposes the changes a user makes.
-
-## Changes
-
-### Event for Atomic User Changes
-
-An event sends the atomic changes performed by the user instance.
-
-[https://github.com/InditexTech/weavejs/issues/874](https://github.com/InditexTech/weavejs/issues/874)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.19.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.19.0/
@@ -4615,6 +4591,30 @@ This release speeds up image nodes.
 The Image node can cache its rendering.
 
 [https://github.com/InditexTech/weavejs/issues/903](https://github.com/InditexTech/weavejs/issues/903)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.17.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.17.0/
+
+## 🗂️ Store document access.
+
+**Release date:** February 5, 2026
+
+This release adds direct access to a store’s document.
+
+## Changes
+
+### API to Get a Store’s Document
+
+A new API returns the document of a store.
+
+[https://github.com/InditexTech/weavejs/issues/895](https://github.com/InditexTech/weavejs/issues/895)
 
 ## Migration Steps
 
@@ -4652,19 +4652,27 @@ None.
 
 ---
 
-# v2.21.1
+# v2.20.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.21.1/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.20.0/
 
-## 🔧 Stage window event setup.
+## 🔍 Cached image pixel ratio.
 
-**Release date:** February 24, 2026
+**Release date:** February 12, 2026
 
-One fix.
+This release refines image caching.
+
+## Changes
+
+### Pixel Ratio for Cached Images
+
+When using the image cache, a config sets the pixel ratio of cached images.
+
+[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
 
 ## Fixes
 
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
+- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
 
 ## Migration Steps
 
@@ -4708,34 +4716,6 @@ None.
 
 ---
 
-# v2.20.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.20.0/
-
-## 🔍 Cached image pixel ratio.
-
-**Release date:** February 12, 2026
-
-This release refines image caching.
-
-## Changes
-
-### Pixel Ratio for Cached Images
-
-When using the image cache, a config sets the pixel ratio of cached images.
-
-[https://github.com/InditexTech/weavejs/issues/906](https://github.com/InditexTech/weavejs/issues/906)
-
-## Fixes
-
-- Cancelling the brush tool with Escape left the brush active and drawing strokes ([#907](https://github.com/InditexTech/weavejs/issues/907))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.22.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.22.0/
@@ -4765,6 +4745,26 @@ On Image nodes, the `urlTransform` property now also receives the node.
 The crop is adjusted when an image is downscaled, keeping its aspect ratio.
 
 [https://github.com/InditexTech/weavejs/issues/935](https://github.com/InditexTech/weavejs/issues/935)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -4826,30 +4826,6 @@ None.
 
 ---
 
-# v2.3.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.3.0/
-
-## 📦 Container movement rules.
-
-**Release date:** November 17, 2025
-
-This release adds control over moving nodes to or from a container.
-
-## Changes
-
-### Lock Nodes and Control Container Moves
-
-Nodes can be locked, and can define whether they may move to a container.
-
-[https://github.com/InditexTech/weavejs/issues/790](https://github.com/InditexTech/weavejs/issues/790)
-
-## Migration Steps
-
-None.
-
----
-
 # v2.5.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.5.0/
@@ -4867,6 +4843,30 @@ This release lets users copy and paste images to and from other applications.
 Images can be copied from and pasted into the canvas from external applications.
 
 [https://github.com/InditexTech/weavejs/issues/798](https://github.com/InditexTech/weavejs/issues/798)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.3.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/2.3.0/
+
+## 📦 Container movement rules.
+
+**Release date:** November 17, 2025
+
+This release adds control over moving nodes to or from a container.
+
+## Changes
+
+### Lock Nodes and Control Container Moves
+
+Nodes can be locked, and can define whether they may move to a container.
+
+[https://github.com/InditexTech/weavejs/issues/790](https://github.com/InditexTech/weavejs/issues/790)
 
 ## Migration Steps
 
@@ -4907,35 +4907,6 @@ The app templates and docs were polished.
 ## Fixes
 
 - Line size handlers were not positioned correctly inside a frame ([#806](https://github.com/InditexTech/weavejs/issues/806))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.1.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.1.0/
-
-## 📝 A smarter text node.
-
-**Release date:** March 6, 2026
-
-This release reworks the layout and interaction of the text node.
-
-## Changes
-
-### Smart Layout and UX for the Text Node
-
-The text node has a new smart layout and an improved editing experience.
-
-[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
-
-## Fixes
-
-- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
-- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
 
 ## Migration Steps
 
@@ -4990,91 +4961,28 @@ None.
 
 ---
 
-# v3.2.0
+# v3.1.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.2.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.1.0/
 
-## 🖼️ Multi-image upload.
+## 📝 A smarter text node.
 
-**Release date:** March 16, 2026
+**Release date:** March 6, 2026
 
-This release adds a tool to upload several images in one go and improves the Image Tool.
+This release reworks the layout and interaction of the text node.
 
 ## Changes
 
-### Tool to Upload Multiple Images
+### Smart Layout and UX for the Text Node
 
-A new tool lets users upload multiple images at once.
+The text node has a new smart layout and an improved editing experience.
 
-[https://github.com/InditexTech/weavejs/issues/969](https://github.com/InditexTech/weavejs/issues/969)
-
-### Improved Image Tool API and UX
-
-The Image Tool API and its user experience were improved.
-
-[https://github.com/InditexTech/weavejs/issues/968](https://github.com/InditexTech/weavejs/issues/968)
+[https://github.com/InditexTech/weavejs/issues/964](https://github.com/InditexTech/weavejs/issues/964)
 
 ## Fixes
 
-- Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.3.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.3.0/
-
-## 📐 Angle lock when drawing strokes.
-
-**Release date:** March 18, 2026
-
-A small drawing improvement for stroke-based tools.
-
-## Changes
-
-### Lock on Angles While Holding Shift
-
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
-
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
-
-## Migration Steps
-
-None.
-
----
-
-# v3.4.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.4.0/
-
-## 🛠️ Crop trigger control and Node.js 24.
-
-**Release date:** April 6, 2026
-
-This release adds control over how cropping is triggered and supports Node.js 24.x LTS.
-
-## Changes
-
-### Disable the Ctrl/Cmd Trigger for Cropping
-
-The Ctrl/Cmd key trigger for cropping image nodes can now be disabled.
-
-[https://github.com/InditexTech/weavejs/issues/1001](https://github.com/InditexTech/weavejs/issues/1001)
-
-### Node.js 24.x LTS Support
-
-Weave.js now supports Node.js 24.x LTS.
-
-[https://github.com/InditexTech/weavejs/issues/1005](https://github.com/InditexTech/weavejs/issues/1005)
-
-## Fixes
-
-- Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
+- Pasting Weave.js nodes is now validated for transactionality ([#962](https://github.com/InditexTech/weavejs/issues/962))
+- A grid type change was not rendered until the next zoom or pan interaction ([#966](https://github.com/InditexTech/weavejs/issues/966))
 
 ## Migration Steps
 
@@ -5390,34 +5298,67 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
-# v3.7.0
+# v3.2.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.7.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.2.0/
 
-## 📄 Pages and client-side rendering.
+## 🖼️ Multi-image upload.
 
-**Release date:** April 17, 2026
+**Release date:** March 16, 2026
 
-This release adds **multi-page canvas documents** and client-side rendering with several output formats.
+This release adds a tool to upload several images in one go and improves the Image Tool.
 
 ## Changes
 
-### Pages Support
+### Tool to Upload Multiple Images
 
-Canvas documents can have multiple pages.
+A new tool lets users upload multiple images at once.
 
-[https://github.com/InditexTech/weavejs/issues/993](https://github.com/InditexTech/weavejs/issues/993)
+[https://github.com/InditexTech/weavejs/issues/969](https://github.com/InditexTech/weavejs/issues/969)
 
-### Client-Side Rendering With Multiple Output Formats
+### Improved Image Tool API and UX
 
-Rendering on the client can output an Image, Blob, Canvas or DataURL.
+The Image Tool API and its user experience were improved.
 
-[https://github.com/InditexTech/weavejs/issues/1016](https://github.com/InditexTech/weavejs/issues/1016)
+[https://github.com/InditexTech/weavejs/issues/968](https://github.com/InditexTech/weavejs/issues/968)
 
 ## Fixes
 
-- Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
-- `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
+- Avoid race conditions in the Standalone Store with async elements ([#972](https://github.com/InditexTech/weavejs/issues/972))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.4.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.4.0/
+
+## 🛠️ Crop trigger control and Node.js 24.
+
+**Release date:** April 6, 2026
+
+This release adds control over how cropping is triggered and supports Node.js 24.x LTS.
+
+## Changes
+
+### Disable the Ctrl/Cmd Trigger for Cropping
+
+The Ctrl/Cmd key trigger for cropping image nodes can now be disabled.
+
+[https://github.com/InditexTech/weavejs/issues/1001](https://github.com/InditexTech/weavejs/issues/1001)
+
+### Node.js 24.x LTS Support
+
+Weave.js now supports Node.js 24.x LTS.
+
+[https://github.com/InditexTech/weavejs/issues/1005](https://github.com/InditexTech/weavejs/issues/1005)
+
+## Fixes
+
+- Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
 
 ## Migration Steps
 
@@ -5442,6 +5383,30 @@ This release lets you export an arbitrary area of the canvas.
 Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
 
 [https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.3.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.3.0/
+
+## 📐 Angle lock when drawing strokes.
+
+**Release date:** March 18, 2026
+
+A small drawing improvement for stroke-based tools.
+
+## Changes
+
+### Lock on Angles While Holding Shift
+
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
+
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
 
 ## Migration Steps
 
@@ -5483,6 +5448,41 @@ None.
 
 ---
 
+# v3.7.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.7.0/
+
+## 📄 Pages and client-side rendering.
+
+**Release date:** April 17, 2026
+
+This release adds **multi-page canvas documents** and client-side rendering with several output formats.
+
+## Changes
+
+### Pages Support
+
+Canvas documents can have multiple pages.
+
+[https://github.com/InditexTech/weavejs/issues/993](https://github.com/InditexTech/weavejs/issues/993)
+
+### Client-Side Rendering With Multiple Output Formats
+
+Rendering on the client can output an Image, Blob, Canvas or DataURL.
+
+[https://github.com/InditexTech/weavejs/issues/1016](https://github.com/InditexTech/weavejs/issues/1016)
+
+## Fixes
+
+- Frames occluded unrelated elements when rendering to an image ([#1015](https://github.com/InditexTech/weavejs/issues/1015))
+- `Ctrl/Cmd + Tab` broke the modifier key state and blocked selection ([#1017](https://github.com/InditexTech/weavejs/issues/1017))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.9.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.0/
@@ -5511,26 +5511,6 @@ None.
 
 ---
 
-# v4.1.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/4.1.1/
-
-## 🔧 Grouped images reparented into a frame.
-
-**Release date:** May 29, 2026
-
-One fix.
-
-## Fixes
-
-- Grouped images disappeared when reparented from the main layer to a frame ([#1085](https://github.com/InditexTech/weavejs/issues/1085))
-
-## Migration Steps
-
-None.
-
----
-
 # v3.9.1
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/3.9.1/
@@ -5544,6 +5524,26 @@ One cleanup.
 ## Fixes
 
 - Removed an unnecessary `console.log` on the Azure Web PubSub store client ([#1061](https://github.com/InditexTech/weavejs/issues/1061))
+
+## Migration Steps
+
+None.
+
+---
+
+# v4.1.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/4.1.1/
+
+## 🔧 Grouped images reparented into a frame.
+
+**Release date:** May 29, 2026
+
+One fix.
+
+## Fixes
+
+- Grouped images disappeared when reparented from the main layer to a frame ([#1085](https://github.com/InditexTech/weavejs/issues/1085))
 
 ## Migration Steps
 
@@ -5652,31 +5652,6 @@ const instance = new Weave({
 
 ---
 
-# v5.1.1
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.1/
-
-## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
-
-**Release date:** June 22, 2026
-
-Security and stability fixes for the stores.
-
-## Fixes
-
-- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
-- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
-
-## Security
-
-- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.0/
@@ -5704,6 +5679,31 @@ If your application worked around the old behaviour (for example by remapping ID
 
 > **Note**
 > The patch releases 5.1.1 to 5.1.5 contain fixes only. See the [Changelog](../../changelog/).
+
+---
+
+# v5.1.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.1/
+
+## 🔧 Azure Web PubSub signature verification and WebSocket close fixes.
+
+**Release date:** June 22, 2026
+
+Security and stability fixes for the stores.
+
+## Fixes
+
+- A single WebSocket close could disable room persistence ([#1116](https://github.com/InditexTech/weavejs/issues/1116))
+- Denied WebSocket upgrades returned without closing sockets ([#1118](https://github.com/InditexTech/weavejs/issues/1118))
+
+## Security
+
+- Azure Web PubSub `ce-signature` HMAC-SHA256 is now verified and `allowedEndpoints` is enforced on incoming CloudEvents POST requests (`store-azure-web-pubsub`) ([#1114](https://github.com/InditexTech/weavejs/issues/1114))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -5768,30 +5768,6 @@ None.
 
 ---
 
-# v5.10.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.10.0/
-
-## 🔧 README link fix and Dependabot security fixes.
-
-**Release date:** November 23, 2026
-
-A maintenance release with no feature changes.
-
-## Changes
-
-- README linked to a CLA.pdf that no longer exists ([#1304](https://github.com/InditexTech/weavejs/issues/1304))
-
-## Security
-
-- Fixed Dependabot vulnerabilities in the app template and dev tooling ([#1308](https://github.com/InditexTech/weavejs/issues/1308))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.1.5
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.1.5/
@@ -5813,33 +5789,27 @@ None.
 
 ---
 
-# v5.12.0
+# v5.10.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.12.0/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.10.0/
 
-## 🔧 ioredis is now an optional peer
+## 🔧 README link fix and Dependabot security fixes.
 
-**Release date:** December 1, 2026
+**Release date:** November 23, 2026
 
-A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
+A maintenance release with no feature changes.
 
-## Fixes
+## Changes
 
-- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
+- README linked to a CLA.pdf that no longer exists ([#1304](https://github.com/InditexTech/weavejs/issues/1304))
 
-`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
+## Security
 
-See [WebSockets store setup](../../../store-websockets/setup/).
+- Fixed Dependabot vulnerabilities in the app template and dev tooling ([#1308](https://github.com/InditexTech/weavejs/issues/1308))
 
 ## Migration Steps
 
-If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
-
-```shell
-npm install ioredis
-```
-
-No action is needed otherwise.
+None.
 
 ---
 
@@ -5889,21 +5859,58 @@ Viewers on a release before 5.11.0 draw erased and split strokes in full, so an 
 
 ---
 
-# v5.2.1
+# v5.12.0
 
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.1/
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.12.0/
 
-## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
+## 🔧 ioredis is now an optional peer
 
-**Release date:** August 6, 2026
+**Release date:** December 1, 2026
 
-Three interaction fixes.
+A maintenance release with one fix. Browser apps that only use the client side of the WebSockets store no longer install `ioredis`.
 
 ## Fixes
 
-- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
-- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
-- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
+- ioredis is installed in every consumer of weave-store-websockets, including browser apps ([#1317](https://github.com/InditexTech/weavejs/issues/1317))
+
+`@inditextech/weave-store-websockets` declared `ioredis` as a required peer dependency, so npm installed it in every project that used the package, even though only the server’s Redis horizontal sync uses it. It is now an optional peer dependency. Without Redis sync, the server never loads it.
+
+See [WebSockets store setup](../../../store-websockets/setup/).
+
+## Migration Steps
+
+If your server syncs several instances through Redis with `horizontalSyncHandlerConfig`, install `ioredis` yourself:
+
+```shell
+npm install ioredis
+```
+
+No action is needed otherwise.
+
+---
+
+# v5.13.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.13.0/
+
+## 🤖 Build with a coding agent
+
+**Release date:** December 2, 2026
+
+This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
+
+## Changes
+
+### An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
+
+- **Weave.js Docs MCP.** A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See [Weave.js Docs MCP](../../weave-docs-mcp/).
+- **Agent skills.** Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See [Use Weave.js with AI](../../use-with-ai/).
+- **Quickstart.** It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the [Quickstart](../../quickstart/).
+- **Docs.** The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
+
+Nothing in the SDK API changes, and the existing packages are unaffected.
+
+[https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
 
 ## Migration Steps
 
@@ -5938,6 +5945,28 @@ Update every `@inditextech/weave-*` package to 5.13.1. If your backend pins `ws`
 
 ---
 
+# v5.2.1
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.1/
+
+## 🔧 Rectangle resize, crop cursor and ungroup resize fixes.
+
+**Release date:** August 6, 2026
+
+Three interaction fixes.
+
+## Fixes
+
+- The rectangle resize handle did not work when placed on top of an image: dragging moved the image instead of resizing the rectangle ([#1137](https://github.com/InditexTech/weavejs/issues/1137))
+- Crop mode did not show the resize cursor when Ctrl was pressed while the pointer was already over a crop anchor ([#1138](https://github.com/InditexTech/weavejs/issues/1138))
+- Elements could not be resized after ungrouping until a multi-selection was made ([#1145](https://github.com/InditexTech/weavejs/issues/1145))
+
+## Migration Steps
+
+None.
+
+---
+
 # v5.2.2
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.2.2/
@@ -5951,35 +5980,6 @@ A dependency update.
 ## Fixes
 
 - Upgrade vulnerable direct dependencies (npm audit: 0 vulnerabilities) ([#1147](https://github.com/InditexTech/weavejs/issues/1147))
-
-## Migration Steps
-
-None.
-
----
-
-# v5.13.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.13.0/
-
-## 🤖 Build with a coding agent
-
-**Release date:** December 2, 2026
-
-This release helps AI coding agents write Weave.js code for the version you installed. It adds the `@inditextech/weave-mcp` package and a set of agent skills, and the Quickstart now ends in a local, single-user canvas that needs no backend.
-
-## Changes
-
-### An AI-Assisted Standalone Quickstart with a Docs MCP and Agent Skills
-
-- **Weave.js Docs MCP.** A new package, `@inditextech/weave-mcp`, is a local server your agent calls to search the documentation of your version, read a page, look up the exact signature of an exported symbol from your installed types, list deprecated APIs and read release notes. It runs on your machine, has no telemetry and only fetches documentation files, which it caches. See [Weave.js Docs MCP](../../weave-docs-mcp/).
-- **Agent skills.** Install short procedures for the tasks agents get wrong most often: setting up an app, creating a custom node, upgrading, diagnosing sync problems and server-side rendering. See [Use Weave.js with AI](../../use-with-ai/).
-- **Quickstart.** It is now three steps (MCP, skills, one prompt) and ends in a local canvas that uses the Standalone store in the browser. The by-hand code is included from one example that CI type-checks against the SDK. See the [Quickstart](../../quickstart/).
-- **Docs.** The Standalone store page now covers browser use, there is a page on choosing a store, and a new page lists best practices. The actions index says what each action needs registered.
-
-Nothing in the SDK API changes, and the existing packages are unaffected.
-
-[https://github.com/InditexTech/weavejs/issues/1320](https://github.com/InditexTech/weavejs/issues/1320)
 
 ## Migration Steps
 
@@ -6073,53 +6073,6 @@ None.
 
 ---
 
-# v5.7.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.0/
-
-## 🔷 Text editing moves onto the canvas.
-
-**Release date:** October 26, 2026
-
-This release replaces the DOM textarea overlay used to edit text with a **native on-canvas editor**, and adds rich text formatting.
-
-## Changes
-
-### Native On-Canvas Text Editing
-
-The text node is edited directly on the canvas instead of through a DOM textarea overlay. The editor is part of the stage, so it renders like the rest of the canvas.
-
-See [Text V2](../../build/nodes/text-v2/).
-
-[https://github.com/InditexTech/weavejs/issues/1224](https://github.com/InditexTech/weavejs/issues/1224)
-
-### Rich Text Formatting
-
-The text node supports rich text formatting, enabled through the node configuration.
-
-[https://github.com/InditexTech/weavejs/issues/1225](https://github.com/InditexTech/weavejs/issues/1225)
-
-### Shape Labels Use the Same Text Engine
-
-Labels on rectangle, ellipse and polygon nodes now use the same native text engine and editor session, so editing a label behaves like editing a text node.
-
-[https://github.com/InditexTech/weavejs/issues/1226](https://github.com/InditexTech/weavejs/issues/1226)
-
-## Fixes
-
-- Some node types registered per-render event listeners that were never removed ([#1215](https://github.com/InditexTech/weavejs/issues/1215))
-- Grouping and ungrouping leaked the event listeners of the moved nodes' descendants ([#1214](https://github.com/InditexTech/weavejs/issues/1214))
-- The server backend setup set the backend flag even when the native backend failed to load ([#1222](https://github.com/InditexTech/weavejs/issues/1222))
-
-## Migration Steps
-
-None required. Rich text is opt-in through node configuration.
-
-> **Note**
-> 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
-
----
-
 # v5.6.0
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.6.0/
@@ -6176,6 +6129,53 @@ Node event listeners were registered on every render and never removed on destro
 
 ---
 
+# v5.7.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.0/
+
+## 🔷 Text editing moves onto the canvas.
+
+**Release date:** October 26, 2026
+
+This release replaces the DOM textarea overlay used to edit text with a **native on-canvas editor**, and adds rich text formatting.
+
+## Changes
+
+### Native On-Canvas Text Editing
+
+The text node is edited directly on the canvas instead of through a DOM textarea overlay. The editor is part of the stage, so it renders like the rest of the canvas.
+
+See [Text V2](../../build/nodes/text-v2/).
+
+[https://github.com/InditexTech/weavejs/issues/1224](https://github.com/InditexTech/weavejs/issues/1224)
+
+### Rich Text Formatting
+
+The text node supports rich text formatting, enabled through the node configuration.
+
+[https://github.com/InditexTech/weavejs/issues/1225](https://github.com/InditexTech/weavejs/issues/1225)
+
+### Shape Labels Use the Same Text Engine
+
+Labels on rectangle, ellipse and polygon nodes now use the same native text engine and editor session, so editing a label behaves like editing a text node.
+
+[https://github.com/InditexTech/weavejs/issues/1226](https://github.com/InditexTech/weavejs/issues/1226)
+
+## Fixes
+
+- Some node types registered per-render event listeners that were never removed ([#1215](https://github.com/InditexTech/weavejs/issues/1215))
+- Grouping and ungrouping leaked the event listeners of the moved nodes' descendants ([#1214](https://github.com/InditexTech/weavejs/issues/1214))
+- The server backend setup set the backend flag even when the native backend failed to load ([#1222](https://github.com/InditexTech/weavejs/issues/1222))
+
+## Migration Steps
+
+None required. Rich text is opt-in through node configuration.
+
+> **Note**
+> 5.7.1 contains text fixes and a dependency security update only. See the [Changelog](../../changelog/).
+
+---
+
 # v5.7.1
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.7.1/
@@ -6198,42 +6198,6 @@ Text editing fixes and a security update.
 ## Migration Steps
 
 None.
-
----
-
-# v5.9.0
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.9.0/
-
-## 🔷 Sticky notes.
-
-**Release date:** November 12, 2026
-
-This release adds the **sticky note**, a new canvas primitive with an interactive placement tool, and fixes server-side rendering of rooms that contain video nodes.
-
-## Changes
-
-### Sticky Note Node and Placement Tool
-
-A new sticky note canvas primitive, with an interactive tool to place it. Sticky notes carry an editable text label and take part in the standard selection, transform and snapping pipeline.
-
-See [Sticky note](../../build/nodes/sticky-note/) and [Sticky note tool](../../build/actions/sticky-note-tool/).
-
-[https://github.com/InditexTech/weavejs/issues/1232](https://github.com/InditexTech/weavejs/issues/1232)
-
-## Fixes
-
-### Server-Side Render With Video Nodes
-
-Server-side rendering failed with `requestAnimationFrame is not defined` when the room contained a video node.
-
-See [Server-side rendering](../../build/server-side-rendering/).
-
-[https://github.com/InditexTech/weavejs/issues/1294](https://github.com/InditexTech/weavejs/issues/1294)
-
-## Migration Steps
-
-Register `WeaveStickyNoteNode` and `WeaveStickyNoteToolAction` to use sticky notes. No action is needed otherwise.
 
 ---
 
@@ -6286,6 +6250,42 @@ Optional lifecycle hooks were declared `abstract`, which forced every custom nod
 ## Migration Steps
 
 If you removed empty hook implementations only to satisfy the compiler, no change is needed; you can delete the empty overrides.
+
+---
+
+# v5.9.0
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/release-notes/5.9.0/
+
+## 🔷 Sticky notes.
+
+**Release date:** November 12, 2026
+
+This release adds the **sticky note**, a new canvas primitive with an interactive placement tool, and fixes server-side rendering of rooms that contain video nodes.
+
+## Changes
+
+### Sticky Note Node and Placement Tool
+
+A new sticky note canvas primitive, with an interactive tool to place it. Sticky notes carry an editable text label and take part in the standard selection, transform and snapping pipeline.
+
+See [Sticky note](../../build/nodes/sticky-note/) and [Sticky note tool](../../build/actions/sticky-note-tool/).
+
+[https://github.com/InditexTech/weavejs/issues/1232](https://github.com/InditexTech/weavejs/issues/1232)
+
+## Fixes
+
+### Server-Side Render With Video Nodes
+
+Server-side rendering failed with `requestAnimationFrame is not defined` when the room contained a video node.
+
+See [Server-side rendering](../../build/server-side-rendering/).
+
+[https://github.com/InditexTech/weavejs/issues/1294](https://github.com/InditexTech/weavejs/issues/1294)
+
+## Migration Steps
+
+Register `WeaveStickyNoteNode` and `WeaveStickyNoteToolAction` to use sticky notes. No action is needed otherwise.
 
 ---
 
@@ -7260,42 +7260,6 @@ const MyComponent = () => {
 
 ---
 
-# useWeaveEvents
-
-Source: https://inditextech.github.io/weavejs/5.13.1/react/api-reference/hooks/use-weave-events/
-
-## Overview
-
-The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
-
-- `onZoomChange`
-- `onNodesChange`
-- `onConnectedUsersChange`
-
-Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
-
-## Import
-
-```shell
-import { useWeaveEvents } from "@inditextech/weave-react";
-```
-
-## Usage
-
-Usage is pretty straight-forward, we just instantiate the hook like this:
-
-```tsx
-import { useWeaveEvents } from "@inditextech/weave-react";
-
-const MyComponent = () => {
-  useWeaveEvents();
-
-  return <div>{`Events initialized`}</div>;
-};
-```
-
----
-
 # WeaveProvider
 
 Source: https://inditextech.github.io/weavejs/5.13.1/react/api-reference/providers/weave-provider/
@@ -7354,6 +7318,42 @@ export type WeaveUpscaleConfig = {
 | `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
 | `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
 | `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+
+---
+
+# useWeaveEvents
+
+Source: https://inditextech.github.io/weavejs/5.13.1/react/api-reference/hooks/use-weave-events/
+
+## Overview
+
+The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
+
+- `onZoomChange`
+- `onNodesChange`
+- `onConnectedUsersChange`
+
+Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
+
+## Import
+
+```shell
+import { useWeaveEvents } from "@inditextech/weave-react";
+```
+
+## Usage
+
+Usage is pretty straight-forward, we just instantiate the hook like this:
+
+```tsx
+import { useWeaveEvents } from "@inditextech/weave-react";
+
+const MyComponent = () => {
+  useWeaveEvents();
+
+  return <div>{`Events initialized`}</div>;
+};
+```
 
 ---
 
@@ -9520,6 +9520,45 @@ new WeaveSelectionToolAction();
 
 ---
 
+# WeaveStickyNoteToolAction
+
+Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/sticky-note-tool/
+
+## Overview
+
+The [WeaveStickyNoteToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/sticky-note-tool/sticky-note-tool.ts) class allows users to place sticky note nodes on the canvas by clicking/touching or by dragging to size.
+
+A click or micro-drag below `20px` places a default `200x200` sticky note; larger drags display a live preview clamped to at least `120x120` px (`MIN_STICKY_NOTE_SIZE`). Each interaction creates a [WeaveStickyNoteNode](../../nodes/sticky-note/), synchronizes it to shared state, and transitions back to the selection tool with the new note selected.
+
+While dragging, hold `Shift` to constrain proportions to `1:1`, `Alt`/`Option` to draw from the initial point as the center, or both to combine the behaviors. Press `Escape` to cancel before pointer release.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `stickyNoteTool`.
+
+## Import
+
+```shell
+import { WeaveStickyNoteToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStickyNoteToolAction();
+```
+
+## Events
+
+| Event | Payload | Description |
+| --- | --- | --- |
+| `onAddingStickyNote` | `undefined` | Fired when the action enters the adding state (user is about to place a sticky note). |
+| `onAddedStickyNote` | `undefined` | Fired once after pointer release when the sticky note has been added to state. Not fired if cancelled with `Escape` before release. |
+
+---
+
 # WeaveStrokeEraserToolAction
 
 Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/stroke-eraser-tool/
@@ -9654,45 +9693,6 @@ An erase that leaves more than one stretch of a stroke visible cuts it into piec
 - **Slivers.** The erase is exact, so an eraser that does not cover the whole width of a stroke, such as one of 24 pixels dragged along a line 22 pixels wide a pixel off its middle, leaves a sliver of the part it did not cover. Use a larger eraser.
 - **Concurrent erases.** If two users erase the same stroke within the time it takes the mutex lock to reach the other, one of the two erases can be lost: the last write wins. The lock is the mitigation.
 - **Uneven scale.** A stroke scaled differently on each axis keeps the eraser round in screen space only on average: the radius of a circle follows the mean scale. A square follows the scale exactly.
-
----
-
-# WeaveStickyNoteToolAction
-
-Source: https://inditextech.github.io/weavejs/5.13.1/sdk/api-reference/actions/sticky-note-tool/
-
-## Overview
-
-The [WeaveStickyNoteToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/sticky-note-tool/sticky-note-tool.ts) class allows users to place sticky note nodes on the canvas by clicking/touching or by dragging to size.
-
-A click or micro-drag below `20px` places a default `200x200` sticky note; larger drags display a live preview clamped to at least `120x120` px (`MIN_STICKY_NOTE_SIZE`). Each interaction creates a [WeaveStickyNoteNode](../../nodes/sticky-note/), synchronizes it to shared state, and transitions back to the selection tool with the new note selected.
-
-While dragging, hold `Shift` to constrain proportions to `1:1`, `Alt`/`Option` to draw from the initial point as the center, or both to combine the behaviors. Press `Escape` to cancel before pointer release.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `stickyNoteTool`.
-
-## Import
-
-```shell
-import { WeaveStickyNoteToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStickyNoteToolAction();
-```
-
-## Events
-
-| Event | Payload | Description |
-| --- | --- | --- |
-| `onAddingStickyNote` | `undefined` | Fired when the action enters the adding state (user is about to place a sticky note). |
-| `onAddedStickyNote` | `undefined` | Fired once after pointer release when the sticky note has been added to state. Not fired if cancelled with `Escape` before release. |
 
 ---
 
@@ -12415,6 +12415,59 @@ With this callback you can trigger your own Context Menu UI.
 
 ---
 
+# Nodes Selection
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-selection/
+
+![Two rectangles are selected with a marquee moved together and deleted from the context menu](../../../_images/plugins/nodes-selection-poster-light.png)
+
+## Introduction
+
+This plugin enables users to select one or multiple nodes on the canvas through clicks (touch), shift-clicks, or drag-selection (marquee). It provides the foundation for interactions like moving, grouping, editing, or deleting elements.
+
+It handles selection state, visual highlighting, and integrates with other plugins (like keyboard shortcuts or transformation tools) to enable rich, interactive workflows. It’s essential for building intuitive, user-friendly collaborative interfaces.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesSelectionPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesSelectionPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also:
+
+- Customize the transformer style.
+- Define if the user can multiple select or not.
+- Switch drag-selection (marquee) to only select nodes that are fully enclosed by the selection rectangle, instead of the default overlap behavior.
+
+For more information check the [WeaveNodesSelectionPlugin](../../../../sdk/api-reference/plugins/nodes-selection/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered nodes are selectable.
+
+---
+
 # Copy &amp; Paste Nodes
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/copy-paste-nodes/
@@ -12474,59 +12527,6 @@ You can also add some listeners with the [Weave](../../../../sdk/api-reference/w
 - `onCopy`: triggers when an user copy something onto the clipboard. ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnCopyEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnCopyEvent>( "onCopy", () => { console.log("copy operation performed"); } ); ```
 - `onPaste`: triggers when an user paste something from the clipboard onto the stage. ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnPasteEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteEvent>( "onPaste", () => { console.log("paste operation performed"); } ); ```
 - `onPasteExternal`: triggers when an user paste something from external sources (not from the same application). You receive an object as parameter with: **`position`: a `Vector2d` element, that represents the position on the stage that user pasted.** `item`: a `ClipboardItem` structure with the elements on the clipboard. + ```ts // Import types import type { WeaveCopyPasteNodesPlugin, WeaveCopyPasteNodesPluginOnPasteExternalEvent, } from "@inditextech/weave-sdk"; instance.addEventListener<WeaveCopyPasteNodesPluginOnPasteExternalEvent>( "onPasteExternal", ({ position, item }) => { console.log("external paste operation performed"); console.log("you're responsible to add something external to the app."); } ); ```
-
----
-
-# Nodes Selection
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-selection/
-
-![Two rectangles are selected with a marquee moved together and deleted from the context menu](../../../_images/plugins/nodes-selection-poster-light.png)
-
-## Introduction
-
-This plugin enables users to select one or multiple nodes on the canvas through clicks (touch), shift-clicks, or drag-selection (marquee). It provides the foundation for interactions like moving, grouping, editing, or deleting elements.
-
-It handles selection state, visual highlighting, and integrates with other plugins (like keyboard shortcuts or transformation tools) to enable rich, interactive workflows. It’s essential for building intuitive, user-friendly collaborative interfaces.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesSelectionPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesSelectionPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also:
-
-- Customize the transformer style.
-- Define if the user can multiple select or not.
-- Switch drag-selection (marquee) to only select nodes that are fully enclosed by the selection rectangle, instead of the default overlap behavior.
-
-For more information check the [WeaveNodesSelectionPlugin](../../../../sdk/api-reference/plugins/nodes-selection/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered nodes are selectable.
 
 ---
 
@@ -18298,6 +18298,55 @@ This node edits through a DOM textarea overlay. To edit directly on the canvas, 
 
 ---
 
+# Nodes Multi-selection Feedback
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-multi-selection-feedback/
+
+![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
+
+## Introduction
+
+This plugin enables more feedback to users when selecting multiple nodes on the canvas.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also:
+
+- Customize the transformer style.
+
+For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered when multi-selection, more feedback is provided to the end user.
+
+---
+
 # Plugins
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/
@@ -18488,55 +18537,6 @@ disable(): void
 ```
 
 The `enable` method is called when the user wants to disable the plugin.
-
----
-
-# Nodes Multi-selection Feedback
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/build/plugins/nodes-multi-selection-feedback/
-
-![Rectangles are shift clicked one after another and the blue selection box and each red outline appear instantly](../../../_images/plugins/nodes-multi-selection-feedback-poster-light.png)
-
-## Introduction
-
-This plugin enables more feedback to users when selecting multiple nodes on the canvas.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also:
-
-- Customize the transformer style.
-
-For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered when multi-selection, more feedback is provided to the end user.
 
 ---
 
@@ -24723,6 +24723,55 @@ The `cleanup` method is called when the action finishes or the user cancel the a
 
 ---
 
+# Application structure
+
+Source: https://inditextech.github.io/weavejs/5.13.1/main/application-structure/
+
+A standard **Weave.js** project follows a frontend-backend architecture designed to support real-time collaboration, efficient state synchronization, and persistent data storage.
+
+> **Warning**
+> In production…​
+>
+> For production, we recommend deploying the frontend and backend separately, as the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repositories do.
+
+## Frontend artifact
+
+The frontend is usually built with a modern web framework like React or Vue. Weave.js provides an SDK and optional integration libraries, like our React helper library, to facilitate the creation of collaborative visual interfaces.
+
+> **Note**
+> Example
+>
+> See the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) repository for a reference implementation.
+
+On the frontend, Weave.js handles:
+
+- **Canvas rendering:** Handles all the canvas rendering and life-cycle via Konva.js elements and the React Reconciler.
+- **Real-time state synchronization:** Provides clients to connect to the backend, allowing them to manage the real-time collaboration, via Yjs and SyncedStore.
+- **User interaction:** Enables custom drawing nodes, actions, or plugins for the UI logic via our plugin system.
+
+Weave.js exposes a set of core abstractions to simplify and standardize development:
+
+- [Nodes](../build/nodes/): Core building blocks of the collaborative interface: lines, rectangles, text, images, frames…​ Use the provided ones or build your own.
+- [Plugins](../build/plugins/): Extend and enhance the functionality of Weave.js.
+- [Actions](../build/actions/): Handle user interactions and user-driven changes.
+
+## Backend artifact
+
+The backend is usually built using Node.js on top of a server framework like Express, Koa, etc. Weave.js provides the [Stores](../build/stores/) abstraction to manage the shared application state and enable collaborative editing.
+
+> **Note**
+> Example
+>
+> See the [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repository for a reference implementation.
+
+On the backend, Weave.js handles:
+
+- **State persistence and retrieval:** [Stores](../build/stores/) exposes an API for loading and saving shared state, enabling custom storage backends such as a file system, blob storage, or a cloud service. In the reference implementation, shared state binary files are persisted and retrieved using [Azure Blob Storage](https://azure.microsoft.com/en-us/products/storage/blobs).
+- **Real-time state transport**: Stores also handle real-time synchronization of the shared state across clients. Weave.js includes built-in support for WebSockets and Azure Web PubSub, and also lets you implement custom stores with your own transport layer (e.g. AWS AppSync).
+- **Awareness events (optional)**: Weave.js supports optional awareness events—such as user join/leave events or cursor position—using Yjs’s [awareness](https://docs.yjs.dev/getting-started/adding-awareness) mechanism. This ephemeral data is shared only between active clients (not persisted) and is supported out of the box by all built-in stores. Awareness can enhance collaboration but should be used thoughtfully to avoid distractions.
+
+---
+
 # Stores
 
 Source: https://inditextech.github.io/weavejs/5.13.1/main/build/stores/
@@ -24826,55 +24875,6 @@ setAwarenessInfo(field: string, value: unknown): void
 ```
 
 This method set awareness information, for example if you want to inform the metadata of an user that connected to the room, or to send the pointer information of that user to the other peers.
-
----
-
-# Application structure
-
-Source: https://inditextech.github.io/weavejs/5.13.1/main/application-structure/
-
-A standard **Weave.js** project follows a frontend-backend architecture designed to support real-time collaboration, efficient state synchronization, and persistent data storage.
-
-> **Warning**
-> In production…​
->
-> For production, we recommend deploying the frontend and backend separately, as the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) and [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repositories do.
-
-## Frontend artifact
-
-The frontend is usually built with a modern web framework like React or Vue. Weave.js provides an SDK and optional integration libraries, like our React helper library, to facilitate the creation of collaborative visual interfaces.
-
-> **Note**
-> Example
->
-> See the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) repository for a reference implementation.
-
-On the frontend, Weave.js handles:
-
-- **Canvas rendering:** Handles all the canvas rendering and life-cycle via Konva.js elements and the React Reconciler.
-- **Real-time state synchronization:** Provides clients to connect to the backend, allowing them to manage the real-time collaboration, via Yjs and SyncedStore.
-- **User interaction:** Enables custom drawing nodes, actions, or plugins for the UI logic via our plugin system.
-
-Weave.js exposes a set of core abstractions to simplify and standardize development:
-
-- [Nodes](../build/nodes/): Core building blocks of the collaborative interface: lines, rectangles, text, images, frames…​ Use the provided ones or build your own.
-- [Plugins](../build/plugins/): Extend and enhance the functionality of Weave.js.
-- [Actions](../build/actions/): Handle user interactions and user-driven changes.
-
-## Backend artifact
-
-The backend is usually built using Node.js on top of a server framework like Express, Koa, etc. Weave.js provides the [Stores](../build/stores/) abstraction to manage the shared application state and enable collaborative editing.
-
-> **Note**
-> Example
->
-> See the [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repository for a reference implementation.
-
-On the backend, Weave.js handles:
-
-- **State persistence and retrieval:** [Stores](../build/stores/) exposes an API for loading and saving shared state, enabling custom storage backends such as a file system, blob storage, or a cloud service. In the reference implementation, shared state binary files are persisted and retrieved using [Azure Blob Storage](https://azure.microsoft.com/en-us/products/storage/blobs).
-- **Real-time state transport**: Stores also handle real-time synchronization of the shared state across clients. Weave.js includes built-in support for WebSockets and Azure Web PubSub, and also lets you implement custom stores with your own transport layer (e.g. AWS AppSync).
-- **Awareness events (optional)**: Weave.js supports optional awareness events—such as user join/leave events or cursor position—using Yjs’s [awareness](https://docs.yjs.dev/getting-started/adding-awareness) mechanism. This ephemeral data is shared only between active clients (not persisted) and is supported out of the box by all built-in stores. Awareness can enhance collaboration but should be used thoughtfully to avoid distractions.
 
 ---
 

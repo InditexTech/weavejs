@@ -6,9 +6,9 @@
 
 - [Overview](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/react/index.md): Getting started with Weave.js React Helper library API
 - [Setup](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/react/setup.md): React Helper library API setup
+- [WeaveProvider](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
 - [useWeaveEvents](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/react/api-reference/hooks/use-weave-events.md): API reference for the useWeaveEvents hook
 - [useWeave](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/react/api-reference/hooks/use-weave.md): API reference for the useWeave hook
-- [WeaveProvider](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/react/api-reference/providers/weave-provider.md): API reference for WeaveProvider component
 
 ## Standalone Store
 
@@ -74,28 +74,28 @@
 - [v2.4.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/2.4.0.md): A simpler line drawing tool.
 - [v2.5.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/2.5.0.md): Copy and paste images with external applications.
 - [v2.7.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/2.7.0.md): Center alignment guides inside frames and a unified initial room state load.
-- [v2.9.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/2.9.0.md): Zoom to a scale, JSON/Yjs conversion and a friendlier Standalone Store.
 - [v3.0.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.0.0.md): Focus on performance, architecture flexibility, and cleaner integration APIs.
 - [v3.1.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.1.0.md): A smarter text node layout and UX.
 - [v3.2.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.2.0.md): Upload several images at once, and a revised Image Tool.
+- [v2.9.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/2.9.0.md): Zoom to a scale, JSON/Yjs conversion and a friendlier Standalone Store.
 - [v3.3.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.3.0.md): Angle lock for stroke-based tools.
 - [v3.4.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.4.0.md): Optional Ctrl/Cmd crop trigger and Node.js 24 support.
 - [v3.6.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.6.0.md): Export an area of the canvas.
 - [v3.7.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.7.0.md): Multi-page documents and client-side rendering to several formats.
-- [v3.8.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.8.0.md): Keyboard move without Shift and a roomId getter.
 - [v3.9.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.9.0.md): Programmatic image cropping.
-- [v3.9.1](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.9.1.md): Azure Web PubSub client logging.
+- [v3.8.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.8.0.md): Keyboard move without Shift and a roomId getter.
 - [v4.0.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/4.0.0.md): Focus on unified snapping architecture and custom canvas guides.
+- [v3.9.1](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/3.9.1.md): Azure Web PubSub client logging.
 - [v4.1.1](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/4.1.1.md): Grouped images reparented into a frame.
 - [v5.1.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.0.md): Grouping nodes now keeps their IDs.
 - [v5.1.1](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.1.md): Azure Web PubSub signature verification and WebSocket close fixes.
 - [v5.1.2](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.2.md): Dragging and consecutive text creation fixes.
 - [v5.1.3](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.3.md): Dragging a node stacked over the selection.
 - [v5.1.4](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.4.md): Azure Web PubSub room setup order.
-- [v5.1.5](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.5.md): Text selection and selection event fixes.
-- [v5.10.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.10.0.md): README link fix and Dependabot security fixes.
 - [v5.11.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.11.0.md): Drawing pens and Shift line lock for the brush, and a stroke eraser that cuts strokes into pieces.
+- [v5.10.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.10.0.md): README link fix and Dependabot security fixes.
 - [v5.12.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.12.0.md): ioredis is no longer installed in every consumer of the WebSockets store.
+- [v5.1.5](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.1.5.md): Text selection and selection event fixes.
 - [v5.13.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.13.0.md): An AI-assisted Quickstart, the Weave.js Docs MCP and agent skills, and browser use of the Standalone store.
 - [v5.13.1](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.13.1.md): Security update of the ws dependency of the WebSockets and Azure Web PubSub stores.
 - [v5.14.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.14.0.md): Rename a frame by double-clicking its title, fast panning and zooming on boards with many images, author photos on comment pins and a round of frame, image and paste fixes.
@@ -113,8 +113,8 @@
 - [v5.8.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.8.0.md): Paragraph indentation, artboard edge selection, smoother handwriting strokes and lighter custom nodes.
 - [v5.9.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.9.0.md): The sticky note node and tool, and a server-side rendering fix.
 - [Overview](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/index.md): Build your visual collaborative tool with Weave.js
-- [v5.0.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.0.0.md): Focus on diagramming capabilities, optimistic persistence, and a cleaner store architecture.
 - [Weave instance](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/weave.md): Build your visual collaborative tool with Weave.js
+- [v5.0.0](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/5.0.0.md): Focus on diagramming capabilities, optimistic persistence, and a cleaner store architecture.
 - [Release notes](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/release-notes/index.md): Discover what's new in Weave.js
 - [Server-side rendering](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/server-side-rendering.md): Render a Weave.js room headless on Node.js and export it as an image
 - [Align Nodes Tool](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/actions/align-nodes-tool.md): Select nodes and align among them
@@ -150,8 +150,8 @@
 - [Regular Polygon Tool (deprecated)](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/actions/regular-polygon-tool.md): Add a regular polygon to the canvas (deprecated; use [Polygon Tool](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/actions/polygon-tool.md))
 - [Zoom In Tool](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/actions/zoom-in-tool.md): Increases one step the stage zoom level
 - [Connector](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/connector.md): Draw a connected line between nodes
-- [Star](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/star.md): Draw a star on the canvas
 - [Stage](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/stage.md): Main node to structure the canvas elements
+- [Star](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/star.md): Draw a star on the canvas
 - [Stroke](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/stroke.md): Draw a free-line on the canvas
 - [Video](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/video.md): Render a video on the canvas
 - [Comments Renderer](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/plugins/comments-renderer.md): Render the comments of a room in a special layer
@@ -186,11 +186,11 @@
 - [Rectangle](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/rectangle.md): Draw a rectangle on the canvas
 - [Copy &amp; Paste Nodes](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/plugins/copy-paste-nodes.md): Activate support to copy and paste the nodes
 - [Users Presence](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/plugins/users-presence.md): Showcase what the users are doing on the canvas
-- [Best practices](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/best-practices.md): Rules that keep a Weave.js application correct, consistent and easy to upgrade
 - [Group](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/group.md): Group nodes and manipulate them
+- [Best practices](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/best-practices.md): Rules that keep a Weave.js application correct, consistent and easy to upgrade
 - [Actions](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/actions/index.md): Actions maintained by Weave.js team
-- [Application structure](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/application-structure.md): Overview of frontend and backend artifacts and their responsibilities
 - [Stores](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/stores/index.md): Stores maintained by Weave.js team
+- [Application structure](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/application-structure.md): Overview of frontend and backend artifacts and their responsibilities
 - [Azure Web PubSub](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/stores/azure-web-pubsub-store.md): Store that uses Azure Web PubSub infrastructure as the transport layer
 - [Image](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/image.md): Render images on the canvas
 - [Text (native editing)](https://inditextech.github.io/weavejs/5.17.0/_agent/pages/main/build/nodes/text-v2.md): Text node with editing drawn natively on the canvas

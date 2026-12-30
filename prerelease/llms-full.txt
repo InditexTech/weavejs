@@ -6800,7 +6800,7 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.18
 
 **Release date:** TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
 
 ## Changes
 
@@ -6836,6 +6836,10 @@ With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to
 
 `instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.
 
+### Width or height measures
+
+The measure tool `direction` also accepts `horizontal` and `vertical`. With `linear` in `two-click` mode, the measure is previewed on the second point and `Alt` (`Option` on macOS) measures the other axis. ([#1456](https://github.com/InditexTech/weavejs/issues/1456))
+
 ## Fixes
 
 - **Guides can be selected while a node is selected:** the selection box no longer covers them. ([#1453](https://github.com/InditexTech/weavejs/issues/1453))
@@ -6852,8 +6856,9 @@ With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to
 - **Nodes in different frames align to the same position inside their frames.** Before, nothing moved.
 - **`canAlignSelectedNodes()` returns `false`** with nothing selected, and with one node that is not in a frame. Before, `true`.
 - **`onNodesChange` is also emitted when the app sets the selection.** Check listeners that assume only the user changes it.
+- **Measures with little or no separation draw their label and ticks outward,** including the ones already on a board. The measure line and the saved data do not change.
 
-See [Align Nodes Tool](../../build/actions/align-nodes-tool/).
+See [Align Nodes Tool](../../build/actions/align-nodes-tool/) and [Measure Tool](../../build/actions/measure-tool/).
 
 ---
 
@@ -9896,11 +9901,22 @@ instance.triggerAction("measureTool", { direction: "linear" });
 new WeaveMeasureToolAction({ config: { direction: "linear" } });
 ```
 
-In `three-click` mode, the pointer picks the axis: above or below the points measures the width, beside them the height. In `two-click` mode the longer of the two is measured. Each measure keeps its direction.
+With `linear`, the axis follows the points. In `three-click` mode the pointer picks it: above or below the points measures the width, beside them the height. In `two-click` mode the longer of the two is measured, and holding `Alt` (`Option` on macOS) measures the other one. The measure is previewed while you pick the second point. Each measure keeps its direction.
+
+To always measure one of them, use `horizontal` or `vertical`, for example on a *Width* and a *Height* button. The pointer and `Alt` then do not change the axis, and a second point with nothing to measure along it is ignored.
+
+```ts
+instance.triggerAction("measureTool", { direction: "horizontal" });
+instance.triggerAction("measureTool", { direction: "vertical" });
+```
+
+This measures the distance between two elements by clicking a corner of each, in either creation mode.
 
 ## Placement
 
 The measure line is placed 20 canvas px away from the two points, set by the `separation` option. When both points are on the same side of a node, it goes outside that node.
+
+With little or no separation, when it is less than half the height of the label, the label and the ticks are drawn on the outer side of the line, so that they do not cover the measured elements.
 
 ### Snapping and keys
 
@@ -9909,6 +9925,7 @@ Each point snaps, within 5 screen px, to the corners of the nodes and to the end
 | Key | While held |
 | --- | --- |
 | `Shift` | Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it. |
+| `Alt` (`Option`) | In `two-click` mode with the `linear` direction, measures the other axis. Some Linux desktops capture `Alt` + click: use a fixed direction there. |
 | `Cmd` or `Ctrl` | Ignores node corners, edges and centers. Custom and static guides still apply. On macOS use `Cmd`, `Ctrl` + click opens the context menu. |
 
 Snapping can be disabled, or its tolerance changed, in the [Measure node configuration](../../../../sdk/api-reference/nodes/measure/).
@@ -17205,9 +17222,15 @@ type WeaveMeasureToolActionState =
 
 type WeaveMeasureToolMode = "two-click" | "three-click";
 
+type WeaveMeasureToolDirection =
+  | "aligned"
+  | "linear"
+  | "horizontal"
+  | "vertical";
+
 type WeaveMeasureToolProperties = {
   mode: WeaveMeasureToolMode;
-  direction: "aligned" | "linear";
+  direction: WeaveMeasureToolDirection;
   separation: number;
   style: {
     stroke: string;
@@ -17232,7 +17255,7 @@ For `WeaveMeasureToolActionProperties`:
 | Property | Type | Required | Default | Description |
 | --- | --- | --- | --- | --- |
 | `mode` | `WeaveMeasureToolMode` |   | `two-click` | `two-click` creates the measure on the second point, `three-click` then lets the user place it away from the measured points |
-| `direction` | `aligned` |   | `aligned` | `aligned` measures follow the two points, `linear` ones are horizontal or vertical |
+| `direction` | `WeaveMeasureToolDirection` |   | `aligned` | `aligned` measures follow the two points, `linear` ones are horizontal or vertical as the points suggest, `horizontal` and `vertical` fix that axis. Can also be passed when the action is triggered |
 | `separation` | `number` |   | `20` | Canvas px between the measured points and the measure line in `two-click` mode |
 | `style.stroke` | `string` |   | `#FF3366` | Color for the crosshair cursor |
 
@@ -17248,6 +17271,10 @@ const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
   },
 };
 ```
+
+## Keys
+
+While a point is being picked, `Shift` locks it to one of 8 headings from the first point, `Cmd` or `Ctrl` ignores the nodes when snapping and, in `two-click` mode with the `linear` direction, `Alt` measures the other axis. See the [Measure Tool](../../../../main/build/actions/measure-tool/) guide.
 
 ---
 
@@ -20396,6 +20423,10 @@ import { WeaveMeasureNode } from "@inditextech/weave-sdk";
 ```ts
 new WeaveMeasureNode(params?: WeaveMeasureNodeParams);
 ```
+
+## Tight separation
+
+When the separation of a measure is less than half the height of its label box, the text is drawn beside the line on the outer side whatever `style.text.position` says, the line is not broken and ticks are drawn outward only. The measure line stays at its separation. Arrow and dot ends are not changed.
 
 ## TypeScript types
 

@@ -2165,9 +2165,25 @@ with the <code>direction</code> option:</p>
 </div>
 </div>
 <div class="paragraph">
-<p>In <code>three-click</code> mode, the pointer picks the axis: above or below the points measures the width,
-beside them the height. In <code>two-click</code> mode the longer of the two is measured. Each measure keeps its
-direction.</p>
+<p>With <code>linear</code>, the axis follows the points. In <code>three-click</code> mode the pointer picks it: above or
+below the points measures the width, beside them the height. In <code>two-click</code> mode the longer of the two
+is measured, and holding <code>Alt</code> (<code>Option</code> on macOS) measures the other one. The measure is previewed
+while you pick the second point. Each measure keeps its direction.</p>
+</div>
+<div class="paragraph">
+<p>To always measure one of them, use <code>horizontal</code> or <code>vertical</code>, for example on a <em>Width</em> and a <em>Height</em>
+button. The pointer and <code>Alt</code> then do not change the axis, and a second point with nothing to measure
+along it is ignored.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"measureTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">direction:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "horizontal"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">triggerAction</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"measureTool"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, { </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">direction:</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178"> "vertical"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> });</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This measures the distance between two elements by clicking a corner of each, in either creation
+mode.</p>
 </div>
 </div>
 </div>
@@ -2177,6 +2193,10 @@ direction.</p>
 <div class="paragraph">
 <p>The measure line is placed 20 canvas px away from the two points, set by the <code>separation</code> option.
 When both points are on the same side of a node, it goes outside that node.</p>
+</div>
+<div class="paragraph">
+<p>With little or no separation, when it is less than half the height of the label, the label and the
+ticks are drawn on the outer side of the line, so that they do not cover the measured elements.</p>
 </div>
 <div class="sect2">
 <h3 id="snapping-and-keys"><a class="anchor" href="#snapping-and-keys"></a>Snapping and keys</h3>
@@ -2201,6 +2221,11 @@ A small square marks where the point will land whenever it snaps, also before th
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Shift</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Alt</code> (<code>Option</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">In <code>two-click</code> mode with the <code>linear</code> direction, measures the other axis. Some Linux desktops
+capture <code>Alt</code> + click: use a fixed direction there.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>Cmd</code> or <code>Ctrl</code></p></td>
