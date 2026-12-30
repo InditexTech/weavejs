@@ -263,8 +263,9 @@ export class WeaveArrangeSizeManager extends WeaveArrangeManager {
     const size = { width: 0, height: 0 };
     const sources = new Set<Measured>();
     for (const side of this.getSides(dimension)) {
-      const source = measured.reduce((best, item) =>
-        (item[side] - best[side]) * sign > 0 ? item : best
+      const source = measured.reduce(
+        (best, item) => ((item[side] - best[side]) * sign > 0 ? item : best),
+        measured[0]
       );
       size[side] = source[side];
       sources.add(source);

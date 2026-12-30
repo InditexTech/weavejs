@@ -474,13 +474,6 @@ export abstract class WeaveNode implements WeaveNodeBase {
   }
 
   /**
-   * Bakes the node's scale into its width and height (minimum 5) and resets
-   * the scale to 1. Used after a transform.
-   *
-   * @param node - The node instance.
-   * @param scaleCustom - Scale to apply instead of the node's own scale.
-   */
-  /**
    * The props that resize a node of this type by `scale`, along its own axes.
    * Only types that implement it can be resized by match size.
    *
@@ -492,6 +485,13 @@ export abstract class WeaveNode implements WeaveNodeBase {
     scale: Konva.Vector2d
   ): Record<string, unknown>;
 
+  /**
+   * Bakes the node's scale into its width and height (minimum 5) and resets
+   * the scale to 1. Used after a transform.
+   *
+   * @param node - The node instance.
+   * @param scaleCustom - Scale to apply instead of the node's own scale.
+   */
   scaleReset(node: Konva.Node, scaleCustom?: { x: number; y: number }): void {
     const scale = scaleCustom ?? node.scale();
 
