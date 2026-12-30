@@ -146,6 +146,93 @@ describe('getDistributeMoves', () => {
     expect(xs([box(0), box(50)], { gap: -4 })).toEqual([0, 6]);
   });
 
+  describe.each(['horizontal', 'vertical'] as const)(
+    'with a gap, %s',
+    (axis) => {
+      // 0..10, 15..55, 100..120
+      const along = axis === 'horizontal' ? 'x' : 'y';
+      const run = (options: Partial<DistributeOptions>) =>
+        spread(mixed(), { ...options, axis }).map((item) => item[along]);
+
+      it.each([
+        ['gaps', [0, 34, 98]],
+        ['centers', [0, 9, 43]],
+        ['starts', [0, 24, 48]],
+        ['ends', [0, -6, 38]],
+      ] as const)('puts it between %s', (mode, expected) => {
+        expect(run({ mode, gap: 24 })).toEqual(expected);
+      });
+
+      it.each([
+        ['centers', [0, -15, -5]],
+        ['starts', [0, 0, 0]],
+        ['ends', [0, -30, -10]],
+      ] as const)('stacks %s with none', (mode, expected) => {
+        expect(run({ mode, gap: 0 })).toEqual(expected);
+      });
+    }
+  );
+
+  it.each([
+    ['centers', [0, -4, -8]],
+    ['starts', [0, -4, -8]],
+    ['ends', [0, -4, -8]],
+  ] as const)('takes a negative distance between %s', (mode, expected) => {
+    expect(xs([box(0), box(50), box(90)], { mode, gap: -4 })).toEqual(expected);
+  });
+
+  it.each(['centers', 'ends'] as const)(
+    'keeps first the one that leads by %s, not the one that starts first',
+    (mode) => {
+      // the wide box starts first, the narrow one has the first centre and end
+      const boxes = [box(0, 100), box(20)];
+
+      expect(xs(boxes, { mode, gap: 50 })).toEqual(
+        // centre 25 or end 30 stays, the wide one goes 50 further
+        mode === 'centers' ? [25, 20] : [-20, 20]
+      );
+    }
+  );
+
+  it.each([
+    ['gaps', [0, 34]],
+    ['centers', [0, 4]],
+    ['starts', [0, 24]],
+    ['ends', [0, -16]],
+  ] as const)(
+    'starts the first at the start of the bounds: %s',
+    (mode, expected) => {
+      const bounds = { start: 0, end: 500 };
+
+      expect(xs([box(20), box(30, 50)], { mode, bounds, gap: 24 })).toEqual(
+        expected
+      );
+    }
+  );
+
+  it.each(['centers', 'ends'] as const)(
+    'keeps everything inside the bounds when %s stack',
+    (mode) => {
+      const bounds = { start: 0, end: 500 };
+      const boxes = [box(20), box(30, 50)];
+      const once = spread(boxes, { mode, bounds, gap: 0 });
+
+      expect(Math.min(...once.map(({ x }) => x))).toBe(0);
+      expect(
+        getDistributeMoves(once, { axis: 'horizontal', mode, bounds, gap: 0 })
+      ).toEqual([]);
+    }
+  );
+
+  it.each(['gaps', 'centers', 'starts', 'ends'] as const)(
+    'moves two boxes by %s with a gap',
+    (mode) => {
+      expect(xs([box(0), box(90)], { mode, gap: 30 })[1]).toBe(
+        mode === 'gaps' ? 40 : 30
+      );
+    }
+  );
+
   it('spreads over given bounds', () => {
     const bounds = { start: 0, end: 100 };
 
@@ -170,6 +257,11 @@ describe('getDistributeMoves', () => {
     ['starts', undefined],
     ['ends', undefined],
     ['gaps', 8],
+    ['centers', 8],
+    ['starts', 8],
+    ['ends', 8],
+    ['centers', 0],
+    ['ends', 0],
   ] as const)('moves nothing a second time: %s, gap %s', (mode, gap) => {
     const once = spread(mixed(), { mode, gap });
 

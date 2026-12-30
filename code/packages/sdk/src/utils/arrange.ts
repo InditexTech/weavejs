@@ -80,6 +80,11 @@ export type DistributeOptions = {
   keys?: string[];
 };
 
+type DistributeSequenceOptions = Pick<
+  DistributeOptions,
+  'mode' | 'gap' | 'bounds'
+>;
+
 // the part of a box's size that is made equally spaced
 const SPACED_PART: Record<WeaveDistributeNodesToolActionMode, number> = {
   gaps: 0.5,
@@ -115,6 +120,19 @@ function placeWithGap(spans: Span[], from: number, gap: number): number[] {
   });
 }
 
+// the start of each box, with `distance` from `part` of one to that of the next
+function placeAtDistance(
+  spans: Span[],
+  from: number,
+  distance: number,
+  part: number,
+  lead: number
+): number[] {
+  return spans.map(
+    (span, index) => from + lead + distance * index - span.size * part
+  );
+}
+
 // the start of each box, with `part` of each one evenly spaced
 function placeEvenly(
   spans: Span[],
@@ -144,15 +162,16 @@ function isSpreadWithoutRoom(spans: Span[]): boolean {
 /**
  * The boxes in the order they are spread in. Without `bounds` the box that
  * starts first stays first and, without a gap, the one that ends last stays
- * last; a box doing both is left out.
+ * last; a box doing both is left out. A gap between centres or edges keeps that
+ * order, so the box with the first of them stays.
  */
 function getSequence(
   spans: Span[],
   part: number,
-  { gap, bounds }: Pick<DistributeOptions, 'gap' | 'bounds'>
+  { mode = 'gaps', gap, bounds }: DistributeSequenceOptions
 ): Span[] {
   const sorted = [...spans].sort((a, b) => compare(a, b, part));
-  if (bounds) return sorted;
+  if (bounds || (gap !== undefined && mode !== 'gaps')) return sorted;
 
   const first = [...spans].sort((a, b) => compare(a, b, 0))[0];
   const rest = sorted.filter((span) => span !== first);
@@ -161,7 +180,7 @@ function getSequence(
 
   const last = [...rest].sort((a, b) => compare(b, a, 1))[0];
   if (endOf(first) - endOf(last) >= TOLERANCE) {
-    return getSequence(rest, part, {});
+    return getSequence(rest, part, { mode });
   }
 
   return [first, ...rest.filter((span) => span !== last), last];
@@ -170,6 +189,7 @@ function getSequence(
 /**
  * Moves that space boxes along an axis. A box already in its place gets no move.
  * When equal gaps would make boxes overlap, their centres are spaced instead.
+ * A `gap` is the exact distance between what the mode spaces.
  */
 export function getDistributeMoves(
   boxes: BoundingBox[],
@@ -198,7 +218,14 @@ export function getDistributeMoves(
   const equalGap = (to - from - getTotalSize(sequence)) / (sequence.length - 1);
 
   let starts: number[];
-  if (gap !== undefined) {
+  if (gap !== undefined && mode !== 'gaps') {
+    // with no distance all are first, so the widest one is kept in the bounds
+    const lead =
+      bounds && gap === 0
+        ? Math.max(...sequence.map((span) => span.size * part))
+        : sequence[0].size * part;
+    starts = placeAtDistance(sequence, from, gap, part, lead);
+  } else if (gap !== undefined) {
     starts = placeWithGap(sequence, from, gap);
   } else if (spreading && equalGap > -TOLERANCE) {
     starts = placeWithGap(sequence, from, equalGap);

@@ -119,7 +119,7 @@ describe('what distribute refuses', () => {
     ['no-direction', ['a', 'b', 'c'], { axis: 'sideways' }],
     ['no-direction', ['a', 'b', 'c'], { mode: 'middles' }],
     ['invalid-gap', ['a', 'b', 'c'], { gap: NaN }],
-    ['invalid-gap', ['a', 'b', 'c'], { gap: 5, mode: 'centers' }],
+    ['invalid-gap', ['a', 'b', 'c'], { gap: Infinity, mode: 'centers' }],
   ])('%s', (reason, ids, options) => {
     const result = distribute(ids, options as never);
 
@@ -133,6 +133,13 @@ describe('what distribute refuses', () => {
     expect(distribute(['a', 'b', 'c']).reason).toBe('busy');
   });
 
+  it.each([NaN, Infinity])('is said beforehand for a gap of %s', (gap) => {
+    expect(arrange.canDistributeNodes(['a', 'b', 'c'], { gap })).toEqual({
+      ok: false,
+      reason: 'invalid-gap',
+    });
+  });
+
   it('can be asked beforehand', () => {
     const ask = (ids: string[], gap?: number) =>
       arrange.canDistributeNodes(ids, { gap });
@@ -140,6 +147,55 @@ describe('what distribute refuses', () => {
     expect(ask(['a', 'b'])).toEqual({ ok: false, reason: 'not-enough-nodes' });
     expect(ask(['a', 'b'], 0)).toEqual({ ok: true });
     expect(ask(['a', 'b', 'c'])).toEqual({ ok: true });
+  });
+});
+
+describe('a gap in the other modes', () => {
+  beforeEach(row);
+
+  it.each([
+    ['centers', [0, 9, 48]],
+    ['starts', [0, 24, 48]],
+    ['ends', [0, -6, 48]],
+  ] as const)('is exact between %s', (mode, expected) => {
+    distribute(['a', 'b', 'c'], { mode, gap: 24 });
+
+    expect(xs('a', 'b', 'c')).toEqual(expected);
+  });
+
+  it.each(['centers', 'starts', 'ends'] as const)(
+    'needs only two nodes by %s',
+    (mode) => {
+      expect(distribute(['a', 'c'], { mode, gap: 24 }).moved).toEqual(['c']);
+      expect(xs('a', 'c')).toEqual([0, 24]);
+    }
+  );
+
+  it('still skips nodes and is one undo step', () => {
+    t.add.rect('locked', { x: 50, locked: true });
+
+    distribute(['a', 'b', 'locked', 'c'], { mode: 'starts', gap: 24 });
+    expect(xs('a', 'b', 'c', 'locked')).toEqual([0, 24, 48, 50]);
+
+    t.store.undoStateStep();
+    expect(xs('a', 'b', 'c')).toEqual([0, 20, 100]);
+  });
+
+  it('works down a rotated frame and from its start', () => {
+    t.add.frame('f', { x: 600, y: 300, rotation: 90 });
+    t.add.rect('d', { x: 10, y: 30 }, 'f');
+    t.add.rect('e', { x: 20, y: 60, height: 40 }, 'f');
+
+    distribute(['d', 'e'], {
+      axis: 'vertical',
+      mode: 'centers',
+      gap: 50,
+      reference: 'parent',
+    });
+
+    expect(t.stored('d').y).toBeCloseTo(0);
+    expect(t.stored('e').y).toBeCloseTo(35);
+    expect(t.stored('e').x).toBeCloseTo(20);
   });
 });
 
@@ -241,7 +297,12 @@ describe('preview of a distribute', () => {
           axis,
           mode,
         })),
-        { reference, axis, gap: 3 },
+        ...Object.values(DISTRIBUTE_NODES_MODE).map((mode) => ({
+          reference,
+          axis,
+          mode,
+          gap: 3,
+        })),
       ])
     );
 

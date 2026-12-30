@@ -123,7 +123,10 @@ export type WeaveDistributeNodesOptions = {
   axis: WeaveDistributeNodesToolActionAxis;
   /** What is made equal. Defaults to `'gaps'`. */
   mode?: WeaveDistributeNodesToolActionMode;
-  /** Exact space between neighbours, with `'gaps'`. */
+  /**
+   * Exact distance between neighbours: the space between them with `'gaps'`,
+   * otherwise from centre to centre or edge to edge.
+   */
   gap?: number;
   /** What the nodes are spread over. Defaults to `'selection'`. */
   reference?: 'selection' | 'parent';
@@ -481,6 +484,9 @@ export class WeaveArrangeManager {
     if (reference !== 'selection' && reference !== 'parent') {
       return { ...plan, reason: 'invalid-reference' };
     }
+    if (gap !== undefined && !Number.isFinite(gap)) {
+      return { ...plan, reason: 'invalid-gap' };
+    }
 
     const { units, skipped } = this.splitSkipped(selected);
     plan.skipped = skipped;
@@ -534,7 +540,7 @@ export class WeaveArrangeManager {
     ) {
       return 'no-direction';
     }
-    if (gap !== undefined && (mode !== 'gaps' || !Number.isFinite(gap))) {
+    if (gap !== undefined && !Number.isFinite(gap)) {
       return 'invalid-gap';
     }
 
