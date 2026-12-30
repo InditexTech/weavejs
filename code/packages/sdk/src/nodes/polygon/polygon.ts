@@ -479,6 +479,29 @@ export class WeavePolygonNode extends WeaveNode {
     return polygon;
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { points, innerRect } = node.getAttrs();
+    const resize = ({ x, y }: WeavePolygonPoint) => ({
+      x: x * scale.x,
+      y: y * scale.y,
+    });
+    const resized = (points as WeavePolygonPoint[]).map(resize);
+
+    return {
+      points: resized,
+      width: Math.max(...resized.map(({ x }) => x)),
+      height: Math.max(...resized.map(({ y }) => y)),
+      ...(innerRect && {
+        innerRect: {
+          tl: resize(innerRect.tl),
+          tr: resize(innerRect.tr),
+          bl: resize(innerRect.bl),
+          br: resize(innerRect.br),
+        },
+      }),
+    };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes

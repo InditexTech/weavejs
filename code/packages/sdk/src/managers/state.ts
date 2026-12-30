@@ -83,19 +83,28 @@ export class WeaveStateManager {
     for (const [key, value] of Object.entries(obj)) {
       if (key === 'children') continue; // children are managed by addNode / removeNode
 
-      if (Array.isArray(value)) {
-        this.updateYjsArray(yjsMap, key, value);
-      } else if (typeof value === 'object' && value !== null) {
-        let nested = yjsMap.get(key);
-        if (!(nested instanceof Y.Map)) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          nested = new Y.Map<any>();
-          yjsMap.set(key, nested);
-        }
-        this.updateYjsMapFromObject(nested, value);
-      } else if (yjsMap.get(key) !== value) {
-        yjsMap.set(key, value);
+      this.setYjsValue(yjsMap, key, value);
+    }
+  }
+
+  private setYjsValue(
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    yjsMap: Y.Map<any>,
+    key: string,
+    value: unknown
+  ): void {
+    if (Array.isArray(value)) {
+      this.updateYjsArray(yjsMap, key, value);
+    } else if (typeof value === 'object' && value !== null) {
+      let nested = yjsMap.get(key);
+      if (!(nested instanceof Y.Map)) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        nested = new Y.Map<any>();
+        yjsMap.set(key, nested);
       }
+      this.updateYjsMapFromObject(nested, value);
+    } else if (yjsMap.get(key) !== value) {
+      yjsMap.set(key, value);
     }
   }
 
@@ -340,25 +349,27 @@ export class WeaveStateManager {
 
   // Unlike updateNode, the other props keep whatever the document holds, so a
   // change that is not on the canvas yet is not reverted.
-  updateNodePosition(key: string, position: Vector2d): void {
+  updateNodeProps(key: string, props: Record<string, unknown>): void {
     const doc = this.instance.getStore().getDocument();
 
     const { node: yjsNode } = this.findYjsNodeById(doc.getMap('weave'), key);
     if (!yjsNode) {
-      const msg = `Node with key [${key}] doesn't exists, cannot move it`;
-      this.logger.warn({ key, position }, msg);
+      const msg = `Node with key [${key}] doesn't exists, cannot update it`;
+      this.logger.warn({ key, props }, msg);
       return;
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const yjsProps = yjsNode.get('props') as Y.Map<any>;
-    for (const axis of ['x', 'y'] as const) {
-      if (yjsProps.get(axis) !== position[axis]) {
-        yjsProps.set(axis, position[axis]);
-      }
+    for (const [name, value] of Object.entries(props)) {
+      this.setYjsValue(yjsProps, name, value);
     }
 
     this.instance.emitEvent('onNodeUpdated', yjsNode.toJSON());
+  }
+
+  updateNodePosition(key: string, position: Vector2d): void {
+    this.updateNodeProps(key, { x: position.x, y: position.y });
   }
 
   stateTransactional(callback: () => void, origin?: string): void {

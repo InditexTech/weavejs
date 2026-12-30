@@ -55,7 +55,8 @@ export type WeaveArrangeSkipReason =
   | 'locked'
   | 'hidden'
   | 'fixed-type'
-  | 'held-by-user';
+  | 'held-by-user'
+  | 'not-resizable';
 
 export type WeaveArrangeRefusal =
   | 'busy'
@@ -65,7 +66,9 @@ export type WeaveArrangeRefusal =
   | 'different-containers'
   | 'not-in-frame'
   | 'no-direction'
-  | 'invalid-gap';
+  | 'invalid-gap'
+  | 'invalid-size'
+  | 'no-dimension';
 
 export type WeaveArrangeSkipped = {
   id: string;
@@ -73,7 +76,7 @@ export type WeaveArrangeSkipped = {
 };
 
 export type WeaveArrangeResult = {
-  /** Ids of the nodes that changed position. */
+  /** Ids of the nodes that changed position or size. */
   moved: string[];
   skipped: WeaveArrangeSkipped[];
   /** Why the whole operation did nothing. */
@@ -81,7 +84,7 @@ export type WeaveArrangeResult = {
 };
 
 export type WeaveNodesArrangedEvent = WeaveArrangeResult & {
-  operation: 'align' | 'distribute';
+  operation: 'align' | 'distribute' | 'match-size';
 };
 
 export type WeaveAlignNodesOptions = {
@@ -168,7 +171,7 @@ type Target = Omit<WeaveAlignPreviewTarget, 'corners'> & {
 };
 
 export class WeaveArrangeManager {
-  private readonly instance: Weave;
+  protected readonly instance: Weave;
 
   constructor(instance: Weave) {
     this.instance = instance;
@@ -408,8 +411,22 @@ export class WeaveArrangeManager {
   ): WeaveArrangeResult {
     this.move(moves, inFrames);
 
+    return this.report(
+      operation,
+      moves.map(({ node }) => node),
+      skipped,
+      reason
+    );
+  }
+
+  protected report(
+    operation: WeaveNodesArrangedEvent['operation'],
+    changed: Konva.Node[],
+    skipped: WeaveArrangeSkipped[],
+    reason?: WeaveArrangeRefusal
+  ): WeaveArrangeResult {
     const result: WeaveArrangeResult = {
-      moved: moves.map(({ node }) => node.getAttrs().id ?? ''),
+      moved: changed.map((node) => node.getAttrs().id ?? ''),
       skipped,
       ...(reason && { reason }),
     };
@@ -444,7 +461,7 @@ export class WeaveArrangeManager {
   }
 
   // the nodes to work on, or `null` when one of them is busy
-  private getTopNodes(selectedNodes: Konva.Node[]): Konva.Node[] | null {
+  protected getTopNodes(selectedNodes: Konva.Node[]): Konva.Node[] | null {
     const nodes = new Set(this.getRealNodes(selectedNodes));
     if ([...nodes].some((node) => holdsBusy(this.instance, node))) return null;
 
@@ -455,7 +472,7 @@ export class WeaveArrangeManager {
     );
   }
 
-  private splitSkipped(
+  protected splitSkipped(
     nodes: Konva.Node[]
   ): Pick<WeaveArrangePlan, 'units' | 'skipped'> {
     const units: Konva.Node[] = [];
@@ -779,7 +796,7 @@ export class WeaveArrangeManager {
     return corners.map((corner) => toBoard.point(corner));
   }
 
-  private findNodes(nodeIds: string[]): {
+  protected findNodes(nodeIds: string[]): {
     nodes: Konva.Node[];
     missing: WeaveArrangeSkipped[];
   } {
@@ -826,7 +843,7 @@ export class WeaveArrangeManager {
     return containers;
   }
 
-  private getSkipReason(node: Konva.Node): WeaveArrangeSkipReason | null {
+  protected getSkipReason(node: Konva.Node): WeaveArrangeSkipReason | null {
     const containers = this.getContainers(node);
     const { nodeType, locked } = node.getAttrs();
 

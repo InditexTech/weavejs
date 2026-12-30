@@ -59,6 +59,10 @@ import {
   type WeaveArrangeResult,
   type WeaveDistributeNodesOptions,
 } from './managers/arrange';
+import {
+  WeaveArrangeSizeManager,
+  type WeaveMatchSizeNodesOptions,
+} from './managers/arrange-size';
 import { WeaveRegisterManager } from './managers/register';
 import { WeaveSetupManager } from './managers/setup';
 import { WeaveStageManager } from './managers/stage';
@@ -1343,6 +1347,11 @@ export class Weave {
     this.stateManager.updateNodePosition(nodeId, position);
   }
 
+  /** @internal Writes only those props, without opening a transaction. */
+  updateNodePropsNT(nodeId: string, props: Record<string, unknown>): void {
+    this.stateManager.updateNodeProps(nodeId, props);
+  }
+
   /**
    * Aligns nodes by id, as the align action does with a selection. It needs no
    * selection, so it also works server-side. All moves are one undo step.
@@ -1434,6 +1443,53 @@ export class Weave {
     options: WeaveDistributeNodesOptions
   ): WeaveAlignPreview {
     return new WeaveArrangeManager(this).previewDistributeNodes(
+      nodeIds,
+      options
+    );
+  }
+
+  /**
+   * Gives nodes the same width, height or both, as the match size action does
+   * with a selection. It needs no selection plugin or registered action.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - What to match, and the size to take.
+   * @returns The nodes resized, the nodes skipped and, when nothing could be
+   *   done, why.
+   */
+  matchSizeNodes(
+    nodeIds: string[],
+    options: WeaveMatchSizeNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeSizeManager(this).matchSizeNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `matchSizeNodes` with these nodes and target could resize one of
+   * them. Nothing is written.
+   */
+  canMatchSizeNodes(
+    nodeIds: string[],
+    options?: Pick<WeaveMatchSizeNodesOptions, 'to'>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeSizeManager(this).canMatchSizeNodes(
+      nodeIds,
+      options
+    );
+  }
+
+  /**
+   * What `matchSizeNodes` would do with these nodes, to show it before doing
+   * it. The shared document is not changed.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - What to match, and the size to take.
+   */
+  previewMatchSizeNodes(
+    nodeIds: string[],
+    options: WeaveMatchSizeNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeSizeManager(this).previewMatchSizeNodes(
       nodeIds,
       options
     );
@@ -2635,9 +2691,7 @@ export class Weave {
   isNodeBusy(nodeId: string): boolean {
     const node = this.getStage().findOne(`#${nodeId}`);
 
-    return node
-      ? isBusy(this, node)
-      : this.getBusyNodeIds().includes(nodeId);
+    return node ? isBusy(this, node) : this.getBusyNodeIds().includes(nodeId);
   }
 
   /** Returns the ids of the nodes marked as busy by any user. */

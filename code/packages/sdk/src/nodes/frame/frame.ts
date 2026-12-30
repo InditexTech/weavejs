@@ -258,7 +258,7 @@ export class WeaveFrameNode extends WeaveNode {
         ctx.rect(
           -borderWidth / 2,
           -text.height(),
-          props.frameWidth + borderWidth,
+          shape.width(),
           text.height()
         );
         ctx.fillStrokeShape(shape);
@@ -542,6 +542,41 @@ export class WeaveFrameNode extends WeaveNode {
     super.onDestroy(nodeInstance);
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    const { frameWidth, frameHeight } = node.getAttrs();
+
+    const size = {
+      width: frameWidth * scale.x,
+      height: frameHeight * scale.y,
+    };
+
+    return { ...size, frameWidth: size.width, frameHeight: size.height };
+  }
+
+  // the parts of a frame are sized when it is rendered: keep them in step
+  private applyFrameSize(frame: Konva.Group): void {
+    const { id, frameWidth: width, frameHeight: height } = frame.getAttrs();
+    const body = frame.findOne<Konva.Group>(`#${id}-group-internal`);
+    if (!body || (body.width() === width && body.height() === height)) return;
+
+    const borderWidth = this.config.borderWidth!;
+    const parts: [string, number][] = [
+      ['selector', 0],
+      ['bg', borderWidth * 2],
+      ['bg-border', borderWidth],
+      ['selection-area', borderWidth],
+      ['container-area', borderWidth],
+    ];
+    for (const [part, extra] of parts) {
+      frame
+        .findOne(`#${id}-${part}`)
+        ?.size({ width: width + extra, height: height + extra });
+    }
+    frame.size({ width, height });
+    body.size({ width, height });
+    body.clip({ x: 0, y: 0, width, height });
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes
@@ -557,6 +592,8 @@ export class WeaveFrameNode extends WeaveNode {
       containerOffsetY: 0,
       clip: undefined,
     });
+
+    this.applyFrameSize(nodeInstance as Konva.Group);
 
     const title: Konva.Text | undefined = stage.findOne(
       `#${newProps.id}-title`

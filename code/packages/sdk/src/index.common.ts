@@ -230,6 +230,13 @@ export * from './actions/align-nodes-tool/types';
 export { WeaveDistributeNodesToolAction } from './actions/distribute-nodes-tool/distribute-nodes-tool';
 export * from './actions/distribute-nodes-tool/constants';
 export * from './actions/distribute-nodes-tool/types';
+export { WeaveMatchSizeNodesToolAction } from './actions/match-size-nodes-tool/match-size-nodes-tool';
+export * from './actions/match-size-nodes-tool/constants';
+export * from './actions/match-size-nodes-tool/types';
+export type {
+  WeaveMatchSizeNodesOptions,
+  WeaveMatchSizeTarget,
+} from './managers/arrange-size';
 export { WeaveCommentToolAction } from './actions/comment-tool/comment-tool';
 export * from './actions/comment-tool/constants';
 export * from './actions/comment-tool/types';
