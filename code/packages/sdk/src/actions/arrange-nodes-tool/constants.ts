@@ -6,6 +6,8 @@ export const ARRANGE_NODES_TOOL_ACTION_NAME = 'arrangeNodesTool';
 
 export const ARRANGE_NODES_LAYOUT = {
   ['GRID']: 'grid',
+  ['MASONRY']: 'masonry',
+  ['JUSTIFIED']: 'justified',
 } as const;
 
 export const ARRANGE_NODES_ORDER = {

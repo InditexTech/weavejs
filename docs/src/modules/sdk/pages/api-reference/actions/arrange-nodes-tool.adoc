@@ -35,9 +35,11 @@ new WeaveArrangeNodesToolAction();
 [source,ts]
 ----
 type WeaveArrangeNodesOptions = {
-  layout: "grid";
+  layout: "grid" | "masonry" | "justified";
   columns?: number;
   maxWidth?: number;
+  columnWidth?: number;
+  rowHeight?: number;
   gap?: number;
   order?: "position" | "given";
   reference?: "selection" | "parent";
@@ -54,6 +56,8 @@ type WeaveArrangeNodesToolActionTriggerParams = WeaveArrangeNodesOptions & {
 ----
 const ARRANGE_NODES_LAYOUT = {
   ["GRID"]: "grid",
+  ["MASONRY"]: "masonry",
+  ["JUSTIFIED"]: "justified",
 } as const;
 
 const ARRANGE_NODES_ORDER = {
@@ -75,9 +79,11 @@ trigger(cancelAction: () => void, params?: WeaveArrangeNodesToolActionTriggerPar
 |===
 | Property | Type | Required | Description
 
-| mono:[layout] | mono:["grid"] | label:green[Required] | The layout. Without it, nothing changes.
-| mono:[columns] | mono:[number] | Optional | Columns of the grid. Defaults to the square root of the number of nodes, rounded up.
-| mono:[maxWidth] | mono:[number] | Optional | Width at which rows wrap, instead of columns.
+| mono:[layout] | mono:["grid" \\| "masonry" \\| "justified"] | label:green[Required] | The layout. Without it, nothing changes.
+| mono:[columns] | mono:[number] | Optional | Columns of the grid or the masonry. Defaults to the square root of the number of nodes, rounded up.
+| mono:[maxWidth] | mono:[number] | Optional | Width at which grid rows wrap, instead of columns, or that justified rows fill.
+| mono:[columnWidth] | mono:[number] | Optional | Width of the masonry columns. Defaults to the median width.
+| mono:[rowHeight] | mono:[number] | Optional | Height justified rows aim for. Defaults to the median height.
 | mono:[gap] | mono:[number] | Optional | Space between columns and rows. Defaults to `20`.
 | mono:[order] | mono:["position" \\| "given"] | Optional | Current reading order (default) or the order the nodes are given in.
 | mono:[reference] | mono:["selection" \\| "parent"] | Optional | `"parent"` lays each node out inside its frame.

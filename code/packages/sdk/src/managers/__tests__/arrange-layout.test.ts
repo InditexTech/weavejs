@@ -342,3 +342,157 @@ describe('custom types that opt out', () => {
     expect(result.reason).toBe('invalid-reference');
   });
 });
+
+const size = (id: string) => {
+  const node = t.node(id);
+  return [node.x(), node.y(), node.width(), node.height()].map(Math.round);
+};
+
+describe('masonry', () => {
+  const ids = ['a', 'b', 'c', 'd'];
+  const messy = () => {
+    add('a', 0, 0, 100, 100);
+    add('b', 150, 10, 200, 100);
+    add('c', 400, 5, 100, 50);
+    add('d', 20, 200, 50, 50);
+    return ids;
+  };
+  const masonry = (options: Partial<WeaveArrangeNodesOptions> = {}) =>
+    run(ids, { layout: 'masonry', gap: 10, ...options });
+
+  it('gives one width and fills the shortest column', () => {
+    messy();
+
+    masonry({ columns: 2, columnWidth: 100 });
+
+    expect(ids.map(size)).toEqual([
+      [0, 0, 100, 100],
+      [110, 0, 100, 50],
+      [110, 60, 100, 50],
+      [0, 110, 100, 100],
+    ]);
+  });
+
+  it('takes the median width and moves nothing the second time', () => {
+    messy();
+    masonry();
+
+    expect(ids.map((id) => t.node(id).width())).toEqual([100, 100, 100, 100]);
+    const updates = vi.fn();
+    t.doc.on('update', updates);
+    expect(masonry().moved).toEqual([]);
+    expect(updates).not.toHaveBeenCalled();
+  });
+
+  it('is one undo step', () => {
+    messy();
+    const before = ids.map((id) => t.stored(id));
+
+    masonry();
+    t.store.undoStateStep();
+
+    expect(ids.map((id) => t.stored(id))).toEqual(before);
+  });
+
+  it('fits the columns in the frame', () => {
+    t.add.frame('f', { x: 500, y: 0, frameWidth: 230, frameHeight: 100 });
+    add('a', 50, 50, 40, 40, 'f');
+    add('b', 150, 60, 80, 40, 'f');
+
+    run(['a', 'b'], { layout: 'masonry', reference: 'parent', gap: 10 });
+
+    expect(['a', 'b'].map(size)).toEqual([
+      [10, 10, 100, 100],
+      [120, 10, 100, 50],
+    ]);
+  });
+
+  it('resizes round shapes too and skips frames', () => {
+    t.add.ellipse('e', { x: 500, y: 500, radiusX: 50, radiusY: 50 });
+    add('a', 0, 0, 50, 50);
+    t.add.frame('f', { x: 900, y: 0 });
+
+    const result = run(['a', 'e', 'f'], {
+      layout: 'masonry',
+      columnWidth: 50,
+      columns: 2,
+      gap: 0,
+    });
+
+    expect(result.skipped).toEqual([{ id: 'f', reason: 'not-resizable' }]);
+    expect(t.node('e').getAttrs()).toMatchObject({
+      x: 50,
+      y: 0,
+      radiusX: 25,
+      radiusY: 25,
+    });
+  });
+});
+
+describe('justified rows', () => {
+  const ids = ['a', 'b', 'c'];
+  const messy = () => {
+    add('a', 0, 0, 100, 100);
+    add('b', 150, 10, 200, 100);
+    add('c', 30, 200, 50, 100);
+    return ids;
+  };
+  const justified = (options: Partial<WeaveArrangeNodesOptions> = {}) =>
+    run(ids, { layout: 'justified', gap: 10, ...options });
+
+  it('gives each row one height and fills the width', () => {
+    messy();
+
+    justified({ rowHeight: 100, maxWidth: 310 });
+
+    expect(ids.map(size)).toEqual([
+      [0, 0, 100, 100],
+      [110, 0, 200, 100],
+      [0, 110, 50, 100],
+    ]);
+  });
+
+  it.each([{}, { rowHeight: 80 }, { rowHeight: 100, maxWidth: 500 }])(
+    'moves nothing the second time with %o',
+    (options) => {
+      messy();
+      add('d', 500, 0, 300, 90);
+      const all = [...ids, 'd'];
+      const go = () => run(all, { layout: 'justified', gap: 10, ...options });
+
+      go();
+
+      expect(go().moved).toEqual([]);
+    }
+  );
+
+  it('previews the new boxes', () => {
+    messy();
+    const preview = arrange.previewArrangeNodes(ids, {
+      layout: 'justified',
+      maxWidth: 200,
+    });
+
+    run(ids, { layout: 'justified', maxWidth: 200 });
+
+    for (const { id, to } of preview.moves) {
+      expect(to[2].x - to[0].x).toBeCloseTo(t.node(id).width());
+      expect(to[0].y).toBeCloseTo(t.node(id).y());
+    }
+  });
+});
+
+describe('sizes of the layouts', () => {
+  it.each([
+    ['invalid-size', { layout: 'grid', columnWidth: 10 }],
+    ['invalid-size', { layout: 'masonry', maxWidth: 10 }],
+    ['invalid-size', { layout: 'masonry', columnWidth: 0 }],
+    ['invalid-size', { layout: 'justified', rowHeight: -1 }],
+    ['invalid-columns', { layout: 'justified', columns: 2 }],
+  ])('refuses with %s', (reason, options) => {
+    add('a', 0, 0);
+    add('b', 100, 30);
+
+    expect(run(['a', 'b'], options as never).reason).toBe(reason);
+  });
+});
