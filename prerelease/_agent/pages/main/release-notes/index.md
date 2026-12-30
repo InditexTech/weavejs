@@ -8,11 +8,11 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0.md)
 
-*Not released yet* — Rulers with guides, a new guide look, distribute, match size and align references.
+*December 30, 2026* — Rulers with guides, a new guide look, distribute, match size and align references.
 
 ### [v5.17.0](5.17.0.md)
 
-*Not released yet* — Align moves only what it should, lines nodes up by their shape and is one undo step.
+*December 29, 2026* — Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.
 
 ### [v5.16.0](5.16.0.md)
 

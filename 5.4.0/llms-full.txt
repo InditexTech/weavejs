@@ -698,32 +698,6 @@ npm install @inditextech/weave-react;
 
 ---
 
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.4.0/store-standalone/setup/
-
-## Dependencies
-
-### External dependencies
-
-- [canvas](https://www.npmjs.com/package/canvas) package
-- [yjs](https://www.npmjs.com/package/yjs) package
-
-### Package dependencies
-
-This package is dependant on:
-
-- [Weave.js types](../../types/) package
-- [Weave.js SDK](../../sdk/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-store-standalone
-```
-
----
-
 # Overview
 
 Source: https://inditextech.github.io/weavejs/5.4.0/store-azure-web-pubsub/
@@ -968,6 +942,32 @@ npm install @inditextech/weave-store-azure-web-pubsub
 
 # Setup
 
+Source: https://inditextech.github.io/weavejs/5.4.0/store-standalone/setup/
+
+## Dependencies
+
+### External dependencies
+
+- [canvas](https://www.npmjs.com/package/canvas) package
+- [yjs](https://www.npmjs.com/package/yjs) package
+
+### Package dependencies
+
+This package is dependant on:
+
+- [Weave.js types](../../types/) package
+- [Weave.js SDK](../../sdk/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-store-standalone
+```
+
+---
+
+# Setup
+
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/setup/
 
 ## Dependencies
@@ -1010,55 +1010,6 @@ This package is dependant on:
 ```shell
 npm install @inditextech/weave-store-websockets
 ```
-
----
-
-# Application structure
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/application-structure/
-
-A standard **Weave.js** project follows a frontend-backend architecture designed to support real-time collaboration, efficient state synchronization, and persistent data storage.
-
-> **Warning**
-> In production…​
->
-> For production, we recommend deploying the frontend and backend separately. However, they can also run together in a single project, as shown in the [Manual installation](../manual-installation/) guide using Next.js.
-
-## Frontend artifact
-
-The frontend is usually built with a modern web framework like React or Vue. Weave.js provides an SDK and optional integration libraries, like our React helper library, to facilitate the creation of collaborative visual interfaces.
-
-> **Note**
-> Example
->
-> See the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) repository for a reference implementation.
-
-On the frontend, Weave.js handles:
-
-- **Canvas rendering:** Handles all the canvas rendering and life-cycle via Konva.js elements and the React Reconciler.
-- **Real-time state synchronization:** Provides clients to connect to the backend, allowing them to manage the real-time collaboration, via Yjs and SyncedStore.
-- **User interaction:** Enables custom drawing nodes, actions, or plugins for the UI logic via our plugin system.
-
-Weave.js exposes a set of core abstractions to simplify and standardize development:
-
-- [Nodes](../build/nodes/): Core building blocks of the collaborative interface: lines, rectangles, text, images, frames…​ Use the provided ones or build your own.
-- [Plugins](../build/plugins/): Extend and enhance the functionality of Weave.js.
-- [Actions](../build/actions/): Handle user interactions and user-driven changes.
-
-## Backend artifact
-
-The backend is usually built using Node.js on top of a server framework like Express, Koa, etc. Weave.js provides the [Stores](../build/stores/) abstraction to manage the shared application state and enable collaborative editing.
-
-> **Note**
-> Example
->
-> See the [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repository for a reference implementation.
-
-On the backend, Weave.js handles:
-
-- **State persistence and retrieval:** [Stores](../build/stores/) exposes an API for loading and saving shared state, enabling custom storage backends such as a file system, blob storage, or a cloud service. In the reference implementation, shared state binary files are persisted and retrieved using [Azure Blob Storage](https://azure.microsoft.com/en-us/products/storage/blobs).
-- **Real-time state transport**: Stores also handle real-time synchronization of the shared state across clients. Weave.js includes built-in support for WebSockets and Azure Web PubSub, and also lets you implement custom stores with your own transport layer (e.g. AWS AppSync).
-- **Awareness events (optional)**: Weave.js supports optional awareness events—such as user join/leave events or cursor position—using Yjs’s [awareness](https://docs.yjs.dev/getting-started/adding-awareness) mechanism. This ephemeral data is shared only between active clients (not persisted) and is supported out of the box by all built-in stores. Awareness can enhance collaboration but should be used thoughtfully to avoid distractions.
 
 ---
 
@@ -1128,6 +1079,55 @@ It handles network conflicts automatically, guarantees that all users stay in sy
 FRONTEND
 
 We use [SyncedStore](https://syncedstore.org/docs), an API for Yjs, to provide a developer-friendly abstraction layer. SyncedStore offers a simple, reactive API that makes working with shared-state feel like building a regular single-user app—while seamlessly handling all the multiplayer complexity under the hood.
+
+---
+
+# Application structure
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/application-structure/
+
+A standard **Weave.js** project follows a frontend-backend architecture designed to support real-time collaboration, efficient state synchronization, and persistent data storage.
+
+> **Warning**
+> In production…​
+>
+> For production, we recommend deploying the frontend and backend separately. However, they can also run together in a single project, as shown in the [Manual installation](../manual-installation/) guide using Next.js.
+
+## Frontend artifact
+
+The frontend is usually built with a modern web framework like React or Vue. Weave.js provides an SDK and optional integration libraries, like our React helper library, to facilitate the creation of collaborative visual interfaces.
+
+> **Note**
+> Example
+>
+> See the [weavejs-frontend](https://github.com/InditexTech/weavejs-frontend) repository for a reference implementation.
+
+On the frontend, Weave.js handles:
+
+- **Canvas rendering:** Handles all the canvas rendering and life-cycle via Konva.js elements and the React Reconciler.
+- **Real-time state synchronization:** Provides clients to connect to the backend, allowing them to manage the real-time collaboration, via Yjs and SyncedStore.
+- **User interaction:** Enables custom drawing nodes, actions, or plugins for the UI logic via our plugin system.
+
+Weave.js exposes a set of core abstractions to simplify and standardize development:
+
+- [Nodes](../build/nodes/): Core building blocks of the collaborative interface: lines, rectangles, text, images, frames…​ Use the provided ones or build your own.
+- [Plugins](../build/plugins/): Extend and enhance the functionality of Weave.js.
+- [Actions](../build/actions/): Handle user interactions and user-driven changes.
+
+## Backend artifact
+
+The backend is usually built using Node.js on top of a server framework like Express, Koa, etc. Weave.js provides the [Stores](../build/stores/) abstraction to manage the shared application state and enable collaborative editing.
+
+> **Note**
+> Example
+>
+> See the [weavejs-backend](https://github.com/InditexTech/weavejs-backend) repository for a reference implementation.
+
+On the backend, Weave.js handles:
+
+- **State persistence and retrieval:** [Stores](../build/stores/) exposes an API for loading and saving shared state, enabling custom storage backends such as a file system, blob storage, or a cloud service. In the reference implementation, shared state binary files are persisted and retrieved using [Azure Blob Storage](https://azure.microsoft.com/en-us/products/storage/blobs).
+- **Real-time state transport**: Stores also handle real-time synchronization of the shared state across clients. Weave.js includes built-in support for WebSockets and Azure Web PubSub, and also lets you implement custom stores with your own transport layer (e.g. AWS AppSync).
+- **Awareness events (optional)**: Weave.js supports optional awareness events—such as user join/leave events or cursor position—using Yjs’s [awareness](https://docs.yjs.dev/getting-started/adding-awareness) mechanism. This ephemeral data is shared only between active clients (not persisted) and is supported out of the box by all built-in stores. Awareness can enhance collaboration but should be used thoughtfully to avoid distractions.
 
 ---
 
@@ -4381,143 +4381,6 @@ You should still see the Next.js default application running and the console sho
 
 ---
 
-# v1.0.0
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/1.0.0/
-
-## 🎉 Weave.js First Stable Release
-
-**Release date:** October 17, 2025
-
-We’re excited to announce **Weave.js 1.0.0**, the **first stable release** of the library. This milestone marks a major step forward in reliability, performance, and long-term API stability for building canvas-based collaborative experiences.
-
-### Highlights
-
-#### First Stable Release
-
-Version **1.0.0** represents the first **production-ready, stable API** for Weave.js. The core architecture has matured and is now ready to power real-world applications with confidence.
-
-#### Support for Konva 10
-
-Weave.js now fully supports **Konva v10**, bringing compatibility with the latest improvements in the Konva ecosystem.
-
-Benefits include:
-
-- Improved rendering performance
-- Better event handling
-- Alignment with the latest Konva APIs
-- Long-term compatibility with the Konva roadmap
-
-#### ESM-Only Distribution
-
-Starting with **v1.0.0**, Weave.js is distributed **exclusively as an ES Module (ESM)**.
-
-This modern approach provides:
-
-- Better **tree-shaking**
-- Smaller **bundle sizes**
-- Improved **build performance**
-- Native compatibility with modern JavaScript tooling
-
-Example usage:
-
-```ts
-import { Weave } from "@inditextech/weave";
-```
-
-CommonJS (`require`) is no longer supported.
-
-### Breaking Changes
-
-- **ESM only**: CommonJS environments must migrate to ESM imports.
-- **Konva 10 required**: Older versions of Konva are no longer supported.
-
-### Why This Matters
-
-The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
-
-- Stable APIs for production applications
-- Alignment with modern JavaScript module standards
-- Compatibility with the latest canvas rendering stack
-
-### 🙌 Thank You
-
-This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
-
-We’re excited to see what you build with **Weave.js 1.0**.
-
----
-
-# v2.0.0
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/2.0.0/
-
-## 🚀 Azure Web PubSub store performance improvements
-
-**Release date:** October 30, 2025
-
-This release improves scalability when using the **Azure Web PubSub store**, enabling applications to handle **very large collaborative rooms** more efficiently.
-
-## Changed
-
-### Improved room loading for Azure Web PubSub Store
-
-The **Azure Web PubSub Store** has been updated to improve how large rooms are initialized.
-
-Room data loading has been decoupled from the store implementation, allowing applications to control **how and where room state is fetched**. This enables better scalability when working with **large collaborative documents**.
-
-[https://github.com/InditexTech/weavejs/issues/765](https://github.com/InditexTech/weavejs/issues/765)
-
-## Breaking Changes
-
-### `initialRoomData` must now be provided when creating the store
-
-The store no longer fetches room data automatically.
-
-Instead, the **initial room state must be passed explicitly via the `initialRoomData` option** when creating the store.
-
-#### Before (v1.x)
-
-```ts
-const roomId = "my-room";
-const store = new AzureWebPubSubStore(
-  {
-    getUser: ...
-  },
-  {
-    roomId,
-    ...
-});
-```
-
-The store internally fetched and reconstructed the room state.
-
-#### After (v2.0.0)
-
-Applications are now responsible for **retrieving the room data** and passing it to the store:
-
-```ts
-const roomId = "my-room";
-const roomData = await.fetch(...);
-const store = new AzureWebPubSubStore(roomData,
-  {
-    getUser: ...
-  },
-  {
-    roomId,
-    ...
-});
-```
-
-## Migration steps
-
-1. Fetch the room state from your persistence layer (database, blob storage, etc.).
-2. Pass the retrieved state using the `initialRoomData` constructor option.
-
-This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
-
----
-
 # v3.0.0
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/3.0.0/
@@ -4826,6 +4689,244 @@ This change gives applications **full control over renderer / reconciler**, simp
 
 ---
 
+# v2.0.0
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/2.0.0/
+
+## 🚀 Azure Web PubSub store performance improvements
+
+**Release date:** October 30, 2025
+
+This release improves scalability when using the **Azure Web PubSub store**, enabling applications to handle **very large collaborative rooms** more efficiently.
+
+## Changed
+
+### Improved room loading for Azure Web PubSub Store
+
+The **Azure Web PubSub Store** has been updated to improve how large rooms are initialized.
+
+Room data loading has been decoupled from the store implementation, allowing applications to control **how and where room state is fetched**. This enables better scalability when working with **large collaborative documents**.
+
+[https://github.com/InditexTech/weavejs/issues/765](https://github.com/InditexTech/weavejs/issues/765)
+
+## Breaking Changes
+
+### `initialRoomData` must now be provided when creating the store
+
+The store no longer fetches room data automatically.
+
+Instead, the **initial room state must be passed explicitly via the `initialRoomData` option** when creating the store.
+
+#### Before (v1.x)
+
+```ts
+const roomId = "my-room";
+const store = new AzureWebPubSubStore(
+  {
+    getUser: ...
+  },
+  {
+    roomId,
+    ...
+});
+```
+
+The store internally fetched and reconstructed the room state.
+
+#### After (v2.0.0)
+
+Applications are now responsible for **retrieving the room data** and passing it to the store:
+
+```ts
+const roomId = "my-room";
+const roomData = await.fetch(...);
+const store = new AzureWebPubSubStore(roomData,
+  {
+    getUser: ...
+  },
+  {
+    roomId,
+    ...
+});
+```
+
+## Migration steps
+
+1. Fetch the room state from your persistence layer (database, blob storage, etc.).
+2. Pass the retrieved state using the `initialRoomData` constructor option.
+
+This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+
+---
+
+# v1.0.0
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/1.0.0/
+
+## 🎉 Weave.js First Stable Release
+
+**Release date:** October 17, 2025
+
+We’re excited to announce **Weave.js 1.0.0**, the **first stable release** of the library. This milestone marks a major step forward in reliability, performance, and long-term API stability for building canvas-based collaborative experiences.
+
+### Highlights
+
+#### First Stable Release
+
+Version **1.0.0** represents the first **production-ready, stable API** for Weave.js. The core architecture has matured and is now ready to power real-world applications with confidence.
+
+#### Support for Konva 10
+
+Weave.js now fully supports **Konva v10**, bringing compatibility with the latest improvements in the Konva ecosystem.
+
+Benefits include:
+
+- Improved rendering performance
+- Better event handling
+- Alignment with the latest Konva APIs
+- Long-term compatibility with the Konva roadmap
+
+#### ESM-Only Distribution
+
+Starting with **v1.0.0**, Weave.js is distributed **exclusively as an ES Module (ESM)**.
+
+This modern approach provides:
+
+- Better **tree-shaking**
+- Smaller **bundle sizes**
+- Improved **build performance**
+- Native compatibility with modern JavaScript tooling
+
+Example usage:
+
+```ts
+import { Weave } from "@inditextech/weave";
+```
+
+CommonJS (`require`) is no longer supported.
+
+### Breaking Changes
+
+- **ESM only**: CommonJS environments must migrate to ESM imports.
+- **Konva 10 required**: Older versions of Konva are no longer supported.
+
+### Why This Matters
+
+The **1.0 milestone** establishes a solid foundation for the future of Weave.js:
+
+- Stable APIs for production applications
+- Alignment with modern JavaScript module standards
+- Compatibility with the latest canvas rendering stack
+
+### 🙌 Thank You
+
+This release reflects the work of everyone who contributed feedback, testing, and improvements during the pre-1.0 development cycle.
+
+We’re excited to see what you build with **Weave.js 1.0**.
+
+---
+
+# v4.0.0
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/4.0.0/
+
+## 🧲 Unified snapping and custom guides.
+
+**Release date:** May 15, 2026
+
+This release focuses on **architectural unification of the snapping system** and the introduction of **custom canvas guides**.
+
+The two separate snapping plugins from previous versions have been merged into a single, coherent plugin that handles edge snapping, distance indicators, and custom guide lines from one place. This reduces configuration overhead and makes snapping behaviour easier to reason about and extend.
+
+## Changes
+
+### Unified Snapping Plugin
+
+The `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` have been **merged into a single `WeaveNodesSnappingPlugin`**.
+
+- One plugin replaces two, simplifying registration and configuration
+- Edge snapping and distance guide rendering now share the same internal state and coordinate system
+- Consistent snapping behaviour across all node types
+- Reduced risk of the two plugins disagreeing about snapping targets
+
+[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
+
+### Custom Guides Support
+
+A new `WeaveGuideToolAction` lets users draw **persistent ruler guides** directly on the canvas — horizontal or vertical lines that act as snapping targets for other nodes.
+
+- Place guides precisely anywhere on the canvas
+- Guides participate in the unified snapping system
+- Guides are stored in the shared Yjs document and synced to all collaborators in real time
+
+[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
+
+## Breaking Changes
+
+### `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` removed
+
+Both plugins have been removed and replaced by the new `WeaveNodesSnappingPlugin`.
+
+#### Before (v3.x)
+
+```ts
+import {
+  WeaveNodesEdgeSnappingPlugin,
+  WeaveNodesDistanceSnappingPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  plugins: [
+    new WeaveNodesEdgeSnappingPlugin(),
+    new WeaveNodesDistanceSnappingPlugin(),
+  ],
+});
+```
+
+#### After (v4.0.0)
+
+```ts
+import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  plugins: [new WeaveNodesSnappingPlugin()],
+});
+```
+
+### Snapping metadata stored as plain objects
+
+Snapping guide metadata is now stored in the Yjs document as plain objects instead of serialized JSON strings. If your application reads snapping metadata directly from the Yjs document (e.g. to render custom overlays), update your reading logic accordingly.
+
+### `WeaveGuideToolAction` must be registered to use guides
+
+If your application does not register `WeaveGuideToolAction`, users will not be able to create custom guides. Register it alongside your other action handlers:
+
+```ts
+import {
+  WeaveGuideToolAction,
+  WeaveNodesSnappingPlugin,
+} from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  // ...
+  actions: [
+    // ... other actions
+    new WeaveGuideToolAction(),
+  ],
+  plugins: [new WeaveNodesSnappingPlugin()],
+});
+```
+
+## Migration Steps
+
+1. **Replace both snapping plugin imports** — remove `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` from your imports and plugin list. Add `WeaveNodesSnappingPlugin` in their place.
+2. **Register `WeaveGuideToolAction`** — if you want users to be able to create custom ruler guides, register the new action.
+3. **Update any direct Yjs snapping metadata reads** — if your code reads raw snapping/guide metadata from the Yjs document, update it to handle plain objects instead of JSON strings.
+
+---
+
 # v5.0.0
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/5.0.0/
@@ -5037,104 +5138,193 @@ const yjsMap = yjsDoc.getMap('weave');
 
 ---
 
-# v4.0.0
+# useWeaveEvents
 
-Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/4.0.0/
+Source: https://inditextech.github.io/weavejs/5.4.0/react/api-reference/hooks/use-weave-events/
 
-## 🧲 Unified snapping and custom guides.
+## Overview
 
-**Release date:** May 15, 2026
+The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
 
-This release focuses on **architectural unification of the snapping system** and the introduction of **custom canvas guides**.
+- `onZoomChange`
+- `onNodesChange`
+- `onConnectedUsersChange`
 
-The two separate snapping plugins from previous versions have been merged into a single, coherent plugin that handles edge snapping, distance indicators, and custom guide lines from one place. This reduces configuration overhead and makes snapping behaviour easier to reason about and extend.
+Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
 
-## Changes
+## Import
 
-### Unified Snapping Plugin
-
-The `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` have been **merged into a single `WeaveNodesSnappingPlugin`**.
-
-- One plugin replaces two, simplifying registration and configuration
-- Edge snapping and distance guide rendering now share the same internal state and coordinate system
-- Consistent snapping behaviour across all node types
-- Reduced risk of the two plugins disagreeing about snapping targets
-
-[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
-
-### Custom Guides Support
-
-A new `WeaveGuideToolAction` lets users draw **persistent ruler guides** directly on the canvas — horizontal or vertical lines that act as snapping targets for other nodes.
-
-- Place guides precisely anywhere on the canvas
-- Guides participate in the unified snapping system
-- Guides are stored in the shared Yjs document and synced to all collaborators in real time
-
-[https://github.com/InditexTech/weavejs/issues/1041](https://github.com/InditexTech/weavejs/issues/1041)
-
-## Breaking Changes
-
-### `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` removed
-
-Both plugins have been removed and replaced by the new `WeaveNodesSnappingPlugin`.
-
-#### Before (v3.x)
-
-```ts
-import {
-  WeaveNodesEdgeSnappingPlugin,
-  WeaveNodesDistanceSnappingPlugin,
-} from "@inditextech/weave-sdk";
-
-const instance = new Weave({
-  // ...
-  plugins: [
-    new WeaveNodesEdgeSnappingPlugin(),
-    new WeaveNodesDistanceSnappingPlugin(),
-  ],
-});
+```shell
+import { useWeaveEvents } from "@inditextech/weave-react";
 ```
 
-#### After (v4.0.0)
+## Usage
 
-```ts
-import { WeaveNodesSnappingPlugin } from "@inditextech/weave-sdk";
+Usage is pretty straight-forward, we just instantiate the hook like this:
 
-const instance = new Weave({
-  // ...
-  plugins: [new WeaveNodesSnappingPlugin()],
-});
+```tsx
+import { useWeaveEvents } from "@inditextech/weave-react";
+
+const MyComponent = () => {
+  useWeaveEvents();
+
+  return <div>{`Events initialized`}</div>;
+};
 ```
 
-### Snapping metadata stored as plain objects
+---
 
-Snapping guide metadata is now stored in the Yjs document as plain objects instead of serialized JSON strings. If your application reads snapping metadata directly from the Yjs document (e.g. to render custom overlays), update your reading logic accordingly.
+# WeaveProvider
 
-### `WeaveGuideToolAction` must be registered to use guides
+Source: https://inditextech.github.io/weavejs/5.4.0/react/api-reference/providers/weave-provider/
 
-If your application does not register `WeaveGuideToolAction`, users will not be able to create custom guides. Register it alongside your other action handlers:
+## Overview
 
-```ts
-import {
-  WeaveGuideToolAction,
-  WeaveNodesSnappingPlugin,
-} from "@inditextech/weave-sdk";
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
 
-const instance = new Weave({
-  // ...
-  actions: [
-    // ... other actions
-    new WeaveGuideToolAction(),
-  ],
-  plugins: [new WeaveNodesSnappingPlugin()],
-});
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
+
+## Import
+
+```shell
+import { WeaveProvider } from "@inditextech/weave-react";
 ```
 
-## Migration Steps
+## types
 
-1. **Replace both snapping plugin imports** — remove `WeaveNodesEdgeSnappingPlugin` and `WeaveNodesDistanceSnappingPlugin` from your imports and plugin list. Add `WeaveNodesSnappingPlugin` in their place.
-2. **Register `WeaveGuideToolAction`** — if you want users to be able to create custom ruler guides, register the new action.
-3. **Update any direct Yjs snapping metadata reads** — if your code reads raw snapping/guide metadata from the Yjs document, update it to handle plain objects instead of JSON strings.
+```ts
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
+```
+
+## Props
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+
+---
+
+# useWeave
+
+Source: https://inditextech.github.io/weavejs/5.4.0/react/api-reference/hooks/use-weave/
+
+## Overview
+
+The useWeave hook is a core utility from the Weave.js React Helper library that gives you direct access to the Weave.js store context within your React components. It provides everything you access to Weave.js instance API.
+
+Remember that in order to use the useWeave hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
+
+## Import
+
+```shell
+import { useWeave } from "@inditextech/weave-react";
+```
+
+## Store schema
+
+The store is based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction) state state management solution.
+
+Its schema or structure is the following:
+
+```ts
+interface WeaveRuntimeState {
+  instance: Weave | null;
+  appState: WeaveState;
+  status: WeaveStatus;
+  connection: {
+    status: string;
+  };
+  room: {
+    loaded: boolean;
+  };
+  asyncElements: {
+    loaded: number;
+    total: number;
+    allLoaded: boolean;
+  };
+  users: WeaveConnectedUsersChanged;
+  undoRedo: {
+    canUndo: boolean;
+    canRedo: boolean;
+  };
+  zoom: {
+    value: number;
+    canZoomIn: boolean;
+    canZoomOut: boolean;
+  };
+  selection: {
+    active: boolean;
+    nodes: WeaveSelection[];
+    node: WeaveStateElement | undefined;
+  };
+  actions: {
+    active: boolean;
+    actual: string | undefined;
+  };
+  setInstance: (newInstance: Weave | null) => void;
+  setStatus: (newStatus: WeaveStatus) => void;
+  setAppState: (newAppState: WeaveState) => void;
+  setConnectionStatus: (newConnectionStatus: string) => void;
+  setRoomLoaded: (newStatus: boolean) => void;
+  setAsyncElements: (loaded: number, total: number) => void;
+  setAsyncElementsAllLoaded: (allLoaded: boolean) => void;
+  setUsers: (newUsers: WeaveConnectedUsersChanged) => void;
+  setCanUndo: (newCanUndo: boolean) => void;
+  setCanRedo: (newCanRedo: boolean) => void;
+  setZoom: (newZoom: number) => void;
+  setCanZoomIn: (newCanZoomIn: boolean) => void;
+  setCanZoomOut: (newCanZoomOut: boolean) => void;
+  setSelectionActive: (newSelectionActive: boolean) => void;
+  setSelectedNodes: (newSelectedNodes: WeaveSelection[]) => void;
+  setNode: (newNode: WeaveStateElement | undefined) => void;
+  setActualAction: (newActualAction: string | undefined) => void;
+}
+```
+
+## Usage
+
+Being the store based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction), usage is pretty straight-forward, we just instantiate the hook and we pass a function as parameter, that receives the state as parameter and from there we can reduce to the part of the state we need, like this:
+
+```tsx
+import { useWeave } from "@inditextech/weave-react";
+
+const MyComponent = () => {
+  const nodesSelected = useWeave((state) => state.selection.nodes);
+
+  return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
+};
+```
 
 ---
 
@@ -5367,193 +5557,97 @@ Source: https://inditextech.github.io/weavejs/5.4.0/main/release-notes/
 
 ---
 
-# useWeaveEvents
+# Events
 
-Source: https://inditextech.github.io/weavejs/5.4.0/react/api-reference/hooks/use-weave-events/
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/weave/events/
 
-## Overview
+## Instance events
 
-The useWeaveEvents hook is a core utility from the Weave.js React Helper library that setups the some events in order to manage them in the internal state using the [useWeave](../use-weave/) hook, the events setup are:
-
-- `onZoomChange`
-- `onNodesChange`
-- `onConnectedUsersChange`
-
-Remember that in order to use the useWeaveEvents hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
-
-## Import
-
-```shell
-import { useWeaveEvents } from "@inditextech/weave-react";
-```
-
-## Usage
-
-Usage is pretty straight-forward, we just instantiate the hook like this:
-
-```tsx
-import { useWeaveEvents } from "@inditextech/weave-react";
-
-const MyComponent = () => {
-  useWeaveEvents();
-
-  return <div>{`Events initialized`}</div>;
-};
-```
-
----
-
-# useWeave
-
-Source: https://inditextech.github.io/weavejs/5.4.0/react/api-reference/hooks/use-weave/
-
-## Overview
-
-The useWeave hook is a core utility from the Weave.js React Helper library that gives you direct access to the Weave.js store context within your React components. It provides everything you access to Weave.js instance API.
-
-Remember that in order to use the useWeave hook you need to wrap your app (or part of it) with the [WeaveProvider](../../providers/weave-provider/).
-
-## Import
-
-```shell
-import { useWeave } from "@inditextech/weave-react";
-```
-
-## Store schema
-
-The store is based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction) state state management solution.
-
-Its schema or structure is the following:
+### onRender
 
 ```ts
-interface WeaveRuntimeState {
-  instance: Weave | null;
-  appState: WeaveState;
-  status: WeaveStatus;
-  connection: {
-    status: string;
-  };
-  room: {
-    loaded: boolean;
-  };
-  asyncElements: {
-    loaded: number;
-    total: number;
-    allLoaded: boolean;
-  };
-  users: WeaveConnectedUsersChanged;
-  undoRedo: {
-    canUndo: boolean;
-    canRedo: boolean;
-  };
-  zoom: {
-    value: number;
-    canZoomIn: boolean;
-    canZoomOut: boolean;
-  };
-  selection: {
-    active: boolean;
-    nodes: WeaveSelection[];
-    node: WeaveStateElement | undefined;
-  };
-  actions: {
-    active: boolean;
-    actual: string | undefined;
-  };
-  setInstance: (newInstance: Weave | null) => void;
-  setStatus: (newStatus: WeaveStatus) => void;
-  setAppState: (newAppState: WeaveState) => void;
-  setConnectionStatus: (newConnectionStatus: string) => void;
-  setRoomLoaded: (newStatus: boolean) => void;
-  setAsyncElements: (loaded: number, total: number) => void;
-  setAsyncElementsAllLoaded: (allLoaded: boolean) => void;
-  setUsers: (newUsers: WeaveConnectedUsersChanged) => void;
-  setCanUndo: (newCanUndo: boolean) => void;
-  setCanRedo: (newCanRedo: boolean) => void;
-  setZoom: (newZoom: number) => void;
-  setCanZoomIn: (newCanZoomIn: boolean) => void;
-  setCanZoomOut: (newCanZoomOut: boolean) => void;
-  setSelectionActive: (newSelectionActive: boolean) => void;
-  setSelectedNodes: (newSelectedNodes: WeaveSelection[]) => void;
-  setNode: (newNode: WeaveStateElement | undefined) => void;
-  setActualAction: (newActualAction: string | undefined) => void;
+instance.addEventListener('onRender', () => void);
+```
+
+The `onRender` event is triggered each time the room is rendered, this means each time the nodes reconciler detects a change, being a change made by the actual instance user or a remote user of the room.
+
+### onInstanceStatus
+
+```ts
+const WEAVE_INSTANCE_STATUS = {
+  ['IDLE']: 'idle',
+  ['STARTING']: 'starting',
+  ['LOADING_FONTS']: 'loadingFonts',
+  ['CONNECTING_TO_ROOM']: 'connectingToRoom',
+  ['CONNECTING_ERROR']: 'connectingError',
+  ['LOADING_ROOM']: 'loadingRoom',
+  ['RUNNING']: 'running',
+} as const;
+
+type WeaveStatusKeys = keyof typeof WEAVE_INSTANCE_STATUS;
+type WeaveStatus = (typeof WEAVE_INSTANCE_STATUS)[WeaveStatusKeys];
+
+instance.addEventListener('onInstanceStatus', (status: WeaveStatus) => void);
+```
+
+The `onInstanceStatus` event is triggered each time the Weave.js instance change it’s internal status.
+
+### onRoomLoaded
+
+```ts
+type WeaveStoreOnRoomLoadedEvent = boolean;
+
+instance.addEventListener('onRoomLoaded', (roomLoaded: WeaveStoreOnRoomLoadedEvent) => void);
+```
+
+The `onRoomLoaded` event is triggered internally by Weave.js providing information about the room is loaded or not.
+
+### onUserChange
+
+```ts
+const WEAVE_NODE_CHANGE_TYPE = {
+  ['CREATE']: 'create',
+  ['UPDATE']: 'update',
+  ['DELETE']: 'delete',
+} as const;
+
+type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
+type WeaveNodeChangeType = (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
+
+type WeaveUserChangeEvent = {
+  user: WeaveUser;
+  changeType: WeaveNodeChangeType;
+  node: WeaveStateElement;
+  parent: WeaveStateElement;
 }
+
+instance.addEventListener('onUserChange', (e: WeaveUserChangeEvent) => void);
 ```
 
-## Usage
+The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
 
-Being the store based on [Zustand](https://zustand.docs.pmnd.rs/learn/getting-started/introduction), usage is pretty straight-forward, we just instantiate the hook and we pass a function as parameter, that receives the state as parameter and from there we can reduce to the part of the state we need, like this:
+## Async Elements management
 
-```tsx
-import { useWeave } from "@inditextech/weave-react";
-
-const MyComponent = () => {
-  const nodesSelected = useWeave((state) => state.selection.nodes);
-
-  return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
-};
-```
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.4.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
+### onAsyncElementsLoading
 
 ```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
+type WeaveAsyncElementsLoadingEvent = {
+  loaded: number;
+  total: number;
 };
 
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
+instance.addEventListener('onAsyncElementsLoading', ({ loaded: number; total: number; }) => void);
 ```
 
-## Props
+The `onAsyncElementsLoading` event is triggered internally by Weave.js providing information about the the async elements loading progress. An Async element are resources that are loaded asynchronously like images or videos for example.
 
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+### onAsyncElementsLoaded
+
+```ts
+instance.addEventListener('onAsyncElementsLoaded', () => void);
+```
+
+The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
 
 ---
 
@@ -5741,100 +5835,6 @@ Computes the axis-aligned bounding box that contains all the provided nodes, bas
 #### Returns
 
 `BoundingBox` — `{ x, y, width, height }` of the combined bounding box.
-
----
-
-# Events
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/weave/events/
-
-## Instance events
-
-### onRender
-
-```ts
-instance.addEventListener('onRender', () => void);
-```
-
-The `onRender` event is triggered each time the room is rendered, this means each time the nodes reconciler detects a change, being a change made by the actual instance user or a remote user of the room.
-
-### onInstanceStatus
-
-```ts
-const WEAVE_INSTANCE_STATUS = {
-  ['IDLE']: 'idle',
-  ['STARTING']: 'starting',
-  ['LOADING_FONTS']: 'loadingFonts',
-  ['CONNECTING_TO_ROOM']: 'connectingToRoom',
-  ['CONNECTING_ERROR']: 'connectingError',
-  ['LOADING_ROOM']: 'loadingRoom',
-  ['RUNNING']: 'running',
-} as const;
-
-type WeaveStatusKeys = keyof typeof WEAVE_INSTANCE_STATUS;
-type WeaveStatus = (typeof WEAVE_INSTANCE_STATUS)[WeaveStatusKeys];
-
-instance.addEventListener('onInstanceStatus', (status: WeaveStatus) => void);
-```
-
-The `onInstanceStatus` event is triggered each time the Weave.js instance change it’s internal status.
-
-### onRoomLoaded
-
-```ts
-type WeaveStoreOnRoomLoadedEvent = boolean;
-
-instance.addEventListener('onRoomLoaded', (roomLoaded: WeaveStoreOnRoomLoadedEvent) => void);
-```
-
-The `onRoomLoaded` event is triggered internally by Weave.js providing information about the room is loaded or not.
-
-### onUserChange
-
-```ts
-const WEAVE_NODE_CHANGE_TYPE = {
-  ['CREATE']: 'create',
-  ['UPDATE']: 'update',
-  ['DELETE']: 'delete',
-} as const;
-
-type WeaveNodeChangeTypeKeys = keyof typeof WEAVE_NODE_CHANGE_TYPE;
-type WeaveNodeChangeType = (typeof WEAVE_NODE_CHANGE_TYPE)[WeaveNodeChangeTypeKeys];
-
-type WeaveUserChangeEvent = {
-  user: WeaveUser;
-  changeType: WeaveNodeChangeType;
-  node: WeaveStateElement;
-  parent: WeaveStateElement;
-}
-
-instance.addEventListener('onUserChange', (e: WeaveUserChangeEvent) => void);
-```
-
-The `onUserChange` event is triggered each time the user of the Weave.js instance adds, modifies or removes a node from the room.
-
-## Async Elements management
-
-### onAsyncElementsLoading
-
-```ts
-type WeaveAsyncElementsLoadingEvent = {
-  loaded: number;
-  total: number;
-};
-
-instance.addEventListener('onAsyncElementsLoading', ({ loaded: number; total: number; }) => void);
-```
-
-The `onAsyncElementsLoading` event is triggered internally by Weave.js providing information about the the async elements loading progress. An Async element are resources that are loaded asynchronously like images or videos for example.
-
-### onAsyncElementsLoaded
-
-```ts
-instance.addEventListener('onAsyncElementsLoaded', () => void);
-```
-
-The `onAsyncElementsLoaded` event is triggered internally by Weave.js that is emitted only one time after a room is loaded and all its async elements are fully loaded.
 
 ---
 
@@ -6233,36 +6233,6 @@ This method is called when the action finishes or is cancelled, allowing develop
 
 ---
 
-# WeaveArrowToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/arrow-tool/
-
-## Overview
-
-The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
-
-Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `arrowTool`.
-
-## Import
-
-```shell
-import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveArrowToolAction();
-```
-
----
-
 # WeaveAlignNodesToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/align-nodes-tool/
@@ -6327,6 +6297,36 @@ For `WeaveAlignNodesToolActionTriggerParams`:
 | --- | --- | --- | --- |
 | `alignTo` | `WeaveAlignNodesToolActionAlignTo` | Required | The alignment value for the nodes. |
 | `triggerSelectionTool` | `boolean` | Required | Indicates if the selection tool needs to be triggered when then tool finishes. |
+
+---
+
+# WeaveArrowToolAction (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/arrow-tool/
+
+## Overview
+
+The [WeaveArrowToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrow-tool/arrow-tool.ts) class that allows users to draw precise, vector-based arrows by clicking to place points, the pen tool emphasizes structured arrow creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
+
+Each completed arrow becomes a [WeaveArrowNode](../../nodes/arrow/), synced in real time across all collaborators.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `arrowTool`.
+
+## Import
+
+```shell
+import { WeaveArrowToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveArrowToolAction();
+```
 
 ---
 
@@ -6473,6 +6473,135 @@ new WeaveEllipseToolAction();
 
 ---
 
+# WeaveExportNodesToolAction
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/export-nodes-tool/
+
+## Overview
+
+The [WeaveExportNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/export-nodes-tool/export-nodes-tool.ts) class that allows users to export a specific selection of nodes from the canvas as a standalone image file (e.g., PNG or JPEG). This action is especially useful when users want to extract visual components from the canvas for sharing, documentation, thumbnails, or reuse outside the app.
+
+It works by rendering the selected node(s) to an off-screen canvas, preserving their current visual appearance, and triggering a downloadable export.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `exportNodesTool`.
+
+## Import
+
+```shell
+import { WeaveExportNodesToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveExportNodesToolAction();
+```
+
+## TypeScript types
+
+```ts
+const WEAVE_EXPORT_FORMATS: {
+  readonly PNG: "image/png";
+  readonly JPEG: "image/jpeg";
+};
+
+type WeaveExportNodeOptions = {
+  format?: typeof WEAVE_EXPORT_FORMATS.PNG;
+  padding?: number;
+  pixelRatio?: number;
+  backgroundColor?: string;
+  quality?: number;
+};
+
+type WeaveExportNodesActionParams = {
+  nodes: WeaveElementInstance[];
+  boundingNodes?: (nodes: Konva.Node[]) => Konva.Node[];
+  options?: WeaveExportNodesOptions;
+  download?: boolean;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveExportNodesActionParams): Promise<void>;
+```
+
+For `WeaveExportNodesActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `node` | `WeaveElementInstance` | Required | The node instance to export as image. |
+| `boundingNodes` | `(nodes: Konva.Node[]) ⇒ Konva.Node[]` |   | A function that defines the bounding node |
+| `options` | `WeaveExportNodeOptions` |   | The exported image options. |
+| `download` | `boolean` |   | If true, triggers a download, if false, return the image as dataURL |
+
+For `WeaveExportNodeOptions`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `format` | `WeaveExportFormat` | Required | `WEAVE_EXPORT_FORMATS.PNG` | The format of the image to export. |
+| `padding` | `number` |   | `0` | The padding to add to the image to export. In pixels. |
+| `pixelRatio` | `number` |   | `1` | The pixel ratio to use on the image to export. For example 2 on a image of 400x400 generates a image of 800x800 pixels. |
+| `backgroundColor` | `string` |   | `#FFFFFF` | The background color to use on the image to export. Is a CCS color value. |
+| `quality` | `number` |   | `1` | The quality of the image to export. From 0 to 1. |
+
+---
+
+# WeaveFitToScreenToolAction
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/fit-to-screen-tool/
+
+## Overview
+
+The [WeaveFitToScreenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts) class that automatically adjusts the canvas viewport so that all visible content (nodes) is centered and scaled to fit within the current view. It provides users with a convenient way to reorient the canvas, especially after zooming or panning extensively.
+
+This action is commonly used as a “reset view” or “zoom to fit” feature in collaborative or design tools.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `fitToScreenTool`.
+
+## Import
+
+```shell
+import { WeaveFitToScreenToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveFitToScreenToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveFitToScreenToolActionParams = {
+  previousAction: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveFitToScreenToolActionParams): void;
+```
+
+For `WeaveFitToScreenToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the fit-to-screen action is completed. |
+
+---
+
 # WeaveConnectorToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/connector-tool/
@@ -6584,85 +6713,6 @@ const CONNECTOR_TOOL_DEFAULT_CONFIG: WeaveConnectorToolActionProperties = {
 
 ---
 
-# WeaveExportNodesToolAction
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/export-nodes-tool/
-
-## Overview
-
-The [WeaveExportNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/export-nodes-tool/export-nodes-tool.ts) class that allows users to export a specific selection of nodes from the canvas as a standalone image file (e.g., PNG or JPEG). This action is especially useful when users want to extract visual components from the canvas for sharing, documentation, thumbnails, or reuse outside the app.
-
-It works by rendering the selected node(s) to an off-screen canvas, preserving their current visual appearance, and triggering a downloadable export.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `exportNodesTool`.
-
-## Import
-
-```shell
-import { WeaveExportNodesToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveExportNodesToolAction();
-```
-
-## TypeScript types
-
-```ts
-const WEAVE_EXPORT_FORMATS: {
-  readonly PNG: "image/png";
-  readonly JPEG: "image/jpeg";
-};
-
-type WeaveExportNodeOptions = {
-  format?: typeof WEAVE_EXPORT_FORMATS.PNG;
-  padding?: number;
-  pixelRatio?: number;
-  backgroundColor?: string;
-  quality?: number;
-};
-
-type WeaveExportNodesActionParams = {
-  nodes: WeaveElementInstance[];
-  boundingNodes?: (nodes: Konva.Node[]) => Konva.Node[];
-  options?: WeaveExportNodesOptions;
-  download?: boolean;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveExportNodesActionParams): Promise<void>;
-```
-
-For `WeaveExportNodesActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `node` | `WeaveElementInstance` | Required | The node instance to export as image. |
-| `boundingNodes` | `(nodes: Konva.Node[]) ⇒ Konva.Node[]` |   | A function that defines the bounding node |
-| `options` | `WeaveExportNodeOptions` |   | The exported image options. |
-| `download` | `boolean` |   | If true, triggers a download, if false, return the image as dataURL |
-
-For `WeaveExportNodeOptions`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `format` | `WeaveExportFormat` | Required | `WEAVE_EXPORT_FORMATS.PNG` | The format of the image to export. |
-| `padding` | `number` |   | `0` | The padding to add to the image to export. In pixels. |
-| `pixelRatio` | `number` |   | `1` | The pixel ratio to use on the image to export. For example 2 on a image of 400x400 generates a image of 800x800 pixels. |
-| `backgroundColor` | `string` |   | `#FFFFFF` | The background color to use on the image to export. Is a CCS color value. |
-| `quality` | `number` |   | `1` | The quality of the image to export. From 0 to 1. |
-
----
-
 # WeaveExportStageToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/export-stage-tool/
@@ -6738,56 +6788,6 @@ For `WeaveExportNodeOptions`:
 
 ---
 
-# WeaveFitToScreenToolAction
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/fit-to-screen-tool/
-
-## Overview
-
-The [WeaveFitToScreenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/fit-to-screen-tool/fit-to-screen-tool.ts) class that automatically adjusts the canvas viewport so that all visible content (nodes) is centered and scaled to fit within the current view. It provides users with a convenient way to reorient the canvas, especially after zooming or panning extensively.
-
-This action is commonly used as a “reset view” or “zoom to fit” feature in collaborative or design tools.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `fitToScreenTool`.
-
-## Import
-
-```shell
-import { WeaveFitToScreenToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveFitToScreenToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveFitToScreenToolActionParams = {
-  previousAction: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveFitToScreenToolActionParams): void;
-```
-
-For `WeaveFitToScreenToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the fit-to-screen action is completed. |
-
----
-
 # WeaveFitToSelectionToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/fit-to-selection-tool/
@@ -6840,198 +6840,77 @@ For `WeaveFitToSelectionToolActionParams`:
 
 ---
 
-# WeaveImagesToolAction
+# WeaveLineToolAction (deprecated)
 
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/images-tool/
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/line-tool/
 
 ## Overview
 
-The [WeaveImagesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/images-tool/images-tool.ts) class that enables users to:
+The [WeaveLineToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/line-tool/line-tool.ts) class that allows users to draw a precise, vector-based line by click-and-drag to define the line.
 
-- Selecting multiple files and add it to the canvas on a position of its choice.
-- Drag & Drop multiple Images from the same application to the canvas.
-- Drag & Drop multiple external Image to the canvas.
-
-When adding multiple images the images are added on a grid format, the amount of columns is fixed and configurable.
-
-It provides an intuitive way to add visual content—either by selecting an image file, dragging and dropping, or integrating with an image picker—allowing users to enhance their collaborative workspace with rich media.
-
-Each interaction results in the creation of a [WeaveImageNode](../../nodes/image/), which can be resized, moved, and synchronized across all connected users.
+The line becomes a [WeaveLineNode](../../nodes/line/), synced in real time across all collaborators.
 
 The class extends the [WeaveAction](../action/) class.
 
 ## Name
 
-This action `name` property value is `imagesTool`.
+This action `name` property value is `lineTool`.
 
 ## Import
 
 ```shell
-import { WeaveImagesToolAction } from "@inditextech/weave-sdk";
+import { WeaveLineToolAction } from "@inditextech/weave-sdk";
 ```
 
 ## Instantiation
 
 ```ts
-new WeaveImagesToolAction();
+new WeaveLineToolAction(params?: WeaveLineToolActionParams);
 ```
 
 ## TypeScript types
 
-```tsx
-type WeaveImagesToolActionUploadTypeKeys =
-  keyof typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE;
-type WeaveImagesToolActionUploadType =
-  (typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE)[WeaveImagesToolActionUploadTypeKeys];
-
-type WeaveImagesToolActionStateKeys = keyof typeof WEAVE_IMAGES_TOOL_STATE;
-type WeaveImagesToolActionState =
-  (typeof WEAVE_IMAGES_TOOL_STATE)[WeaveImagesToolActionStateKeys];
-
-type WeaveImagesToolActionOnAddedEvent = {
-  nodesIds: string[];
-};
-
-type ImageInfo = {
-  imageId: string;
-  url: string;
-};
-
-type WeaveImagesToolActionTriggerCommonParams = {
-  position?: Vector2d;
-  forceMainContainer?: boolean;
-};
-
-type WeaveImagesToolActionInternalUploadFunction = () => Promise<void>;
-type WeaveImagesToolActionUploadFunction = (file: File) => Promise<string>;
-type WeaveImagesToolActionOnStartUploadingFunction = () => void | Promise<void>;
-type WeaveImagesToolActionOnFinishedUploadingFunction =
-  () => void | Promise<void>;
-
-type WeaveImagesFile = {
-  file: File;
-  downscaleRatio: number;
-  width: number;
-  height: number;
-  imageId?: string;
-};
-
-type WeaveImagesURL = {
-  url: string;
-  fallback: string;
-  width: number;
-  height: number;
-  options?: ImageOptions;
-  imageId?: string;
-};
-
-type WeaveImagesToolActionTriggerParams = (
-  | {
-      type: typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE.FILE;
-      images: WeaveImagesFile[];
-      uploadImageFunction: WeaveImagesToolActionUploadFunction;
-      onStartUploading: WeaveImagesToolActionOnStartUploadingFunction;
-      onFinishedUploading: WeaveImagesToolActionOnFinishedUploadingFunction;
-    }
-  | {
-      type: typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE.IMAGE_URL;
-      images: WeaveImagesURL[];
-    }
-) &
-  WeaveImagesToolActionTriggerCommonParams;
-
-type WeaveImagesToolActionParams = {
-  style: {
-    cursor: {
-      padding: number;
-      imageThumbnails: {
-        padding: number;
-        width: number;
-        height: number;
-
-        shadowColor: string;
-        shadowBlur: number;
-        shadowOffset: Konva.Vector2d;
-        shadowOpacity: number;
-      };
-    };
-    moreImages: {
-      paddingX: number;
-      paddingY: number;
-      fontSize: number;
-      fontFamily: string;
-      textColor: string;
-      backgroundColor: string;
-      backgroundOpacity: number;
-    };
-    images: {
-      padding: number;
-    };
-  };
-  layout: {
-    columns: number;
-  };
-};
-
-type WeaveImagesToolDragAndDropProperties = {
-  imagesURL: WeaveImagesURL[];
-} & Omit<WeaveImagesToolActionTriggerCommonParams, "position">;
-```
-
-## Trigger function params
-
 ```ts
-trigger(cancelAction: () => void, params?: WeaveImagesToolActionTriggerParams): void;
+type WeaveLineToolActionProperties = {
+  snapAngles: {
+    angles: number[]; // Angles for snapping in degrees
+    activateThreshold: number;
+    releaseThreshold: number;
+  };
+};
+
+type WeaveLineToolActionParams = {
+  config: Partial<WeaveLineToolActionProperties>;
+};
 ```
 
-For `WeaveImagesToolActionTriggerParams`:
+## Parameters
+
+For `WeaveLineToolActionParams`:
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
-| `type` | `string` |   | The type of the upload image, can be 'file' or 'imageURL' |
-| `images` | `WeaveImagesFile[] \| WeaveImagesURL[]` |   | An array of the WeaveImagesFile metadata of the image, must be provided when adding images from a file-picker, on external paste images or when drag-and-drop images from the file-system. If dragging images that are already uploaded use WeaveImagesURL instead. |
-| `uploadImageFunction` | `WeaveImagesToolActionUploadFunction` |   | An image that will upload the provided files. The function is called once per file. |
-| `onStartUploading` | `WeaveImagesToolActionOnStartUploadingFunction` |   | A callback that is called when the images started uploading. |
-| `onFinishedUploading` | `WeaveImagesToolActionOnFinishedUploadingFunction` |   | A callback that is called when the images finished uploading. |
-| `position` | `Vector2d` |   | Position the image in this coordinates provided by the vector. |
-| `forceMainContainer` | `boolean` |   | Force the image to be added in the main container and not on the container identified by the pointer. |
+| `config` | `Partial<WeaveLineToolActionProperties>` | Required | Config parameters for the tool. |
 
-When triggering the tool nothing is returned.
+For `WeaveLineToolActionProperties`:
 
-### Drag & Drop from the same application
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `snapAngles.angles` | `number` |   | `10` | Array of angles (in degrees) to snap the line to when shift is pressed. |
+| `snapAngles.activateThreshold` | `number` |   | `5` | Activation threshold for the angle snapping utility. |
+| `snapAngles.releaseThreshold` | `number` |   | `10` | Release threshold for the angle snapping utility. |
 
-When you implement drag & drop of multiple images loaded on a HTMLImageElement that is located on the same application, on the `onDragStart` event you must call the `setDragAndDropProperties` method of the tool and define the following properties:
-
-- `imagesURL`: an array `WeaveImagesURL[]` of images metadata to add to the canvas.
-- `forceMainContainer`: (optional) defines if we should force to add the images on the main stage instead for example A frame.
-
-## Events
-
-### onAddingImages
+## Default values
 
 ```ts
-onAddingImages: undefined;
+const LINE_TOOL_DEFAULT_CONFIG = {
+  snapAngles: {
+    angles: [0, 45, 90, 135, 180, 225, 270, 315],
+    activateThreshold: 5,
+    releaseThreshold: 10,
+  },
+};
 ```
-
-The `onAddingImage` event is called previously the image is added to the canvas, when the user is selecting its position.
-
-### onAddedImages
-
-```ts
-onAddedImages: WeaveImagesToolActionOnAddedEvent;
-```
-
-The `onAddedImage` event is called when the image is added to the canvas.
-
-## Methods
-
-### setDragAndDropProperties
-
-```ts
-setDragAndDropProperties(properties: WeaveImageToolDragAndDropProperties): void
-```
-
-The `setDragAndDropProperties` method set the necessary properties when drag & drop images that are inside the application.
 
 ---
 
@@ -7235,76 +7114,227 @@ Automatically adjusts the zoom and position of the canvas to ensure all visible 
 
 ---
 
-# WeaveLineToolAction (deprecated)
+# WeaveImagesToolAction
 
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/line-tool/
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/images-tool/
 
 ## Overview
 
-The [WeaveLineToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/line-tool/line-tool.ts) class that allows users to draw a precise, vector-based line by click-and-drag to define the line.
+The [WeaveImagesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/images-tool/images-tool.ts) class that enables users to:
 
-The line becomes a [WeaveLineNode](../../nodes/line/), synced in real time across all collaborators.
+- Selecting multiple files and add it to the canvas on a position of its choice.
+- Drag & Drop multiple Images from the same application to the canvas.
+- Drag & Drop multiple external Image to the canvas.
+
+When adding multiple images the images are added on a grid format, the amount of columns is fixed and configurable.
+
+It provides an intuitive way to add visual content—either by selecting an image file, dragging and dropping, or integrating with an image picker—allowing users to enhance their collaborative workspace with rich media.
+
+Each interaction results in the creation of a [WeaveImageNode](../../nodes/image/), which can be resized, moved, and synchronized across all connected users.
 
 The class extends the [WeaveAction](../action/) class.
 
 ## Name
 
-This action `name` property value is `lineTool`.
+This action `name` property value is `imagesTool`.
 
 ## Import
 
 ```shell
-import { WeaveLineToolAction } from "@inditextech/weave-sdk";
+import { WeaveImagesToolAction } from "@inditextech/weave-sdk";
 ```
 
 ## Instantiation
 
 ```ts
-new WeaveLineToolAction(params?: WeaveLineToolActionParams);
+new WeaveImagesToolAction();
 ```
 
 ## TypeScript types
 
-```ts
-type WeaveLineToolActionProperties = {
-  snapAngles: {
-    angles: number[]; // Angles for snapping in degrees
-    activateThreshold: number;
-    releaseThreshold: number;
+```tsx
+type WeaveImagesToolActionUploadTypeKeys =
+  keyof typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE;
+type WeaveImagesToolActionUploadType =
+  (typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE)[WeaveImagesToolActionUploadTypeKeys];
+
+type WeaveImagesToolActionStateKeys = keyof typeof WEAVE_IMAGES_TOOL_STATE;
+type WeaveImagesToolActionState =
+  (typeof WEAVE_IMAGES_TOOL_STATE)[WeaveImagesToolActionStateKeys];
+
+type WeaveImagesToolActionOnAddedEvent = {
+  nodesIds: string[];
+};
+
+type ImageInfo = {
+  imageId: string;
+  url: string;
+};
+
+type WeaveImagesToolActionTriggerCommonParams = {
+  position?: Vector2d;
+  forceMainContainer?: boolean;
+};
+
+type WeaveImagesToolActionInternalUploadFunction = () => Promise<void>;
+type WeaveImagesToolActionUploadFunction = (file: File) => Promise<string>;
+type WeaveImagesToolActionOnStartUploadingFunction = () => void | Promise<void>;
+type WeaveImagesToolActionOnFinishedUploadingFunction =
+  () => void | Promise<void>;
+
+type WeaveImagesFile = {
+  file: File;
+  downscaleRatio: number;
+  width: number;
+  height: number;
+  imageId?: string;
+};
+
+type WeaveImagesURL = {
+  url: string;
+  fallback: string;
+  width: number;
+  height: number;
+  options?: ImageOptions;
+  imageId?: string;
+};
+
+type WeaveImagesToolActionTriggerParams = (
+  | {
+      type: typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE.FILE;
+      images: WeaveImagesFile[];
+      uploadImageFunction: WeaveImagesToolActionUploadFunction;
+      onStartUploading: WeaveImagesToolActionOnStartUploadingFunction;
+      onFinishedUploading: WeaveImagesToolActionOnFinishedUploadingFunction;
+    }
+  | {
+      type: typeof WEAVE_IMAGES_TOOL_UPLOAD_TYPE.IMAGE_URL;
+      images: WeaveImagesURL[];
+    }
+) &
+  WeaveImagesToolActionTriggerCommonParams;
+
+type WeaveImagesToolActionParams = {
+  style: {
+    cursor: {
+      padding: number;
+      imageThumbnails: {
+        padding: number;
+        width: number;
+        height: number;
+
+        shadowColor: string;
+        shadowBlur: number;
+        shadowOffset: Konva.Vector2d;
+        shadowOpacity: number;
+      };
+    };
+    moreImages: {
+      paddingX: number;
+      paddingY: number;
+      fontSize: number;
+      fontFamily: string;
+      textColor: string;
+      backgroundColor: string;
+      backgroundOpacity: number;
+    };
+    images: {
+      padding: number;
+    };
+  };
+  layout: {
+    columns: number;
   };
 };
 
-type WeaveLineToolActionParams = {
-  config: Partial<WeaveLineToolActionProperties>;
-};
+type WeaveImagesToolDragAndDropProperties = {
+  imagesURL: WeaveImagesURL[];
+} & Omit<WeaveImagesToolActionTriggerCommonParams, "position">;
 ```
 
-## Parameters
+## Trigger function params
 
-For `WeaveLineToolActionParams`:
+```ts
+trigger(cancelAction: () => void, params?: WeaveImagesToolActionTriggerParams): void;
+```
+
+For `WeaveImagesToolActionTriggerParams`:
 
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
-| `config` | `Partial<WeaveLineToolActionProperties>` | Required | Config parameters for the tool. |
+| `type` | `string` |   | The type of the upload image, can be 'file' or 'imageURL' |
+| `images` | `WeaveImagesFile[] \| WeaveImagesURL[]` |   | An array of the WeaveImagesFile metadata of the image, must be provided when adding images from a file-picker, on external paste images or when drag-and-drop images from the file-system. If dragging images that are already uploaded use WeaveImagesURL instead. |
+| `uploadImageFunction` | `WeaveImagesToolActionUploadFunction` |   | An image that will upload the provided files. The function is called once per file. |
+| `onStartUploading` | `WeaveImagesToolActionOnStartUploadingFunction` |   | A callback that is called when the images started uploading. |
+| `onFinishedUploading` | `WeaveImagesToolActionOnFinishedUploadingFunction` |   | A callback that is called when the images finished uploading. |
+| `position` | `Vector2d` |   | Position the image in this coordinates provided by the vector. |
+| `forceMainContainer` | `boolean` |   | Force the image to be added in the main container and not on the container identified by the pointer. |
 
-For `WeaveLineToolActionProperties`:
+When triggering the tool nothing is returned.
 
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `snapAngles.angles` | `number` |   | `10` | Array of angles (in degrees) to snap the line to when shift is pressed. |
-| `snapAngles.activateThreshold` | `number` |   | `5` | Activation threshold for the angle snapping utility. |
-| `snapAngles.releaseThreshold` | `number` |   | `10` | Release threshold for the angle snapping utility. |
+### Drag & Drop from the same application
 
-## Default values
+When you implement drag & drop of multiple images loaded on a HTMLImageElement that is located on the same application, on the `onDragStart` event you must call the `setDragAndDropProperties` method of the tool and define the following properties:
+
+- `imagesURL`: an array `WeaveImagesURL[]` of images metadata to add to the canvas.
+- `forceMainContainer`: (optional) defines if we should force to add the images on the main stage instead for example A frame.
+
+## Events
+
+### onAddingImages
 
 ```ts
-const LINE_TOOL_DEFAULT_CONFIG = {
-  snapAngles: {
-    angles: [0, 45, 90, 135, 180, 225, 270, 315],
-    activateThreshold: 5,
-    releaseThreshold: 10,
-  },
-};
+onAddingImages: undefined;
+```
+
+The `onAddingImage` event is called previously the image is added to the canvas, when the user is selecting its position.
+
+### onAddedImages
+
+```ts
+onAddedImages: WeaveImagesToolActionOnAddedEvent;
+```
+
+The `onAddedImage` event is called when the image is added to the canvas.
+
+## Methods
+
+### setDragAndDropProperties
+
+```ts
+setDragAndDropProperties(properties: WeaveImageToolDragAndDropProperties): void
+```
+
+The `setDragAndDropProperties` method set the necessary properties when drag & drop images that are inside the application.
+
+---
+
+# WeavePenToolAction (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/pen-tool/
+
+## Overview
+
+The [WeavePenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/pen-tool/pen-tool.ts) class that allows users to draw precise, vector-based paths by clicking to place points and optionally closing or smoothing the resulting shape. Unlike the brush tool (which captures freehand strokes), the pen tool emphasizes structured line creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
+
+Each completed path becomes a [WeaveLineNode](../../nodes/line/), synced in real time across all collaborators.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `penTool`.
+
+## Import
+
+```shell
+import { WeavePenToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeavePenToolAction();
 ```
 
 ---
@@ -7335,36 +7365,6 @@ import { WeaveMoveToolAction } from "@inditextech/weave-sdk";
 
 ```ts
 new WeaveMoveToolAction();
-```
-
----
-
-# WeavePenToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/pen-tool/
-
-## Overview
-
-The [WeavePenToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/pen-tool/pen-tool.ts) class that allows users to draw precise, vector-based paths by clicking to place points and optionally closing or smoothing the resulting shape. Unlike the brush tool (which captures freehand strokes), the pen tool emphasizes structured line creation, making it ideal for diagrams, connectors, wireframes, and flow-based interactions.
-
-Each completed path becomes a [WeaveLineNode](../../nodes/line/), synced in real time across all collaborators.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `penTool`.
-
-## Import
-
-```shell
-import { WeavePenToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeavePenToolAction();
 ```
 
 ---
@@ -8374,6 +8374,50 @@ The `onImageCropEnd` event is called when an image closes the cropping edition m
 
 ---
 
+# WeaveLayerNode
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/layer/
+
+## Overview
+
+The [WeaveLayerNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/layer/layer.ts) class represents a logical and visual container within the Weave.js canvas, built directly on top of Konva’s [Layer](https://konvajs.org/api/Konva.Layer.html) class. It serves as an organizational unit for grouping nodes together, improving rendering performance, and structuring complex scenes in a manageable way.
+
+Layers are useful for:
+
+- Improving performance by isolating redraws, only the layers with changes are re-rendered, minimizing canvas work.
+- Helps managing the visual stacking order also known as z-index (in terms of layers).
+- Specific layers can be used by plugins, for example, a grid plugin uses a grid layer to render the grid isolated from the main layer where the user add the nodes of their application.
+
+> **Warning**
+> Amount of layers
+>
+> As specified on [Konva.js documentation](https://konvajs.org/docs/performance/Layer_Management.html), in terms of performance, we should take into account the amount of layers we create (this mainly because each layer is a separate instance of a canvas), the maximum amount of layers shouldn’t exceed 5.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `layer`.
+
+## Import
+
+```shell
+import { WeaveLayerNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+> **Note**
+> Don’t directly use
+>
+> We don’t recommend to use this node directly. To define the application Stage, use the stores `initialState` configuration property on server-side.
+
+```ts
+new WeaveLayerNode();
+```
+
+---
+
 # Nodes
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/
@@ -8518,46 +8562,136 @@ The WeaveMeasureNode node is a complex node that display the distance between tw
 
 ---
 
-# WeaveLayerNode
+# WeaveMeasureNode
 
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/layer/
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/measure/
 
 ## Overview
 
-The [WeaveLayerNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/layer/layer.ts) class represents a logical and visual container within the Weave.js canvas, built directly on top of Konva’s [Layer](https://konvajs.org/api/Konva.Layer.html) class. It serves as an organizational unit for grouping nodes together, improving rendering performance, and structuring complex scenes in a manageable way.
+The [WeaveMeasureNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/measure/measure.ts) class represents visually the distance (scaled) between two points on a Weave.js canvas.
 
-Layers are useful for:
+In order to render a scaled distance from pixels to real distance on the real world, it needs:
 
-- Improving performance by isolating redraws, only the layers with changes are re-rendered, minimizing canvas work.
-- Helps managing the visual stacking order also known as z-index (in terms of layers).
-- Specific layers can be used by plugins, for example, a grid plugin uses a grid layer to render the grid isolated from the main layer where the user add the nodes of their application.
-
-> **Warning**
-> Amount of layers
->
-> As specified on [Konva.js documentation](https://konvajs.org/docs/performance/Layer_Management.html), in terms of performance, we should take into account the amount of layers we create (this mainly because each layer is a separate instance of a canvas), the maximum amount of layers shouldn’t exceed 5.
+- A measure unit, e.g. meters, centimeters, milimeters, or inches.
+- A reference measure. A distance you previously know based on the measure unit.
+- A reference distance. The distance between two points on the canvas that represent the reference
 
 The class extends the [WeaveNode](../node/) class
 
 ## Type
 
-This node `nodeType` property value is `layer`.
+This node `nodeType` property value is `measure`.
 
 ## Import
 
 ```shell
-import { WeaveLayerNode } from "@inditextech/weave-sdk";
+import { WeaveMeasureNode } from "@inditextech/weave-sdk";
 ```
 
 ## Instantiation
 
-> **Note**
-> Don’t directly use
->
-> We don’t recommend to use this node directly. To define the application Stage, use the stores `initialState` configuration property on server-side.
+```ts
+new WeaveMeasureNode(params?: WeaveMeasureNodeParams);
+```
+
+## TypeScript types
 
 ```ts
-new WeaveLayerNode();
+type WeaveMeasureNodeProperties = {
+  style: {
+    separationLine: {
+      padding: number;
+      strokeWidth: number;
+      dash: number[];
+      stroke: string;
+    };
+    text: {
+      padding: number;
+      fontSize: number;
+      fontFamily: string;
+      fill: string;
+    };
+    intersectionCircle: {
+      radius: number;
+      fill: string;
+    };
+    measureLine: {
+      stroke: string;
+      dash: number[];
+      strokeWidth: number;
+    };
+    handler: {
+      noSpaceSeparationMultiplier: number;
+      spaceSeparationMultiplier: number;
+    };
+  };
+};
+
+type WeaveMeasureNodeParams = {
+  config: DeepPartial<WeaveMeasureNodeProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveMeasureNodeParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveMeasureProperties>` | Required | Config parameters for the node. |
+
+For `WeaveMeasureProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `style.separationLine.padding` | `number` |   | `0` | Defines the padding (in px) from the separator end to put the measure line |
+| `style.separationLine.strokeWidth` | `number` |   | `1` | Width of the separation line |
+| `style.separationLine.dash` | `number[]` |   | `[]` | Defines the dashing properties of the separation line as Konva does |
+| `style.separationLine.stroke` | `string` |   | `#FF3366` | Defines the line color |
+| `style.text.padding` | `number` |   | `10` | Defines the padding from the measure line to the measure text |
+| `style.text.frontSize` | `number` |   | `14` | Defines the measure text font size |
+| `style.text.frontFamily` | `string` |   | `monospace` | Defines the measure text font family |
+| `style.text.fill` | `string` |   | `#FF3366` | Defines the measure text color |
+| `style.intersectionCircle.radius` | `number` |   | `3` | Defines the intersection circle between the separator line and the measure line radius |
+| `style.intersectionCircle.fill` | `string` |   | `#FF3366` | Defines the intersection circle between the separator line and the measure line color |
+| `style.measureLine.stroke` | `string` |   | `#FF3366` | Defines the measure line color |
+| `style.measureLine.dash` | `string` |   | `#FF3366` | Defines the dashing properties of the measure line as Konva does |
+| `style.measureLine.strokeWidth` | `number` |   | `1` | Width of the measure line |
+| `style.handler.noSpaceSeparationMultiplier` | `number` |   | `2.5` | Multiplier of separation for the separation handler when the text doesn’t fit on the measure line space |
+| `style.handler.spaceSeparationMultiplier` | `number` |   | `1.5` | Multiplier of separation for the separation handler when the text fit on the measure line space |
+
+## Default values
+
+```ts
+const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
+  style: {
+    separationLine: {
+      padding: 0,
+      strokeWidth: 1,
+      dash: [],
+      stroke: "#FF3366",
+    },
+    text: {
+      padding: 10,
+      fontSize: 14,
+      fontFamily: "monospace",
+      fill: "#FF3366",
+    },
+    intersectionCircle: {
+      radius: 3,
+      fill: "#FF3366",
+    },
+    measureLine: {
+      stroke: "#FF3366",
+      dash: [4, 4],
+      strokeWidth: 1,
+    },
+    handler: {
+      noSpaceSeparationMultiplier: 2.5,
+      spaceSeparationMultiplier: 1.5,
+    },
+  },
+};
 ```
 
 ---
@@ -8807,140 +8941,6 @@ Function that is called when a node updates its position, its useful when trying
 
 ---
 
-# WeaveMeasureNode
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/measure/
-
-## Overview
-
-The [WeaveMeasureNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/measure/measure.ts) class represents visually the distance (scaled) between two points on a Weave.js canvas.
-
-In order to render a scaled distance from pixels to real distance on the real world, it needs:
-
-- A measure unit, e.g. meters, centimeters, milimeters, or inches.
-- A reference measure. A distance you previously know based on the measure unit.
-- A reference distance. The distance between two points on the canvas that represent the reference
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `measure`.
-
-## Import
-
-```shell
-import { WeaveMeasureNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveMeasureNode(params?: WeaveMeasureNodeParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveMeasureNodeProperties = {
-  style: {
-    separationLine: {
-      padding: number;
-      strokeWidth: number;
-      dash: number[];
-      stroke: string;
-    };
-    text: {
-      padding: number;
-      fontSize: number;
-      fontFamily: string;
-      fill: string;
-    };
-    intersectionCircle: {
-      radius: number;
-      fill: string;
-    };
-    measureLine: {
-      stroke: string;
-      dash: number[];
-      strokeWidth: number;
-    };
-    handler: {
-      noSpaceSeparationMultiplier: number;
-      spaceSeparationMultiplier: number;
-    };
-  };
-};
-
-type WeaveMeasureNodeParams = {
-  config: DeepPartial<WeaveMeasureNodeProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveMeasureNodeParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveMeasureProperties>` | Required | Config parameters for the node. |
-
-For `WeaveMeasureProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `style.separationLine.padding` | `number` |   | `0` | Defines the padding (in px) from the separator end to put the measure line |
-| `style.separationLine.strokeWidth` | `number` |   | `1` | Width of the separation line |
-| `style.separationLine.dash` | `number[]` |   | `[]` | Defines the dashing properties of the separation line as Konva does |
-| `style.separationLine.stroke` | `string` |   | `#FF3366` | Defines the line color |
-| `style.text.padding` | `number` |   | `10` | Defines the padding from the measure line to the measure text |
-| `style.text.frontSize` | `number` |   | `14` | Defines the measure text font size |
-| `style.text.frontFamily` | `string` |   | `monospace` | Defines the measure text font family |
-| `style.text.fill` | `string` |   | `#FF3366` | Defines the measure text color |
-| `style.intersectionCircle.radius` | `number` |   | `3` | Defines the intersection circle between the separator line and the measure line radius |
-| `style.intersectionCircle.fill` | `string` |   | `#FF3366` | Defines the intersection circle between the separator line and the measure line color |
-| `style.measureLine.stroke` | `string` |   | `#FF3366` | Defines the measure line color |
-| `style.measureLine.dash` | `string` |   | `#FF3366` | Defines the dashing properties of the measure line as Konva does |
-| `style.measureLine.strokeWidth` | `number` |   | `1` | Width of the measure line |
-| `style.handler.noSpaceSeparationMultiplier` | `number` |   | `2.5` | Multiplier of separation for the separation handler when the text doesn’t fit on the measure line space |
-| `style.handler.spaceSeparationMultiplier` | `number` |   | `1.5` | Multiplier of separation for the separation handler when the text fit on the measure line space |
-
-## Default values
-
-```ts
-const WEAVE_MEASURE_NODE_DEFAULT_CONFIG: WeaveMeasureNodeProperties = {
-  style: {
-    separationLine: {
-      padding: 0,
-      strokeWidth: 1,
-      dash: [],
-      stroke: "#FF3366",
-    },
-    text: {
-      padding: 10,
-      fontSize: 14,
-      fontFamily: "monospace",
-      fill: "#FF3366",
-    },
-    intersectionCircle: {
-      radius: 3,
-      fill: "#FF3366",
-    },
-    measureLine: {
-      stroke: "#FF3366",
-      dash: [4, 4],
-      strokeWidth: 1,
-    },
-    handler: {
-      noSpaceSeparationMultiplier: 2.5,
-      spaceSeparationMultiplier: 1.5,
-    },
-  },
-};
-```
-
----
-
 # WeaveStageNode
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/stage/
@@ -9017,176 +9017,6 @@ allowActions(actions?: string[]): string[]
 ```
 
 Function that set the actions to listen for pointer when `allowSelection()` is active.
-
----
-
-# WeaveTextNode
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/text/
-
-## Overview
-
-The [WeaveTextNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/text/text.ts) class represents a text element on the Weave.js canvas. It allows users to add editable or static text directly into the collaborative visual environment, making it essential for labels, annotations, titles, and descriptive content.
-
-Built on top of Konva’s [Text](https://konvajs.org/api/Konva.Text.html) class shape under the hood, the WeaveTextNode provides rich text customization, interaction handling, and real-time synchronization, ensuring that text content stays up-to-date across all connected users.
-
-Text are ideal for:
-
-- Adding titles, labels, and descriptions to diagrams or whiteboards.
-- Allowing users to comment or annotate visually inside collaborative spaces.
-- Enabling rich-text editing workflows inside a canvas tool.
-
-The class extends the [WeaveNode](../node/) class
-
-## Type
-
-This node `nodeType` property value is `text`.
-
-## Import
-
-```shell
-import { WeaveTextNode } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveTextNode(params?: WeaveTextNodeParams);
-```
-
-## TypeScript types
-
-```ts
-type WeaveNodeTransformerProperties = Konva.TransformerConfig;
-
-type WeaveTextOutlineProperties =
-  | { enabled: true; color: string; width: number }
-  | { enabled: false };
-
-type WeaveTextEditionProperties = {
-  borderSize: number;
-};
-
-type WeaveTextCursorProperties = {
-  color: string;
-};
-
-type WeaveTextLinkProperties = {
-  defaultColor: string;
-  hoverColor: string;
-};
-
-type WeaveTextProperties = {
-  transform: WeaveNodeTransformerProperties;
-  outline: WeaveTextOutlineProperties;
-  edition: WeaveTextEditionProperties;
-  cursor: WeaveTextCursorProperties;
-  link: WeaveTextLinkProperties;
-};
-
-type WeaveTextNodeParams = {
-  config: Partial<WeaveTextProperties>;
-};
-```
-
-## Parameters
-
-For `WeaveTextNodeParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `Partial<WeaveTextProperties>` | Required | Config parameters for the node. |
-
-For `WeaveTextProperties`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `transform` | `object` |   | `check default values` | Setup the transform properties for the text (if can be resized, rotated, anchors, etc.). |
-| `outline` | `object` |   | `{ enabled: false }` | Setup an outline (stroke) around the text glyphs. |
-| `edition` | `object` |   | `{ borderSize: 2 }` | Border size, in pixels, of the overlay shown while editing the text in-place. |
-| `cursor` | `object` |   | `{ color: "#000000" }` | Caret colour used by the in-place text editor. |
-| `link` | `object` |   | `check default values` | Default and hover colours applied to a text node once it has a `link` set — see the "Hyperlinks" section below. |
-
-## Default values
-
-```ts
-const WEAVE_TRANSFORMER_ANCHORS = {
-  ["TOP_LEFT"]: "top-left",
-  ["TOP_CENTER"]: "top-center",
-  ["TOP_RIGHT"]: "top-right",
-  ["MIDDLE_RIGHT"]: "middle-right",
-  ["MIDDLE_LEFT"]: "middle-left",
-  ["BOTTOM_LEFT"]: "bottom-left",
-  ["BOTTOM_CENTER"]: "bottom-center",
-  ["BOTTOM_RIGHT"]: "bottom-right",
-};
-
-const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
-  WEAVE_TRANSFORMER_ANCHORS
-);
-
-const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
-  rotateEnabled: true,
-  resizeEnabled: true,
-  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
-  borderStrokeWidth: 3,
-  padding: 0,
-};
-
-const WEAVE_TEXT_NODE_DEFAULT_CONFIG: WeaveTextProperties = {
-  transform: WEAVE_DEFAULT_TRANSFORM_PROPERTIES,
-  outline: {
-    enabled: false,
-  },
-  cursor: {
-    color: "#000000",
-  },
-  edition: {
-    borderSize: 2,
-  },
-  link: {
-    defaultColor: "#1155ccff",
-    hoverColor: "#3d7be0ff",
-  },
-};
-```
-
-## Hyperlinks
-
-A text node can link its whole text to an external URL by setting its `link` attribute (a plain string, part of the node’s props like `fill` or `text`) to an absolute `http://` or `https://` URL — any other scheme (e.g. `javascript:`, `data:`) is rejected, both by the node’s zod schema and again defensively before the link is opened, since the value is user-authored content that other collaborators will click on.
-
-Behaviour while `link` is set (per-node, does not affect nodes without a link):
-
-- The text is always rendered underlined and coloured with `link.defaultColor`, regardless of the node’s own `fill`/`textDecoration`. The real values are captured once, the first time a link is applied, into two internal bookkeeping props — `linkPreviousFill` and `linkPreviousTextDecoration` — and restored from there whenever the link is removed or the node is re-serialized (e.g. after a resize, a drag, or exiting text-edit mode) while still linked, so they’re never lost to the forced link styling. These two props are managed automatically; don’t set them directly.
-- Hovering the text swaps its colour to `link.hoverColor` and the cursor to a pointer.
-- Clicking opens the URL in a new tab (`window.open(url`). Because a plain click on any node already means "select/drag it", opening the link uses two gestures layered on top of that, both working identically on mouse and touch: - Clicking/tapping a text node that is **already selected** opens its link (a first click on an unselected node still only selects it, same as any other node). - On desktop, holding Ctrl (or Cmd on macOS) while clicking opens the link immediately, whether or not the node was already selected.
-- Rich/partial-text linking is out of scope — the link always applies to the node’s entire text.
-
-### Methods
-
-#### getLink
-
-```ts
-getLink(nodeInstance: WeaveElementInstance): string | undefined
-```
-
-Returns the URL currently set on the given text node instance, or `undefined` if it has no link.
-
-#### setLink
-
-```ts
-setLink(nodeInstance: WeaveElementInstance, url: string): void
-```
-
-Sets (or replaces) the URL a text node links to. `url` must be an absolute `http://` or `https://` URL; any other value is a no-op.
-
-#### removeLink
-
-```ts
-removeLink(nodeInstance: WeaveElementInstance): void
-```
-
-Removes the link from a text node. The node’s original `fill`/`textDecoration` reappear immediately, since they were never altered while the link was set.
 
 ---
 
@@ -10478,6 +10308,34 @@ Check out here the [code](https://github.com/InditexTech/weavejs/blob/main/code/
 
 ---
 
+# WeaveEraserToolAction
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/eraser-tool/
+
+## Overview
+
+The [WeaveEraserToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/eraser-tool/eraser-tool.ts) class that enables users to erase (delete or hide) elements (e.g. shapes, paths, annotations) the collaborative canvas.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `eraserTool`.
+
+## Import
+
+```shell
+import { WeaveEraserToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveEraserToolAction();
+```
+
+---
+
 # WeaveBrushToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/brush-tool/
@@ -10546,31 +10404,63 @@ const BRUSH_TOOL_DEFAULT_CONFIG = {
 
 ---
 
-# WeaveEraserToolAction
+# WeaveFrameToolAction
 
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/eraser-tool/
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/frame-tool/
 
 ## Overview
 
-The [WeaveEraserToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/eraser-tool/eraser-tool.ts) class that enables users to erase (delete or hide) elements (e.g. shapes, paths, annotations) the collaborative canvas.
+The [WeaveFrameToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/frame-tool/frame-tool.ts) class that allows users to create a new Frame node by clicking and dragging on the canvas. A frame acts as a visual container for organizing other nodes and structuring the workspace—similar to sections, groups, or modules in visual editors.
+
+This action enables an intuitive, drag-to-create experience for defining new framed areas, which are immediately editable and collaborative.
+
+Each interaction results in the creation of a [WeaveFrameNode](../../nodes/frame/), which can be moved and synchronized across all connected users.
 
 The class extends the [WeaveAction](../action/) class.
 
 ## Name
 
-This action `name` property value is `eraserTool`.
+This action `name` property value is `frameTool`.
 
 ## Import
 
 ```shell
-import { WeaveEraserToolAction } from "@inditextech/weave-sdk";
+import { WeaveFrameToolAction } from "@inditextech/weave-sdk";
 ```
 
 ## Instantiation
 
 ```ts
-new WeaveEraserToolAction();
+new WeaveFrameToolAction();
 ```
+
+## TypeScript types
+
+```ts
+type WeaveFrameToolActionTriggerParams = {
+  title?: string;
+  frameWidth?: number;
+  frameHeight?: number;
+  frameOrientation?: string;
+  frameType?: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveFrameToolActionTriggerParams): void;
+```
+
+For `WeaveFrameToolActionTriggerParams`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `title` | `string` |   | `Frame XXX` | The title of the Frame. |
+| `frameWidth` | `number` |   | `1485` | The frame format width (px) for the Frame. |
+| `frameHeight` | `number` |   | `1050` | The frame format height (px) for the Frame. |
+| `frameOrientation` | `string` |   | `landscape` | The frame format orientation (landscape or portrait) for the Frame. |
+| `frameType` | `string` |   | `A4` | The frame format type (A1, A2, A3, A4 or custom) for the Frame. |
 
 ---
 
@@ -10794,66 +10684,6 @@ The `setDragAndDropProperties` method set the necessary properties when drag & d
 
 ---
 
-# WeaveFrameToolAction
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/frame-tool/
-
-## Overview
-
-The [WeaveFrameToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/frame-tool/frame-tool.ts) class that allows users to create a new Frame node by clicking and dragging on the canvas. A frame acts as a visual container for organizing other nodes and structuring the workspace—similar to sections, groups, or modules in visual editors.
-
-This action enables an intuitive, drag-to-create experience for defining new framed areas, which are immediately editable and collaborative.
-
-Each interaction results in the creation of a [WeaveFrameNode](../../nodes/frame/), which can be moved and synchronized across all connected users.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `frameTool`.
-
-## Import
-
-```shell
-import { WeaveFrameToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveFrameToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveFrameToolActionTriggerParams = {
-  title?: string;
-  frameWidth?: number;
-  frameHeight?: number;
-  frameOrientation?: string;
-  frameType?: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveFrameToolActionTriggerParams): void;
-```
-
-For `WeaveFrameToolActionTriggerParams`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `title` | `string` |   | `Frame XXX` | The title of the Frame. |
-| `frameWidth` | `number` |   | `1485` | The frame format width (px) for the Frame. |
-| `frameHeight` | `number` |   | `1050` | The frame format height (px) for the Frame. |
-| `frameOrientation` | `string` |   | `landscape` | The frame format orientation (landscape or portrait) for the Frame. |
-| `frameType` | `string` |   | `A4` | The frame format type (A1, A2, A3, A4 or custom) for the Frame. |
-
----
-
 # WeaveRectangleToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/rectangle-tool/
@@ -10880,6 +10710,36 @@ import { WeaveRectangleToolAction } from "@inditextech/weave-sdk";
 
 ```ts
 new WeaveRectangleToolAction();
+```
+
+---
+
+# WeaveStarToolAction
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/star-tool/
+
+## Overview
+
+The [WeaveStarToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/star-tool/star-tool.ts) class that allows users to create star shapes on the canvas by clicking and dragging. It provides a smooth, intuitive way to add structured, resizable star elements .
+
+Each interaction results in the creation of a [WeaveStarNode](../../nodes/star/), added to the shared state and synchronized across all users.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `starTool`.
+
+## Import
+
+```shell
+import { WeaveStarToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStarToolAction();
 ```
 
 ---
@@ -10966,6 +10826,56 @@ const WEAVE_STROKE_TOOL_DEFAULT_CONFIG = {
   },
 };
 ```
+
+---
+
+# WeaveZoomInToolAction
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/zoom-in-tool/
+
+## Overview
+
+The [WeaveZoomInToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts) class that allows users to incrementally zoom in on the canvas Stage. It provides a simple, user-friendly way to enlarge the view, helping users focus on fine details within a complex visual environment.
+
+This action works in coordination with the [WeaveStageZoomPlugin](../../plugins/stage-zoom/) plugin and ensures a smooth zooming experience without disrupting the layout or collaboration session.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `zoomInTool`.
+
+## Import
+
+```shell
+import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveZoomInToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveZoomInToolActionParams = {
+  previousAction: string;
+};
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveZoomInToolActionParams): void;
+```
+
+For `WeaveZoomInToolActionParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
 
 ---
 
@@ -11083,86 +10993,6 @@ setDragAndDropProperties(properties: WeaveVideoToolDragAndDropProperties): void
 ```
 
 The `setDragAndDropProperties` method set the necessary properties when drag & drop videos that are inside the application.
-
----
-
-# WeaveStarToolAction
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/star-tool/
-
-## Overview
-
-The [WeaveStarToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/star-tool/star-tool.ts) class that allows users to create star shapes on the canvas by clicking and dragging. It provides a smooth, intuitive way to add structured, resizable star elements .
-
-Each interaction results in the creation of a [WeaveStarNode](../../nodes/star/), added to the shared state and synchronized across all users.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `starTool`.
-
-## Import
-
-```shell
-import { WeaveStarToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStarToolAction();
-```
-
----
-
-# WeaveZoomInToolAction
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/zoom-in-tool/
-
-## Overview
-
-The [WeaveZoomInToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/zoom-in-tool/zoom-in-tool.ts) class that allows users to incrementally zoom in on the canvas Stage. It provides a simple, user-friendly way to enlarge the view, helping users focus on fine details within a complex visual environment.
-
-This action works in coordination with the [WeaveStageZoomPlugin](../../plugins/stage-zoom/) plugin and ensures a smooth zooming experience without disrupting the layout or collaboration session.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `zoomInTool`.
-
-## Import
-
-```shell
-import { WeaveZoomInToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveZoomInToolAction();
-```
-
-## TypeScript types
-
-```ts
-type WeaveZoomInToolActionParams = {
-  previousAction: string;
-};
-```
-
-## Trigger function params
-
-```ts
-trigger(cancelAction: () => void, params?: WeaveZoomInToolActionParams): void;
-```
-
-For `WeaveZoomInToolActionParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `previousAction` | `string` | Required | The action to trigger after the zoom-in action is completed. |
 
 ---
 
@@ -12050,77 +11880,6 @@ const WEAVE_STROKE_NODE_DEFAULT_CONFIG = {
 
 ---
 
-# WeaveCommentsRendererPlugin
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/comments-renderer/
-
-## Overview
-
-The [WeaveCommentsRendererPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/comments-renderer/comments-renderer.ts) class represents a plugin that renders a set of comments (headless based on the defined Entity model) on a special layer on the stage.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `commentsRenderer`.
-
-## Import
-
-```shell
-import { WeaveCommentsRendererPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveCommentsRendererPlugin<T>(params: WeaveConnectedUsersPluginParams<T>);
-```
-
-## TypeScript types
-
-```ts
-type WeaveCommentsRendererModel<T> = {
-  getId: (comment: T) => string;
-  getUser: (comment: T) => WeaveUser;
-  getPosition: (comment: T) => Vector2d;
-  getStatus: (comment: T) => WeaveCommentStatus;
-};
-
-type WeaveCommentsRendererPluginConfig<T> = {
-  model: WeaveCommentsRendererModel<T>;
-  getUser: () => WeaveUser;
-  getUserBackgroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-  getUserForegroundColor: (
-    user: WeaveUser
-  ) => string | CanvasGradient | undefined;
-};
-
-type WeaveCommentsRendererPluginParams<T> = {
-  config: WeaveCommentsRendererPluginConfig<T>;
-};
-```
-
-## Parameters
-
-For `WeaveConnectedUsersPluginParams<T>`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveCommentsRendererPluginConfig<T>` | Required | Config parameters for the plugin. |
-
-For `WeaveCommentsRendererPluginConfig<T>`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `model` | `WeaveCommentsRendererModel<T>` | Required | Setup the Entity model |
-| `getUser` | `() ⇒ WeaveUser` | Required | A function that return the actual user model |
-| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user background color base on its model. |
-| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user foreground color base on its model. |
-
----
-
 # WeaveConnectedUsersPlugin
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/connected-users/
@@ -12199,6 +11958,77 @@ The `onConnectedUsersChange` event is called every time a user connect / disconn
 
 ---
 
+# WeaveCommentsRendererPlugin
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/comments-renderer/
+
+## Overview
+
+The [WeaveCommentsRendererPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/comments-renderer/comments-renderer.ts) class represents a plugin that renders a set of comments (headless based on the defined Entity model) on a special layer on the stage.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `commentsRenderer`.
+
+## Import
+
+```shell
+import { WeaveCommentsRendererPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveCommentsRendererPlugin<T>(params: WeaveConnectedUsersPluginParams<T>);
+```
+
+## TypeScript types
+
+```ts
+type WeaveCommentsRendererModel<T> = {
+  getId: (comment: T) => string;
+  getUser: (comment: T) => WeaveUser;
+  getPosition: (comment: T) => Vector2d;
+  getStatus: (comment: T) => WeaveCommentStatus;
+};
+
+type WeaveCommentsRendererPluginConfig<T> = {
+  model: WeaveCommentsRendererModel<T>;
+  getUser: () => WeaveUser;
+  getUserBackgroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+  getUserForegroundColor: (
+    user: WeaveUser
+  ) => string | CanvasGradient | undefined;
+};
+
+type WeaveCommentsRendererPluginParams<T> = {
+  config: WeaveCommentsRendererPluginConfig<T>;
+};
+```
+
+## Parameters
+
+For `WeaveConnectedUsersPluginParams<T>`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveCommentsRendererPluginConfig<T>` | Required | Config parameters for the plugin. |
+
+For `WeaveCommentsRendererPluginConfig<T>`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `model` | `WeaveCommentsRendererModel<T>` | Required | Setup the Entity model |
+| `getUser` | `() ⇒ WeaveUser` | Required | A function that return the actual user model |
+| `getUserBackgroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user background color base on its model. |
+| `getUserForegroundColor` | `(user: WeaveUser) ⇒ string \| CanvasGradient \| undefined` | Required | A function that is called to define a user foreground color base on its model. |
+
+---
+
 # WeaveContextMenuPlugin
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/context-menu/
@@ -12270,123 +12100,6 @@ onNodeContextMenu: WeaveStageContextMenuPluginOnNodeContextMenuEvent;
 ```
 
 The `onNodeContextMenu` event is called when an user triggers the context menu on a node or the stage.
-
----
-
-# WeaveNodesDistanceSnappingPlugin
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/nodes-distance-snapping/
-
-## Overview
-
-The [WeaveNodesDistanceSnappingPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-distance-snapping/nodes-distance-snapping.ts) class that enables smart snapping behavior when users move a target node, distance is relative to the peer nodes located (vertically or horizontally) to the target node. It helps align nodes with each other, improving layout precision and visual consistency across the canvas.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `nodesDistanceSnapping`.
-
-## Import
-
-```shell
-import { WeaveNodesDistanceSnappingPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new import { WeaveNodesDistanceSnappingPlugin } from "@inditextech/weave-sdk";
-(params?: WeaveNodesDistanceSnappingPluginParams);
-```
-
-## TypeScript types
-
-```ts
-const GUIDE_DISTANCE_LINE_DEFAULT_CONFIG: WeaveNodesDistanceSnappingUIConfig = {
-  line: {
-    stroke: "#E12D3C",
-    strokeWidth: 1,
-  },
-  label: {
-    linePadding: 10,
-    height: 20,
-    cornerRadius: 0,
-    fill: "#E12D3C",
-    fontStyle: "normal",
-    fontSize: 14,
-    fontFamily: "Arial",
-    paddingX: 4,
-  },
-};
-const GUIDE_ENTER_SNAPPING_TOLERANCE = 3;
-const GUIDE_EXIT_SNAPPING_TOLERANCE = 5;
-
-type NodeSnapHorizontalKeys = keyof typeof NODE_SNAP_HORIZONTAL;
-type NodeSnapHorizontal = (typeof NODE_SNAP_HORIZONTAL)[NodeSnapHorizontalKeys];
-
-type NodeSnapVerticalKeys = keyof typeof NODE_SNAP_VERTICAL;
-type NodeSnapVertical = (typeof NODE_SNAP_VERTICAL)[NodeSnapVerticalKeys];
-
-type WeaveNodesDistanceSnappingPluginConfig = {
-  enterSnappingTolerance: number;
-  exitSnappingTolerance: number;
-  ui: WeaveNodesDistanceSnappingUIConfig;
-};
-
-type WeaveNodesDistanceSnappingPluginParams = {
-  config?: DeepPartial<WeaveNodesDistanceSnappingPluginConfig>;
-};
-
-type DistanceInfoH = {
-  index: number;
-  from: Konva.Node;
-  to: Konva.Node;
-  midY: number;
-  distance: number;
-};
-
-type DistanceInfoV = {
-  index: number;
-  from: Konva.Node;
-  to: Konva.Node;
-  midX: number;
-  distance: number;
-};
-
-type WeaveNodesDistanceSnappingUIConfig = {
-  line: {
-    stroke: string;
-    strokeWidth: number;
-  };
-  label: {
-    height: number;
-    cornerRadius: number;
-    fill: string;
-    fontSize: number;
-    fontFamily: string;
-    fontStyle: string;
-    linePadding: number;
-    paddingX: number;
-  };
-};
-```
-
-## Parameters
-
-For `WeaveNodesDistanceSnappingPluginParams`:
-
-| Property | Type | Required | Description |
-| --- | --- | --- | --- |
-| `config` | `WeaveNodesDistanceSnappingPluginConfig` |   | Config parameters for the plugin. |
-
-For `WeaveNodesDistanceSnappingPluginConfig`:
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `enterSnappingTolerance` | `number` |   | `3` | Drag snapping threshold (in px) to the guides (when entering snap). |
-| `exitSnappingTolerance` | `number` |   | `3` | Drag snapping threshold (in px) to the guides (when exiting snap). |
-| `ui` | `WeaveNodesDistanceSnappingUIConfig` |   | `GUIDE_DISTANCE_LINE_DEFAULT_CONFIG` | Distance lines and labels UI configuration. |
 
 ---
 
@@ -12771,6 +12484,176 @@ onGroupContextChange: WeaveNodesSelectionPluginOnGroupContextChangeEvent;
 ```
 
 The `onGroupContextChange` event is called when the active group edit context changes. The payload is the `groupId` of the group that was entered, or `null` when the context was exited.
+
+---
+
+# WeaveTextNode
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/nodes/text/
+
+## Overview
+
+The [WeaveTextNode](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/nodes/text/text.ts) class represents a text element on the Weave.js canvas. It allows users to add editable or static text directly into the collaborative visual environment, making it essential for labels, annotations, titles, and descriptive content.
+
+Built on top of Konva’s [Text](https://konvajs.org/api/Konva.Text.html) class shape under the hood, the WeaveTextNode provides rich text customization, interaction handling, and real-time synchronization, ensuring that text content stays up-to-date across all connected users.
+
+Text are ideal for:
+
+- Adding titles, labels, and descriptions to diagrams or whiteboards.
+- Allowing users to comment or annotate visually inside collaborative spaces.
+- Enabling rich-text editing workflows inside a canvas tool.
+
+The class extends the [WeaveNode](../node/) class
+
+## Type
+
+This node `nodeType` property value is `text`.
+
+## Import
+
+```shell
+import { WeaveTextNode } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveTextNode(params?: WeaveTextNodeParams);
+```
+
+## TypeScript types
+
+```ts
+type WeaveNodeTransformerProperties = Konva.TransformerConfig;
+
+type WeaveTextOutlineProperties =
+  | { enabled: true; color: string; width: number }
+  | { enabled: false };
+
+type WeaveTextEditionProperties = {
+  borderSize: number;
+};
+
+type WeaveTextCursorProperties = {
+  color: string;
+};
+
+type WeaveTextLinkProperties = {
+  defaultColor: string;
+  hoverColor: string;
+};
+
+type WeaveTextProperties = {
+  transform: WeaveNodeTransformerProperties;
+  outline: WeaveTextOutlineProperties;
+  edition: WeaveTextEditionProperties;
+  cursor: WeaveTextCursorProperties;
+  link: WeaveTextLinkProperties;
+};
+
+type WeaveTextNodeParams = {
+  config: Partial<WeaveTextProperties>;
+};
+```
+
+## Parameters
+
+For `WeaveTextNodeParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `Partial<WeaveTextProperties>` | Required | Config parameters for the node. |
+
+For `WeaveTextProperties`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `transform` | `object` |   | `check default values` | Setup the transform properties for the text (if can be resized, rotated, anchors, etc.). |
+| `outline` | `object` |   | `{ enabled: false }` | Setup an outline (stroke) around the text glyphs. |
+| `edition` | `object` |   | `{ borderSize: 2 }` | Border size, in pixels, of the overlay shown while editing the text in-place. |
+| `cursor` | `object` |   | `{ color: "#000000" }` | Caret colour used by the in-place text editor. |
+| `link` | `object` |   | `check default values` | Default and hover colours applied to a text node once it has a `link` set — see the "Hyperlinks" section below. |
+
+## Default values
+
+```ts
+const WEAVE_TRANSFORMER_ANCHORS = {
+  ["TOP_LEFT"]: "top-left",
+  ["TOP_CENTER"]: "top-center",
+  ["TOP_RIGHT"]: "top-right",
+  ["MIDDLE_RIGHT"]: "middle-right",
+  ["MIDDLE_LEFT"]: "middle-left",
+  ["BOTTOM_LEFT"]: "bottom-left",
+  ["BOTTOM_CENTER"]: "bottom-center",
+  ["BOTTOM_RIGHT"]: "bottom-right",
+};
+
+const WEAVE_DEFAULT_ENABLED_ANCHORS: string[] = Object.values(
+  WEAVE_TRANSFORMER_ANCHORS
+);
+
+const WEAVE_DEFAULT_TRANSFORM_PROPERTIES: WeaveNodeTransformerProperties = {
+  rotateEnabled: true,
+  resizeEnabled: true,
+  enabledAnchors: WEAVE_DEFAULT_ENABLED_ANCHORS,
+  borderStrokeWidth: 3,
+  padding: 0,
+};
+
+const WEAVE_TEXT_NODE_DEFAULT_CONFIG: WeaveTextProperties = {
+  transform: WEAVE_DEFAULT_TRANSFORM_PROPERTIES,
+  outline: {
+    enabled: false,
+  },
+  cursor: {
+    color: "#000000",
+  },
+  edition: {
+    borderSize: 2,
+  },
+  link: {
+    defaultColor: "#1155ccff",
+    hoverColor: "#3d7be0ff",
+  },
+};
+```
+
+## Hyperlinks
+
+A text node can link its whole text to an external URL by setting its `link` attribute (a plain string, part of the node’s props like `fill` or `text`) to an absolute `http://` or `https://` URL — any other scheme (e.g. `javascript:`, `data:`) is rejected, both by the node’s zod schema and again defensively before the link is opened, since the value is user-authored content that other collaborators will click on.
+
+Behaviour while `link` is set (per-node, does not affect nodes without a link):
+
+- The text is always rendered underlined and coloured with `link.defaultColor`, regardless of the node’s own `fill`/`textDecoration`. The real values are captured once, the first time a link is applied, into two internal bookkeeping props — `linkPreviousFill` and `linkPreviousTextDecoration` — and restored from there whenever the link is removed or the node is re-serialized (e.g. after a resize, a drag, or exiting text-edit mode) while still linked, so they’re never lost to the forced link styling. These two props are managed automatically; don’t set them directly.
+- Hovering the text swaps its colour to `link.hoverColor` and the cursor to a pointer.
+- Clicking opens the URL in a new tab (`window.open(url`). Because a plain click on any node already means "select/drag it", opening the link uses two gestures layered on top of that, both working identically on mouse and touch: - Clicking/tapping a text node that is **already selected** opens its link (a first click on an unselected node still only selects it, same as any other node). - On desktop, holding Ctrl (or Cmd on macOS) while clicking opens the link immediately, whether or not the node was already selected.
+- Rich/partial-text linking is out of scope — the link always applies to the node’s entire text.
+
+### Methods
+
+#### getLink
+
+```ts
+getLink(nodeInstance: WeaveElementInstance): string | undefined
+```
+
+Returns the URL currently set on the given text node instance, or `undefined` if it has no link.
+
+#### setLink
+
+```ts
+setLink(nodeInstance: WeaveElementInstance, url: string): void
+```
+
+Sets (or replaces) the URL a text node links to. `url` must be an absolute `http://` or `https://` URL; any other value is a no-op.
+
+#### removeLink
+
+```ts
+removeLink(nodeInstance: WeaveElementInstance): void
+```
+
+Removes the link from a text node. The node’s original `fill`/`textDecoration` reappear immediately, since they were never altered while the link was set.
 
 ---
 
@@ -13164,52 +13047,6 @@ For `WeaveNodesSnappingPluginConfig`:
 
 ---
 
-# WeaveStageDropAreaPlugin
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/stage-drop-area/
-
-## Overview
-
-The [WeaveStageDropAreaPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-drop-area/stage-drop-area.ts) class that enables drag-and-drop support on the canvas Stage. It lets users drop files, assets, or custom elements directly onto the canvas, triggering configurable actions like creating new nodes, importing images, or inserting custom components.
-
-This plugin enhances usability by providing a natural, intuitive way for users to bring external content into a Weave.js collaborative environment.
-
-The class extends the [WeavePlugin](../plugin/) class
-
-## Name
-
-This plugin `name` property value is `stageDropArea`.
-
-## Import
-
-```shell
-import { WeaveStageDropAreaPlugin } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveStageDropAreaPlugin();
-```
-
-## TypeScript types
-
-```ts
-type WeaveStageDropPluginOnStageDropEvent = DragEvent;
-```
-
-## Events
-
-### onStageDrop
-
-```ts
-onStageDrop: WeaveStageDropPluginOnStageDropEvent;
-```
-
-The `onStageDrop` event is called when the user drops an element on the stage.
-
----
-
 # WeaveStageGridPlugin
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/stage-grid/
@@ -13340,6 +13177,52 @@ disable(): void
 ```
 
 This method disables the grid.
+
+---
+
+# WeaveStageDropAreaPlugin
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/stage-drop-area/
+
+## Overview
+
+The [WeaveStageDropAreaPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-drop-area/stage-drop-area.ts) class that enables drag-and-drop support on the canvas Stage. It lets users drop files, assets, or custom elements directly onto the canvas, triggering configurable actions like creating new nodes, importing images, or inserting custom components.
+
+This plugin enhances usability by providing a natural, intuitive way for users to bring external content into a Weave.js collaborative environment.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `stageDropArea`.
+
+## Import
+
+```shell
+import { WeaveStageDropAreaPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveStageDropAreaPlugin();
+```
+
+## TypeScript types
+
+```ts
+type WeaveStageDropPluginOnStageDropEvent = DragEvent;
+```
+
+## Events
+
+### onStageDrop
+
+```ts
+onStageDrop: WeaveStageDropPluginOnStageDropEvent;
+```
+
+The `onStageDrop` event is called when the user drops an element on the stage.
 
 ---
 
@@ -14425,6 +14308,123 @@ export declare type WeaveConfig = {
   logger?: WeaveLoggerConfig;
 };
 ```
+
+---
+
+# WeaveNodesDistanceSnappingPlugin
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/plugins/nodes-distance-snapping/
+
+## Overview
+
+The [WeaveNodesDistanceSnappingPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/nodes-distance-snapping/nodes-distance-snapping.ts) class that enables smart snapping behavior when users move a target node, distance is relative to the peer nodes located (vertically or horizontally) to the target node. It helps align nodes with each other, improving layout precision and visual consistency across the canvas.
+
+The class extends the [WeavePlugin](../plugin/) class
+
+## Name
+
+This plugin `name` property value is `nodesDistanceSnapping`.
+
+## Import
+
+```shell
+import { WeaveNodesDistanceSnappingPlugin } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new import { WeaveNodesDistanceSnappingPlugin } from "@inditextech/weave-sdk";
+(params?: WeaveNodesDistanceSnappingPluginParams);
+```
+
+## TypeScript types
+
+```ts
+const GUIDE_DISTANCE_LINE_DEFAULT_CONFIG: WeaveNodesDistanceSnappingUIConfig = {
+  line: {
+    stroke: "#E12D3C",
+    strokeWidth: 1,
+  },
+  label: {
+    linePadding: 10,
+    height: 20,
+    cornerRadius: 0,
+    fill: "#E12D3C",
+    fontStyle: "normal",
+    fontSize: 14,
+    fontFamily: "Arial",
+    paddingX: 4,
+  },
+};
+const GUIDE_ENTER_SNAPPING_TOLERANCE = 3;
+const GUIDE_EXIT_SNAPPING_TOLERANCE = 5;
+
+type NodeSnapHorizontalKeys = keyof typeof NODE_SNAP_HORIZONTAL;
+type NodeSnapHorizontal = (typeof NODE_SNAP_HORIZONTAL)[NodeSnapHorizontalKeys];
+
+type NodeSnapVerticalKeys = keyof typeof NODE_SNAP_VERTICAL;
+type NodeSnapVertical = (typeof NODE_SNAP_VERTICAL)[NodeSnapVerticalKeys];
+
+type WeaveNodesDistanceSnappingPluginConfig = {
+  enterSnappingTolerance: number;
+  exitSnappingTolerance: number;
+  ui: WeaveNodesDistanceSnappingUIConfig;
+};
+
+type WeaveNodesDistanceSnappingPluginParams = {
+  config?: DeepPartial<WeaveNodesDistanceSnappingPluginConfig>;
+};
+
+type DistanceInfoH = {
+  index: number;
+  from: Konva.Node;
+  to: Konva.Node;
+  midY: number;
+  distance: number;
+};
+
+type DistanceInfoV = {
+  index: number;
+  from: Konva.Node;
+  to: Konva.Node;
+  midX: number;
+  distance: number;
+};
+
+type WeaveNodesDistanceSnappingUIConfig = {
+  line: {
+    stroke: string;
+    strokeWidth: number;
+  };
+  label: {
+    height: number;
+    cornerRadius: number;
+    fill: string;
+    fontSize: number;
+    fontFamily: string;
+    fontStyle: string;
+    linePadding: number;
+    paddingX: number;
+  };
+};
+```
+
+## Parameters
+
+For `WeaveNodesDistanceSnappingPluginParams`:
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `config` | `WeaveNodesDistanceSnappingPluginConfig` |   | Config parameters for the plugin. |
+
+For `WeaveNodesDistanceSnappingPluginConfig`:
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `enterSnappingTolerance` | `number` |   | `3` | Drag snapping threshold (in px) to the guides (when entering snap). |
+| `exitSnappingTolerance` | `number` |   | `3` | Drag snapping threshold (in px) to the guides (when exiting snap). |
+| `ui` | `WeaveNodesDistanceSnappingUIConfig` |   | `GUIDE_DISTANCE_LINE_DEFAULT_CONFIG` | Distance lines and labels UI configuration. |
 
 ---
 
@@ -15783,6 +15783,41 @@ Finally, [run the project](../../#4-run-the-project).
 
 ---
 
+# WeaveRegularPolygonToolAction (deprecated)
+
+Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/regular-polygon-tool/
+
+> **Warning**
+> Deprecated
+>
+> This action is deprecated. Use the [WeavePolygonToolAction](../polygon-tool/) instead.
+
+## Overview
+
+The [WeaveRegularPolygonToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/regular-polygon-tool/regular-polygon-tool.ts) class that allows users to create regular polygons shapes on the canvas by clicking and dragging. It provides a smooth, intuitive way to add structured, resizable star elements .
+
+Each interaction results in the creation of a [WeaveRegularPolygonNode](../../nodes/star/), added to the shared state and synchronized across all users.
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `regularPolygonTool`.
+
+## Import
+
+```shell
+import { WeaveRegularPolygonToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveRegularPolygonToolAction();
+```
+
+---
+
 # WeaveMeasureToolAction
 
 Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/measure-tool/
@@ -15849,41 +15884,6 @@ const WEAVE_MEASURE_TOOL_DEFAULT_CONFIG: WeaveMeasureToolProperties = {
     stroke: "#FF3366",
   },
 };
-```
-
----
-
-# WeaveRegularPolygonToolAction (deprecated)
-
-Source: https://inditextech.github.io/weavejs/5.4.0/sdk/api-reference/actions/regular-polygon-tool/
-
-> **Warning**
-> Deprecated
->
-> This action is deprecated. Use the [WeavePolygonToolAction](../polygon-tool/) instead.
-
-## Overview
-
-The [WeaveRegularPolygonToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/regular-polygon-tool/regular-polygon-tool.ts) class that allows users to create regular polygons shapes on the canvas by clicking and dragging. It provides a smooth, intuitive way to add structured, resizable star elements .
-
-Each interaction results in the creation of a [WeaveRegularPolygonNode](../../nodes/star/), added to the shared state and synchronized across all users.
-
-The class extends the [WeaveAction](../action/) class.
-
-## Name
-
-This action `name` property value is `regularPolygonTool`.
-
-## Import
-
-```shell
-import { WeaveRegularPolygonToolAction } from "@inditextech/weave-sdk";
-```
-
-## Instantiation
-
-```ts
-new WeaveRegularPolygonToolAction();
 ```
 
 ---
@@ -18829,157 +18829,6 @@ When triggered finds the zoom level necessary to fit all the selected nodes in t
 
 ---
 
-# Image Tool
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/image-tool/
-
-![Image Tool action on use on the Weave.js showcase](../../../_images/actions/image-tool.gif)
-
-## Introduction
-
-This action allows users to add images to the canvas by:
-
-- Selecting a file and add it to the canvas on a position of its choice.
-- Drag & Drop an Image from the same application to the canvas and add it to the canvas on a position of its choice.
-- Drag & Drop an external Image to the canvas and add it to the canvas on a position of its choice.
-- Copy / pasting an external Image to the canvas.
-
-Once added, the image is rendered as an Image Node, ready for positioning, resizing, and collaboration.
-
-This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
-
-## Dependencies
-
-This action needs also registered on the Weave instance the following:
-
-- [Image](../../nodes/image/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveImageToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveImageToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-const { nodeId } = instance.triggerAction("imageTool");
-```
-
-Then select the image to upload (by showcasing a file select to the end user), and when the user selects an image, the user can select where to put the image on the canvas, and when added, the image is uploaded asynchronously using the defined `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-import {
-  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
-  WeaveImageToolActionTriggerParams,
-  WeaveImageToolActionTriggerReturn,
-} from "@inditextech/weave-sdk";
-
-const MyImageToolTriggerComponent = () => {
-  const inputFileRef = React.useRef<any>(null);
-  const instance = useWeave((state) => state.instance);
-  const [showSelectFile, setShowSelectFile] = React.useState<boolean>(false);
-
-  React.useEffect(() => {
-    if (showSelectFile && inputFileRef.current) {
-      inputFileRef.current.click();
-      setShowSelectFile(false);
-    }
-  }, [instance, showSelectFile]);
-
-  const handleUploadFile = React.useCallback(
-    async (file: File) => {
-      const uploadImageFunction = async (file: File) => {
-        const imageURL = await uploadImage(file);
-        return imageURL;
-      };
-
-      instance.triggerAction<
-        WeaveImageToolActionTriggerParams,
-        WeaveImageToolActionTriggerReturn
-      >("imageTool", {
-        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
-        image: {
-          file,
-          downscaleRatio,
-        },
-        uploadImageFunction,
-      });
-    },
-    [instance],
-  );
-
-  return (
-    <>
-      <input
-        type="file"
-        accept="image/png,image/gif,image/jpeg"
-        name="image"
-        style={{ display: "none" }}
-        ref={inputFileRef}
-        onClick={() => {
-          inputFileRef.current.value = null;
-        }}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) {
-            handleUploadFile(file);
-          }
-        }}
-      />
-      <button
-        onClick={() => {
-          setShowSelectFile(true);
-        }}
-      >
-        Image Tool
-      </button>
-    </>
-  );
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user:
-
-- Select the image to upload.
-- Image is uploaded with the API the developer choses or has available.
-- Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
-
-Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
 # Images Tool
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/images-tool/
@@ -19155,6 +19004,157 @@ When active the user:
 - Select the image to upload.
 - Image is uploaded with the API the developer choses or has available.
 - Once the image is uploaded, the user can click or touch on the canvas to place it.
+
+Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
+# Image Tool
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/image-tool/
+
+![Image Tool action on use on the Weave.js showcase](../../../_images/actions/image-tool.gif)
+
+## Introduction
+
+This action allows users to add images to the canvas by:
+
+- Selecting a file and add it to the canvas on a position of its choice.
+- Drag & Drop an Image from the same application to the canvas and add it to the canvas on a position of its choice.
+- Drag & Drop an external Image to the canvas and add it to the canvas on a position of its choice.
+- Copy / pasting an external Image to the canvas.
+
+Once added, the image is rendered as an Image Node, ready for positioning, resizing, and collaboration.
+
+This action supports various image formats: jpeg, gif & png. Ideal for visual references, diagrams, or creative content.
+
+## Dependencies
+
+This action needs also registered on the Weave instance the following:
+
+- [Image](../../nodes/image/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveImageToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveImageToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+const { nodeId } = instance.triggerAction("imageTool");
+```
+
+Then select the image to upload (by showcasing a file select to the end user), and when the user selects an image, the user can select where to put the image on the canvas, and when added, the image is uploaded asynchronously using the defined `uploadImageFunction` that has the following signature: `(file: File) ⇒ Promise<string>`.
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+import {
+  WEAVE_IMAGE_TOOL_UPLOAD_TYPE,
+  WeaveImageToolActionTriggerParams,
+  WeaveImageToolActionTriggerReturn,
+} from "@inditextech/weave-sdk";
+
+const MyImageToolTriggerComponent = () => {
+  const inputFileRef = React.useRef<any>(null);
+  const instance = useWeave((state) => state.instance);
+  const [showSelectFile, setShowSelectFile] = React.useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (showSelectFile && inputFileRef.current) {
+      inputFileRef.current.click();
+      setShowSelectFile(false);
+    }
+  }, [instance, showSelectFile]);
+
+  const handleUploadFile = React.useCallback(
+    async (file: File) => {
+      const uploadImageFunction = async (file: File) => {
+        const imageURL = await uploadImage(file);
+        return imageURL;
+      };
+
+      instance.triggerAction<
+        WeaveImageToolActionTriggerParams,
+        WeaveImageToolActionTriggerReturn
+      >("imageTool", {
+        type: WEAVE_IMAGE_TOOL_UPLOAD_TYPE.FILE,
+        image: {
+          file,
+          downscaleRatio,
+        },
+        uploadImageFunction,
+      });
+    },
+    [instance],
+  );
+
+  return (
+    <>
+      <input
+        type="file"
+        accept="image/png,image/gif,image/jpeg"
+        name="image"
+        style={{ display: "none" }}
+        ref={inputFileRef}
+        onClick={() => {
+          inputFileRef.current.value = null;
+        }}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) {
+            handleUploadFile(file);
+          }
+        }}
+      />
+      <button
+        onClick={() => {
+          setShowSelectFile(true);
+        }}
+      >
+        Image Tool
+      </button>
+    </>
+  );
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user:
+
+- Select the image to upload.
+- Image is uploaded with the API the developer choses or has available.
+- Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
 
 Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
@@ -20737,6 +20737,87 @@ Then the frame is added to the canvas as a fully functional node—ready. This a
 
 ---
 
+# Measure Tool
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/measure-tool/
+
+![Measure Tool action on use on the Weave.js showcase](../../../_images/actions/measure-tool.gif)
+
+## Introduction
+
+This action enables users to create new measure nodes on the canvas.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following element:
+
+- [Measure](../../nodes/measure/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveMeasureToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveMeasureToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("measureTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyMeasureToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("measureTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Measure Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user can follow this steps:
+
+- **Click** on the canvas, it will define the start point for the measure.
+- **Click** on the canvas again, it will define the end point for the measure.
+
+Then the measure node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Line Tool (deprecated)
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/line-tool/
@@ -20819,87 +20900,6 @@ When active the user will follow this steps:
 You can also press **Shift** to snap the line to a set of predefined angles.
 
 This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Measure Tool
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/measure-tool/
-
-![Measure Tool action on use on the Weave.js showcase](../../../_images/actions/measure-tool.gif)
-
-## Introduction
-
-This action enables users to create new measure nodes on the canvas.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following element:
-
-- [Measure](../../nodes/measure/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveMeasureToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveMeasureToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("measureTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyMeasureToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("measureTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Measure Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user can follow this steps:
-
-- **Click** on the canvas, it will define the start point for the measure.
-- **Click** on the canvas again, it will define the end point for the measure.
-
-Then the measure node is added to the canvas as a fully functional node. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -21151,6 +21151,51 @@ We provide an action named [Image Tool](../../actions/image-tool/) that allows u
 
 ---
 
+# Rectangle
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/nodes/rectangle/
+
+![Rectangle on the Weave.js showcase](../../../_images/nodes/rectangle.png)
+
+The Rectangle node is a simple, versatile primitive shape used to render rectangular elements on the canvas. Built on top of Konva’s [Rect](https://konvajs.org/api/Konva.Rect.html), it supports customizable properties such as position, size, fill color, stroke, corner radius, and more.
+
+Rectangle nodes are often used as building blocks for UI components, layout guides, or user-created nodes. They can also respond to interactions like dragging, resizing, or selection.
+
+## Usage
+
+### Import the Node
+
+Start by importing the node:
+
+```ts
+import { WeaveRectangleNode } from "@inditextech/weave-sdk";
+```
+
+### Register the Node
+
+Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  nodes: [
+    ...,
+    new WeaveRectangleNode(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the node
+
+Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
+
+We provide an action named [Rectangle Tool](../../actions/rectangle-tool/) that allows users to add Rectangle nodes to the application.
+
+---
+
 # Regular Polygon (deprecated)
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/nodes/regular-polygon/
@@ -21198,51 +21243,6 @@ const instance = new Weave({
 Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
 
 We provide an action named [Regular Polygon Tool](../../actions/regular-polygon-tool/) that allows users to add Regular Polygon nodes to the application.
-
----
-
-# Rectangle
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/nodes/rectangle/
-
-![Rectangle on the Weave.js showcase](../../../_images/nodes/rectangle.png)
-
-The Rectangle node is a simple, versatile primitive shape used to render rectangular elements on the canvas. Built on top of Konva’s [Rect](https://konvajs.org/api/Konva.Rect.html), it supports customizable properties such as position, size, fill color, stroke, corner radius, and more.
-
-Rectangle nodes are often used as building blocks for UI components, layout guides, or user-created nodes. They can also respond to interactions like dragging, resizing, or selection.
-
-## Usage
-
-### Import the Node
-
-Start by importing the node:
-
-```ts
-import { WeaveRectangleNode } from "@inditextech/weave-sdk";
-```
-
-### Register the Node
-
-Then register the node on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  nodes: [
-    ...,
-    new WeaveRectangleNode(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the node
-
-Once the node is registered you can use it on [Actions](../../actions/) or [Plugins](../../plugins/) or even other [Nodes](../).
-
-We provide an action named [Rectangle Tool](../../actions/rectangle-tool/) that allows users to add Rectangle nodes to the application.
 
 ---
 
@@ -21787,6 +21787,60 @@ Once the plugin is registered, select the nodes you want and use shift + keyboar
 
 ---
 
+# Stage Panning
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/plugins/stage-panning/
+
+![Stage panning on use on the Weave.js showcase](../../../_images/plugins/stage-panning.gif)
+
+## Introduction
+
+This plugin enables users to navigate the canvas by dragging to move around the Stage. It enhances the user experience by allowing intuitive exploration of large or zoomed-in workspaces, especially in collaborative or diagram-heavy environments.
+
+This plugin handles input events like mouse drag or touch gestures, and smoothly updates the Stage’s position. It integrates seamlessly with other plugins like zoom, grid, and selection—ensuring fluid and natural canvas navigation.
+
+## Dependencies
+
+This plugin needs also registered on the Weave instance the following:
+
+- [Move tool](../../actions/move-tool/) action.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveStagePanningPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveStagePanningPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered you can pan the stage by:
+
+- Pressing the `Space` key and using the mouse to move.
+- Toggling on/off the `Move Tool` action, when enabled you can freely move the canvas.
+
+---
+
 # Stage minimap
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/plugins/stage-minimap/
@@ -21844,60 +21898,6 @@ const instance = new Weave({
 ### Use the plugin
 
 Once the plugin is registered a minimap will be rendered on the provided container.
-
----
-
-# Stage Panning
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/plugins/stage-panning/
-
-![Stage panning on use on the Weave.js showcase](../../../_images/plugins/stage-panning.gif)
-
-## Introduction
-
-This plugin enables users to navigate the canvas by dragging to move around the Stage. It enhances the user experience by allowing intuitive exploration of large or zoomed-in workspaces, especially in collaborative or diagram-heavy environments.
-
-This plugin handles input events like mouse drag or touch gestures, and smoothly updates the Stage’s position. It integrates seamlessly with other plugins like zoom, grid, and selection—ensuring fluid and natural canvas navigation.
-
-## Dependencies
-
-This plugin needs also registered on the Weave instance the following:
-
-- [Move tool](../../actions/move-tool/) action.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveStagePanningPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveStagePanningPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered you can pan the stage by:
-
-- Pressing the `Space` key and using the mouse to move.
-- Toggling on/off the `Move Tool` action, when enabled you can freely move the canvas.
 
 ---
 
@@ -22414,6 +22414,88 @@ If the user device, posses a **touchpad** device (i.e. Mac laptops), use the two
 
 ---
 
+# Star Tool
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/star-tool/
+
+![Star Tool action on use on the Weave.js showcase](../../../_images/actions/star-tool.gif)
+
+## Introduction
+
+This action enables users to create new star nodes on the canvas.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following element:
+
+- [Star](../../nodes/star/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveStarToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveStarToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("starTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyStarToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("starTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Star Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user can:
+
+- **Click** on the canvas, it will create a star with a default size.
+- **Touch** on the canvas, it will create a star with a default size.
+- **Click & drag** to create a star and define its radius on both axis (X axis control the outer-radius and y axis controls the inner-radius).
+
+Once clicked or click-drag finishes, the star is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Stroke Tool
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/stroke-tool/
@@ -22496,88 +22578,6 @@ When active the user will follow this steps:
 You can also press **Shift** to snap the line to a set of predefined angles.
 
 This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Star Tool
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/star-tool/
-
-![Star Tool action on use on the Weave.js showcase](../../../_images/actions/star-tool.gif)
-
-## Introduction
-
-This action enables users to create new star nodes on the canvas.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following element:
-
-- [Star](../../nodes/star/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveStarToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveStarToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("starTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyStarToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("starTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Star Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user can:
-
-- **Click** on the canvas, it will create a star with a default size.
-- **Touch** on the canvas, it will create a star with a default size.
-- **Click & drag** to create a star and define its radius on both axis (X axis control the outer-radius and y axis controls the inner-radius).
-
-Once clicked or click-drag finishes, the star is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -22702,6 +22702,55 @@ We provide a single action:
 
 ---
 
+# Nodes Multi-selection Feedback
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/plugins/nodes-multi-selection-feedback/
+
+![Nodes multi-selection plugin on use on the Weave.js showcase](../../../_images/plugins/nodes-multi-selection-feedback.gif)
+
+## Introduction
+
+This plugin enables more feedback to users when selecting multiple nodes on the canvas.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also:
+
+- Customize the transformer style.
+
+For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered when multi-selection, more feedback is provided to the end user.
+
+---
+
 # Nodes Selection
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/plugins/nodes-selection/
@@ -22752,55 +22801,6 @@ For more information check the [WeaveNodesSelectionPlugin](../../../../sdk/api-r
 ### Use the plugin
 
 Once the plugin is registered nodes are selectable.
-
----
-
-# Nodes Multi-selection Feedback
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/plugins/nodes-multi-selection-feedback/
-
-![Nodes multi-selection plugin on use on the Weave.js showcase](../../../_images/plugins/nodes-multi-selection-feedback.gif)
-
-## Introduction
-
-This plugin enables more feedback to users when selecting multiple nodes on the canvas.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveNodesMultiSelectionFeedbackPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveNodesMultiSelectionFeedbackPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also:
-
-- Customize the transformer style.
-
-For more information check the [WeaveNodesMultiSelectionFeedbackPlugin](../../../../sdk/api-reference/plugins/nodes-multi-selection-feedback/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered when multi-selection, more feedback is provided to the end user.
 
 ---
 
@@ -23041,88 +23041,6 @@ Once placed, the polygon is added to the canvas as a fully functional node. This
 
 ---
 
-# Rectangle Tool
-
-Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/rectangle-tool/
-
-![Rectangle Tool action on use on the Weave.js showcase](../../../_images/actions/rectangle-tool.gif)
-
-## Introduction
-
-This action enables users to create new rectangle nodes on the canvas.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following element:
-
-- [Rectangle](../../nodes/rectangle/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveRectangleToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveRectangleToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("rectangleTool");
-```
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyRectangleToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("rectangleTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Rectangle Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user can:
-
-- **Click** on the canvas, it will create a rectangle with a default size.
-- **Touch** on the canvas, it will create a rectangle with a default size.
-- **Click & drag** to create a rectangle and define its size.
-
-Once clicked or click-drag finishes, the rectangle is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
 # Regular Polygon Tool (deprecated)
 
 Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/regular-polygon-tool/
@@ -23207,6 +23125,88 @@ When active the user can:
 - **Click & drag** to create a regular polygon and define its radius.
 
 Once clicked or click-drag finishes, the regular polygon is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
+# Rectangle Tool
+
+Source: https://inditextech.github.io/weavejs/5.4.0/main/build/actions/rectangle-tool/
+
+![Rectangle Tool action on use on the Weave.js showcase](../../../_images/actions/rectangle-tool.gif)
+
+## Introduction
+
+This action enables users to create new rectangle nodes on the canvas.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following element:
+
+- [Rectangle](../../nodes/rectangle/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveRectangleToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveRectangleToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("rectangleTool");
+```
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyRectangleToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("rectangleTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Rectangle Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user can:
+
+- **Click** on the canvas, it will create a rectangle with a default size.
+- **Touch** on the canvas, it will create a rectangle with a default size.
+- **Click & drag** to create a rectangle and define its size.
+
+Once clicked or click-drag finishes, the rectangle is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
