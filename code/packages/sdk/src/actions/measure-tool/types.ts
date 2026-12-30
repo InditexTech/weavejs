@@ -13,9 +13,13 @@ export type WeaveMeasureToolMode = 'two-click' | 'three-click';
 
 /**
  * `aligned` measures follow the two points, `linear` ones are horizontal or
- * vertical.
+ * vertical as the points suggest, `horizontal` and `vertical` fix that axis.
  */
-export type WeaveMeasureToolDirection = 'aligned' | 'linear';
+export type WeaveMeasureToolDirection =
+  | 'aligned'
+  | 'linear'
+  | 'horizontal'
+  | 'vertical';
 
 export type WeaveMeasureToolTriggerParams = {
   /** Overrides the configured direction for this measure. */
