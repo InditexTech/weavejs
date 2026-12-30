@@ -19,6 +19,10 @@ With the nodes snapping plugin and the guide tool registered, drag or click a ru
 
 See xref:main:build/plugins/stage-rulers.adoc[Stage Rulers].
 
+=== Duplicate guides and see what you snap to
+
+With the rulers enabled, drag a guide holding `Alt` to copy it. While something snaps to a custom guide, its mark on the ruler is lit. The snapping plugin reports those guides with `getSnappedGuides` and `snappingManager:onSnappedGuidesChange`. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
+
 === Guide look
 
 Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
@@ -59,6 +63,8 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 * *Client exports always settle:* they reject when they fail instead of staying pending. (https://github.com/InditexTech/weavejs/issues/1441[#1441])
 * *`exportArea` returns the content of the area,* not only the background color. (https://github.com/InditexTech/weavejs/issues/1443[#1443])
 * *The multi-selection outline stays on its node:* it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. (https://github.com/InditexTech/weavejs/issues/1431[#1431])
+* *Dragging a guide is no longer cut off* when the board changes, for example while other users edit. A drag that is interrupted no longer moves or deletes the guide. (https://github.com/InditexTech/weavejs/issues/1457[#1457])
+* *Snap lines no longer stay on screen* when a node is released outside the canvas. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
 
 == Behavior changes
 

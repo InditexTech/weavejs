@@ -134,6 +134,18 @@ describe('drawRulers() pointer and labels', () => {
 });
 
 describe('drawRulers() guides', () => {
+  it('adds a line across the ruler to a lit mark', () => {
+    const { colored } = paint({
+      view: { x: 100, y: 0, scale: 2 },
+      pins: [{ axis: 'x', value: 50, color: '#111111', opacity: 1, lit: true }],
+    });
+
+    expect(colored('#111111')).toEqual([
+      expect.objectContaining({ x: 199, y: 0, width: 2, height: 20 }),
+      expect.objectContaining({ x: 197, y: 14, width: 6, height: 6 }),
+    ]);
+  });
+
   it('marks each guide on the ruler it crosses', () => {
     const { colored } = paint({
       view: { x: 100, y: 0, scale: 2 },

@@ -41,6 +41,7 @@ const REDRAW_EVENTS = [
   'onActiveActionChange',
   'snappingManager:onCustomGuidesChange',
   'snappingManager:onCustomGuideSelectedChange',
+  'snappingManager:onSnappedGuidesChange',
 ];
 
 // frames, and the snapping plugin, can show up after the rulers

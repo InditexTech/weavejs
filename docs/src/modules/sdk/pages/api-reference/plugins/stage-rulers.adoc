@@ -106,6 +106,7 @@ Sizes are screen pixels.
 | mono:[inset.left] | mono:[number] | mono:[0] | Distance of the left ruler from the left edge.
 | mono:[pins.size] | mono:[number] | mono:[6] | Size of the guide marks.
 | mono:[pins.custom], mono:[pins.static] | mono:[object] | guide style | `default` and `selected`, each with `color` and `opacity`. Unset values are those of the guide in the nodes snapping plugin.
+| mono:[pins.custom.snapped] | mono:[object] | guide snap style | `color` and `opacity` of the lit mark of a guide something is snapped to. Unset values are those of the guide's `snap` style, or `selected` without it.
 | mono:[tag.background], mono:[tag.color], mono:[tag.fontFamily], mono:[tag.fontSize], mono:[tag.radius] | mono:[string \| number] | distance label style | Value of the guide being placed or dragged. The unset background is the custom guide color, and the other unset values are those of `targetDistanceStyle.distance` in the nodes snapping plugin.
 | mono:[tag.padding] | mono:[number] | mono:[3] | Padding of that value.
 | mono:[deleteCue.background] | mono:[string] | mono:[rgba(255, 59, 48, 0.3)] | Tint of the rulers while releasing would delete the guide.

@@ -37,6 +37,8 @@ export type WeaveStageRulersPin = {
   value: number;
   color: string;
   opacity: number;
+  /** Something is snapped to the guide. */
+  lit?: boolean;
 };
 
 export type WeaveStageRulersTag = {
@@ -129,11 +131,14 @@ const drawAxis = (
 
   const label = (value: number) => formatLabel(Math.round(value), axis);
 
-  const drawPins = () => {
+  const drawPins = (lit: boolean) => {
     const pinSize = px(style.pins.size);
     for (const pin of state.pins ?? []) {
-      if (pin.axis !== axis) continue;
+      if (pin.axis !== axis || !!pin.lit !== lit) continue;
       context.globalAlpha = pin.opacity;
+      if (lit) {
+        fill(toScreen(pin.value) - px(1), 0, px(2), size, pin.color);
+      }
       fill(
         toScreen(pin.value) - pinSize / 2,
         size - pinSize,
@@ -235,8 +240,10 @@ const drawAxis = (
     pill(label(band.to), style.selection.label, () => to + PILL_GAP);
   }
 
-  drawPins();
+  drawPins(false);
   drawPointer();
+  // last, so nothing covers it
+  drawPins(true);
 
   if (state.deleteCue) {
     fill(start, 0, end - start, size, style.deleteCue.background);
