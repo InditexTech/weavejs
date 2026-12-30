@@ -193,6 +193,15 @@ This method updates a rendered instance of Konva, that represents a node.
 
 == Optional Hooks
 
+=== canBeArranged
+
+[source,ts]
+----
+canBeArranged?(node: Konva.Node): boolean;
+----
+
+Return `false` to keep nodes of this type out of align, distribute, match size and xref:main:build/actions/arrange-nodes-tool.adoc[layouts]: they do not move or resize, do not count, are reported as skipped with `"fixed-type"` and cannot be the node others align to. Without this method, nodes can be arranged.
+
 === initialize
 
 [source,ts]

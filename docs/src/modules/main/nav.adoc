@@ -57,6 +57,7 @@
 ** xref:main:build/actions/align-nodes-tool.adoc[Align Nodes Tool]
 ** xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]
 ** xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]
+** xref:main:build/actions/arrange-nodes-tool.adoc[Arrange Nodes Tool]
 ** xref:main:build/actions/brush-tool.adoc[Brush Tool]
 ** xref:main:build/actions/connector-tool.adoc[Connector Tool]
 ** xref:main:build/actions/comment-tool.adoc[Comment Tool]
@@ -95,6 +96,7 @@
 * Additional information
 * xref:main:release-notes/index.adoc[Release notes]
 ** xref:main:release-notes/index.adoc#v5x[v5.x]
+*** xref:main:release-notes/5.19.0.adoc[v5.19.0]
 *** xref:main:release-notes/5.18.0.adoc[v5.18.0]
 *** xref:main:release-notes/5.17.0.adoc[v5.17.0]
 *** xref:main:release-notes/5.16.0.adoc[v5.16.0]

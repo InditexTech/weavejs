@@ -6,6 +6,7 @@ import Konva from 'konva';
 import type { Vector2d } from 'konva/lib/types';
 import type { BoundingBox } from '@inditextech/weave-types';
 import type { Weave } from '@/weave';
+import type { WeaveNode } from '@/nodes/node';
 import { ALIGN_NODES_ALIGN_TO } from '@/actions/align-nodes-tool/constants';
 import type { WeaveAlignNodesToolActionAlignTo } from '@/actions/align-nodes-tool/types';
 import {
@@ -68,7 +69,10 @@ export type WeaveArrangeRefusal =
   | 'no-direction'
   | 'invalid-gap'
   | 'invalid-size'
-  | 'no-dimension';
+  | 'no-dimension'
+  | 'no-layout'
+  | 'invalid-columns'
+  | 'invalid-order';
 
 export type WeaveArrangeSkipped = {
   id: string;
@@ -84,7 +88,7 @@ export type WeaveArrangeResult = {
 };
 
 export type WeaveNodesArrangedEvent = WeaveArrangeResult & {
-  operation: 'align' | 'distribute' | 'match-size';
+  operation: 'align' | 'distribute' | 'match-size' | 'arrange';
 };
 
 export type WeaveAlignNodesOptions = {
@@ -135,7 +139,7 @@ export type WeaveDistributeNodesOptions = {
   reference?: 'selection' | 'parent';
 };
 
-type DistributePlan = {
+export type WeaveArrangeGroupPlan = {
   reason?: WeaveArrangeRefusal;
   skipped: WeaveArrangeSkipped[];
   /** The nodes spread among themselves: one list, or one per frame. */
@@ -157,15 +161,15 @@ export type WeaveArrangePlan = {
 };
 
 // boxes and deltas are in the coordinates of `space`
-type Measured = {
+export type WeaveArrangeMeasured = {
   node: Konva.Node;
   box: BoundingBox;
   space: Konva.Container;
 };
 
-type NodeMove = Measured & { delta: Vector2d };
+export type WeaveArrangeNodeMove = WeaveArrangeMeasured & { delta: Vector2d };
 
-type Target = Omit<WeaveAlignPreviewTarget, 'corners'> & {
+export type WeaveArrangeTarget = Omit<WeaveAlignPreviewTarget, 'corners'> & {
   box: BoundingBox;
   space: Konva.Container;
 };
@@ -403,9 +407,9 @@ export class WeaveArrangeManager {
     return this.commit('align', moves, plan, reason);
   }
 
-  private commit(
+  protected commit(
     operation: WeaveNodesArrangedEvent['operation'],
-    moves: NodeMove[],
+    moves: WeaveArrangeNodeMove[],
     { inFrames, skipped }: Pick<WeaveArrangePlan, 'inFrames' | 'skipped'>,
     reason?: WeaveArrangeRefusal
   ): WeaveArrangeResult {
@@ -439,8 +443,11 @@ export class WeaveArrangeManager {
     return result;
   }
 
-  private toPreview(
-    { moves, targets }: { moves: NodeMove[]; targets: Target[] },
+  protected toPreview(
+    {
+      moves,
+      targets,
+    }: { moves: WeaveArrangeNodeMove[]; targets: WeaveArrangeTarget[] },
     skipped: WeaveArrangeSkipped[]
   ): WeaveAlignPreview {
     return {
@@ -492,20 +499,37 @@ export class WeaveArrangeManager {
   private planDistribute(
     selectedNodes: Konva.Node[],
     options?: Pick<WeaveDistributeNodesOptions, 'reference' | 'gap'>
-  ): DistributePlan {
+  ): WeaveArrangeGroupPlan {
     const { reference = 'selection', gap } = options ?? {};
-    const plan: DistributePlan = { skipped: [], groups: [], inFrames: false };
+
+    // two are enough when neither has to stay where it is
+    return this.planGroups(
+      selectedNodes,
+      reference,
+      reference === 'parent' || gap !== undefined ? 2 : 3,
+      this.getInvalidOption(reference, gap)
+    );
+  }
+
+  // the nodes of an operation that works on each container by itself
+  protected planGroups(
+    selectedNodes: Konva.Node[],
+    reference: string,
+    needed: number,
+    invalid?: WeaveArrangeRefusal
+  ): WeaveArrangeGroupPlan {
+    const plan: WeaveArrangeGroupPlan = {
+      skipped: [],
+      groups: [],
+      inFrames: false,
+    };
 
     const selected = this.getTopNodes(selectedNodes);
     if (!selected) return { ...plan, reason: 'busy' };
-    const invalid = this.getInvalidOption(reference, gap);
     if (invalid) return { ...plan, reason: invalid };
 
     const { units, skipped } = this.splitSkipped(selected);
     plan.skipped = skipped;
-
-    // two are enough when neither has to stay where it is
-    const needed = reference === 'parent' || gap !== undefined ? 2 : 3;
     if (units.length < needed) return { ...plan, reason: 'not-enough-nodes' };
 
     const inFrames = units.every((node) => this.getFrame(node));
@@ -548,7 +572,7 @@ export class WeaveArrangeManager {
   private planDistributeNodes(
     nodeIds: string[],
     options: WeaveDistributeNodesOptions
-  ): DistributePlan {
+  ): WeaveArrangeGroupPlan {
     const { nodes, missing } = this.findNodes(nodeIds);
     const plan = this.planDistribute(nodes, options);
     plan.skipped.unshift(...missing);
@@ -557,7 +581,7 @@ export class WeaveArrangeManager {
   }
 
   private getDistributeRefusal(
-    plan: DistributePlan,
+    plan: WeaveArrangeGroupPlan,
     { axis, mode = 'gaps', gap }: WeaveDistributeNodesOptions
   ): WeaveArrangeRefusal | undefined {
     if (
@@ -574,7 +598,7 @@ export class WeaveArrangeManager {
   }
 
   private applyDistribute(
-    plan: DistributePlan,
+    plan: WeaveArrangeGroupPlan,
     options: WeaveDistributeNodesOptions
   ): WeaveArrangeResult {
     const reason = this.getDistributeRefusal(plan, options);
@@ -584,11 +608,11 @@ export class WeaveArrangeManager {
   }
 
   private getDistributions(
-    { groups, inFrames }: DistributePlan,
+    { groups, inFrames }: WeaveArrangeGroupPlan,
     { axis, mode, gap, reference }: WeaveDistributeNodesOptions
-  ): { moves: NodeMove[]; targets: Target[] } {
-    const moves: NodeMove[] = [];
-    const targets: Target[] = [];
+  ): { moves: WeaveArrangeNodeMove[]; targets: WeaveArrangeTarget[] } {
+    const moves: WeaveArrangeNodeMove[] = [];
+    const targets: WeaveArrangeTarget[] = [];
 
     for (const group of groups) {
       const measured = group.map((node) => this.measure(node, inFrames));
@@ -666,7 +690,7 @@ export class WeaveArrangeManager {
   private getMoves(
     plan: WeaveArrangePlan,
     alignTo: WeaveAlignNodesToolActionAlignTo
-  ): { moves: NodeMove[]; targets: Target[] } {
+  ): { moves: WeaveArrangeNodeMove[]; targets: WeaveArrangeTarget[] } {
     const measured = plan.units.map((node) =>
       this.measure(node, plan.inFrames)
     );
@@ -692,8 +716,10 @@ export class WeaveArrangeManager {
     };
   }
 
-  private groupBySpace(measured: Measured[]): Measured[][] {
-    const groups = new Map<Konva.Container, Measured[]>();
+  private groupBySpace(
+    measured: WeaveArrangeMeasured[]
+  ): WeaveArrangeMeasured[][] {
+    const groups = new Map<Konva.Container, WeaveArrangeMeasured[]>();
     for (const unit of measured) {
       const group = groups.get(unit.space);
       if (group) group.push(unit);
@@ -705,10 +731,10 @@ export class WeaveArrangeManager {
 
   // lines the box around the nodes up with the target
   private moveTogether(
-    group: Measured[],
+    group: WeaveArrangeMeasured[],
     alignTo: WeaveAlignNodesToolActionAlignTo,
     target: BoundingBox
-  ): NodeMove[] {
+  ): WeaveArrangeNodeMove[] {
     const box = getEnclosingBox(group.map((unit) => unit.box));
 
     return getAlignMoves([box], alignTo, target).flatMap(({ delta }) =>
@@ -716,17 +742,17 @@ export class WeaveArrangeManager {
     );
   }
 
-  private measure(node: Konva.Node, inFrames: boolean) {
+  protected measure(node: Konva.Node, inFrames: boolean) {
     const space = inFrames ? node.getParent()! : this.instance.getStage();
 
     return { node, space, box: this.getBox(node, space) };
   }
 
   private getParentMoves(
-    groups: Measured[][],
+    groups: WeaveArrangeMeasured[][],
     alignTo: WeaveAlignNodesToolActionAlignTo
-  ): { moves: NodeMove[]; targets: Target[] } {
-    const targets = new Map<Konva.Node, Target>();
+  ): { moves: WeaveArrangeNodeMove[]; targets: WeaveArrangeTarget[] } {
+    const targets = new Map<Konva.Node, WeaveArrangeTarget>();
     const moves = groups.flatMap((group) => {
       const [{ node, space }] = group;
       const frame = this.getFrame(node)!;
@@ -748,10 +774,10 @@ export class WeaveArrangeManager {
   // one target for the whole board, or a copy of it in each frame involved
   private getTargets(
     { target, anchor, inFrames }: WeaveArrangePlan,
-    measured: Measured[]
-  ): Target[] {
-    let found: Pick<Target, 'type' | 'nodeId' | 'box'>;
-    let compared: Measured[] = measured;
+    measured: WeaveArrangeMeasured[]
+  ): WeaveArrangeTarget[] {
+    let found: Pick<WeaveArrangeTarget, 'type' | 'nodeId' | 'box'>;
+    let compared: WeaveArrangeMeasured[] = measured;
 
     if (target === 'anchor') {
       const reference = this.measure(anchor!, inFrames);
@@ -847,7 +873,9 @@ export class WeaveArrangeManager {
     const containers = this.getContainers(node);
     const { nodeType, locked } = node.getAttrs();
 
-    if (FIXED_NODE_TYPES.has(nodeType)) return 'fixed-type';
+    if (FIXED_NODE_TYPES.has(nodeType) || this.hasOptedOut(node)) {
+      return 'fixed-type';
+    }
     if ([node, ...containers].some((item) => item.getAttrs().visible === false))
       return 'hidden';
     if (locked) return 'locked';
@@ -856,8 +884,16 @@ export class WeaveArrangeManager {
     return null;
   }
 
+  private hasOptedOut(node: Konva.Node): boolean {
+    const handler = this.instance.getNodeHandler<WeaveNode>(
+      node.getAttrs().nodeType
+    );
+
+    return handler?.canBeArranged?.(node) === false;
+  }
+
   // the frame that directly holds the node
-  private getFrame(node: Konva.Node): Konva.Node | null {
+  protected getFrame(node: Konva.Node): Konva.Node | null {
     const parent = node.getParent();
     const { id, nodeId } = parent?.getAttrs() ?? {};
     if (!nodeId || id !== `${nodeId}-group-internal`) return null;
@@ -910,7 +946,7 @@ export class WeaveArrangeManager {
   }
 
   // `delta` is in board coordinates unless the boxes were compared in frames
-  private move(moves: NodeMove[], inFrames: boolean): void {
+  private move(moves: WeaveArrangeNodeMove[], inFrames: boolean): void {
     if (!moves.length) return;
 
     const stage = this.instance.getStage();

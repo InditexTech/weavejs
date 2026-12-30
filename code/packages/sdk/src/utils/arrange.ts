@@ -254,3 +254,163 @@ export function getDistributeMoves(
       delta: { x: 0, y: 0, [along]: offset },
     }));
 }
+
+const overlapOf = (a: BoundingBox, b: BoundingBox) =>
+  Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y);
+
+// whether two boxes share more than half of the height of the shorter one
+function inSameRow(a: BoundingBox, b: BoundingBox): boolean {
+  const [shorter, taller] = a.height <= b.height ? [a, b] : [b, a];
+  if (shorter.height > TOLERANCE) return overlapOf(a, b) > shorter.height / 2;
+
+  // a flat box, such as a horizontal line, shares no height
+  const offset = shorter.y - taller.y;
+
+  return (
+    Math.abs(offset) < TOLERANCE ||
+    (offset > 0 && offset < taller.height - TOLERANCE)
+  );
+}
+
+// the band a row takes: the average of its boxes
+const getBand = (row: BoundingBox[]): BoundingBox => {
+  const average = (side: 'y' | 'height') =>
+    row.reduce((total, box) => total + box[side], 0) / row.length;
+
+  return { x: 0, width: 0, y: average('y'), height: average('height') };
+};
+
+/**
+ * The boxes as they are read: rows from top to bottom and, in a row, from left
+ * to right. A box joins a row when it is in line with the boxes already in it,
+ * taken from the top.
+ *
+ * @returns The positions the boxes have in the given list, in reading order.
+ */
+export function getReadingOrder(
+  boxes: BoundingBox[],
+  keys: string[] = []
+): number[] {
+  const byKey = (a: number, b: number) =>
+    (keys[a] ?? '').localeCompare(keys[b] ?? '') || a - b;
+  let left = boxes
+    .map((_, index) => index)
+    .sort(
+      (a, b) =>
+        boxes[a].y - boxes[b].y || boxes[a].x - boxes[b].x || byKey(a, b)
+    );
+  const order: number[] = [];
+
+  while (left.length) {
+    const row: number[] = [];
+    const others: number[] = [];
+    for (const index of left) {
+      const joins =
+        !row.length ||
+        inSameRow(getBand(row.map((item) => boxes[item])), boxes[index]);
+      (joins ? row : others).push(index);
+    }
+    order.push(...row.sort((a, b) => boxes[a].x - boxes[b].x || byKey(a, b)));
+    left = others;
+  }
+
+  return order;
+}
+
+export type GridOptions = {
+  columns?: number;
+  /** Width at which rows wrap, instead of a number of columns. */
+  maxWidth?: number;
+  gap: number;
+  /** Top-left corner of the grid, by default that of the box around them. */
+  origin?: Vector2d;
+};
+
+function placeInColumns(
+  boxes: BoundingBox[],
+  columns: number,
+  gap: number,
+  origin: Vector2d
+): Vector2d[] {
+  const widths: number[] = [];
+  const heights: number[] = [];
+  boxes.forEach((box, index) => {
+    const column = index % columns;
+    const row = Math.floor(index / columns);
+    widths[column] = Math.max(widths[column] ?? 0, box.width);
+    heights[row] = Math.max(heights[row] ?? 0, box.height);
+  });
+
+  const starts = (from: number, sizes: number[]) => {
+    let start = from;
+
+    return sizes.map((size) => {
+      const placed = start;
+      start += size + gap;
+
+      return placed;
+    });
+  };
+  const xs = starts(origin.x, widths);
+  const ys = starts(origin.y, heights);
+
+  return boxes.map((_, index) => ({
+    x: xs[index % columns],
+    y: ys[Math.floor(index / columns)],
+  }));
+}
+
+function placeWrapped(
+  boxes: BoundingBox[],
+  maxWidth: number,
+  gap: number,
+  origin: Vector2d
+): Vector2d[] {
+  let { x, y } = origin;
+  let tallest = 0;
+
+  return boxes.map((box) => {
+    if (x > origin.x && x + box.width - origin.x > maxWidth + TOLERANCE) {
+      x = origin.x;
+      y += tallest + gap;
+      tallest = 0;
+    }
+    const placed = { x, y };
+    x += box.width + gap;
+    tallest = Math.max(tallest, box.height);
+
+    return placed;
+  });
+}
+
+/**
+ * Moves that lay boxes out, in the order given, in rows. With `maxWidth` rows
+ * wrap at that width; otherwise there are `columns` of them, by default the
+ * square root of their number, rounded up. A box already in its place gets no
+ * move.
+ */
+export function getGridMoves(
+  boxes: BoundingBox[],
+  { columns, maxWidth, gap, origin }: GridOptions
+): ArrangeMove[] {
+  if (!boxes.length) return [];
+
+  const from = origin ?? getEnclosingBox(boxes);
+  const places =
+    maxWidth === undefined
+      ? placeInColumns(
+          boxes,
+          columns ?? Math.ceil(Math.sqrt(boxes.length)),
+          gap,
+          from
+        )
+      : placeWrapped(boxes, maxWidth, gap, from);
+
+  return places.flatMap((place, index) => {
+    const delta = { x: place.x - boxes[index].x, y: place.y - boxes[index].y };
+
+    return Math.abs(delta.x) < TOLERANCE && Math.abs(delta.y) < TOLERANCE
+      ? []
+      : [{ index, delta }];
+  });
+}

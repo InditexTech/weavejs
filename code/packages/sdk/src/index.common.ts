@@ -233,6 +233,10 @@ export * from './actions/distribute-nodes-tool/types';
 export { WeaveMatchSizeNodesToolAction } from './actions/match-size-nodes-tool/match-size-nodes-tool';
 export * from './actions/match-size-nodes-tool/constants';
 export * from './actions/match-size-nodes-tool/types';
+export { WeaveArrangeNodesToolAction } from './actions/arrange-nodes-tool/arrange-nodes-tool';
+export * from './actions/arrange-nodes-tool/constants';
+export * from './actions/arrange-nodes-tool/types';
+export type { WeaveArrangeNodesOptions } from './managers/arrange-layout';
 export type {
   WeaveMatchSizeNodesOptions,
   WeaveMatchSizeTarget,
