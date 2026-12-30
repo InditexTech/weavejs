@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0.md)
 
-*Not released yet* — Rulers with guides, a new guide look, distribute, match size, grids, align references and a faster minimap.
+*Not released yet* — Rulers with guides that can be locked, a new guide look, distribute, match size, grids, align references and a faster minimap.
 
 ### [v5.17.0](5.17.0.md)
 

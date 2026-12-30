@@ -93,6 +93,27 @@ Gestures that start on the canvas are not affected, also when they cross or end 
 
 Enabling the rulers shows the guides of the canvas and of every frame, and disabling them hides them. Set `config.linkGuidesVisibility` to `false` to manage their visibility yourself.
 
+### Lock the guides
+
+To keep guides from being moved or deleted by accident, lock them:
+
+```ts
+const snapping = instance.getPlugin<WeaveNodesSnappingPlugin>("nodesSnapping");
+
+snapping?.setCustomGuidesLocked(true); (1)
+
+instance.addEventListener(
+  "snappingManager:onLockedGuideDragAttempt",
+  ({ position }) => offerToUnlock(position), (2)
+);
+```
+
+| **1** | For this user only. The rulers still create guides, which are locked at once. |
+| --- | --- |
+| **2** | Your own UI: the user tried to drag a locked guide. |
+
+See [Nodes Snapping](../../../sdk/api-reference/plugins/nodes-snapping.md) for what a lock prevents.
+
 ### Style the rulers
 
 Every part of the rulers can be styled, when the plugin is created or at runtime with `setStyle`. Sizes are in screen pixels, at any zoom. Use `inset` to keep the rulers clear of your own UI that covers the top or left edge of the canvas.

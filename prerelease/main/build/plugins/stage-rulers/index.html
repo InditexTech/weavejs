@@ -2240,6 +2240,40 @@ yourself.</p>
 </div>
 </div>
 <div class="sect2">
+<h3 id="lock-the-guides"><a class="anchor" href="#lock-the-guides"></a>Lock the guides</h3>
+<div class="paragraph">
+<p>To keep guides from being moved or deleted by accident, lock them:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> snapping</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveNodesSnappingPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"nodesSnapping"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">snapping</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setCustomGuidesLocked</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">true</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">); </span></span><i class="conum" data-value="1"></i><b>(1)</b>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">addEventListener</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span></span>
+<span class="line"><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">  "snappingManager:onLockedGuideDragAttempt"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ({ </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">position</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> }) </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> offerToUnlock</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">position</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">), </span></span><i class="conum" data-value="2"></i><b>(2)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span></span></code></pre>
+</div>
+</div>
+<div class="colist arabic">
+<table>
+<tr>
+<td><i class="conum" data-value="1"></i><b>1</b></td>
+<td>For this user only. The rulers still create guides, which are locked at once.</td>
+</tr>
+<tr>
+<td><i class="conum" data-value="2"></i><b>2</b></td>
+<td>Your own UI: the user tried to drag a locked guide.</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>See <a href="../../../../sdk/api-reference/plugins/nodes-snapping/" class="xref page">Nodes Snapping</a> for what a lock
+prevents.</p>
+</div>
+</div>
+<div class="sect2">
 <h3 id="style-the-rulers"><a class="anchor" href="#style-the-rulers"></a>Style the rulers</h3>
 <div class="paragraph">
 <p>Every part of the rulers can be styled, when the plugin is created or at runtime with

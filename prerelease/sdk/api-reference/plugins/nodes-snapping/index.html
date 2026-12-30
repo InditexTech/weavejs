@@ -1429,6 +1429,50 @@ clears them.</p>
 not on every move.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="setcustomguideslocked"><a class="anchor" href="#setcustomguideslocked"></a>setCustomGuidesLocked</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setCustomGuidesLocked</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">locked</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">void</span></span>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">areCustomGuidesLocked</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(): </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">boolean</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Locks or unlocks all custom guides for this user. The lock is off by default. It is not saved
+in the document or sent to other users, and it can be set before the instance starts. It is
+kept by the plugin: a new plugin starts unlocked. Both methods are also available on the
+<a href="#guides-manager">guides manager</a>.</p>
+</div>
+<div class="paragraph">
+<p>While locked, custom guides stay visible, things still snap to them and hovering one shows
+its position, but the user cannot select, drag, move, delete or duplicate them, and clicks and
+drags reach what is under them. Guides can still be added, and are locked at once. Calls such
+as <code>saveCustomGuide</code>, <code>editCustomGuide</code> and <code>deleteGuide</code>, a paste and changes from other
+users still apply. <code>selectGuide</code> ignores custom guides. Static guides are not affected.
+Locking clears the selected guide and cancels a drag in progress without saving it.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="events"><a class="anchor" href="#events"></a>Events</h2>
+<div class="sectionbody">
+<div class="dlist">
+<dl>
+<dt class="hdlist1"><code>snappingManager:onCustomGuidesLockedChange</code></dt>
+<dd>
+<p>Emitted with <code>{ locked }</code> when the lock changes.</p>
+</dd>
+<dt class="hdlist1"><code>snappingManager:onLockedGuideDragAttempt</code></dt>
+<dd>
+<p>Emitted with <code>{ guideId, containerId, position }</code> when the user drags a locked guide, so the
+application can offer to unlock. <code>position</code> is the pointer, in pixels from the top left of the
+canvas element. It is emitted once per gesture, for a drag that starts on empty canvas, or on
+the empty area of a frame, with the selection tool or no tool. A click, a pan or a drag on an
+element does not emit it. The drag still selects an area.</p>
+</dd>
+</dl>
+</div>
 </div>
 </div>
 <div class="sect1">
