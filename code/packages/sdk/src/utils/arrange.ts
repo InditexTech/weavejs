@@ -186,6 +186,33 @@ function getSequence(
   return [first, ...rest.filter((span) => span !== last), last];
 }
 
+// where each box of the sequence starts once spread
+function getStarts(
+  sequence: Span[],
+  part: number,
+  { mode = 'gaps', gap, bounds }: DistributeSequenceOptions
+): number[] {
+  const from = bounds?.start ?? sequence[0].start;
+
+  if (gap !== undefined) {
+    if (mode === 'gaps') return placeWithGap(sequence, from, gap);
+
+    // with no distance all are first, so the widest one is kept in the bounds
+    const lead =
+      bounds && gap === 0
+        ? Math.max(...sequence.map((span) => span.size * part))
+        : sequence[0].size * part;
+    return placeAtDistance(sequence, from, gap, part, lead);
+  }
+
+  const to = bounds?.end ?? endOf(sequence.at(-1)!);
+  const equalGap = (to - from - getTotalSize(sequence)) / (sequence.length - 1);
+
+  return mode === 'gaps' && equalGap > -TOLERANCE
+    ? placeWithGap(sequence, from, equalGap)
+    : placeEvenly(sequence, from, to, part);
+}
+
 /**
  * Moves that space boxes along an axis. A box already in its place gets no move.
  * When equal gaps would make boxes overlap, their centres are spaced instead.
@@ -213,25 +240,7 @@ export function getDistributeMoves(
   const sequence = getSequence(spans, part, options);
   if (sequence.length < 2) return [];
 
-  const from = bounds?.start ?? sequence[0].start;
-  const to = bounds?.end ?? endOf(sequence.at(-1)!);
-  const equalGap = (to - from - getTotalSize(sequence)) / (sequence.length - 1);
-
-  let starts: number[];
-  if (gap !== undefined && mode !== 'gaps') {
-    // with no distance all are first, so the widest one is kept in the bounds
-    const lead =
-      bounds && gap === 0
-        ? Math.max(...sequence.map((span) => span.size * part))
-        : sequence[0].size * part;
-    starts = placeAtDistance(sequence, from, gap, part, lead);
-  } else if (gap !== undefined) {
-    starts = placeWithGap(sequence, from, gap);
-  } else if (spreading && equalGap > -TOLERANCE) {
-    starts = placeWithGap(sequence, from, equalGap);
-  } else {
-    starts = placeEvenly(sequence, from, to, part);
-  }
+  const starts = getStarts(sequence, part, options);
 
   return sequence
     .map((span, order) => ({

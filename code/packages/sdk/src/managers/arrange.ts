@@ -481,12 +481,8 @@ export class WeaveArrangeManager {
 
     const selected = this.getTopNodes(selectedNodes);
     if (!selected) return { ...plan, reason: 'busy' };
-    if (reference !== 'selection' && reference !== 'parent') {
-      return { ...plan, reason: 'invalid-reference' };
-    }
-    if (gap !== undefined && !Number.isFinite(gap)) {
-      return { ...plan, reason: 'invalid-gap' };
-    }
+    const invalid = this.getInvalidOption(reference, gap);
+    if (invalid) return { ...plan, reason: invalid };
 
     const { units, skipped } = this.splitSkipped(selected);
     plan.skipped = skipped;
@@ -517,6 +513,19 @@ export class WeaveArrangeManager {
     plan.inFrames = reference === 'parent' || containers.size > 1;
 
     return plan.groups.length ? plan : { ...plan, reason: 'not-enough-nodes' };
+  }
+
+  private getInvalidOption(
+    reference: string,
+    gap?: number
+  ): WeaveArrangeRefusal | undefined {
+    if (reference !== 'selection' && reference !== 'parent') {
+      return 'invalid-reference';
+    }
+
+    return gap !== undefined && !Number.isFinite(gap)
+      ? 'invalid-gap'
+      : undefined;
   }
 
   private planDistributeNodes(
