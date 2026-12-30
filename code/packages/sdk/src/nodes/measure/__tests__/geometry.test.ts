@@ -65,6 +65,29 @@ describe('measure geometry', () => {
     expect(signedDistance(params.from, params.to, { x: 40, y: -7 })).toBe(-7);
   });
 
+  it.each([-1, 1])(
+    'keeps an inline text off the measured points without separation (%s)',
+    (orientation) => {
+      const layout = getMeasureLayout({
+        ...params,
+        separation: 0,
+        orientation,
+      });
+
+      expect(layout.tight).toBe(true);
+      expect(layout.fromDot.y).toBeCloseTo(0);
+      expect(layout.text.y).toBe(17 * orientation);
+      expect(layout.leftEnd).toEqual(layout.rightEnd);
+    }
+  );
+
+  it('draws as configured from half the text height on', () => {
+    const layout = getMeasureLayout({ ...params, separation: 7 });
+
+    expect(layout.tight).toBe(false);
+    expect(layout.text.y).toBe(-7);
+  });
+
   it('bounds the text and the dots', () => {
     const points = getMeasureBoundsPoints(params, 3);
 

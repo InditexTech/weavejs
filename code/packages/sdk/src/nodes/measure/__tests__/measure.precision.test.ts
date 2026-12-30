@@ -644,6 +644,30 @@ describe('measure style', () => {
   });
 });
 
+describe('tight separation', () => {
+  it.each([
+    [-1, [0, 0, 0, -4.5], [0, 0, 0, 4.5]],
+    [1, [0, 0, 0, 4.5], [0, 0, 0, -4.5]],
+  ])('draws ticks outward only (%s)', (orientation, from, to) => {
+    const { measure } = setup();
+    const node = measure({ separation: 0, orientation });
+    const tick = (name: string) =>
+      (node.findOne(`#${name}-measure-1`) as Konva.Line).points();
+
+    expect(tick('fromCircle')).toEqual(from);
+    expect(tick('toCircle')).toEqual(to);
+  });
+
+  it('draws whole ticks otherwise', () => {
+    const { measure } = setup();
+    const node = measure({ separation: 20 });
+
+    expect(
+      (node.findOne('#fromCircle-measure-1') as Konva.Line).points()
+    ).toEqual([0, -4.5, 0, 4.5]);
+  });
+});
+
 describe('linear measure', () => {
   const linear = (props: Record<string, unknown>) => {
     const { measure } = setup();
