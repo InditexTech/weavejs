@@ -139,7 +139,7 @@ function Ruler({ axis, pointer, extent, guide, deleting }: RulerProps) {
         {deleting && (
           <>
             <rect className="rulers__cue" width={length} height={SIZE} />
-            <rect className="rulers__cursor" y={SIZE - 2} width={length} height={2} />
+            <rect className="rulers__cue-edge" y={SIZE - 2} width={length} height={2} />
           </>
         )}
       </g>
