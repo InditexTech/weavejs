@@ -84,3 +84,38 @@ The system SHALL offer the action `arrangeNodesTool` for the selection and the m
 #### Scenario: Server-side
 - **WHEN** `arrangeNodes` is called on an instance without a selection plugin
 - **THEN** the nodes are arranged
+
+### Requirement: Added images line up in columns
+Images added several at a time SHALL be placed from the chosen point in a grid of the configured number of columns, each column as wide as its widest image and each row as tall as its tallest, with the configured padding between them.
+
+#### Scenario: Mixed sizes
+- **WHEN** images of different widths are added with two columns
+- **THEN** the images of each column share their left side
+
+### Requirement: Exported geometry
+The system SHALL export functions that compute enclosing boxes, align, distribute and grid positions and reading order from plain boxes, without a Weave instance.
+
+#### Scenario: Server
+- **WHEN** a server calls them with boxes
+- **THEN** it gets the positions the actions would use
+
+### Requirement: Masonry
+With the layout `'masonry'`, the system SHALL give the nodes one width, `columnWidth` or their median width, keeping their proportions, and put each one in the shortest of the columns, filled in reading order. Arranging again SHALL move nothing.
+
+#### Scenario: Shortest column
+- **WHEN** nodes of different heights are arranged in two columns
+- **THEN** each one goes below the column that is shortest
+
+### Requirement: Justified rows
+With the layout `'justified'`, the system SHALL place the nodes in rows of one height each that fill `maxWidth`, by default the width of the box around them, near `rowHeight`, by default their median height, keeping proportions and without stretching the last row. Arranging again SHALL move nothing.
+
+#### Scenario: Filled row
+- **WHEN** nodes are arranged in justified rows
+- **THEN** every row but the last has the given width
+
+### Requirement: Layouts that resize
+Masonry and justified rows SHALL resize only nodes match size can resize, except frames; others SHALL be reported as skipped with `not-resizable`. With `'parent'` they SHALL fit the width of the frame, one gap in.
+
+#### Scenario: Frame selected
+- **WHEN** a frame and two images are arranged in masonry
+- **THEN** the images are arranged and the frame is reported as skipped
