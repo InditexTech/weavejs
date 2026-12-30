@@ -405,13 +405,15 @@ type WeaveArrangeResult = {
   moved: string[];
   skipped: {
     id: string;
-    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user";
+    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user" | "not-resizable";
   }[];
   reason?:
     | "busy"
     | "invalid-reference"
     | "block-needs-reference"
     | "invalid-gap"
+    | "invalid-size"
+    | "no-dimension"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -475,6 +477,19 @@ previewDistributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions):
 ```
 
 The same as the align methods, for [distribute](../actions/distribute-nodes-tool.md). A `gap` is the exact distance between neighbors in what the `mode` makes equal, and is refused (`invalid-gap`) only when it is not a finite number. `onNodesArranged` is emitted with `operation: 'distribute'`. See [Distribute Nodes Tool](../../../main/build/actions/distribute-nodes-tool.md).
+
+#### matchSizeNodes, canMatchSizeNodes, previewMatchSizeNodes
+
+```ts
+matchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): WeaveArrangeResult
+canMatchSizeNodes(
+  nodeIds: string[],
+  options?: { to?: WeaveMatchSizeTarget }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewMatchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): WeaveAlignPreview
+```
+
+The same as the align methods, for [match size](../actions/match-size-nodes-tool.md). `moved` holds the ids of the resized nodes and `onNodesArranged` is emitted with `operation: 'match-size'`. See [Match Size Nodes Tool](../../../main/build/actions/match-size-nodes-tool.md).
 
 ### Group management
 

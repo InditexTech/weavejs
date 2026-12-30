@@ -6796,11 +6796,11 @@ See [Align Nodes Tool](../../build/actions/align-nodes-tool/) and [Persisted gui
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.18.0/
 
-## Rulers, guides, distribute and align references
+## Rulers, guides and arranging nodes
 
 **Release date:** TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute action spaces nodes evenly or by an exact amount. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
 
 ## Changes
 
@@ -6814,6 +6814,10 @@ With the nodes snapping plugin and the guide tool registered, drag or click a ru
 
 See [Stage Rulers](../../build/plugins/stage-rulers/).
 
+### Duplicate guides and see what you snap to
+
+With the rulers enabled, drag a guide holding `Alt` to copy it. While something snaps to a custom guide, its mark on the ruler is lit. The snapping plugin reports those guides with `getSnappedGuides` and `snappingManager:onSnappedGuidesChange`. ([#1447](https://github.com/InditexTech/weavejs/issues/1447))
+
 ### Guide look
 
 Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. ([#1453](https://github.com/InditexTech/weavejs/issues/1453))
@@ -6823,6 +6827,10 @@ See [Nodes Snapping](../../../sdk/api-reference/plugins/nodes-snapping/).
 ### Distribute
 
 The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See [Distribute Nodes Tool](../../build/actions/distribute-nodes-tool/). ([#1339](https://github.com/InditexTech/weavejs/issues/1339))
+
+### Match size
+
+The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos and frames the same width, height or both: the largest, the smallest, that of a chosen node or exact numbers. `instance.matchSizeNodes`, `canMatchSizeNodes` and `previewMatchSizeNodes` work by node id. Frames now redraw when their size changes. See [Match Size Nodes Tool](../../build/actions/match-size-nodes-tool/). ([#1339](https://github.com/InditexTech/weavejs/issues/1339))
 
 ### Align references
 
@@ -6850,6 +6858,8 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 - **Client exports always settle:** they reject when they fail instead of staying pending. ([#1441](https://github.com/InditexTech/weavejs/issues/1441))
 - **`exportArea` returns the content of the area,** not only the background color. ([#1443](https://github.com/InditexTech/weavejs/issues/1443))
 - **The multi-selection outline stays on its node:** it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. ([#1431](https://github.com/InditexTech/weavejs/issues/1431))
+- **Dragging a guide is no longer cut off** when the board changes, for example while other users edit. A drag that is interrupted no longer moves or deletes the guide. ([#1457](https://github.com/InditexTech/weavejs/issues/1457))
+- **Snap lines no longer stay on screen** when a node is released outside the canvas. ([#1447](https://github.com/InditexTech/weavejs/issues/1447))
 
 ## Behavior changes
 
@@ -6859,7 +6869,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 - **One node selected in a frame aligns to the frame.** Before, nothing moved.
 - **Nodes in different frames align to the same position inside their frames.** Before, nothing moved.
 - **`canAlignSelectedNodes()` returns `false`** with nothing selected, and with one node that is not in a frame. Before, `true`.
-- **`onNodesArranged` also reports distributes.** Check `operation` before assuming an align.
+- **`onNodesArranged` also reports distributes and size matches.** Check `operation` before assuming an align.
 - **`onNodesChange` is also emitted when the app sets the selection.** Check listeners that assume only the user changes it.
 - **Measures with little or no separation draw their label and ticks outward,** including the ones already on a board. The measure line and the saved data do not change.
 
@@ -7221,7 +7231,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0/)
 
-*Not released yet* — Rulers with guides, a new guide look, distribute and align references.
+*Not released yet* — Rulers with guides, a new guide look, distribute, match size and align references.
 
 ### [v5.17.0](5.17.0/)
 
@@ -9728,6 +9738,12 @@ Alignment
 
 Spaces the selected nodes evenly or by an exact amount.
 
+Alignment
+
+[Match Size Nodes Tool](match-size-nodes-tool/)
+
+Gives the selected nodes the same width, height or both.
+
 Zooming
 
 [Fit to Screen Tool](fit-to-screen-tool/)
@@ -9941,6 +9957,106 @@ When active the user will follow this steps:
 You can also press **Shift** to snap the line to a set of predefined angles.
 
 This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
+# Match Size Nodes Tool
+
+Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/match-size-nodes-tool/
+
+## Introduction
+
+This action gives the selected nodes the same width, height or both, as set by `dimension`.
+
+```ts
+instance.triggerAction("matchSizeNodesTool", {
+  dimension: MATCH_SIZE_NODES_DIMENSION.WIDTH,
+});
+```
+
+## What match size does
+
+### Where the size comes from
+
+The `to` param says which size the nodes take:
+
+| `to` | Size |
+| --- | --- |
+| `'largest'` (default) | The largest width and the largest height among the nodes, which can come from different ones. |
+| `'smallest'` | The smallest width and height. |
+| `{ nodeId }` | That of one of the selected nodes, which does not change. It may be locked. |
+| `{ width, height }` | Exact numbers in board units, at least 5. Give the sides named in `dimension`. |
+
+A size is that of the node’s shape along its own sides, as drawn on the board, so a rotated node keeps its rotation.
+
+### What stays in place
+
+Each node keeps the center of its shape. A frame grows or shrinks around its center and its content keeps its place from the top-left corner of the frame, so content can end up outside a smaller frame.
+
+### Proportions
+
+Nodes that only have corner handles keep their proportions: images, videos, stars, regular polygons and ellipses with `keepAspectRatio`. Matching one side changes the other too, and with `'both'` they take the largest size that fits inside the target.
+
+### Which nodes are resized
+
+Rectangles, ellipses, polygons, regular polygons, stars, sticky notes, images, videos and frames. Text, strokes, lines, arrows, groups and custom node types are left as they are and reported as `not-resizable`. Locked and hidden nodes, nodes another user is editing, connectors, measure lines and comments are skipped as in [align](../align-nodes-tool/#which-nodes-move). Skipped nodes do not count for the largest or smallest size.
+
+A node with a label or note text that does not fit grows downward to hold it, so it can end up taller than the target, with its center lower.
+
+Nothing changes when:
+
+- Fewer than two nodes may be resized with `'largest'` or `'smallest'`, or none with another target.
+- The chosen node is not selected, is hidden or is a connector, measure line or comment.
+- A number is missing for a side asked for, or is not positive.
+- A selected node is busy or holds a busy node.
+
+### Undo and collaboration
+
+One match is one undo step that writes only the size and position of the resized nodes.
+
+### Match size by id
+
+`matchSizeNodes` works without a selection, also on a server. `canMatchSizeNodes` tells whether it could resize anything, and `previewMatchSizeNodes` returns what it would do, without changing the document, in the same shape as [the align preview](../align-nodes-tool/#preview-an-align). Its targets are the nodes the size comes from.
+
+```ts
+const { moves, targets, skipped, reason } = instance.previewMatchSizeNodes(ids, {
+  dimension: MATCH_SIZE_NODES_DIMENSION.BOTH,
+  to: { nodeId: ids[0] },
+});
+```
+
+Every match emits `onNodesArranged` with `operation: 'match-size'`; `moved` lists the resized nodes.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Nodes selection](../../plugins/nodes-selection/) plugin
+
+## Usage
+
+Register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance:
+
+```ts
+import { WeaveMatchSizeNodesToolAction } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveMatchSizeNodesToolAction(),
+  ]
+})
+```
+
+Then trigger it from the UI. Without a `dimension`, nothing changes. Use `canMatchSizeSelectedNodes()` to disable the controls, passing `{ to }` when you use it:
+
+```ts
+const matchSize =
+  instance.getActionHandler<WeaveMatchSizeNodesToolAction>("matchSizeNodesTool");
+
+const enabled = matchSize?.canMatchSizeSelectedNodes() ?? false;
+```
 
 ---
 
@@ -14087,8 +14203,9 @@ Then, with the rulers enabled:
 | Drag from a ruler | A guide parallel to it: horizontal from the top ruler, vertical from the left one. It belongs to the frame it is released over, otherwise to the canvas. Releasing on a ruler or outside the canvas, or pressing `Escape`, cancels. The tool you were using stays active. |
 | Click a ruler | A guide perpendicular to it at that position. It belongs to the selected frame when the position is within the frame, otherwise to the canvas. |
 | Drag a guide onto a ruler | The guide is deleted. Both rulers change color while releasing would delete it. |
+| Drag a guide holding `Alt` | A copy of the guide, in the same canvas or frame. The original stays. Hold `Alt` when the drag starts; releasing it on a ruler creates nothing. |
 
-Each ruler marks the guides that cross it, and shows the value of the guide being placed or dragged, with the value within its frame too.
+Each ruler marks the guides that cross it, and shows the value of the guide being placed or dragged, with the value within its frame too. While something snaps to a custom guide, the mark of that guide is lit.
 
 Gestures that start on the canvas are not affected, also when they cross or end on a ruler. The middle button, the space bar and the move tool still pan from a ruler. While the rulers are enabled, the canvas does not pan at its edges when you drag a guide.
 
@@ -17181,6 +17298,12 @@ Layout
 
 Spaces the selected nodes evenly or by an exact amount.
 
+Layout
+
+[WeaveMatchSizeNodesToolAction](match-size-nodes-tool/)
+
+Gives the selected nodes the same width, height or both.
+
 Nodes
 
 [WeaveBrushToolAction](brush-tool/)
@@ -17408,6 +17531,85 @@ const LINE_TOOL_DEFAULT_CONFIG = {
   },
 };
 ```
+
+---
+
+# WeaveMatchSizeNodesToolAction
+
+Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/actions/match-size-nodes-tool/
+
+## Overview
+
+The [WeaveMatchSizeNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/match-size-nodes-tool/match-size-nodes-tool.ts) class gives the selected nodes the same width, height or both. For which nodes are resized and how, see [Match Size Nodes Tool](../../../../main/build/actions/match-size-nodes-tool/).
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `matchSizeNodesTool`.
+
+## Import
+
+```ts
+import { WeaveMatchSizeNodesToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveMatchSizeNodesToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveMatchSizeNodesOptions = {
+  dimension: "width" | "height" | "both";
+  to?: WeaveMatchSizeTarget;
+};
+
+type WeaveMatchSizeTarget =
+  | "largest"
+  | "smallest"
+  | { nodeId: string }
+  | { width?: number; height?: number };
+
+type WeaveMatchSizeNodesToolActionTriggerParams = WeaveMatchSizeNodesOptions & {
+  triggerSelectionTool?: boolean;
+};
+```
+
+## Constants
+
+```ts
+const MATCH_SIZE_NODES_DIMENSION = {
+  ["WIDTH"]: "width",
+  ["HEIGHT"]: "height",
+  ["BOTH"]: "both",
+} as const;
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveMatchSizeNodesToolActionTriggerParams): void;
+```
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `dimension` | `width` | Required | What is matched. Without it, nothing changes. |
+| `to` | `WeaveMatchSizeTarget` | Optional | The size the nodes take. Defaults to `"largest"`. |
+| `triggerSelectionTool` | `boolean` | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`. |
+
+## Methods
+
+### canMatchSizeSelectedNodes
+
+```ts
+canMatchSizeSelectedNodes(options?: { to?: WeaveMatchSizeTarget }): boolean;
+```
+
+Returns `true` when match size with that target could resize one of the selected nodes. Nodes already of that size count as resizable.
 
 ---
 
@@ -24013,6 +24215,14 @@ showPointSnapGuides(guides: WeavePointSnapGuide[]): void
 
 Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
 
+### getSnappedGuides
+
+```ts
+getSnappedGuides(): WeaveSnappedGuide[]
+```
+
+Returns the custom guides something is snapped to: those whose snap line is shown. The `snappingManager:onSnappedGuidesChange` event is emitted with `{ guides }` when they change, not on every move.
+
 ## Guides manager
 
 `getGuidesManager()` returns the manager of the custom guides.
@@ -24032,6 +24242,14 @@ setDeleteOnDrop(handler: ((guide: Guide) => boolean) | null): void
 ```
 
 Sets a check asked when a dragged guide is dropped. If it returns `true`, the guide is deleted instead of moved. `null` removes it. The [rulers](../stage-rulers/) use it while they are enabled.
+
+### setDuplicateOnAltDrag
+
+```ts
+setDuplicateOnAltDrag(enabled: boolean): void
+```
+
+When enabled, a guide drag that starts with `Alt` held moves a copy of the guide and leaves the original. The copy is saved when it is dropped. It is disabled by default, and the [rulers](../stage-rulers/) enable it while they are enabled.
 
 ## TypeScript types
 
@@ -24207,6 +24425,12 @@ type WeavePointSnapGuide = {
   kind: "static" | "custom";
   guideId: string;
   fromNode: boolean;
+};
+
+type WeaveSnappedGuide = {
+  guideId: string;
+  orientation: GuideOrientation;
+  containerId: string;
 };
 
 type SnapPoint = {
@@ -25091,6 +25315,7 @@ Sizes are screen pixels.
 | `inset.left` | `number` | `0` | Distance of the left ruler from the left edge. |
 | `pins.size` | `number` | `6` | Size of the guide marks. |
 | `pins.custom`, `pins.static` | `object` | guide style | `default` and `selected`, each with `color` and `opacity`. Unset values are those of the guide in the nodes snapping plugin. |
+| `pins.custom.snapped` | `object` | guide snap style | `color` and `opacity` of the lit mark of a guide something is snapped to. Unset values are those of the guide’s `snap` style, or `selected` without it. |
 | `tag.background`, `tag.color`, `tag.fontFamily`, `tag.fontSize`, `tag.radius` | `string \| number` | distance label style | Value of the guide being placed or dragged. The unset background is the custom guide color, and the other unset values are those of `targetDistanceStyle.distance` in the nodes snapping plugin. |
 | `tag.padding` | `number` | `3` | Padding of that value. |
 | `deleteCue.background` | `string` | `rgba(255` | Tint of the rulers while releasing would delete the guide. |
@@ -26219,13 +26444,15 @@ type WeaveArrangeResult = {
   moved: string[];
   skipped: {
     id: string;
-    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user";
+    reason: "not-found" | "locked" | "hidden" | "fixed-type" | "held-by-user" | "not-resizable";
   }[];
   reason?:
     | "busy"
     | "invalid-reference"
     | "block-needs-reference"
     | "invalid-gap"
+    | "invalid-size"
+    | "no-dimension"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -26289,6 +26516,19 @@ previewDistributeNodes(nodeIds: string[], options: WeaveDistributeNodesOptions):
 ```
 
 The same as the align methods, for [distribute](../actions/distribute-nodes-tool/). A `gap` is the exact distance between neighbors in what the `mode` makes equal, and is refused (`invalid-gap`) only when it is not a finite number. `onNodesArranged` is emitted with `operation: 'distribute'`. See [Distribute Nodes Tool](../../../main/build/actions/distribute-nodes-tool/).
+
+#### matchSizeNodes, canMatchSizeNodes, previewMatchSizeNodes
+
+```ts
+matchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): WeaveArrangeResult
+canMatchSizeNodes(
+  nodeIds: string[],
+  options?: { to?: WeaveMatchSizeTarget }
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewMatchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): WeaveAlignPreview
+```
+
+The same as the align methods, for [match size](../actions/match-size-nodes-tool/). `moved` holds the ids of the resized nodes and `onNodesArranged` is emitted with `operation: 'match-size'`. See [Match Size Nodes Tool](../../../main/build/actions/match-size-nodes-tool/).
 
 ### Group management
 

@@ -1107,6 +1107,32 @@ npm install @inditextech/weave-sdk
 
 ---
 
+# Setup
+
+Source: https://inditextech.github.io/weavejs/5.11.0/store-standalone/setup/
+
+## Dependencies
+
+### External dependencies
+
+- [canvas](https://www.npmjs.com/package/canvas) package
+- [yjs](https://www.npmjs.com/package/yjs) package
+
+### Package dependencies
+
+This package is dependant on:
+
+- [Weave.js types](../../types/) package
+- [Weave.js SDK](../../sdk/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-store-standalone
+```
+
+---
+
 # Overview
 
 Source: https://inditextech.github.io/weavejs/5.11.0/store-azure-web-pubsub/
@@ -1345,32 +1371,6 @@ This package is dependant on:
 
 ```shell
 npm install @inditextech/weave-store-azure-web-pubsub
-```
-
----
-
-# Setup
-
-Source: https://inditextech.github.io/weavejs/5.11.0/store-standalone/setup/
-
-## Dependencies
-
-### External dependencies
-
-- [canvas](https://www.npmjs.com/package/canvas) package
-- [yjs](https://www.npmjs.com/package/yjs) package
-
-### Package dependencies
-
-This package is dependant on:
-
-- [Weave.js types](../../types/) package
-- [Weave.js SDK](../../sdk/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-store-standalone
 ```
 
 ---
@@ -4787,51 +4787,6 @@ An instance is on the server when `window` is not defined, and `weave.isServerSi
 
 ---
 
-# v1.3.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.0/
-
-## 🔷 Multi-selection feedback.
-
-**Release date:** October 23, 2025
-
-This release improves the feedback shown when several nodes are selected.
-
-## Changes
-
-### Improved Multi-Selection Feedback
-
-Multi-selection feedback was improved.
-
-[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
-
-## Migration Steps
-
-None.
-
----
-
-# v1.3.1
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.1/
-
-## 🔧 Image preload and edge panning fixes.
-
-**Release date:** October 27, 2025
-
-Two fixes.
-
-## Fixes
-
-- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
-- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
-
-## Migration Steps
-
-None.
-
----
-
 # v1.0.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.0.0/
@@ -4899,73 +4854,48 @@ We’re excited to see what you build with **Weave.js 1.0**.
 
 ---
 
-# v2.0.0
+# v1.3.0
 
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.0.0/
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.0/
 
-## 🚀 Azure Web PubSub store performance improvements
+## 🔷 Multi-selection feedback.
 
-**Release date:** October 30, 2025
+**Release date:** October 23, 2025
 
-This release improves scalability when using the **Azure Web PubSub store**, enabling applications to handle **very large collaborative rooms** more efficiently.
+This release improves the feedback shown when several nodes are selected.
 
-## Changed
+## Changes
 
-### Improved room loading for Azure Web PubSub Store
+### Improved Multi-Selection Feedback
 
-The **Azure Web PubSub Store** has been updated to improve how large rooms are initialized.
+Multi-selection feedback was improved.
 
-Room data loading has been decoupled from the store implementation, allowing applications to control **how and where room state is fetched**. This enables better scalability when working with **large collaborative documents**.
+[https://github.com/InditexTech/weavejs/issues/719](https://github.com/InditexTech/weavejs/issues/719)
 
-[https://github.com/InditexTech/weavejs/issues/765](https://github.com/InditexTech/weavejs/issues/765)
+## Migration Steps
 
-## Breaking Changes
+None.
 
-### `initialRoomData` must now be provided when creating the store
+---
 
-The store no longer fetches room data automatically.
+# v1.3.1
 
-Instead, the **initial room state must be passed explicitly via the `initialRoomData` option** when creating the store.
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/1.3.1/
 
-#### Before (v1.x)
+## 🔧 Image preload and edge panning fixes.
 
-```ts
-const roomId = "my-room";
-const store = new AzureWebPubSubStore(
-  {
-    getUser: ...
-  },
-  {
-    roomId,
-    ...
-});
-```
+**Release date:** October 27, 2025
 
-The store internally fetched and reconstructed the room state.
+Two fixes.
 
-#### After (v2.0.0)
+## Fixes
 
-Applications are now responsible for **retrieving the room data** and passing it to the store:
+- Set uncropped image properties when adding preloaded images to the stage ([#761](https://github.com/InditexTech/weavejs/issues/761))
+- Disable the stage on-edge panning correctly ([#762](https://github.com/InditexTech/weavejs/issues/762))
 
-```ts
-const roomId = "my-room";
-const roomData = await.fetch(...);
-const store = new AzureWebPubSubStore(roomData,
-  {
-    getUser: ...
-  },
-  {
-    roomId,
-    ...
-});
-```
+## Migration Steps
 
-## Migration steps
-
-1. Fetch the room state from your persistence layer (database, blob storage, etc.).
-2. Pass the retrieved state using the `initialRoomData` constructor option.
-
-This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
+None.
 
 ---
 
@@ -5143,6 +5073,76 @@ To learn how to build modular and interactive tools, explore how Weave.js is str
 ### Review the API Reference
 
 Dive into [API reference](../../sdk/) to explore all available methods, utilities, and configuration options. This is your go-to resource as you start building more advanced features.
+
+---
+
+# v2.0.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.0.0/
+
+## 🚀 Azure Web PubSub store performance improvements
+
+**Release date:** October 30, 2025
+
+This release improves scalability when using the **Azure Web PubSub store**, enabling applications to handle **very large collaborative rooms** more efficiently.
+
+## Changed
+
+### Improved room loading for Azure Web PubSub Store
+
+The **Azure Web PubSub Store** has been updated to improve how large rooms are initialized.
+
+Room data loading has been decoupled from the store implementation, allowing applications to control **how and where room state is fetched**. This enables better scalability when working with **large collaborative documents**.
+
+[https://github.com/InditexTech/weavejs/issues/765](https://github.com/InditexTech/weavejs/issues/765)
+
+## Breaking Changes
+
+### `initialRoomData` must now be provided when creating the store
+
+The store no longer fetches room data automatically.
+
+Instead, the **initial room state must be passed explicitly via the `initialRoomData` option** when creating the store.
+
+#### Before (v1.x)
+
+```ts
+const roomId = "my-room";
+const store = new AzureWebPubSubStore(
+  {
+    getUser: ...
+  },
+  {
+    roomId,
+    ...
+});
+```
+
+The store internally fetched and reconstructed the room state.
+
+#### After (v2.0.0)
+
+Applications are now responsible for **retrieving the room data** and passing it to the store:
+
+```ts
+const roomId = "my-room";
+const roomData = await.fetch(...);
+const store = new AzureWebPubSubStore(roomData,
+  {
+    getUser: ...
+  },
+  {
+    roomId,
+    ...
+});
+```
+
+## Migration steps
+
+1. Fetch the room state from your persistence layer (database, blob storage, etc.).
+2. Pass the retrieved state using the `initialRoomData` constructor option.
+
+This change gives applications **full control over room loading strategies** and allows Weave.js to **scale better with large rooms**.
 
 ---
 
@@ -5447,26 +5447,6 @@ None.
 
 ---
 
-# v2.21.1
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.21.1/
-
-## 🔧 Stage window event setup.
-
-**Release date:** February 24, 2026
-
-One fix.
-
-## Fixes
-
-- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
-
-## Migration Steps
-
-None.
-
----
-
 # v2.21.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.21.0/
@@ -5496,6 +5476,26 @@ Holding Shift while dragging constrains the node to the horizontal or vertical a
 Images can be cropped by pressing Cmd/Ctrl on the corners.
 
 [https://github.com/InditexTech/weavejs/issues/925](https://github.com/InditexTech/weavejs/issues/925)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.21.1
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.21.1/
+
+## 🔧 Stage window event setup.
+
+**Release date:** February 24, 2026
+
+One fix.
+
+## Fixes
+
+- Avoid setting up window events on Stage node initialization ([#9307](https://github.com/InditexTech/weavejs/issues/9307))
 
 ## Migration Steps
 
@@ -5586,6 +5586,30 @@ This release adds control over moving nodes to or from a container.
 Nodes can be locked, and can define whether they may move to a container.
 
 [https://github.com/InditexTech/weavejs/issues/790](https://github.com/InditexTech/weavejs/issues/790)
+
+## Migration Steps
+
+None.
+
+---
+
+# v2.4.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.4.0/
+
+## 📏 Simple line tool.
+
+**Release date:** November 19, 2025
+
+This release adds a simpler tool for drawing lines.
+
+## Changes
+
+### Simpler Line Drawing Tool
+
+A new tool draws lines in a simpler way.
+
+[https://github.com/InditexTech/weavejs/issues/789](https://github.com/InditexTech/weavejs/issues/789)
 
 ## Migration Steps
 
@@ -6041,6 +6065,30 @@ None.
 
 ---
 
+# v3.3.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.3.0/
+
+## 📐 Angle lock when drawing strokes.
+
+**Release date:** March 18, 2026
+
+A small drawing improvement for stroke-based tools.
+
+## Changes
+
+### Lock on Angles While Holding Shift
+
+The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
+
+[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.2.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.2.0/
@@ -6075,54 +6123,6 @@ None.
 
 ---
 
-# v3.3.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.3.0/
-
-## 📐 Angle lock when drawing strokes.
-
-**Release date:** March 18, 2026
-
-A small drawing improvement for stroke-based tools.
-
-## Changes
-
-### Lock on Angles While Holding Shift
-
-The stroke tool, its aliases such as the arrow tool, and the single-stroke node can lock on angles while Shift is pressed.
-
-[https://github.com/InditexTech/weavejs/issues/989](https://github.com/InditexTech/weavejs/issues/989)
-
-## Migration Steps
-
-None.
-
----
-
-# v3.6.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.6.0/
-
-## 📤 Export a canvas area.
-
-**Release date:** April 7, 2026
-
-This release lets you export an arbitrary area of the canvas.
-
-## Changes
-
-### Export an Area of the Canvas
-
-Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
-
-[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
-
-## Migration Steps
-
-None.
-
----
-
 # v3.4.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.4.0/
@@ -6150,6 +6150,30 @@ Weave.js now supports Node.js 24.x LTS.
 ## Fixes
 
 - Image node selected area was wrong when zooming with Ctrl (crop rectangle) ([#1002](https://github.com/InditexTech/weavejs/issues/1002))
+
+## Migration Steps
+
+None.
+
+---
+
+# v3.6.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.6.0/
+
+## 📤 Export a canvas area.
+
+**Release date:** April 7, 2026
+
+This release lets you export an arbitrary area of the canvas.
+
+## Changes
+
+### Export an Area of the Canvas
+
+Export now supports exporting a chosen area of the canvas, not only whole stages or nodes.
+
+[https://github.com/InditexTech/weavejs/issues/1011](https://github.com/InditexTech/weavejs/issues/1011)
 
 ## Migration Steps
 
@@ -6192,6 +6216,34 @@ None.
 
 ---
 
+# v3.9.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.9.0/
+
+## ✂️ Crop images from code.
+
+**Release date:** May 13, 2026
+
+This release adds an API to crop images programmatically.
+
+## Changes
+
+### Programmatic Image Crop
+
+A new API crops an image given the image and an element (bounding box).
+
+[https://github.com/InditexTech/weavejs/issues/1057](https://github.com/InditexTech/weavejs/issues/1057)
+
+## Fixes
+
+- Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
+
+## Migration Steps
+
+None.
+
+---
+
 # v3.8.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.8.0/
@@ -6219,34 +6271,6 @@ The room ID is exposed from the internal store instance.
 ## Fixes
 
 - Inconsistent or missing modifier and focus signals (Cmd+Shift+5, Space key) made the interaction state unreliable ([#1028](https://github.com/InditexTech/weavejs/issues/1028))
-
-## Migration Steps
-
-None.
-
----
-
-# v3.9.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/3.9.0/
-
-## ✂️ Crop images from code.
-
-**Release date:** May 13, 2026
-
-This release adds an API to crop images programmatically.
-
-## Changes
-
-### Programmatic Image Crop
-
-A new API crops an image given the image and an element (bounding box).
-
-[https://github.com/InditexTech/weavejs/issues/1057](https://github.com/InditexTech/weavejs/issues/1057)
-
-## Fixes
-
-- Wrong heartbeat initialization on the Azure Web PubSub store ([#1059](https://github.com/InditexTech/weavejs/issues/1059))
 
 ## Migration Steps
 
@@ -6532,30 +6556,6 @@ None.
 
 ---
 
-# v5.10.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.10.0/
-
-## 🔧 README link fix and Dependabot security fixes.
-
-**Release date:** November 23, 2026
-
-A maintenance release with no feature changes.
-
-## Changes
-
-- README linked to a CLA.pdf that no longer exists ([#1304](https://github.com/InditexTech/weavejs/issues/1304))
-
-## Security
-
-- Fixed Dependabot vulnerabilities in the app template and dev tooling ([#1308](https://github.com/InditexTech/weavejs/issues/1308))
-
-## Migration Steps
-
-None.
-
----
-
 # v5.11.0
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.11.0/
@@ -6599,6 +6599,30 @@ See [Stroke eraser tool](../../build/actions/stroke-eraser-tool/).
 Register `WeaveStrokeEraserToolAction` to use the stroke eraser. No action is needed otherwise.
 
 Viewers on a release before 5.11.0 draw erased and split strokes in full, so an erased part shows again and the pieces of a split stroke are drawn over each other. Update every viewer, server-side renderers included, before relying on the eraser.
+
+---
+
+# v5.10.0
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.10.0/
+
+## 🔧 README link fix and Dependabot security fixes.
+
+**Release date:** November 23, 2026
+
+A maintenance release with no feature changes.
+
+## Changes
+
+- README linked to a CLA.pdf that no longer exists ([#1304](https://github.com/InditexTech/weavejs/issues/1304))
+
+## Security
+
+- Fixed Dependabot vulnerabilities in the app template and dev tooling ([#1308](https://github.com/InditexTech/weavejs/issues/1308))
+
+## Migration Steps
+
+None.
 
 ---
 
@@ -6833,58 +6857,6 @@ None required. Rich text is opt-in through node configuration.
 
 ---
 
-# v5.8.0
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.8.0/
-
-## 🔷 Finer text control, easier artboard selection and smoother strokes.
-
-**Release date:** November 11, 2026
-
-This release gives **finer control over text** with paragraph indentation, makes artboards **easier to select** from any edge, and **smooths handwriting strokes** drawn with a Wacom pen. It also makes the lifecycle hooks of custom nodes, actions and plugins optional.
-
-## Changes
-
-### Paragraph Indentation in Text
-
-Indentation now applies to a **single paragraph line**, not only to bulleted lists.
-
-See [Text V2](../../build/nodes/text-v2/).
-
-[https://github.com/InditexTech/weavejs/issues/1262](https://github.com/InditexTech/weavejs/issues/1262)
-
-### Select an Artboard by Any of Its Edges
-
-An artboard (frame) can be selected by clicking **any of its edges**, not only the top bar. The edge hit width is configurable with `edgeHitWidth`.
-
-See [Frame](../../build/nodes/frame/).
-
-[https://github.com/InditexTech/weavejs/issues/1263](https://github.com/InditexTech/weavejs/issues/1263)
-
-### Smoother Wacom Handwriting
-
-Strokes drawn with a Wacom pen were uneven and angular. The brush tool now smooths them using per-device input profiles.
-
-See [Brush tool](../../build/actions/brush-tool/).
-
-[https://github.com/InditexTech/weavejs/issues/1254](https://github.com/InditexTech/weavejs/issues/1254)
-
-## Fixes
-
-### Lifecycle Hooks Are Optional for Custom Nodes, Actions and Plugins
-
-Optional lifecycle hooks were declared `abstract`, which forced every custom node, action and plugin to implement them. They are now optional. The API reference also lists the current hook names and `initialize`.
-
-[https://github.com/InditexTech/weavejs/issues/1256](https://github.com/InditexTech/weavejs/issues/1256)
-
-- Text V2: list markers did not follow the text when a list was centered or right-aligned ([#1270](https://github.com/InditexTech/weavejs/issues/1270))
-
-## Migration Steps
-
-If you removed empty hook implementations only to satisfy the compiler, no change is needed; you can delete the empty overrides.
-
----
-
 # v5.7.1
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.7.1/
@@ -6946,27 +6918,55 @@ Register `WeaveStickyNoteNode` and `WeaveStickyNoteToolAction` to use sticky not
 
 ---
 
-# v2.4.0
+# v5.8.0
 
-Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/2.4.0/
+Source: https://inditextech.github.io/weavejs/5.11.0/main/release-notes/5.8.0/
 
-## 📏 Simple line tool.
+## 🔷 Finer text control, easier artboard selection and smoother strokes.
 
-**Release date:** November 19, 2025
+**Release date:** November 11, 2026
 
-This release adds a simpler tool for drawing lines.
+This release gives **finer control over text** with paragraph indentation, makes artboards **easier to select** from any edge, and **smooths handwriting strokes** drawn with a Wacom pen. It also makes the lifecycle hooks of custom nodes, actions and plugins optional.
 
 ## Changes
 
-### Simpler Line Drawing Tool
+### Paragraph Indentation in Text
 
-A new tool draws lines in a simpler way.
+Indentation now applies to a **single paragraph line**, not only to bulleted lists.
 
-[https://github.com/InditexTech/weavejs/issues/789](https://github.com/InditexTech/weavejs/issues/789)
+See [Text V2](../../build/nodes/text-v2/).
+
+[https://github.com/InditexTech/weavejs/issues/1262](https://github.com/InditexTech/weavejs/issues/1262)
+
+### Select an Artboard by Any of Its Edges
+
+An artboard (frame) can be selected by clicking **any of its edges**, not only the top bar. The edge hit width is configurable with `edgeHitWidth`.
+
+See [Frame](../../build/nodes/frame/).
+
+[https://github.com/InditexTech/weavejs/issues/1263](https://github.com/InditexTech/weavejs/issues/1263)
+
+### Smoother Wacom Handwriting
+
+Strokes drawn with a Wacom pen were uneven and angular. The brush tool now smooths them using per-device input profiles.
+
+See [Brush tool](../../build/actions/brush-tool/).
+
+[https://github.com/InditexTech/weavejs/issues/1254](https://github.com/InditexTech/weavejs/issues/1254)
+
+## Fixes
+
+### Lifecycle Hooks Are Optional for Custom Nodes, Actions and Plugins
+
+Optional lifecycle hooks were declared `abstract`, which forced every custom node, action and plugin to implement them. They are now optional. The API reference also lists the current hook names and `initialize`.
+
+[https://github.com/InditexTech/weavejs/issues/1256](https://github.com/InditexTech/weavejs/issues/1256)
+
+- Text V2: list markers did not follow the text when a list was centered or right-aligned ([#1270](https://github.com/InditexTech/weavejs/issues/1270))
 
 ## Migration Steps
 
-None.
+If you removed empty hook implementations only to satisfy the compiler, no change is needed; you can delete the empty overrides.
 
 ---
 
@@ -7455,6 +7455,67 @@ const MyComponent = () => {
 
 ---
 
+# WeaveProvider
+
+Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/providers/weave-provider/
+
+## Overview
+
+The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
+
+- Store
+- Nodes
+- Plugins
+- Actions
+- Fonts
+
+By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
+
+> **Warning**
+> Nodes, Actions and Plugins by default?
+>
+> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
+
+## Import
+
+```shell
+import { WeaveProvider } from "@inditextech/weave-react";
+```
+
+## types
+
+```ts
+export type WeavePerformanceConfig = {
+  upscale?: Partial<WeaveUpscaleConfig>;
+};
+
+export type WeaveUpscaleConfig = {
+  enabled?: boolean;
+  multiplier?: number;
+  baseWidth?: number;
+  baseHeight?: number;
+};
+```
+
+## Props
+
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
+| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
+| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
+| `children` | `ReactNode` | Required |   | Child nodes to render |
+| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
+| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
+| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
+| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
+| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
+| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
+| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
+| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
+
+---
+
 # useWeave
 
 Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/hooks/use-weave/
@@ -7545,67 +7606,6 @@ const MyComponent = () => {
   return <div>{`Nodes selected: ${nodesSelected.length}`}</div>;
 };
 ```
-
----
-
-# WeaveProvider
-
-Source: https://inditextech.github.io/weavejs/5.11.0/react/api-reference/providers/weave-provider/
-
-## Overview
-
-The WeaveProvider is a core component from the React Helper library that initializes and provides Weave.js context to your React application. It sets up the needed elements for real-time collaboration and canvas rendering:
-
-- Store
-- Nodes
-- Plugins
-- Actions
-- Fonts
-
-By wrapping your app (or part of it) with WeaveProvider, you can make use of the [useWeave](../../hooks/use-weave/) hook to access the API of the Weave instance.
-
-> **Warning**
-> Nodes, Actions and Plugins by default?
->
-> By default this helper doesn’t include any nodes, actions or plugins. You must add your own.
-
-## Import
-
-```shell
-import { WeaveProvider } from "@inditextech/weave-react";
-```
-
-## types
-
-```ts
-export type WeavePerformanceConfig = {
-  upscale?: Partial<WeaveUpscaleConfig>;
-};
-
-export type WeaveUpscaleConfig = {
-  enabled?: boolean;
-  multiplier?: number;
-  baseWidth?: number;
-  baseHeight?: number;
-};
-```
-
-## Props
-
-| Property | Type | Required | Default | Description |
-| --- | --- | --- | --- | --- |
-| `getContainer` | `() ⇒ HTMLDivElement` | Required |   | A function that returns an HTMLDivElement where Weave.js will setup |
-| `store` | `WeaveStore` | Required |   | Weave.js Store to use to handle the real-time communication |
-| `renderer` | `WeaveRenderer` | Required |   | Weave.js Renderer to use to handle the real-time reconciliation of the shared state |
-| `children` | `ReactNode` | Required |   | Child nodes to render |
-| `nodes` | `WeaveNode[]` |   | `[]` | Array of nodes to register and use by the instance |
-| `plugins` | `WeavePlugin[]` |   | `[]` | Array of plugins to register and use by the instance |
-| `actions` | `WeaveAction[]` |   | `[]` | Array of actions to register and use by the instance |
-| `customPlugins` | `WeavePlugin[]` |   | `[]` | Array of custom plugins to register and use by the instance |
-| `fonts` | `WeaveFont[]` |   | `[]` | Array that define the fonts to use on the canvas |
-| `logLevel` | `WeaveLogLevel` |   | `info` | Global log level of Weave.js instance |
-| `logModules` | `WeaveChildLoggerLevel[]` |   | `[]` | Define a custom log level Weave.js internal modules, nodes, actions and plugins. When defining a custom level, the format is 'moduleName:level' |
-| `performance` | `WeavePerformanceConfig` |   |   | Options to fine-tune performance of Weave.js instance |
 
 ---
 
@@ -17248,6 +17248,95 @@ When triggered finds the zoom level necessary to fit all the selected nodes in t
 
 ---
 
+# Frame Tool
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/build/actions/frame-tool/
+
+![The Frame tool is picked then a single click on the canvas creates a frame of a predefined size at that spot and selects it](../../../_images/actions/frame-tool-poster-light.png)
+
+## Introduction
+
+This action allows users to create frame nodes by clicking and position the frame on the canvas. A frame acts as a visual container for organizing other nodes, often used to group related content, define sections, or build modular layouts.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Frame](../../nodes/frame/) node
+
+## Usage
+
+### Import the Action
+
+Start by importing the action:
+
+```ts
+import { WeaveFrameToolAction } from "@inditextech/weave-sdk";
+```
+
+### Register the Action
+
+Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveFrameToolAction(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Setup the action trigger
+
+Setup on a button or any element on the UI the user can interact with on the action event:
+
+```ts
+instance.triggerAction("frameTool");
+```
+
+You can also optionally pass information to the tool as:
+
+- Frame title.
+- Frame width and height (this disable the creation of a frame by click-and-drag).
+- Frame orientation (portrait or landscape).
+
+To lean more check the [WeaveFrameToolAction](../../../../sdk/api-reference/actions/frame-tool/) plugin API.
+
+For example on a button on React:
+
+```tsx
+import React from "react";
+import { useWeave } from "@inditextech/weave-react";
+
+const MyFrameToolTriggerComponent = () => {
+  const instance = useWeave((state) => state.instance);
+
+  const triggerTool = React.useCallback(() => {
+    instance.triggerAction("frameTool");
+  }, [instance]);
+
+  return <button onClick={triggerTool}>Frame Tool</button>;
+};
+```
+
+### Trigger the action
+
+Finally a final user trigger the UI element that launches the action.
+
+When active the user:
+
+- Click on an empty stage space to add a frame.
+- Click-and-drag to create a frame with custom size (if enabled).
+
+Then the frame is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
+
+---
+
 # Image Tool
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/build/actions/image-tool/
@@ -17396,95 +17485,6 @@ When active the user:
 - Once the image is uploaded, the user can click or touch on the canvas to place it where it wants.
 
 Then the image is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
-
----
-
-# Frame Tool
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/build/actions/frame-tool/
-
-![The Frame tool is picked then a single click on the canvas creates a frame of a predefined size at that spot and selects it](../../../_images/actions/frame-tool-poster-light.png)
-
-## Introduction
-
-This action allows users to create frame nodes by clicking and position the frame on the canvas. A frame acts as a visual container for organizing other nodes, often used to group related content, define sections, or build modular layouts.
-
-## Dependencies
-
-This action needs registered on the Weave instance the following elements:
-
-- [Frame](../../nodes/frame/) node
-
-## Usage
-
-### Import the Action
-
-Start by importing the action:
-
-```ts
-import { WeaveFrameToolAction } from "@inditextech/weave-sdk";
-```
-
-### Register the Action
-
-Then register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  actions: [
-    ...,
-    new WeaveFrameToolAction(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Setup the action trigger
-
-Setup on a button or any element on the UI the user can interact with on the action event:
-
-```ts
-instance.triggerAction("frameTool");
-```
-
-You can also optionally pass information to the tool as:
-
-- Frame title.
-- Frame width and height (this disable the creation of a frame by click-and-drag).
-- Frame orientation (portrait or landscape).
-
-To lean more check the [WeaveFrameToolAction](../../../../sdk/api-reference/actions/frame-tool/) plugin API.
-
-For example on a button on React:
-
-```tsx
-import React from "react";
-import { useWeave } from "@inditextech/weave-react";
-
-const MyFrameToolTriggerComponent = () => {
-  const instance = useWeave((state) => state.instance);
-
-  const triggerTool = React.useCallback(() => {
-    instance.triggerAction("frameTool");
-  }, [instance]);
-
-  return <button onClick={triggerTool}>Frame Tool</button>;
-};
-```
-
-### Trigger the action
-
-Finally a final user trigger the UI element that launches the action.
-
-When active the user:
-
-- Click on an empty stage space to add a frame.
-- Click-and-drag to create a frame with custom size (if enabled).
-
-Then the frame is added to the canvas as a fully functional node—ready. This action integrates seamlessly with Weave.js’s real-time state system, ensuring the new element appears instantly for all connected users.
 
 ---
 
@@ -19182,6 +19182,49 @@ The plugin also provides a public API to:
 
 ---
 
+# Stage Keyboard Move
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/build/plugins/stage-keyboard-move/
+
+![A selected rectangle moves in instant steps with Shift and the arrow keys](../../../_images/plugins/stage-keyboard-move-poster-light.png)
+
+## Introduction
+
+This plugin automatically allows to move the selected nodes by a defined delta (by default 5) when pressing shift + keyboard arrows (up, down, left or right). The selected nodes WeaveEllipseToolAction move by the define delta each time a shift + keyboard arrow key is pressed.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveStageKeyboardMovePlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+### Use the plugin
+
+Once the plugin is registered, select the nodes you want and use shift + keyboard arrows to move then by the defined delta (by default 5).
+
+---
+
 # Stage minimap
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/build/plugins/stage-minimap/
@@ -19241,49 +19284,6 @@ const instance = new Weave({
 ### Use the plugin
 
 Once the plugin is registered a minimap will be rendered on the provided container.
-
----
-
-# Stage Keyboard Move
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/build/plugins/stage-keyboard-move/
-
-![A selected rectangle moves in instant steps with Shift and the arrow keys](../../../_images/plugins/stage-keyboard-move-poster-light.png)
-
-## Introduction
-
-This plugin automatically allows to move the selected nodes by a defined delta (by default 5) when pressing shift + keyboard arrows (up, down, left or right). The selected nodes WeaveEllipseToolAction move by the define delta each time a shift + keyboard arrow key is pressed.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveStageKeyboardMovePlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveStageKeyboardMovePlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-### Use the plugin
-
-Once the plugin is registered, select the nodes you want and use shift + keyboard arrows to move then by the defined delta (by default 5).
 
 ---
 
@@ -19386,6 +19386,69 @@ Once the plugin is registered the canvas is automatically resized when the brows
 
 ---
 
+# Stage Zoom
+
+Source: https://inditextech.github.io/weavejs/5.11.0/main/build/plugins/stage-zoom/
+
+![The zoom controls at the bottom center zoom the canvas in from 100 percent to 150 percent and then out to 75 percent](../../../_images/plugins/stage-zoom-poster-light.png)
+
+## Introduction
+
+This plugin enables smooth zooming in and out of the canvas, allowing users to focus on details or get an overview of the entire workspace. It supports mouse wheel, trackpad gestures, and programmatic control, with customizable zoom levels.
+
+This plugin enhances navigation and usability in complex visual tools like whiteboards, diagrams, or design interfaces. It integrates seamlessly with the panning and resize plugins to provide a fully scalable and interactive canvas experience.
+
+## Dependencies
+
+This plugin needs also registered on the Weave instance the following:
+
+- [Nodes selection](../nodes-selection/) plugin.
+
+## Usage
+
+### Import the Plugin
+
+Start by importing the plugin:
+
+```ts
+import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
+```
+
+### Register the Plugin
+
+Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
+
+```ts
+const instance = new Weave({
+  ...
+  plugins: [
+    ...,
+    new WeaveStageZoomPlugin(), (1)
+  ]
+})
+```
+
+| **1** | Added in this step. |
+| --- | --- |
+
+You can also define:
+
+- The steps of the zoom.
+- The default step of the zoom.
+
+For more information check the [WeaveStageZoomPlugin](../../../../sdk/api-reference/plugins/stage-zoom/) plugin API.
+
+### Use the plugin
+
+Once the plugin is registered the final user can change the zoom through the following actions:
+
+- Fit-to-screen Tool: allows to set a zoom that makes visible the entire stage.
+- Fit-to-selection Tool: allows to set a zoom that makes visible the actual selection.
+- Zoom-in Tool: allows to interact and zoom-in the stage one zoom step.
+- Zoom-out Tool: allows to interact and zoom-out the stage one zoom step.
+
+---
+
 # Users Pointers
 
 Source: https://inditextech.github.io/weavejs/5.11.0/main/build/plugins/users-pointers/
@@ -19467,69 +19530,6 @@ You can also customize the pointer visual style and font style. For more informa
 ### Use the plugin
 
 Once the plugin is registered if more than one users are connected to the [room](../../../glossary/#room), the instance user will be able to see the other users pointers, and the others users can see theirs.
-
----
-
-# Stage Zoom
-
-Source: https://inditextech.github.io/weavejs/5.11.0/main/build/plugins/stage-zoom/
-
-![The zoom controls at the bottom center zoom the canvas in from 100 percent to 150 percent and then out to 75 percent](../../../_images/plugins/stage-zoom-poster-light.png)
-
-## Introduction
-
-This plugin enables smooth zooming in and out of the canvas, allowing users to focus on details or get an overview of the entire workspace. It supports mouse wheel, trackpad gestures, and programmatic control, with customizable zoom levels.
-
-This plugin enhances navigation and usability in complex visual tools like whiteboards, diagrams, or design interfaces. It integrates seamlessly with the panning and resize plugins to provide a fully scalable and interactive canvas experience.
-
-## Dependencies
-
-This plugin needs also registered on the Weave instance the following:
-
-- [Nodes selection](../nodes-selection/) plugin.
-
-## Usage
-
-### Import the Plugin
-
-Start by importing the plugin:
-
-```ts
-import { WeaveStageZoomPlugin } from "@inditextech/weave-sdk";
-```
-
-### Register the Plugin
-
-Then register the plugin on the [Weave](../../../../sdk/api-reference/weave/) class instance.
-
-```ts
-const instance = new Weave({
-  ...
-  plugins: [
-    ...,
-    new WeaveStageZoomPlugin(), (1)
-  ]
-})
-```
-
-| **1** | Added in this step. |
-| --- | --- |
-
-You can also define:
-
-- The steps of the zoom.
-- The default step of the zoom.
-
-For more information check the [WeaveStageZoomPlugin](../../../../sdk/api-reference/plugins/stage-zoom/) plugin API.
-
-### Use the plugin
-
-Once the plugin is registered the final user can change the zoom through the following actions:
-
-- Fit-to-screen Tool: allows to set a zoom that makes visible the entire stage.
-- Fit-to-selection Tool: allows to set a zoom that makes visible the actual selection.
-- Zoom-in Tool: allows to interact and zoom-in the stage one zoom step.
-- Zoom-out Tool: allows to interact and zoom-out the stage one zoom step.
 
 ---
 
@@ -26412,6 +26412,220 @@ When enabled, it allows users to interactively select nodes using the [Nodes Sel
 
 # Actions
 
+Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/
+
+## Introduction
+
+Actions are the core mechanism for handling user-driven changes in Weave.js. Whether you’re adding a node, moving elements, updating properties, or triggering a custom behavior, Actions provide a structured, trackable way to apply changes to the shared state.
+
+Actions help keep your application logic clean and consistent, and collaborative. In Weave.js, if something meaningful happens—it’s probably through an Action.
+
+Weave.js includes a set of built-in Actions, but you can also create your own to tailor functionality to your specific application needs.
+
+## Available actions
+
+Weave.js team maintain a set of **actions**, think of them as how the users interact with the canvas to build visual collaborative applications. This are the actions:
+
+Base
+
+[WeaveAction](action/)
+
+The WeaveAction node is the abstract class that defines the blueprint of a action in Weave.js.
+
+Collaboration
+
+[WeaveCommentToolAction](comment-tool/)
+
+Enables users to directly comment and give feedback on the stage.
+
+UX
+
+[WeaveEraserToolAction](eraser-tool/)
+
+Allows users to erase (delete) elements of the canvas. When enabled the user can click on an element and it will be erased.
+
+UX
+
+[WeaveStrokeEraserToolAction](stroke-eraser-tool/)
+
+Allows users to erase part of a stroke. When enabled the user drags a circle or a square over a stroke and the area under it is removed, leaving the rest of the stroke exactly as it was drawn.
+
+UX
+
+[WeaveMoveToolAction](move-tool/)
+
+Allows users to enable/disable the panning of canvas. When enabled the user can pan the canvas at its will.
+
+UX
+
+[WeaveSelectionToolAction](selection-tool/)
+
+Allows users to enable/disable the selection mode of the canvas. When enabled the users can select nodes, move then, resize them, etc.
+
+Layout
+
+[WeaveAlignNodesToolAction](align-nodes-tool/)
+
+Allows users to align selected nodes.
+
+Nodes
+
+[WeaveBrushToolAction](brush-tool/)
+
+Enables users to paint freeform strokes on the canvas, similar to a digital brush.
+
+Nodes
+
+[WeaveConnectorToolAction](connector-tool/)
+
+Enables users to add new connector nodes to the canvas by clicking or touching on nodes pre-defined anchors.
+
+Nodes
+
+[WeaveEllipseToolAction](ellipse-tool/)
+
+Enables users to create new ellipses nodes on the canvas.
+
+Nodes
+
+[WeaveImageToolAction](image-tool/)
+
+Enables users to add and image to the canvas by selecting a file, drag & drop from your application, drag & drop external file or when copying from an external source.
+
+Nodes
+
+[WeaveImagesToolAction](images-tool/)
+
+Enables users to add multiple images to the canvas by selecting files, drag & drop files from your application, or drag & drop external files.
+
+Nodes
+
+[WeaveRectangleToolAction](rectangle-tool/)
+
+Enables users to create new rectangle nodes on the canvas.
+
+Nodes
+
+[WeavePolygonToolAction](polygon-tool/)
+
+Enables users to place a polygon node on the canvas using a preset shape (triangle, diamond, pentagon, hexagon, octagon or decagon).
+
+Nodes
+
+[WeaveStarToolAction](star-tool/)
+
+Enables users to add new star nodes to the canvas by clicking or touching on it.
+
+Nodes
+
+[WeaveStickyNoteToolAction](sticky-note-tool/)
+
+Enables users to create new sticky note nodes on the canvas by clicking or dragging.
+
+new
+
+Nodes
+
+[WeaveStrokeToolAction](stroke-tool/)
+
+Enables users to create a single-stroke line on the canvas.
+
+Nodes
+
+[WeaveTextToolAction](text-tool/)
+
+Enables users to add new text nodes to the canvas by clicking or touching on it.
+
+Nodes
+
+[WeaveVideoToolAction](video-tool/)
+
+Enables users to add videos to the canvas by selecting a file.
+
+Nodes
+
+[WeaveArrowToolAction (deprecated)](arrow-tool/)
+
+Enables users to add new arrow nodes to the canvas by clicking or touching on it.
+
+deprecated
+
+Nodes
+
+[WeaveLineToolAction (deprecated)](line-tool/)
+
+Enables users to create a single-stroke line on the canvas.
+
+deprecated
+
+Nodes
+
+[WeavePenToolAction (deprecated)](pen-tool/)
+
+Enables users to create continuos lines on the canvas with N segments on the canvas.
+
+deprecated
+
+Nodes
+
+[WeaveRegularPolygonToolAction (deprecated)](regular-polygon-tool/)
+
+Enables users to create new regular polygons nodes on the canvas.
+
+deprecated
+
+Support
+
+[WeaveMeasureToolAction](measure-tool/)
+
+Enables users to add new measure nodes to the canvas by clicking or touching on it.
+
+Grouping
+
+[WeaveFrameToolAction](frame-tool/)
+
+Enables users to create frame nodes by clicking on the canvas.
+
+Zooming
+
+[WeaveFitToScreenToolAction](fit-to-screen-tool/)
+
+Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport.
+
+Zooming
+
+[WeaveFitToSelectionToolAction](fit-to-selection-tool/)
+
+Automatically adjusts the zoom and position of the canvas to ensure all selected nodes fit neatly within the viewport.
+
+Zooming
+
+[WeaveZoomInToolAction](zoom-in-tool/)
+
+Enables users to incrementally zoom into the canvas, providing a more detailed view of content.
+
+Zooming
+
+[WeaveZoomOutToolAction](zoom-out-tool/)
+
+Enables users to incrementally zoom out the canvas, providing a more general view of content.
+
+Export
+
+[WeaveExportNodeToolAction](export-nodes-tool/)
+
+Automatically adjusts the zoom and position of the canvas to ensure all selected nodes fit neatly within the viewport, and then proceeds to export the viewport as an image.
+
+Export
+
+[WeaveExportStageToolAction](export-stage-tool/)
+
+Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport, and then proceeds to export the viewport as an image.
+
+---
+
+# Actions
+
 Source: https://inditextech.github.io/weavejs/5.11.0/main/build/actions/
 
 ## Introduction
@@ -26709,217 +26923,3 @@ cleanup?(): void
 ```
 
 The `cleanup` method is called when the action finishes or the user cancel the action. It’s a good place to clean up the action state, events, etc.
-
----
-
-# Actions
-
-Source: https://inditextech.github.io/weavejs/5.11.0/sdk/api-reference/actions/
-
-## Introduction
-
-Actions are the core mechanism for handling user-driven changes in Weave.js. Whether you’re adding a node, moving elements, updating properties, or triggering a custom behavior, Actions provide a structured, trackable way to apply changes to the shared state.
-
-Actions help keep your application logic clean and consistent, and collaborative. In Weave.js, if something meaningful happens—it’s probably through an Action.
-
-Weave.js includes a set of built-in Actions, but you can also create your own to tailor functionality to your specific application needs.
-
-## Available actions
-
-Weave.js team maintain a set of **actions**, think of them as how the users interact with the canvas to build visual collaborative applications. This are the actions:
-
-Base
-
-[WeaveAction](action/)
-
-The WeaveAction node is the abstract class that defines the blueprint of a action in Weave.js.
-
-Collaboration
-
-[WeaveCommentToolAction](comment-tool/)
-
-Enables users to directly comment and give feedback on the stage.
-
-UX
-
-[WeaveEraserToolAction](eraser-tool/)
-
-Allows users to erase (delete) elements of the canvas. When enabled the user can click on an element and it will be erased.
-
-UX
-
-[WeaveStrokeEraserToolAction](stroke-eraser-tool/)
-
-Allows users to erase part of a stroke. When enabled the user drags a circle or a square over a stroke and the area under it is removed, leaving the rest of the stroke exactly as it was drawn.
-
-UX
-
-[WeaveMoveToolAction](move-tool/)
-
-Allows users to enable/disable the panning of canvas. When enabled the user can pan the canvas at its will.
-
-UX
-
-[WeaveSelectionToolAction](selection-tool/)
-
-Allows users to enable/disable the selection mode of the canvas. When enabled the users can select nodes, move then, resize them, etc.
-
-Layout
-
-[WeaveAlignNodesToolAction](align-nodes-tool/)
-
-Allows users to align selected nodes.
-
-Nodes
-
-[WeaveBrushToolAction](brush-tool/)
-
-Enables users to paint freeform strokes on the canvas, similar to a digital brush.
-
-Nodes
-
-[WeaveConnectorToolAction](connector-tool/)
-
-Enables users to add new connector nodes to the canvas by clicking or touching on nodes pre-defined anchors.
-
-Nodes
-
-[WeaveEllipseToolAction](ellipse-tool/)
-
-Enables users to create new ellipses nodes on the canvas.
-
-Nodes
-
-[WeaveImageToolAction](image-tool/)
-
-Enables users to add and image to the canvas by selecting a file, drag & drop from your application, drag & drop external file or when copying from an external source.
-
-Nodes
-
-[WeaveImagesToolAction](images-tool/)
-
-Enables users to add multiple images to the canvas by selecting files, drag & drop files from your application, or drag & drop external files.
-
-Nodes
-
-[WeaveRectangleToolAction](rectangle-tool/)
-
-Enables users to create new rectangle nodes on the canvas.
-
-Nodes
-
-[WeavePolygonToolAction](polygon-tool/)
-
-Enables users to place a polygon node on the canvas using a preset shape (triangle, diamond, pentagon, hexagon, octagon or decagon).
-
-Nodes
-
-[WeaveStarToolAction](star-tool/)
-
-Enables users to add new star nodes to the canvas by clicking or touching on it.
-
-Nodes
-
-[WeaveStickyNoteToolAction](sticky-note-tool/)
-
-Enables users to create new sticky note nodes on the canvas by clicking or dragging.
-
-new
-
-Nodes
-
-[WeaveStrokeToolAction](stroke-tool/)
-
-Enables users to create a single-stroke line on the canvas.
-
-Nodes
-
-[WeaveTextToolAction](text-tool/)
-
-Enables users to add new text nodes to the canvas by clicking or touching on it.
-
-Nodes
-
-[WeaveVideoToolAction](video-tool/)
-
-Enables users to add videos to the canvas by selecting a file.
-
-Nodes
-
-[WeaveArrowToolAction (deprecated)](arrow-tool/)
-
-Enables users to add new arrow nodes to the canvas by clicking or touching on it.
-
-deprecated
-
-Nodes
-
-[WeaveLineToolAction (deprecated)](line-tool/)
-
-Enables users to create a single-stroke line on the canvas.
-
-deprecated
-
-Nodes
-
-[WeavePenToolAction (deprecated)](pen-tool/)
-
-Enables users to create continuos lines on the canvas with N segments on the canvas.
-
-deprecated
-
-Nodes
-
-[WeaveRegularPolygonToolAction (deprecated)](regular-polygon-tool/)
-
-Enables users to create new regular polygons nodes on the canvas.
-
-deprecated
-
-Support
-
-[WeaveMeasureToolAction](measure-tool/)
-
-Enables users to add new measure nodes to the canvas by clicking or touching on it.
-
-Grouping
-
-[WeaveFrameToolAction](frame-tool/)
-
-Enables users to create frame nodes by clicking on the canvas.
-
-Zooming
-
-[WeaveFitToScreenToolAction](fit-to-screen-tool/)
-
-Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport.
-
-Zooming
-
-[WeaveFitToSelectionToolAction](fit-to-selection-tool/)
-
-Automatically adjusts the zoom and position of the canvas to ensure all selected nodes fit neatly within the viewport.
-
-Zooming
-
-[WeaveZoomInToolAction](zoom-in-tool/)
-
-Enables users to incrementally zoom into the canvas, providing a more detailed view of content.
-
-Zooming
-
-[WeaveZoomOutToolAction](zoom-out-tool/)
-
-Enables users to incrementally zoom out the canvas, providing a more general view of content.
-
-Export
-
-[WeaveExportNodeToolAction](export-nodes-tool/)
-
-Automatically adjusts the zoom and position of the canvas to ensure all selected nodes fit neatly within the viewport, and then proceeds to export the viewport as an image.
-
-Export
-
-[WeaveExportStageToolAction](export-stage-tool/)
-
-Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport, and then proceeds to export the viewport as an image.

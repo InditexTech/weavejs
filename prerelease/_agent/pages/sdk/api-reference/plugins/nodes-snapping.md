@@ -54,6 +54,14 @@ showPointSnapGuides(guides: WeavePointSnapGuide[]): void
 
 Highlights guides returned by `getPointSnapGuides`, replacing the ones shown before. An empty list clears them.
 
+### getSnappedGuides
+
+```ts
+getSnappedGuides(): WeaveSnappedGuide[]
+```
+
+Returns the custom guides something is snapped to: those whose snap line is shown. The `snappingManager:onSnappedGuidesChange` event is emitted with `{ guides }` when they change, not on every move.
+
 ## Guides manager
 
 `getGuidesManager()` returns the manager of the custom guides.
@@ -73,6 +81,14 @@ setDeleteOnDrop(handler: ((guide: Guide) => boolean) | null): void
 ```
 
 Sets a check asked when a dragged guide is dropped. If it returns `true`, the guide is deleted instead of moved. `null` removes it. The [rulers](stage-rulers.md) use it while they are enabled.
+
+### setDuplicateOnAltDrag
+
+```ts
+setDuplicateOnAltDrag(enabled: boolean): void
+```
+
+When enabled, a guide drag that starts with `Alt` held moves a copy of the guide and leaves the original. The copy is saved when it is dropped. It is disabled by default, and the [rulers](stage-rulers.md) enable it while they are enabled.
 
 ## TypeScript types
 
@@ -248,6 +264,12 @@ type WeavePointSnapGuide = {
   kind: "static" | "custom";
   guideId: string;
   fromNode: boolean;
+};
+
+type WeaveSnappedGuide = {
+  guideId: string;
+  orientation: GuideOrientation;
+  containerId: string;
 };
 
 type SnapPoint = {

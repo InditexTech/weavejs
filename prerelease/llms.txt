@@ -106,6 +106,7 @@
 - [Images Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/images-tool.md): Add multiple images to the canvas
 - [Actions](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/index.md): Actions maintained by Weave.js team
 - [Line Tool (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/line-tool.md): Add a simple line to the canvas (deprecated)
+- [Match Size Nodes Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/match-size-nodes-tool.md): Give the selected nodes the same width, height or both
 - [Measure Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/measure-tool.md): Add measures to the canvas
 - [Move Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/move-tool.md): Activate the panning or movement of the canvas
 - [Pen Tool (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/pen-tool.md): Add line segments to the canvas (deprecated)
@@ -199,6 +200,7 @@
 - [WeaveImagesToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/images-tool.md): Add multiple image to the canvas
 - [Actions](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/index.md): Actions API Reference
 - [WeaveLineToolAction (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/line-tool.md): Add a simple line to the canvas (deprecated)
+- [WeaveMatchSizeNodesToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/match-size-nodes-tool.md): Match the size of the selected nodes
 - [WeaveMeasureToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/measure-tool.md): Add measure nodes to the canvas
 - [WeaveMoveToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/move-tool.md): Activate the panning or movement of the canvas
 - [WeavePenToolAction (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/pen-tool.md): Add line segments to the canvas (deprecated)

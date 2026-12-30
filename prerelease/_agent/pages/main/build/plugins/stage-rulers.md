@@ -85,8 +85,9 @@ Then, with the rulers enabled:
 | Drag from a ruler | A guide parallel to it: horizontal from the top ruler, vertical from the left one. It belongs to the frame it is released over, otherwise to the canvas. Releasing on a ruler or outside the canvas, or pressing `Escape`, cancels. The tool you were using stays active. |
 | Click a ruler | A guide perpendicular to it at that position. It belongs to the selected frame when the position is within the frame, otherwise to the canvas. |
 | Drag a guide onto a ruler | The guide is deleted. Both rulers change color while releasing would delete it. |
+| Drag a guide holding `Alt` | A copy of the guide, in the same canvas or frame. The original stays. Hold `Alt` when the drag starts; releasing it on a ruler creates nothing. |
 
-Each ruler marks the guides that cross it, and shows the value of the guide being placed or dragged, with the value within its frame too.
+Each ruler marks the guides that cross it, and shows the value of the guide being placed or dragged, with the value within its frame too. While something snaps to a custom guide, the mark of that guide is lit.
 
 Gestures that start on the canvas are not affected, also when they cross or end on a ruler. The middle button, the space bar and the move tool still pan from a ruler. While the rulers are enabled, the canvas does not pan at its edges when you drag a guide.
 

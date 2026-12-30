@@ -198,6 +198,12 @@ Alignment
 
 Spaces the selected nodes evenly or by an exact amount.
 
+Alignment
+
+[Match Size Nodes Tool](match-size-nodes-tool.md)
+
+Gives the selected nodes the same width, height or both.
+
 Zooming
 
 [Fit to Screen Tool](fit-to-screen-tool.md)

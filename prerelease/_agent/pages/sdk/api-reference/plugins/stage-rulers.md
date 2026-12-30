@@ -92,6 +92,7 @@ Sizes are screen pixels.
 | `inset.left` | `number` | `0` | Distance of the left ruler from the left edge. |
 | `pins.size` | `number` | `6` | Size of the guide marks. |
 | `pins.custom`, `pins.static` | `object` | guide style | `default` and `selected`, each with `color` and `opacity`. Unset values are those of the guide in the nodes snapping plugin. |
+| `pins.custom.snapped` | `object` | guide snap style | `color` and `opacity` of the lit mark of a guide something is snapped to. Unset values are those of the guide’s `snap` style, or `selected` without it. |
 | `tag.background`, `tag.color`, `tag.fontFamily`, `tag.fontSize`, `tag.radius` | `string \| number` | distance label style | Value of the guide being placed or dragged. The unset background is the custom guide color, and the other unset values are those of `targetDistanceStyle.distance` in the nodes snapping plugin. |
 | `tag.padding` | `number` | `3` | Padding of that value. |
 | `deleteCue.background` | `string` | `rgba(255` | Tint of the rulers while releasing would delete the guide. |

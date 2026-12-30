@@ -62,6 +62,12 @@ Layout
 
 Spaces the selected nodes evenly or by an exact amount.
 
+Layout
+
+[WeaveMatchSizeNodesToolAction](match-size-nodes-tool.md)
+
+Gives the selected nodes the same width, height or both.
+
 Nodes
 
 [WeaveBrushToolAction](brush-tool.md)
