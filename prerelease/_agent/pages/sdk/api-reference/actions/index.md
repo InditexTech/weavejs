@@ -68,6 +68,12 @@ Layout
 
 Gives the selected nodes the same width, height or both.
 
+Layout
+
+[WeaveArrangeNodesToolAction](arrange-nodes-tool.md)
+
+Places the selected nodes in a grid or in wrapped rows.
+
 Nodes
 
 [WeaveBrushToolAction](brush-tool.md)

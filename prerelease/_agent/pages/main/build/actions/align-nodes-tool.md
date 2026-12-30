@@ -63,6 +63,7 @@ A selected frame or group moves as one node, with its content. A node whose fram
 These nodes stay where they are, and do not count for the target edge:
 
 - Connectors, measure lines and comments.
+- Nodes of a [type that cannot be arranged](../../../sdk/api-reference/nodes/node.md#canbearranged). They cannot be the chosen node either.
 - Locked and hidden nodes.
 - Nodes another user is editing, and frames and groups holding one.
 

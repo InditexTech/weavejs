@@ -6899,6 +6899,34 @@ See [Align Nodes Tool](../../build/actions/align-nodes-tool/) and [Measure Tool]
 
 ---
 
+# v5.19.0
+
+Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.19.0/
+
+## Grids from a selection
+
+**Release date:** TODO
+
+The new arrange action places nodes in a grid with aligned columns, or in rows that wrap at a width such as that of their frame. It also works by node id, for apps and agents.
+
+## Changes
+
+### Grid and wrapped rows
+
+`arrangeNodesTool` takes the layout `grid`, with a number of columns or a width at which rows wrap, a gap and the order to follow. With `reference: 'parent'` each node is laid out inside its frame. `instance.arrangeNodes`, `canArrangeNodes` and `previewArrangeNodes` work by node id. ([#1476](https://github.com/InditexTech/weavejs/issues/1476))
+
+See [Arrange Nodes Tool](../../build/actions/arrange-nodes-tool/).
+
+### Node types that cannot be arranged
+
+A custom node type can implement `canBeArranged()` to stay out of align, distribute, match size and layouts.
+
+## Behavior changes
+
+- **`onNodesArranged` also reports layouts,** with `operation: 'arrange'`. Code that handles every operation or refusal reason must add the new ones.
+
+---
+
 # v5.2.1
 
 Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.2.1/
@@ -7250,6 +7278,10 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/
 What changed for users in each release, and how to upgrade. Every release gets a page, whatever its type: major, minor, patch or hotfix. The current major lists all of its versions. Earlier majors list their `.0.0` release, their minors with user-facing changes and their last patch; every other release is in the [Changelog](../changelog/).
 
 ## 5.x
+
+### [v5.19.0](5.19.0/)
+
+*Not released yet* — Arrange nodes in a grid or in wrapped rows.
 
 ### [v5.18.0](5.18.0/)
 
@@ -8014,6 +8046,7 @@ A selected frame or group moves as one node, with its content. A node whose fram
 These nodes stay where they are, and do not count for the target edge:
 
 - Connectors, measure lines and comments.
+- Nodes of a [type that cannot be arranged](../../../../sdk/api-reference/nodes/node/#canbearranged). They cannot be the chosen node either.
 - Locked and hidden nodes.
 - Nodes another user is editing, and frames and groups holding one.
 
@@ -8157,6 +8190,118 @@ Finally a final user:
 - trigger the UI element that launches the action.
 
 When the tool is triggered automatically the selected nodes will be aligned according to the passed params.
+
+---
+
+# Arrange Nodes Tool
+
+Source: https://inditextech.github.io/weavejs/prerelease/main/build/actions/arrange-nodes-tool/
+
+## Introduction
+
+This action places the selected nodes in a layout. The only layout for now is `'grid'`.
+
+```ts
+instance.triggerAction("arrangeNodesTool", {
+  layout: ARRANGE_NODES_LAYOUT.GRID,
+});
+```
+
+## What the grid does
+
+### Columns
+
+Nodes fill rows from left to right and top to bottom. Each column is as wide as its widest node and each row as tall as its tallest, and each node sits at the top-left of its cell. Without `columns` there are as many as the square root of the number of nodes, rounded up: eleven nodes make rows of four, four and three.
+
+```ts
+instance.triggerAction("arrangeNodesTool", { layout: "grid", columns: 3 });
+```
+
+### Wrapped rows
+
+With `maxWidth`, nodes are placed one after another and a new row starts when the next one would pass that width, in board units. Columns do not line up. A node wider than `maxWidth` has its own row. Give `columns` or `maxWidth`, not both.
+
+```ts
+instance.triggerAction("arrangeNodesTool", { layout: "grid", maxWidth: 800 });
+```
+
+### Gap and order
+
+`gap` is the space between columns and between rows: 20 by default, and zero or more.
+
+Nodes fill the grid as they are read now: rows from top to bottom and, in a row, from left to right. A node is in a row when most of its height is in line with the nodes already in it, so a row placed by hand does not have to be exact. With `order: 'given'`, the order of the given nodes is kept, which suits `arrangeNodes` with a list of ids.
+
+Arranging again with the same settings moves nothing.
+
+### Where the grid goes
+
+The grid starts at the top-left corner of the box around the nodes.
+
+With `reference: 'parent'` it starts one gap inside the top-left corner of the frame of the nodes and, without `columns` or `maxWidth`, wraps one gap before its right side. The frame keeps its size, so nodes that do not fit end up outside it.
+
+Nodes in several frames get one grid per frame.
+
+## Which nodes move
+
+A selected frame or group moves as one node, with its content. Connectors, measure lines, comments, locked and hidden nodes, nodes another user is editing and [types that cannot be arranged](../../../../sdk/api-reference/nodes/node/#canbearranged) stay where they are and take no cell. Nodes are measured as in [align](../align-nodes-tool/#how-nodes-are-measured), so a rotated node takes the cell of its upright box.
+
+Nothing moves when:
+
+- Fewer than two nodes may move, or none with `'parent'`.
+- The nodes are in different containers, unless each is directly inside a frame.
+- The reference is `'parent'` and a node is not in a frame.
+- `columns` is not a positive whole number or comes with `maxWidth`, `maxWidth` is not positive or `gap` is negative.
+- A selected node is busy or holds a busy node.
+
+## Undo and collaboration
+
+One arrange is one undo step that writes only positions.
+
+## Arrange by id
+
+`arrangeNodes` works without a selection, also on a server. `canArrangeNodes` tells whether it could move anything, and `previewArrangeNodes` returns what it would do, without changing the document, in the same shape as [the align preview](../align-nodes-tool/#preview-an-align).
+
+```ts
+const { moved, skipped, reason } = instance.arrangeNodes(ids, {
+  layout: "grid",
+  columns: 4,
+  gap: 16,
+  order: "given",
+});
+```
+
+Every arrange emits `onNodesArranged` with `operation: 'arrange'`.
+
+## Dependencies
+
+This action needs registered on the Weave instance the following elements:
+
+- [Nodes selection](../../plugins/nodes-selection/) plugin
+
+## Usage
+
+Register the action on the [Weave](../../../../sdk/api-reference/weave/) class instance:
+
+```ts
+import { WeaveArrangeNodesToolAction } from "@inditextech/weave-sdk";
+
+const instance = new Weave({
+  ...
+  actions: [
+    ...,
+    new WeaveArrangeNodesToolAction(),
+  ]
+})
+```
+
+Then trigger it from the UI. Without a `layout`, nothing changes. Use `canArrangeSelectedNodes()` to disable the controls:
+
+```ts
+const arrange =
+  instance.getActionHandler<WeaveArrangeNodesToolAction>("arrangeNodesTool");
+
+const enabled = arrange?.canArrangeSelectedNodes() ?? false;
+```
 
 ---
 
@@ -9765,6 +9910,12 @@ Alignment
 [Match Size Nodes Tool](match-size-nodes-tool/)
 
 Gives the selected nodes the same width, height or both.
+
+Alignment
+
+[Arrange Nodes Tool](arrange-nodes-tool/)
+
+Places the selected nodes in a grid or in wrapped rows.
 
 Zooming
 
@@ -15515,6 +15666,92 @@ Returns `true` when align with those options could move one of the selected node
 
 ---
 
+# WeaveArrangeNodesToolAction
+
+Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/actions/arrange-nodes-tool/
+
+## Overview
+
+The [WeaveArrangeNodesToolAction](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrange-nodes-tool/arrange-nodes-tool.ts) class places the selected nodes in a layout. For which nodes move and how, see [Arrange Nodes Tool](../../../../main/build/actions/arrange-nodes-tool/).
+
+The class extends the [WeaveAction](../action/) class.
+
+## Name
+
+This action `name` property value is `arrangeNodesTool`.
+
+## Import
+
+```ts
+import { WeaveArrangeNodesToolAction } from "@inditextech/weave-sdk";
+```
+
+## Instantiation
+
+```ts
+new WeaveArrangeNodesToolAction();
+```
+
+## TypeScript types
+
+```ts
+type WeaveArrangeNodesOptions = {
+  layout: "grid";
+  columns?: number;
+  maxWidth?: number;
+  gap?: number;
+  order?: "position" | "given";
+  reference?: "selection" | "parent";
+};
+
+type WeaveArrangeNodesToolActionTriggerParams = WeaveArrangeNodesOptions & {
+  triggerSelectionTool?: boolean;
+};
+```
+
+## Constants
+
+```ts
+const ARRANGE_NODES_LAYOUT = {
+  ["GRID"]: "grid",
+} as const;
+
+const ARRANGE_NODES_ORDER = {
+  ["POSITION"]: "position",
+  ["GIVEN"]: "given",
+} as const;
+
+const ARRANGE_NODES_DEFAULT_GAP = 20;
+```
+
+## Trigger function params
+
+```ts
+trigger(cancelAction: () => void, params?: WeaveArrangeNodesToolActionTriggerParams): void;
+```
+
+| Property | Type | Required | Description |
+| --- | --- | --- | --- |
+| `layout` | `grid` | Required | The layout. Without it, nothing changes. |
+| `columns` | `number` | Optional | Columns of the grid. Defaults to the square root of the number of nodes, rounded up. |
+| `maxWidth` | `number` | Optional | Width at which rows wrap, instead of columns. |
+| `gap` | `number` | Optional | Space between columns and rows. Defaults to `20`. |
+| `order` | `position` | Optional | Current reading order (default) or the order the nodes are given in. |
+| `reference` | `selection` | Optional | `"parent"` lays each node out inside its frame. |
+| `triggerSelectionTool` | `boolean` | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`. |
+
+## Methods
+
+### canArrangeSelectedNodes
+
+```ts
+canArrangeSelectedNodes(options?: Partial<WeaveArrangeNodesOptions>): boolean;
+```
+
+Returns `true` when arranging with those options could move one of the selected nodes. Nodes already arranged count as movable.
+
+---
+
 # WeaveArrowToolAction (deprecated)
 
 Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/actions/arrow-tool/
@@ -17342,6 +17579,12 @@ Layout
 [WeaveMatchSizeNodesToolAction](match-size-nodes-tool/)
 
 Gives the selected nodes the same width, height or both.
+
+Layout
+
+[WeaveArrangeNodesToolAction](arrange-nodes-tool/)
+
+Places the selected nodes in a grid or in wrapped rows.
 
 Nodes
 
@@ -21231,6 +21474,14 @@ onUpdate(
 This method updates a rendered instance of Konva, that represents a node.
 
 ## Optional Hooks
+
+### canBeArranged
+
+```ts
+canBeArranged?(node: Konva.Node): boolean;
+```
+
+Return `false` to keep nodes of this type out of align, distribute, match size and [layouts](../../../../main/build/actions/arrange-nodes-tool/): they do not move or resize, do not count, are reported as skipped with `"fixed-type"` and cannot be the node others align to. Without this method, nodes can be arranged.
 
 ### initialize
 
@@ -26518,6 +26769,9 @@ type WeaveArrangeResult = {
     | "invalid-gap"
     | "invalid-size"
     | "no-dimension"
+    | "no-layout"
+    | "invalid-columns"
+    | "invalid-order"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -26594,6 +26848,19 @@ previewMatchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): W
 ```
 
 The same as the align methods, for [match size](../actions/match-size-nodes-tool/). `moved` holds the ids of the resized nodes and `onNodesArranged` is emitted with `operation: 'match-size'`. See [Match Size Nodes Tool](../../../main/build/actions/match-size-nodes-tool/).
+
+#### arrangeNodes, canArrangeNodes, previewArrangeNodes
+
+```ts
+arrangeNodes(nodeIds: string[], options: WeaveArrangeNodesOptions): WeaveArrangeResult
+canArrangeNodes(
+  nodeIds: string[],
+  options?: Partial<WeaveArrangeNodesOptions>
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewArrangeNodes(nodeIds: string[], options: WeaveArrangeNodesOptions): WeaveAlignPreview
+```
+
+The same as the align methods, for [layouts](../actions/arrange-nodes-tool/). `onNodesArranged` is emitted with `operation: 'arrange'`. See [Arrange Nodes Tool](../../../main/build/actions/arrange-nodes-tool/).
 
 ### Group management
 

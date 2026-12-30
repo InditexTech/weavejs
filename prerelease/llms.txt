@@ -78,6 +78,7 @@
 - [v5.16.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.16.0.md): Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
 - [v5.17.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.17.0.md): Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.
 - [v5.18.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.18.0.md): Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.
+- [v5.19.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.19.0.md): Arrange nodes in a grid or in wrapped rows.
 - [v5.2.1](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.1.md): Rectangle resize, crop cursor and ungroup resize fixes.
 - [v5.2.2](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.2.md): Dependency security upgrades.
 - [v5.3.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.3.0.md): Opt-in "fully enclosed" drag-selection.
@@ -90,6 +91,7 @@
 - [v5.9.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.9.0.md): The sticky note node and tool, and a server-side rendering fix.
 - [Release notes](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/index.md): Discover what's new in Weave.js
 - [Align Nodes Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/align-nodes-tool.md): Select nodes and align among them
+- [Arrange Nodes Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/arrange-nodes-tool.md): Place the selected nodes in a grid or in wrapped rows
 - [Arrow Tool (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/arrow-tool.md): Add an arrow to the canvas (deprecated)
 - [Brush Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/brush-tool.md): Paint freeform strokes on the canvas
 - [Comment Tool](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/build/actions/comment-tool.md): Allow users to comment on top of the stage content.
@@ -183,6 +185,7 @@
 - [Events](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/events.md): API reference for Weave emitted events
 - [WeaveAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/action.md): Blueprint for the Action API
 - [WeaveAlignNodesToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/align-nodes-tool.md): Align selected nodes tool
+- [WeaveArrangeNodesToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/arrange-nodes-tool.md): Arrange the selected nodes in a layout
 - [WeaveArrowToolAction (deprecated)](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/arrow-tool.md): Add line segments to the canvas (deprecated)
 - [WeaveBrushToolAction](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/brush-tool.md): Paint freeform strokes on the canvas
 - [Brush tuning](https://inditextech.github.io/weavejs/prerelease/_agent/pages/sdk/api-reference/actions/brush-tuning.md): Settings, presets and scenarios that tune how the brush tool captures and draws strokes

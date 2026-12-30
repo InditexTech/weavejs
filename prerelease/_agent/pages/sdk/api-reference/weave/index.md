@@ -414,6 +414,9 @@ type WeaveArrangeResult = {
     | "invalid-gap"
     | "invalid-size"
     | "no-dimension"
+    | "no-layout"
+    | "invalid-columns"
+    | "invalid-order"
     | "not-enough-nodes"
     | "different-containers"
     | "not-in-frame"
@@ -490,6 +493,19 @@ previewMatchSizeNodes(nodeIds: string[], options: WeaveMatchSizeNodesOptions): W
 ```
 
 The same as the align methods, for [match size](../actions/match-size-nodes-tool.md). `moved` holds the ids of the resized nodes and `onNodesArranged` is emitted with `operation: 'match-size'`. See [Match Size Nodes Tool](../../../main/build/actions/match-size-nodes-tool.md).
+
+#### arrangeNodes, canArrangeNodes, previewArrangeNodes
+
+```ts
+arrangeNodes(nodeIds: string[], options: WeaveArrangeNodesOptions): WeaveArrangeResult
+canArrangeNodes(
+  nodeIds: string[],
+  options?: Partial<WeaveArrangeNodesOptions>
+): { ok: boolean; reason?: WeaveArrangeRefusal }
+previewArrangeNodes(nodeIds: string[], options: WeaveArrangeNodesOptions): WeaveAlignPreview
+```
+
+The same as the align methods, for [layouts](../actions/arrange-nodes-tool.md). `onNodesArranged` is emitted with `operation: 'arrange'`. See [Arrange Nodes Tool](../../../main/build/actions/arrange-nodes-tool.md).
 
 ### Group management
 

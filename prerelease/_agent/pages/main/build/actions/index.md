@@ -204,6 +204,12 @@ Alignment
 
 Gives the selected nodes the same width, height or both.
 
+Alignment
+
+[Arrange Nodes Tool](arrange-nodes-tool.md)
+
+Places the selected nodes in a grid or in wrapped rows.
+
 Zooming
 
 [Fit to Screen Tool](fit-to-screen-tool.md)
