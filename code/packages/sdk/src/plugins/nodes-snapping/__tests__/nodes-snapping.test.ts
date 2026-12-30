@@ -48,6 +48,7 @@ vi.mock('../nodes-snapping.guides', () => ({
       clearSnapGuides: vi.fn(),
       getGuidesFromOtherNodes: vi.fn().mockReturnValue([]),
       renderSnapGuides: vi.fn(),
+      showSnapGuides: vi.fn(),
       copyContainerGuidesToClipboard: vi.fn().mockResolvedValue(undefined),
       pasteGuidesFromClipboard: vi.fn().mockResolvedValue(undefined),
     };
@@ -761,10 +762,20 @@ describe('WeaveNodesSnappingPlugin point snapping', () => {
       },
     ]);
 
-    expect(plugin.snappingManagerGuides.clearSnapGuides).toHaveBeenCalled();
-    expect(plugin.snappingManagerGuides.renderSnapGuides).toHaveBeenCalledWith(
+    expect(plugin.snappingManagerGuides.showSnapGuides).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ guide: 30, containerId: 'mainLayer' })
+      [expect.objectContaining({ guide: 30, containerId: 'mainLayer' })]
     );
   });
+
+  it.each(['dragEndHandler', 'transformEndHandler'] as const)(
+    'clears the snap lines in %s, without a stage pointerup',
+    (handler) => {
+      const { plugin } = init();
+
+      (plugin as unknown as Record<string, () => void>)[handler].call(plugin);
+
+      expect(plugin.snappingManagerGuides.clearSnapGuides).toHaveBeenCalled();
+    }
+  );
 });

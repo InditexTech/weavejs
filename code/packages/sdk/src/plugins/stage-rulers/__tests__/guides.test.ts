@@ -29,6 +29,7 @@ const setup = ({
   withTool = true,
   selected = [] as unknown[],
   pins = [] as Record<string, unknown>[],
+  snapped = [] as { guideId: string }[],
 } = {}) => {
   const frames = [frameNode('f1')];
   const visible: Record<string, boolean> = {};
@@ -45,6 +46,7 @@ const setup = ({
     setDeleteOnDrop: vi.fn((handler: (() => boolean) | null) => {
       dropHandler = handler;
     }),
+    setDuplicateOnAltDrag: vi.fn(),
     saveCustomGuide: vi.fn(),
     renderAllVisibleCustomGuides: vi.fn(),
   };
@@ -55,6 +57,7 @@ const setup = ({
   const snapping = {
     getGuidesManager: () => manager,
     getPointSnapGuides: vi.fn(() => pins),
+    getSnappedGuides: () => snapped,
     config: {
       persistence: { enabled: persistence },
       style: { custom: kind, static: kind },
@@ -84,9 +87,7 @@ const setup = ({
     triggerAction: vi.fn(),
     getChildLogger: () => ({ warn }),
     getPlugin: (key: string) =>
-      key === 'nodesSnapping'
-        ? snapping
-        : { getSelectedNodes: () => selected },
+      key === 'nodesSnapping' ? snapping : { getSelectedNodes: () => selected },
   };
 
   const guides = new WeaveStageRulersGuides(
@@ -119,6 +120,40 @@ describe('WeaveStageRulersGuides', () => {
     expect(guides.isAvailable()).toBe(false);
     expect(manager.setCustomGuidesVisible).not.toHaveBeenCalled();
     expect(guides.getPins(STYLE)).toEqual([]);
+  });
+
+  it('turns Alt-drag duplication on and off', () => {
+    const { guides, manager } = setup();
+
+    guides.activate(() => false);
+    expect(manager.setDuplicateOnAltDrag).toHaveBeenLastCalledWith(true);
+
+    guides.deactivate();
+    expect(manager.setDuplicateOnAltDrag).toHaveBeenLastCalledWith(false);
+  });
+
+  it.each([
+    ['its snap line style', {}, '#cccccc'],
+    ['the ruler style', { color: '#123456' }, '#123456'],
+  ])('lights the mark of a snapped guide with %s', (_, own, color) => {
+    const { guides, snapping } = setup({
+      pins: [
+        { guideId: 'g1', kind: 'custom', orientation: 'V', value: 10 },
+        { guideId: 'g3', kind: 'custom', orientation: 'V', value: 20 },
+      ],
+      snapped: [{ guideId: 'g1' }],
+    });
+    Object.assign(snapping.config.style.custom, {
+      snap: { stroke: '#cccccc', opacity: 1 },
+    });
+    const style = structuredClone(STYLE);
+    style.pins.custom.snapped = own;
+
+    const [lit, other] = guides.getPins(style);
+
+    expect(lit).toMatchObject({ lit: true, color, opacity: 1 });
+    expect(other).toMatchObject({ color: '#aaaaaa', opacity: 0.5 });
+    expect(other.lit).toBeUndefined();
   });
 
   describe('linked visibility', () => {

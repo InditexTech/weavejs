@@ -92,6 +92,7 @@ export class WeaveStageRulersGuides {
       this.dragged = null;
       return isOverRuler();
     });
+    manager.setDuplicateOnAltDrag(true);
 
     if (!this.linkVisibility) return;
 
@@ -109,6 +110,7 @@ export class WeaveStageRulersGuides {
     if (!manager) return;
 
     manager.setDeleteOnDrop(null);
+    manager.setDuplicateOnAltDrag(false);
 
     if (!this.linkVisibility) return;
 
@@ -131,13 +133,33 @@ export class WeaveStageRulersGuides {
       .map(([containerId]) => containerId);
     const selected = manager.getSelectedGuide()?.guideId;
 
+    const snapped = new Set(
+      snapping.getSnappedGuides().map((guide) => guide.guideId)
+    );
+
     return snapping.getPointSnapGuides({ containerIds }).map((guide) => {
+      const axis = axisOf(guide.orientation);
+
+      if (guide.kind === GUIDE_KIND.CUSTOM && snapped.has(guide.guideId)) {
+        const own = style.pins.custom.snapped;
+        const { snap, selected: fallback } = snapping.config.style.custom;
+        const inherited = snap ?? fallback;
+
+        return {
+          axis,
+          value: guide.value,
+          color: own.color ?? inherited.stroke,
+          opacity: own.opacity ?? inherited.opacity,
+          lit: true,
+        };
+      }
+
       const state = guide.guideId === selected ? 'selected' : 'default';
       const own = style.pins[guide.kind][state];
       const inherited = snapping.config.style[guide.kind][state];
 
       return {
-        axis: axisOf(guide.orientation),
+        axis,
         value: guide.value,
         color: own.color ?? inherited.stroke,
         opacity: own.opacity ?? inherited.opacity,
@@ -167,7 +189,8 @@ export class WeaveStageRulersGuides {
       value,
       text: `${this.formatLabel(value, axis)}${frame}`,
       style: {
-        background: style.tag.background ?? snapping.config.style.custom.default.stroke,
+        background:
+          style.tag.background ?? snapping.config.style.custom.default.stroke,
         color: style.tag.color ?? String(text.fill),
         fontFamily: style.tag.fontFamily ?? String(text.fontFamily),
         fontSize: style.tag.fontSize ?? Number(text.fontSize),

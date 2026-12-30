@@ -74,7 +74,10 @@ export type WeaveStageRulersStyle = {
   inset: { top: number; left: number };
   pins: {
     size: number;
-    custom: WeaveStageRulersPinKindStyle;
+    custom: WeaveStageRulersPinKindStyle & {
+      /** While something is snapped to the guide. */
+      snapped: WeaveStageRulersPinStyle;
+    };
     static: WeaveStageRulersPinKindStyle;
   };
   tag: WeaveStageRulersTagStyle;
