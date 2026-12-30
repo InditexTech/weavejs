@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import type Konva from 'konva';
+import type { Vector2d } from 'konva/lib/types';
+import type { BoundingBox } from '@inditextech/weave-types';
 import {
   ARRANGE_NODES_DEFAULT_GAP,
   ARRANGE_NODES_LAYOUT,
@@ -61,6 +63,8 @@ const RESIZING = new Set<string>([
   ARRANGE_NODES_LAYOUT.MASONRY,
   ARRANGE_NODES_LAYOUT.JUSTIFIED,
 ]);
+
+type Placed = { item: WeaveArrangeMeasured; resized: BoundingBox };
 
 export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
   arrange(
@@ -266,55 +270,19 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
     frame: Konva.Node | null,
     options: WeaveArrangeNodesOptions
   ): WeaveArrangeNodeMove[] {
-    const { layout, columns, columnWidth, rowHeight, maxWidth, order } =
-      options;
     const gap = options.gap ?? ARRANGE_NODES_DEFAULT_GAP;
     const sized = measured.filter(({ box }) => box.width > 0 && box.height > 0);
-    if (!sized.length) return [];
+    // the width of the frame, one gap in
+    const inner = frame ? frame.getAttrs().frameWidth - 2 * gap : undefined;
+    if (!sized.length || (inner !== undefined && inner <= 0)) return [];
 
     const origin = frame ? { x: gap, y: gap } : undefined;
-    const inner = frame ? frame.getAttrs().frameWidth - 2 * gap : undefined;
-    const keys = sized.map(({ node }) => node.getAttrs().id ?? '');
-    let ordered = sized;
-    if (layout === ARRANGE_NODES_LAYOUT.MASONRY) {
-      if (order !== ARRANGE_NODES_ORDER.GIVEN) {
-        ordered = getMasonryOrder(
-          sized.map(({ box }) => box),
-          columns,
-          keys
-        ).map((index) => sized[index]);
-      }
-    } else {
-      ordered = this.inOrder(sized, order);
-    }
+    const placed =
+      options.layout === ARRANGE_NODES_LAYOUT.MASONRY
+        ? this.placeMasonry(sized, { ...options, gap }, inner, origin)
+        : this.placeJustified(sized, { ...options, gap }, inner, origin);
 
-    const boxes = ordered.map(({ box }) => box);
-    let targets;
-    if (layout === ARRANGE_NODES_LAYOUT.MASONRY) {
-      const count = columns ?? Math.ceil(Math.sqrt(boxes.length));
-      const width =
-        columnWidth ??
-        (inner === undefined ? undefined : (inner - gap * (count - 1)) / count);
-      // a frame too narrow for the columns
-      if (width !== undefined && width <= 0) return [];
-      targets = getMasonryBoxes(boxes, {
-        columns,
-        columnWidth: width,
-        gap,
-        origin,
-      });
-    } else {
-      if (inner !== undefined && inner <= 0) return [];
-      targets = getJustifiedBoxes(boxes, {
-        rowHeight,
-        maxWidth: maxWidth ?? inner,
-        gap,
-        origin,
-      });
-    }
-
-    return ordered.flatMap((item, index) => {
-      const resized = targets[index];
+    return placed.flatMap(({ item, resized }) => {
       const changed = (['x', 'y', 'width', 'height'] as const).some(
         (key) => Math.abs(resized[key] - item.box[key]) >= 0.01
       );
@@ -325,6 +293,60 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
 
       return changed ? [{ ...item, delta, resized }] : [];
     });
+  }
+
+  private placeMasonry(
+    measured: WeaveArrangeMeasured[],
+    {
+      columns,
+      columnWidth,
+      order,
+      gap,
+    }: WeaveArrangeNodesOptions & { gap: number },
+    inner?: number,
+    origin?: Vector2d
+  ): Placed[] {
+    const ordered =
+      order === ARRANGE_NODES_ORDER.GIVEN
+        ? measured
+        : getMasonryOrder(
+            measured.map(({ box }) => box),
+            columns,
+            measured.map(({ node }) => node.getAttrs().id ?? '')
+          ).map((index) => measured[index]);
+    const count = columns ?? Math.ceil(Math.sqrt(measured.length));
+    const fitted =
+      inner === undefined ? undefined : (inner - gap * (count - 1)) / count;
+    const width = columnWidth ?? fitted;
+    // a frame too narrow for the columns
+    if (width !== undefined && width <= 0) return [];
+
+    const targets = getMasonryBoxes(
+      ordered.map(({ box }) => box),
+      { columns, columnWidth: width, gap, origin }
+    );
+
+    return ordered.map((item, index) => ({ item, resized: targets[index] }));
+  }
+
+  private placeJustified(
+    measured: WeaveArrangeMeasured[],
+    {
+      rowHeight,
+      maxWidth,
+      order,
+      gap,
+    }: WeaveArrangeNodesOptions & { gap: number },
+    inner?: number,
+    origin?: Vector2d
+  ): Placed[] {
+    const ordered = this.inOrder(measured, order);
+    const targets = getJustifiedBoxes(
+      ordered.map(({ box }) => box),
+      { rowHeight, maxWidth: maxWidth ?? inner, gap, origin }
+    );
+
+    return ordered.map((item, index) => ({ item, resized: targets[index] }));
   }
 
   private inOrder(
@@ -339,17 +361,54 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
     ).map((index) => measured[index]);
   }
 
+  private getGridNodeMoves(
+    measured: WeaveArrangeMeasured[],
+    frame: Konva.Node | null,
+    {
+      columns,
+      maxWidth,
+      gap = ARRANGE_NODES_DEFAULT_GAP,
+    }: WeaveArrangeNodesOptions
+  ): WeaveArrangeNodeMove[] {
+    // in a frame, rows wrap one gap before its right side
+    const wraps = frame && columns === undefined;
+
+    return getGridMoves(
+      measured.map(({ box }) => box),
+      {
+        columns,
+        maxWidth:
+          maxWidth ??
+          (wraps ? frame.getAttrs().frameWidth - 2 * gap : undefined),
+        gap,
+        origin: frame ? { x: gap, y: gap } : undefined,
+      }
+    ).map(({ index, delta }) => ({ ...measured[index], delta }));
+  }
+
+  // the room the nodes take once arranged
+  private getArrangedBox(
+    measured: WeaveArrangeMeasured[],
+    moves: WeaveArrangeNodeMove[]
+  ): BoundingBox {
+    const moved = new Map(moves.map((move) => [move.node, move]));
+
+    return getEnclosingBox(
+      measured.map(({ node, box }) => {
+        const move = moved.get(node);
+        if (!move) return box;
+        const { delta, resized } = move;
+
+        return resized ?? { ...box, x: box.x + delta.x, y: box.y + delta.y };
+      })
+    );
+  }
+
   private getPlacements(
     { groups, inFrames }: WeaveArrangeGroupPlan,
     options: WeaveArrangeNodesOptions
   ): { moves: WeaveArrangeNodeMove[]; targets: WeaveArrangeTarget[] } {
-    const {
-      columns,
-      maxWidth,
-      gap = ARRANGE_NODES_DEFAULT_GAP,
-      order,
-      reference,
-    } = options;
+    const { order, reference } = options;
     const moves: WeaveArrangeNodeMove[] = [];
     const targets: WeaveArrangeTarget[] = [];
 
@@ -362,40 +421,16 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
       const frame =
         reference === 'parent' ? this.getFrame(measured[0].node)! : null;
       const { id, frameWidth, frameHeight } = frame?.getAttrs() ?? {};
-      let found: WeaveArrangeNodeMove[];
-      if (RESIZING.has(options.layout)) {
-        found = this.getResizingMoves(measured, frame, options);
-      } else {
-        const wraps = frame && columns === undefined;
-        found = getGridMoves(
-          measured.map(({ box }) => box),
-          {
-            columns,
-            maxWidth: maxWidth ?? (wraps ? frameWidth - 2 * gap : undefined),
-            gap,
-            origin: frame ? { x: gap, y: gap } : undefined,
-          }
-        ).map(({ index, delta }) => ({ ...measured[index], delta }));
-      }
+      const found = RESIZING.has(options.layout)
+        ? this.getResizingMoves(measured, frame, options)
+        : this.getGridNodeMoves(measured, frame, options);
       moves.push(...found);
 
       if (frame) {
         const box = { x: 0, y: 0, width: frameWidth, height: frameHeight };
         targets.push({ type: 'frame', nodeId: id, box, space });
       } else {
-        // the room the nodes take once arranged
-        const moved = new Map(found.map((move) => [move.node, move]));
-        const box = getEnclosingBox(
-          measured.map(({ node, box }) => {
-            const move = moved.get(node);
-            if (!move) return box;
-            const { delta, resized } = move;
-
-            return (
-              resized ?? { ...box, x: box.x + delta.x, y: box.y + delta.y }
-            );
-          })
-        );
+        const box = this.getArrangedBox(measured, found);
         targets.push({
           type: 'selection',
           ...(inFrames && { frameId: space.getAttrs().nodeId }),
