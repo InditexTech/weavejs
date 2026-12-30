@@ -92,14 +92,31 @@ instance.triggerAction("measureTool", { direction: "linear" });
 new WeaveMeasureToolAction({ config: { direction: "linear" } });
 ----
 
-In `three-click` mode, the pointer picks the axis: above or below the points measures the width,
-beside them the height. In `two-click` mode the longer of the two is measured. Each measure keeps its
-direction.
+With `linear`, the axis follows the points. In `three-click` mode the pointer picks it: above or
+below the points measures the width, beside them the height. In `two-click` mode the longer of the two
+is measured, and holding `Alt` (`Option` on macOS) measures the other one. The measure is previewed
+while you pick the second point. Each measure keeps its direction.
+
+To always measure one of them, use `horizontal` or `vertical`, for example on a _Width_ and a _Height_
+button. The pointer and `Alt` then do not change the axis, and a second point with nothing to measure
+along it is ignored.
+
+[source,ts]
+----
+instance.triggerAction("measureTool", { direction: "horizontal" });
+instance.triggerAction("measureTool", { direction: "vertical" });
+----
+
+This measures the distance between two elements by clicking a corner of each, in either creation
+mode.
 
 == Placement
 
 The measure line is placed 20 canvas px away from the two points, set by the `separation` option.
 When both points are on the same side of a node, it goes outside that node.
+
+With little or no separation, when it is less than half the height of the label, the label and the
+ticks are drawn on the outer side of the line, so that they do not cover the measured elements.
 
 === Snapping and keys
 
@@ -113,6 +130,8 @@ A small square marks where the point will land whenever it snaps, also before th
 | Key | While held
 
 | `Shift` | Locks the second point to the nearest of 8 headings (every 45 degrees), still snapping to guides along it.
+| `Alt` (`Option`) | In `two-click` mode with the `linear` direction, measures the other axis. Some Linux desktops
+capture `Alt` + click: use a fixed direction there.
 | `Cmd` or `Ctrl` | Ignores node corners, edges and centers. Custom and static guides still apply. On macOS use `Cmd`, `Ctrl` + click opens the context menu.
 |===
 
