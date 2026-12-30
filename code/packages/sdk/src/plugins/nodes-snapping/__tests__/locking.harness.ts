@@ -44,13 +44,21 @@ class TestStore extends WeaveStore {
   protected name = 'testStore';
   protected supportsUndoManager = true;
 
-  async connect(): Promise<void> {
+  connect(): Promise<void> {
     defaultInitialState(this.getDocument());
     this.handleConnectionStatusChange(WEAVE_STORE_CONNECTION_STATUS.CONNECTED);
+    return Promise.resolve();
   }
-  async disconnect(): Promise<void> {}
-  handleAwarenessChange(): void {}
-  setAwarenessInfo(): void {}
+  disconnect(): Promise<void> {
+    // nothing is connected
+    return Promise.resolve();
+  }
+  handleAwarenessChange(): void {
+    // there are no other users
+  }
+  setAwarenessInfo(): void {
+    // there are no other users
+  }
 }
 
 // creates the missing nodes of the document and updates the others
@@ -58,7 +66,9 @@ class TestRenderer extends WeaveRenderer {
   protected name = 'testRenderer';
   private stageRendered = false;
 
-  init(): void {}
+  init(): void {
+    // nothing to prepare
+  }
 
   render(callback?: () => void): void {
     const root = this.instance.getStore().getState().weave as WeaveStateElement;

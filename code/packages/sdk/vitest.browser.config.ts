@@ -24,6 +24,8 @@ export default defineConfig({
       'emittery',
       'hookable',
       'konva',
+      'konva/lib/Stage',
+      'konva/lib/types',
       'lodash/isEmpty',
       'lodash/isEqual',
       'lodash/isEqualWith',

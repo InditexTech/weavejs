@@ -4,13 +4,14 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { server, userEvent } from 'vitest/browser';
-import { createBoard, sleep, waitFor, type Board } from './locking.harness';
+import { createBoard, sleep, type Board } from './locking.harness';
 
 // engines round the position of the mouse differently
 const near = (value: number, expected: number) =>
   Math.abs(value - expected) <= 2;
 
 let board: Board;
+const valueTag = () => board.stage.findOne('.custom-snap-guide-value');
 afterEach(() => board?.dispose());
 
 const locked = async () => {
@@ -35,7 +36,7 @@ describe('unlocked guides', () => {
 
     await board.drag([200, 300], [260, 300]);
 
-    await waitFor(() => near(board.stored()[0].value, 260));
+    await expect.poll(() => near(board.stored()[0].value, 260)).toBe(true);
     expect(board.stored()[0].guideId).toBe(guide.guideId);
     expect(board.events).toEqual([]);
   });
@@ -49,7 +50,7 @@ describe('locked guides with the mouse', () => {
 
     await board.click(200, 150);
 
-    await waitFor(() => board.selected().includes('rect'));
+    await expect.poll(() => board.selected().includes('rect')).toBe(true);
     expect(board.manager().getSelectedGuide()).toBeNull();
   });
 
@@ -60,7 +61,7 @@ describe('locked guides with the mouse', () => {
 
     await board.drag([200, 150], [320, 250]);
 
-    await waitFor(() => near(rect.y(), 200));
+    await expect.poll(() => near(rect.y(), 200)).toBe(true);
     expect(near(rect.x(), 220)).toBe(true);
     expect(board.stored()).toEqual([guide]);
     expect(board.attempts()).toEqual([]);
@@ -135,11 +136,11 @@ describe('locked guides with the mouse', () => {
 
     await board.mouse([{ move: [200, 300] }]);
 
-    await waitFor(() => !!board.stage.findOne('.custom-snap-guide-value'));
+    await expect.poll(valueTag).toBeDefined();
 
     await board.mouse([{ move: [400, 300] }]);
 
-    await waitFor(() => !board.stage.findOne('.custom-snap-guide-value'));
+    await expect.poll(valueTag).toBeUndefined();
   });
 
   it('are still snapped to', async () => {
@@ -150,7 +151,7 @@ describe('locked guides with the mouse', () => {
     // the right edge is left 3 px short of the guide
     await board.drag([120, 150], [317, 150]);
 
-    await waitFor(() => rect.x() === 300);
+    await expect.poll(() => rect.x() === 300).toBe(true);
   });
 
   it('can still be added with the guide tool', async () => {
@@ -158,7 +159,7 @@ describe('locked guides with the mouse', () => {
 
     board.instance.triggerAction('guideTool', { orientation: 'V' });
     await board.click(250, 300);
-    await waitFor(() => board.stored().length === 1);
+    await expect.poll(() => board.stored().length === 1).toBe(true);
     await board.drag([250, 300], [350, 300]);
     await sleep(50);
 
@@ -172,7 +173,7 @@ describe('locked guides with the mouse', () => {
 
     // from the top ruler to the canvas
     await board.drag([300, 8], [300, 200]);
-    await waitFor(() => board.stored().length === 1);
+    await expect.poll(() => board.stored().length === 1).toBe(true);
     const [guide] = board.stored();
     await board.drag([300, 200], [300, 8]);
     await sleep(50);
@@ -201,7 +202,7 @@ describe('locked guides with the mouse', () => {
     board.manager().setCustomGuidesLocked(false);
     await board.drag([200, 300], [260, 300]);
 
-    await waitFor(() => near(board.stored()[0].value, 260));
+    await expect.poll(() => near(board.stored()[0].value, 260)).toBe(true);
   });
 
   it.each([
@@ -256,7 +257,7 @@ describe.runIf(server.browser === 'chromium')('locked guides by touch', () => {
 
     await board.tap(200, 150);
 
-    await waitFor(() => board.selected().includes('rect'));
+    await expect.poll(() => board.selected().includes('rect')).toBe(true);
     expect(board.manager().getSelectedGuide()).toBeNull();
   });
 
@@ -267,7 +268,7 @@ describe.runIf(server.browser === 'chromium')('locked guides by touch', () => {
 
     await board.swipe([200, 150], [320, 250]);
 
-    await waitFor(() => rect.y() > 150);
+    await expect.poll(() => rect.y() > 150).toBe(true);
     expect(board.stored()).toEqual([guide]);
     expect(board.attempts()).toEqual([]);
   });
@@ -293,6 +294,6 @@ describe.runIf(server.browser === 'chromium')('locked guides by touch', () => {
 
     await board.swipe([200, 300], [260, 300]);
 
-    await waitFor(() => board.stored()[0].value !== 200);
+    await expect.poll(() => board.stored()[0].value !== 200).toBe(true);
   });
 });

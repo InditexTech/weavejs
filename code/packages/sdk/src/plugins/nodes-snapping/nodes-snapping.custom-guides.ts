@@ -558,26 +558,25 @@ export class WeaveNodesSnappingCustomGuides {
     this.renderAllVisibleCustomGuides();
   }
 
+  // the value of a guide of a container is relative to it
+  private getWorldValue(guide: Guide): number {
+    if (guide.containerId === this.instance.getMainLayer()?.id()) {
+      return guide.value;
+    }
+
+    const stage = this.instance.getStage();
+    const containerNode = stage.findOne(`#${guide.containerId}`);
+    if (!containerNode) return guide.value;
+
+    const { x, y } = containerNode.getClientRect({ relativeTo: stage });
+    const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
+    return (vertical ? x : y) + guide.value;
+  }
+
   private renderGuide(guide: Guide, visible: VisibleWorldRect): void {
     const stage = this.instance.getStage();
 
-    let value = guide.value;
-    if (guide.containerId !== this.instance.getMainLayer()?.id()) {
-      const containerNode = stage.findOne(
-        `#${guide.containerId}`
-      ) as Konva.Node;
-      if (containerNode) {
-        const containerRect = containerNode.getClientRect({
-          relativeTo: stage,
-        });
-        if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
-          value = containerRect.x + guide.value;
-        }
-        if (guide.orientation === GUIDE_ORIENTATION.HORIZONTAL) {
-          value = containerRect.y + guide.value;
-        }
-      }
-    }
+    const value = this.getWorldValue(guide);
 
     let points: number[] = [];
     if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {

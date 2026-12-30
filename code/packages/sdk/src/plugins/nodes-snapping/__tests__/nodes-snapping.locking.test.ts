@@ -45,14 +45,17 @@ const setup = () => {
   stage.add(layer);
   const doc = new Y.Doc();
   const emitEvent = vi.fn();
+  const events_ = new AbortController();
+  const active: { action?: string } = {};
   const instance = {
     getStage: () => stage,
     getMainLayer: () => ({ id: () => 'mainLayer' }),
     getPlugin: () => undefined,
+    getActiveAction: () => active.action,
     emitEvent,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
-    getEventsController: () => new AbortController(),
+    getEventsController: () => events_,
     getStore: () => ({
       getDocument: () => doc,
       getState: () => ({ weave: {} }),
@@ -73,7 +76,19 @@ const setup = () => {
   const events = (name: string) =>
     emitEvent.mock.calls.filter(([n]) => n === name).map(([, p]) => p);
 
-  return { manager, line, events, writes };
+  const pointer = vi.spyOn(stage, 'getRelativePointerPosition');
+
+  return {
+    manager,
+    line,
+    events,
+    writes,
+    stage,
+    layer,
+    pointer,
+    active,
+    instanceEvents: events_,
+  };
 };
 
 describe('lock of the custom guides', () => {
@@ -211,5 +226,203 @@ describe('lock set on the plugin', () => {
     plugin.setCustomGuidesLocked(true);
     plugin.onInit();
     expect(plugin.getGuidesManager().areCustomGuidesLocked()).toBe(true);
+  });
+});
+
+type Board = ReturnType<typeof setup>;
+
+const windowEvent = (type: string, init: Record<string, unknown> = {}) => {
+  const event = new MouseEvent(type, init);
+  Object.assign(event, { pointerId: init.pointerId ?? 1 });
+  window.dispatchEvent(event);
+};
+
+const press = (
+  { stage, pointer }: Board,
+  evt: Record<string, unknown> = {},
+  target: Konva.Node = stage,
+  at = { x: 100, y: 300 }
+) => {
+  pointer.mockReturnValue(at);
+  stage.fire('pointerdown', {
+    target,
+    evt: {
+      button: 0,
+      isPrimary: true,
+      pointerId: 1,
+      pointerType: 'mouse',
+      clientX: at.x,
+      clientY: at.y,
+      ...evt,
+    },
+  });
+};
+
+const hover = (
+  { stage, pointer }: Board,
+  x: number,
+  evt: Record<string, unknown> = {}
+) => {
+  pointer.mockReturnValue({ x, y: 300 });
+  stage.fire('pointermove', {
+    evt: { pointerType: 'mouse', buttons: 0, ...evt },
+  });
+};
+
+const attempts = ({ events }: Board) =>
+  events('snappingManager:onLockedGuideDragAttempt');
+
+const move = (clientX: number, pointerId = 1) =>
+  windowEvent('pointermove', { clientX, clientY: 300, pointerId });
+
+const locked = () => {
+  const board = setup();
+  board.manager.setCustomGuidesLocked(true);
+  return board;
+};
+
+describe('drag attempt of a locked guide', () => {
+  it('is reported once, past the threshold', () => {
+    const board = locked();
+
+    press(board);
+    move(103);
+    expect(attempts(board)).toEqual([]);
+
+    move(120, 2);
+    expect(attempts(board)).toEqual([]);
+
+    move(120);
+    move(140);
+
+    expect(attempts(board)).toEqual([
+      {
+        guideId: 'g1',
+        containerId: 'mainLayer',
+        position: { x: 120, y: 300 },
+      },
+    ]);
+  });
+
+  it('needs a longer move with a finger', () => {
+    const board = locked();
+
+    press(board, { pointerType: 'touch' });
+    move(106);
+    expect(attempts(board)).toEqual([]);
+
+    move(110);
+    expect(attempts(board)).toHaveLength(1);
+  });
+
+  it.each(['pointerup', 'pointercancel'])('ends with %s', (type) => {
+    const board = locked();
+
+    press(board);
+    windowEvent(type);
+    move(150);
+
+    expect(attempts(board)).toEqual([]);
+  });
+
+  it.each([
+    ['unlocked', (board: Board) => board.manager.setCustomGuidesLocked(false)],
+    ['destroyed', (board: Board) => board.instanceEvents.abort()],
+  ])('ends when the board is %s', (_, end) => {
+    const board = locked();
+
+    press(board);
+    end(board);
+    move(150);
+
+    expect(attempts(board)).toEqual([]);
+  });
+
+  it.each([
+    ['another button', { button: 2 }],
+    ['a second finger', { isPrimary: false }],
+  ])('is not started by %s', (_, evt) => {
+    const board = locked();
+
+    press(board, evt);
+    move(150);
+
+    expect(attempts(board)).toEqual([]);
+  });
+
+  it('is not started with another tool, on an element or away from it', () => {
+    const board = locked();
+
+    board.active.action = 'moveTool';
+    press(board);
+    move(150);
+    board.active.action = undefined;
+
+    press(board, {}, board.layer);
+    move(150);
+
+    press(board, {}, board.stage, { x: 130, y: 300 });
+    move(180);
+
+    expect(attempts(board)).toEqual([]);
+  });
+
+  it('is not started while the space key pans', () => {
+    const board = locked();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+    press(board);
+    move(150);
+    expect(attempts(board)).toEqual([]);
+
+    window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space' }));
+    press(board);
+    move(150);
+    expect(attempts(board)).toHaveLength(1);
+  });
+});
+
+describe('hover of a locked guide', () => {
+  const tag = ({ layer }: Board) => layer.findOne('.custom-snap-guide-value');
+
+  it('shows the value while the pointer is on it', () => {
+    const board = locked();
+
+    hover(board, 101);
+    expect(tag(board)).toBeDefined();
+
+    hover(board, 300);
+    expect(tag(board)).toBeUndefined();
+  });
+
+  it('ends with a pressed button or when the pointer leaves', () => {
+    const board = locked();
+
+    hover(board, 100);
+    hover(board, 100, { buttons: 1 });
+    expect(tag(board)).toBeUndefined();
+
+    hover(board, 100);
+    board.stage.container().dispatchEvent(new Event('pointerleave'));
+    expect(tag(board)).toBeUndefined();
+  });
+
+  it('is not followed by a finger', () => {
+    const board = locked();
+
+    hover(board, 100, { pointerType: 'touch' });
+
+    expect(tag(board)).toBeUndefined();
+  });
+});
+
+describe('cursor of a locked guide', () => {
+  it('is reset when locking', () => {
+    const { manager, stage } = setup();
+    stage.container().style.cursor = 'ew-resize';
+
+    manager.setCustomGuidesLocked(true);
+
+    expect(stage.container().style.cursor).toBe('default');
   });
 });
