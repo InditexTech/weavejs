@@ -291,6 +291,10 @@ export function getReadingOrder(
   boxes: BoundingBox[],
   keys: string[] = []
 ): number[] {
+  return getRows(boxes, keys).flat();
+}
+
+function getRows(boxes: BoundingBox[], keys: string[]): number[][] {
   const byKey = (a: number, b: number) =>
     (keys[a] ?? '').localeCompare(keys[b] ?? '') || a - b;
   let left = boxes
@@ -299,7 +303,7 @@ export function getReadingOrder(
       (a, b) =>
         boxes[a].y - boxes[b].y || boxes[a].x - boxes[b].x || byKey(a, b)
     );
-  const order: number[] = [];
+  const rows: number[][] = [];
 
   while (left.length) {
     const row: number[] = [];
@@ -310,13 +314,11 @@ export function getReadingOrder(
         inSameRow(getBand(row.map((item) => boxes[item])), boxes[index]);
       (joins ? row : others).push(index);
     }
-    order.push(
-      ...row.toSorted((a, b) => boxes[a].x - boxes[b].x || byKey(a, b))
-    );
+    rows.push(row.toSorted((a, b) => boxes[a].x - boxes[b].x || byKey(a, b)));
     left = others;
   }
 
-  return order;
+  return rows;
 }
 
 export type GridOptions = {
@@ -408,6 +410,10 @@ export function getGridMoves(
         )
       : placeWrapped(boxes, maxWidth, gap, from);
 
+  return getMovesTo(boxes, places);
+}
+
+function getMovesTo(boxes: BoundingBox[], places: Vector2d[]): ArrangeMove[] {
   return places.flatMap((place, index) => {
     const delta = { x: place.x - boxes[index].x, y: place.y - boxes[index].y };
 
@@ -415,4 +421,100 @@ export function getGridMoves(
       ? []
       : [{ index, delta }];
   });
+}
+
+// boxes that all share some area are a pile, with no rows to keep
+function isPile(boxes: BoundingBox[]): boolean {
+  const shared = (axis: 'x' | 'y', size: 'width' | 'height') =>
+    Math.min(...boxes.map((box) => box[axis] + box[size])) -
+    Math.max(...boxes.map((box) => box[axis]));
+
+  return (
+    boxes.length > 1 &&
+    shared('x', 'width') > TOLERANCE &&
+    shared('y', 'height') > TOLERANCE
+  );
+}
+
+// the space most often found between neighbours of a row and between rows;
+// among equally common ones, the middle one
+function getCommonGap(
+  boxes: BoundingBox[],
+  rows: number[][]
+): number | undefined {
+  const gaps: number[] = [];
+  rows.forEach((row, index) => {
+    for (let i = 1; i < row.length; i++) {
+      const previous = boxes[row[i - 1]];
+      gaps.push(boxes[row[i]].x - previous.x - previous.width);
+    }
+    if (index === 0) return;
+    const above = rows[index - 1].map((item) => boxes[item]);
+    gaps.push(
+      Math.min(...row.map((item) => boxes[item].y)) -
+        Math.max(...above.map((box) => box.y + box.height))
+    );
+  });
+
+  const counts = new Map<number, number>();
+  for (const gap of gaps) {
+    const rounded = Math.round(gap);
+    if (rounded >= 0) counts.set(rounded, (counts.get(rounded) ?? 0) + 1);
+  }
+  const most = Math.max(0, ...counts.values());
+  const common = [...counts.keys()]
+    .filter((gap) => counts.get(gap) === most)
+    .toSorted((a, b) => a - b);
+
+  return common[Math.floor((common.length - 1) / 2)];
+}
+
+export type TidyOptions = {
+  /** By default, the most common space between the boxes, or `fallbackGap`. */
+  gap?: number;
+  fallbackGap: number;
+  /** Puts the corner one gap inside this point, instead of where the boxes are. */
+  inside?: Vector2d;
+  keys?: string[];
+};
+
+/**
+ * Moves that keep the rows the boxes are in and their order, line up the top of
+ * each row and its left side, and put the same gap between neighbours and
+ * between rows. A pile of overlapping boxes is split in rows of the square root
+ * of their number.
+ */
+export function getTidyMoves(
+  boxes: BoundingBox[],
+  { gap, fallbackGap, inside, keys = [] }: TidyOptions
+): ArrangeMove[] {
+  if (!boxes.length) return [];
+
+  let rows = getRows(boxes, keys);
+  const pile = isPile(boxes);
+  if (pile) {
+    const columns = Math.ceil(Math.sqrt(boxes.length));
+    const order = rows.flat();
+    rows = Array.from({ length: Math.ceil(order.length / columns) }, (_, row) =>
+      order.slice(row * columns, (row + 1) * columns)
+    );
+  }
+  const space =
+    gap ?? (pile ? undefined : getCommonGap(boxes, rows)) ?? fallbackGap;
+  const corner = inside
+    ? { x: inside.x + space, y: inside.y + space }
+    : getEnclosingBox(boxes);
+
+  const places: Vector2d[] = [];
+  let y = corner.y;
+  for (const row of rows) {
+    let x = corner.x;
+    for (const index of row) {
+      places[index] = { x, y };
+      x += boxes[index].width + space;
+    }
+    y += Math.max(...row.map((index) => boxes[index].height)) + space;
+  }
+
+  return getMovesTo(boxes, places);
 }

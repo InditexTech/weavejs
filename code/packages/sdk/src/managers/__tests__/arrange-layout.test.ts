@@ -342,3 +342,114 @@ describe('custom types that opt out', () => {
     expect(result.reason).toBe('invalid-reference');
   });
 });
+
+describe('tidy up', () => {
+  const tidy = (
+    ids: string[],
+    options: Partial<WeaveArrangeNodesOptions> = {}
+  ) => run(ids, { layout: 'tidy', ...options });
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  // rows of three and two, placed by hand with gaps of 30 twice
+  const rows = () => {
+    add('a', 40, 40, 50, 40);
+    add('b', 120, 52, 60, 30);
+    add('c', 210, 34, 50, 60);
+    add('d', 55, 140, 80, 40);
+    add('e', 175, 152, 50, 40);
+    return ids;
+  };
+
+  it('keeps rows and order, lines them up with the most common gap', () => {
+    tidy(rows());
+
+    expect(ids.map(at)).toEqual([
+      [40, 34],
+      [120, 34],
+      [210, 34],
+      [40, 124],
+      [150, 124],
+    ]);
+  });
+
+  it('takes a gap', () => {
+    tidy(rows(), { gap: 0 });
+
+    expect(ids.map(at)).toEqual([
+      [40, 34],
+      [90, 34],
+      [150, 34],
+      [40, 94],
+      [120, 94],
+    ]);
+  });
+
+  it('takes the middle gap when none repeats', () => {
+    add('a', 0, 0);
+    add('b', 60, 0);
+    add('c', 140, 0);
+    add('d', 280, 0);
+
+    tidy(['a', 'b', 'c', 'd']);
+
+    // gaps of 10, 30 and 90
+    expect(['a', 'b', 'c', 'd'].map((id) => at(id)[0])).toEqual([
+      0, 80, 160, 240,
+    ]);
+  });
+
+  it('splits a pile in rows', () => {
+    ['a', 'b', 'c', 'd', 'e'].forEach((id, i) => add(id, i * 2, i * 2));
+
+    tidy(ids);
+
+    expect(ids.map(at)).toEqual([
+      [0, 0],
+      [70, 0],
+      [140, 0],
+      [0, 60],
+      [70, 60],
+    ]);
+  });
+
+  it.each([{}, { gap: 0 }, { gap: 7 }])(
+    'moves nothing the second time with %o',
+    (options) => {
+      rows();
+      add('tall', 500, 30, 20, 200);
+      add('flat', 600, 40, 40, 0);
+      const all = [...ids, 'tall', 'flat'];
+
+      tidy(all, options);
+
+      expect(tidy(all, options).moved).toEqual([]);
+    }
+  );
+
+  it('starts one gap inside the frame', () => {
+    t.add.frame('f', { x: 500, y: 0, frameWidth: 400, frameHeight: 300 });
+    add('a', 100, 80, 50, 40, 'f');
+    add('b', 180, 90, 50, 40, 'f');
+
+    tidy(['a', 'b'], { reference: 'parent' });
+
+    expect(['a', 'b'].map(at)).toEqual([
+      [30, 30],
+      [110, 30],
+    ]);
+  });
+
+  it('previews what it does', () => {
+    rows();
+    const preview = arrange.previewArrangeNodes(ids, { layout: 'tidy' });
+
+    expect(tidy(ids).moved).toEqual(preview.moves.map(({ id }) => id));
+  });
+
+  it.each([
+    ['invalid-columns', { columns: 2 }],
+    ['invalid-size', { maxWidth: 100 }],
+    ['invalid-order', { order: 'given' }],
+  ])('refuses with %s', (reason, options) => {
+    expect(tidy(rows(), options as never).reason).toBe(reason);
+  });
+});

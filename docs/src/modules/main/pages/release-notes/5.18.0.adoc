@@ -47,6 +47,10 @@ The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos a
 
 The new `arrangeNodesTool` action places nodes in a grid with aligned columns, or in rows that wrap at a width such as that of their frame. It takes a number of columns or a width, a gap and the order to follow. `instance.arrangeNodes`, `canArrangeNodes` and `previewArrangeNodes` work by node id. See xref:main:build/actions/arrange-nodes-tool.adoc[Arrange Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1476[#1476])
 
+=== Tidy up
+
+With the layout `tidy`, arrange keeps the rows and order of nodes placed by hand, lines them up and evens the gaps. (https://github.com/InditexTech/weavejs/issues/1482[#1482])
+
 === Node types that cannot be arranged
 
 A custom node type can implement `canBeArranged()` to stay out of align, distribute, match size and layouts. (https://github.com/InditexTech/weavejs/issues/1476[#1476])

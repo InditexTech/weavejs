@@ -16,6 +16,8 @@ import {
   getEnclosingBox,
   getGridMoves,
   getReadingOrder,
+  getTidyMoves,
+  type ArrangeMove,
 } from '@/utils/arrange';
 import {
   WeaveArrangeManager,
@@ -34,7 +36,10 @@ export type WeaveArrangeNodesOptions = {
   columns?: number;
   /** Width at which rows wrap, instead of a number of columns. */
   maxWidth?: number;
-  /** Space between columns and between rows. Defaults to 20. */
+  /**
+   * Space between nodes and between rows. A grid defaults to 20; tidy up keeps
+   * the most common one.
+   */
   gap?: number;
   /**
    * `'position'`, the default, fills the layout as the nodes are read now;
@@ -122,6 +127,7 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
   }
 
   private getInvalidLayout({
+    layout,
     columns,
     maxWidth,
     gap = ARRANGE_NODES_DEFAULT_GAP,
@@ -133,6 +139,12 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
     }
     if (!Object.values(ARRANGE_NODES_ORDER).includes(order)) {
       return 'invalid-order';
+    }
+    // tidy up takes its rows and order from where the nodes are
+    if (layout === ARRANGE_NODES_LAYOUT.TIDY) {
+      if (order !== ARRANGE_NODES_ORDER.POSITION) return 'invalid-order';
+      if (columns !== undefined) return 'invalid-columns';
+      if (maxWidth !== undefined) return 'invalid-size';
     }
     // a negative gap would change the rows the next time they are read
     if (!Number.isFinite(gap) || gap < 0) return 'invalid-gap';
@@ -180,16 +192,40 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
     ).map((index) => measured[index]);
   }
 
+  private getLayoutMoves(
+    measured: WeaveArrangeMeasured[],
+    frame: Konva.Node | null,
+    { layout, columns, maxWidth, gap }: WeaveArrangeNodesOptions
+  ): ArrangeMove[] {
+    const boxes = measured.map(({ box }) => box);
+
+    if (layout === ARRANGE_NODES_LAYOUT.TIDY) {
+      return getTidyMoves(boxes, {
+        gap,
+        fallbackGap: ARRANGE_NODES_DEFAULT_GAP,
+        inside: frame ? { x: 0, y: 0 } : undefined,
+        keys: measured.map(({ node }) => node.getAttrs().id ?? ''),
+      });
+    }
+
+    const space = gap ?? ARRANGE_NODES_DEFAULT_GAP;
+    const wraps = frame && columns === undefined;
+
+    return getGridMoves(boxes, {
+      columns,
+      maxWidth:
+        maxWidth ??
+        (wraps ? frame.getAttrs().frameWidth - 2 * space : undefined),
+      gap: space,
+      origin: frame ? { x: space, y: space } : undefined,
+    });
+  }
+
   private getPlacements(
     { groups, inFrames }: WeaveArrangeGroupPlan,
-    {
-      columns,
-      maxWidth,
-      gap = ARRANGE_NODES_DEFAULT_GAP,
-      order,
-      reference,
-    }: WeaveArrangeNodesOptions
+    options: WeaveArrangeNodesOptions
   ): { moves: WeaveArrangeNodeMove[]; targets: WeaveArrangeTarget[] } {
+    const { order, reference } = options;
     const moves: WeaveArrangeNodeMove[] = [];
     const targets: WeaveArrangeTarget[] = [];
 
@@ -202,17 +238,8 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
       const frame =
         reference === 'parent' ? this.getFrame(measured[0].node)! : null;
       const { id, frameWidth, frameHeight } = frame?.getAttrs() ?? {};
-      const wraps = frame && columns === undefined;
 
-      const found = getGridMoves(
-        measured.map(({ box }) => box),
-        {
-          columns,
-          maxWidth: maxWidth ?? (wraps ? frameWidth - 2 * gap : undefined),
-          gap,
-          origin: frame ? { x: gap, y: gap } : undefined,
-        }
-      );
+      const found = this.getLayoutMoves(measured, frame, options);
       moves.push(
         ...found.map(({ index, delta }) => ({ ...measured[index], delta }))
       );

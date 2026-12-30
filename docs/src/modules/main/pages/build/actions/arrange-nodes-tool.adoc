@@ -1,12 +1,12 @@
 = Arrange Nodes Tool
-:description: Place the selected nodes in a grid or in wrapped rows
+:description: Place the selected nodes in a grid or in wrapped rows, or tidy them up
 :page-kind: guide
 :page-symbols: WeaveArrangeNodesToolAction
 :page-since: 5.18.0
 
 == Introduction
 
-This action places the selected nodes in a layout. The only layout for now is `'grid'`.
+This action places the selected nodes in a layout: `'grid'` or `'tidy'`.
 
 [source,ts]
 ----
@@ -50,6 +50,21 @@ The grid starts at the top-left corner of the box around the nodes.
 With `reference: 'parent'` it starts one gap inside the top-left corner of the frame of the nodes and, without `columns` or `maxWidth`, wraps one gap before its right side. The frame keeps its size, so nodes that do not fit end up outside it.
 
 Nodes in several frames get one grid per frame.
+
+== Tidy up
+
+`tidy` cleans up nodes placed by hand without changing how they are organized: it keeps the rows and the order of each one, lines up the top and the left side of the rows and puts the same gap between neighbours and between rows.
+
+[source,ts]
+----
+instance.triggerAction("arrangeNodesTool", {
+  layout: ARRANGE_NODES_LAYOUT.TIDY,
+});
+----
+
+The gap is the most common one there is now, or the middle one of those equally common, and 20 when the nodes have none. Give `gap` to choose it. Nodes that all overlap each other have no rows: they are split in rows of the square root of their number.
+
+With `reference: 'parent'` the result starts one gap inside the corner of the frame. Rows do not wrap, so `columns`, `maxWidth` and `order: 'given'` do not apply.
 
 == Which nodes move
 

@@ -35,7 +35,7 @@ new WeaveArrangeNodesToolAction();
 [source,ts]
 ----
 type WeaveArrangeNodesOptions = {
-  layout: "grid";
+  layout: "grid" | "tidy";
   columns?: number;
   maxWidth?: number;
   gap?: number;
@@ -54,6 +54,7 @@ type WeaveArrangeNodesToolActionTriggerParams = WeaveArrangeNodesOptions & {
 ----
 const ARRANGE_NODES_LAYOUT = {
   ["GRID"]: "grid",
+  ["TIDY"]: "tidy",
 } as const;
 
 const ARRANGE_NODES_ORDER = {
@@ -75,10 +76,10 @@ trigger(cancelAction: () => void, params?: WeaveArrangeNodesToolActionTriggerPar
 |===
 | Property | Type | Required | Description
 
-| mono:[layout] | mono:["grid"] | label:green[Required] | The layout. Without it, nothing changes.
+| mono:[layout] | mono:["grid" \\| "tidy"] | label:green[Required] | The layout. Without it, nothing changes.
 | mono:[columns] | mono:[number] | Optional | Columns of the grid. Defaults to the square root of the number of nodes, rounded up.
 | mono:[maxWidth] | mono:[number] | Optional | Width at which rows wrap, instead of columns.
-| mono:[gap] | mono:[number] | Optional | Space between columns and rows. Defaults to `20`.
+| mono:[gap] | mono:[number] | Optional | Space between nodes and rows. A grid defaults to `20`; tidy up keeps the most common one.
 | mono:[order] | mono:["position" \\| "given"] | Optional | Current reading order (default) or the order the nodes are given in.
 | mono:[reference] | mono:["selection" \\| "parent"] | Optional | `"parent"` lays each node out inside its frame.
 | mono:[triggerSelectionTool] | mono:[boolean] | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`.
