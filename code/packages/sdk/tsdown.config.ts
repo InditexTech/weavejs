@@ -112,23 +112,4 @@ export default defineConfig([
       }) as any,
     ],
   },
-  {
-    entry: {
-      'stage-minimap.worker':
-        './src/plugins/stage-minimap/stage-minimap.worker.ts',
-    },
-    format: ['es'],
-    target: 'es2023',
-    clean: true,
-    dts: false,
-    platform: 'browser',
-    plugins: [
-      visualizer({
-        open: false,
-        gzipSize: true,
-        brotliSize: true,
-        filename: 'dist/stage-minimap.worker.stats.html',
-      }) as any,
-    ],
-  },
 ]);
