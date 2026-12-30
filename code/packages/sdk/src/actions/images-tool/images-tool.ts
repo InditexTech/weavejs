@@ -29,6 +29,7 @@ import {
   WEAVE_IMAGES_TOOL_STATE,
   WEAVE_IMAGES_TOOL_UPLOAD_TYPE,
 } from './constants';
+import { getGridPositions } from '@/utils/arrange';
 import { WeaveAction } from '../action';
 import { mergeExceptArrays } from '@/utils/utils';
 import type { WeaveImageToolAction } from '../image-tool/image-tool';
@@ -420,9 +421,14 @@ export class WeaveImagesToolAction extends WeaveAction {
     const imagesPadding = this.config.style.images.padding;
     const layoutColumns = this.config.layout.columns;
 
-    let imagePositionX = originPoint.x;
-    let imagePositionY = originPoint.y;
-    let maxHeight = 0;
+    const positions = getGridPositions(
+      (this.uploadType === WEAVE_IMAGES_TOOL_UPLOAD_TYPE.FILE
+        ? this.imagesFile
+        : this.imagesURL) ?? [],
+      layoutColumns,
+      imagesPadding,
+      originPoint
+    );
 
     this.nodesIds = new Set();
     const images: Promise<void>[] = [];
@@ -478,8 +484,6 @@ export class WeaveImagesToolAction extends WeaveAction {
         const nodeId = uuidv4();
         const image = this.imagesFile[i];
 
-        const { width, height } = image;
-
         const handleImage = async (
           nodeId: string,
           imageFile: WeaveImagesFile,
@@ -517,20 +521,9 @@ export class WeaveImagesToolAction extends WeaveAction {
           );
         };
 
-        images.push(
-          handleImage(nodeId, image, { x: imagePositionX, y: imagePositionY })
-        );
+        images.push(handleImage(nodeId, image, positions[i]));
 
         this.nodesIds.add(nodeId);
-
-        maxHeight = Math.max(maxHeight, height);
-
-        imagePositionX += imagesPadding + width;
-        if ((i + 1) % layoutColumns === 0) {
-          imagePositionX = originPoint.x;
-          imagePositionY = imagePositionY + maxHeight + imagesPadding;
-          maxHeight = 0;
-        }
       }
     }
 
@@ -573,20 +566,9 @@ export class WeaveImagesToolAction extends WeaveAction {
           );
         };
 
-        images.push(
-          handleImage(nodeId, image, { x: imagePositionX, y: imagePositionY })
-        );
+        images.push(handleImage(nodeId, image, positions[i]));
 
         this.nodesIds.add(nodeId);
-
-        maxHeight = Math.max(maxHeight, image.height);
-
-        imagePositionX += imagesPadding + image.width;
-        if ((i + 1) % layoutColumns === 0) {
-          imagePositionX = originPoint.x;
-          imagePositionY = imagePositionY + maxHeight + imagesPadding;
-          maxHeight = 0;
-        }
       }
     }
 

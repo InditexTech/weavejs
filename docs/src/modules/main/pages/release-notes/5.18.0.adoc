@@ -47,6 +47,14 @@ The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos a
 
 The new `arrangeNodesTool` action places nodes in a grid with aligned columns, or in rows that wrap at a width such as that of their frame. It takes a number of columns or a width, a gap and the order to follow. `instance.arrangeNodes`, `canArrangeNodes` and `previewArrangeNodes` work by node id. See xref:main:build/actions/arrange-nodes-tool.adoc[Arrange Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1476[#1476])
 
+=== Images dropped in columns
+
+Images added several at a time line up in aligned columns. (https://github.com/InditexTech/weavejs/issues/1484[#1484])
+
+=== Arrange geometry
+
+`getEnclosingBox`, `getAlignMoves`, `getDistributeMoves`, `getGridMoves`, `getGridPositions` and `getReadingOrder` are exported, to compute positions without a canvas. See xref:sdk:api-reference/arrange-geometry.adoc[Arrange geometry] and the recommended xref:main:build/keyboard-shortcuts.adoc[keyboard shortcuts]. (https://github.com/InditexTech/weavejs/issues/1484[#1484])
+
 === Node types that cannot be arranged
 
 A custom node type can implement `canBeArranged()` to stay out of align, distribute, match size and layouts. (https://github.com/InditexTech/weavejs/issues/1476[#1476])
@@ -83,6 +91,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 
 == Behavior changes
 
+* *Several images are placed in columns,* each as wide as its widest image. Before, each image followed the previous one in its row.
 * *Minimap size and margin:* without a `height` the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
 * *Minimap content:* when the view is larger than the board or far from it, the map zooms out to show both.
 

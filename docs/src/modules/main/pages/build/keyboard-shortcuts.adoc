@@ -1,0 +1,44 @@
+= Keyboard shortcuts for arranging
+:description: A recommended shortcut map for align, distribute and arrange
+:page-kind: guide
+
+Weave registers no keyboard shortcuts for arranging: your app owns its keyboard. This is a recommended map, close to the one design tools use.
+
+[cols="1,3"]
+|===
+| Shortcut | Action
+
+| kbd:[Alt+A] | Align left
+| kbd:[Alt+H] | Align horizontal centres
+| kbd:[Alt+D] | Align right
+| kbd:[Alt+W] | Align top
+| kbd:[Alt+V] | Align middle
+| kbd:[Alt+S] | Align bottom
+| kbd:[Alt+Shift+H] | Distribute horizontally
+| kbd:[Alt+Shift+V] | Distribute vertically
+| kbd:[Alt+G] | Arrange in a grid
+|===
+
+On macOS, kbd:[Alt] is kbd:[Option] and changes the character typed, so match the physical key with `event.code`:
+
+[source,ts]
+----
+const SHORTCUTS: Record<string, () => void> = {
+  KeyA: () =>
+    instance.triggerAction("alignNodesTool", { alignTo: "left-horizontal" }),
+  KeyG: () => instance.triggerAction("arrangeNodesTool", { layout: "grid" }),
+};
+
+window.addEventListener("keydown", (event) => {
+  const typing = (event.target as HTMLElement).closest(
+    "input, textarea, [contenteditable]"
+  );
+  const plain = event.altKey && !event.shiftKey && !event.ctrlKey && !event.metaKey;
+  if (typing || !plain || !SHORTCUTS[event.code]) return;
+
+  event.preventDefault();
+  SHORTCUTS[event.code]();
+});
+----
+
+The actions are xref:main:build/actions/align-nodes-tool.adoc[align], xref:main:build/actions/distribute-nodes-tool.adoc[distribute] and xref:main:build/actions/arrange-nodes-tool.adoc[arrange].

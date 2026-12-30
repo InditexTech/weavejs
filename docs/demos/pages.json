@@ -42,6 +42,8 @@
   "move-tool": "main/images/actions",
   "selection-tool": "main/images/actions",
   "align-nodes-tool": "main/images/actions",
+  "match-size-nodes-tool": "main/images/actions",
+  "distribute-nodes-tool": "main/images/actions",
   "fit-to-screen-tool": "main/images/actions",
   "fit-to-selection-tool": "main/images/actions",
   "zoom-in-tool": "main/images/actions",

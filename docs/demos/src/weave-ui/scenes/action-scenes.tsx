@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: Apache-2.0
 
-import { AlignCenterVertical, AlignEndVertical, AlignStartVertical, Download, ImageDown } from 'lucide-react'
+import { AlignCenterVertical, AlignEndVertical, AlignHorizontalSpaceAround, AlignStartVertical, AlignVerticalSpaceAround, Download, ImageDown, MoveHorizontal, MoveVertical, Scaling } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { Stage, type Act, type Point } from '../../../kit'
 import type { DemoProps } from '../../types'
@@ -202,6 +202,88 @@ export function AlignNodesToolScene({ theme, name }: DemoProps & { name: string 
           </WeaveCanvas>
         )
       }}
+    </Stage>
+  )
+}
+
+// ---- Distribute and match size: marquee-select three nodes, press the button of the bar, the nodes ease into place ------
+
+type ArrS = { boxes: Box[]; marquee: Box | null; picked: boolean; hover: boolean }
+
+const ARRANGE = {
+  distribute: {
+    from: [{ x: 230, y: 200, w: 130, h: 90 }, { x: 380, y: 300, w: 130, h: 90 }, { x: 710, y: 240, w: 130, h: 90 }],
+    to: [{ x: 230, y: 200, w: 130, h: 90 }, { x: 470, y: 300, w: 130, h: 90 }, { x: 710, y: 240, w: 130, h: 90 }],
+    icons: [AlignHorizontalSpaceAround, AlignVerticalSpaceAround],
+  },
+  matchSize: {
+    from: [{ x: 230, y: 230, w: 100, h: 70 }, { x: 430, y: 230, w: 170, h: 130 }, { x: 690, y: 230, w: 120, h: 90 }],
+    to: [{ x: 230, y: 230, w: 170, h: 130 }, { x: 430, y: 230, w: 170, h: 130 }, { x: 690, y: 230, w: 170, h: 130 }],
+    icons: [Scaling, MoveHorizontal, MoveVertical],
+  },
+}
+
+export function ArrangeToolScene({ theme, name, kind }: DemoProps & { name: string; kind: keyof typeof ARRANGE }) {
+  const { from, to, icons } = ARRANGE[kind]
+  const initial: ArrS = { boxes: from, marquee: null, picked: false, hover: false }
+  const poster: ArrS = { boxes: to, marquee: null, picked: true, hover: false }
+
+  async function script(a: Act<ArrS>) {
+    await a.wait(700)
+    a.mark('select')
+    const s0: Point = { x: 180, y: 160 }
+    const s1: Point = { x: 890, y: 450 }
+    await a.move(s0)
+    await a.wait(250)
+    await a.click()
+    await a.move(s1, { duration: 1200, path: STRAIGHT, onMove: (p) => a.put({ marquee: { x: s0.x, y: s0.y, w: p.x - s0.x, h: p.y - s0.y } }) })
+    await a.set({ marquee: null, picked: true })
+    await a.wait(700)
+    a.mark('arrange')
+    await a.move('arrange')
+    await a.set({ hover: true })
+    await a.wait(500)
+    await a.click({ at: 'arrange' })
+    await a.set({ boxes: to, hover: false })
+    await a.wait(2600)
+    a.mark('reset')
+    await a.move(REST)
+    await a.set({ picked: false })
+    await a.set({ boxes: from })
+    await a.wait(700)
+  }
+
+  const bounds = (boxes: Box[]) => {
+    const x = Math.min(...boxes.map((b) => b.x))
+    const y = Math.min(...boxes.map((b) => b.y))
+    return { x, y, w: Math.max(...boxes.map((b) => b.x + b.w)) - x, h: Math.max(...boxes.map((b) => b.y + b.h)) - y }
+  }
+
+  return (
+    <Stage<ArrS> width={960} height={540} theme={theme} tokens={weaveTokens(theme)} initial={initial} poster={poster} script={script} cursor={{ at: REST, style: 'real', ripple: true }} className={`wv-scene ${name}`}>
+      {(s) => (
+        <WeaveCanvas className="wv-scene__canvas" data-target="canvas">
+          <NodeLayer>
+            <g className="wv-grow">
+              {s.boxes.map((b, i) => (
+                <RectNode key={i} {...b} />
+              ))}
+            </g>
+            {s.marquee && <rect className="wv-frame__marquee" x={s.marquee.x} y={s.marquee.y} width={Math.max(0, s.marquee.w)} height={Math.max(0, s.marquee.h)} />}
+            <EasedSelection {...bounds(s.boxes)} show={s.picked} />
+          </NodeLayer>
+          <div className="wv-node-bar" data-show={s.picked || undefined} style={{ left: 420, top: 120 }}>
+            {icons.map((Icon, i) => (
+              <span key={i} className="wv-node-bar__button" data-hover={(i === 0 && s.hover) || undefined} data-target={i === 0 ? 'arrange' : undefined}>
+                <Icon size={16} strokeWidth={1.5} />
+              </span>
+            ))}
+          </div>
+          <div className="wv-scene__toolbar">
+            <WeaveToolbar active="move" />
+          </div>
+        </WeaveCanvas>
+      )}
     </Stage>
   )
 }

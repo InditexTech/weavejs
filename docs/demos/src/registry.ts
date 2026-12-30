@@ -36,6 +36,8 @@ export const demos: Record<string, () => Promise<DemoModule>> = {
   'fit-to-selection-tool': () => import('./demos/fit-to-selection-tool/fit-to-selection-tool'),
   'fit-to-screen-tool': () => import('./demos/fit-to-screen-tool/fit-to-screen-tool'),
   'align-nodes-tool': () => import('./demos/align-nodes-tool/align-nodes-tool'),
+  'match-size-nodes-tool': () => import('./demos/match-size-nodes-tool/match-size-nodes-tool'),
+  'distribute-nodes-tool': () => import('./demos/distribute-nodes-tool/distribute-nodes-tool'),
   'selection-tool': () => import('./demos/selection-tool/selection-tool'),
   'move-tool': () => import('./demos/move-tool/move-tool'),
   'stroke-tool': () => import('./demos/stroke-tool/stroke-tool'),

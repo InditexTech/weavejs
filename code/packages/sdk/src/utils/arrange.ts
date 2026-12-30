@@ -11,7 +11,7 @@ import type {
   WeaveDistributeNodesToolActionMode,
 } from '@/actions/distribute-nodes-tool/types';
 
-export type ArrangeMove = {
+export type WeaveArrangeMove = {
   /** Position of the box in the given list. */
   index: number;
   delta: Vector2d;
@@ -32,6 +32,7 @@ const ALIGNMENTS: Record<
 
 const TOLERANCE = 1e-6;
 
+/** The smallest box around the given ones. */
 export function getEnclosingBox(boxes: BoundingBox[]): BoundingBox {
   const x = Math.min(...boxes.map((box) => box.x));
   const y = Math.min(...boxes.map((box) => box.y));
@@ -53,7 +54,7 @@ export function getAlignMoves(
   boxes: BoundingBox[],
   alignTo: WeaveAlignNodesToolActionAlignTo,
   target?: BoundingBox
-): ArrangeMove[] {
+): WeaveArrangeMove[] {
   const alignment = ALIGNMENTS[alignTo];
   if (!alignment) return [];
 
@@ -70,7 +71,7 @@ export function getAlignMoves(
   });
 }
 
-export type DistributeOptions = {
+export type WeaveDistributeGeometryOptions = {
   axis: WeaveDistributeNodesToolActionAxis;
   mode?: WeaveDistributeNodesToolActionMode;
   gap?: number;
@@ -81,7 +82,7 @@ export type DistributeOptions = {
 };
 
 type DistributeSequenceOptions = Pick<
-  DistributeOptions,
+  WeaveDistributeGeometryOptions,
   'mode' | 'gap' | 'bounds'
 >;
 
@@ -220,8 +221,8 @@ function getStarts(
  */
 export function getDistributeMoves(
   boxes: BoundingBox[],
-  options: DistributeOptions
-): ArrangeMove[] {
+  options: WeaveDistributeGeometryOptions
+): WeaveArrangeMove[] {
   const { axis, mode = 'gaps', gap, bounds, keys = [] } = options;
   if (boxes.length < 2) return [];
 
@@ -319,7 +320,7 @@ export function getReadingOrder(
   return order;
 }
 
-export type GridOptions = {
+export type WeaveGridGeometryOptions = {
   columns?: number;
   /** Width at which rows wrap, instead of a number of columns. */
   maxWidth?: number;
@@ -393,8 +394,8 @@ function placeWrapped(
  */
 export function getGridMoves(
   boxes: BoundingBox[],
-  { columns, maxWidth, gap, origin }: GridOptions
-): ArrangeMove[] {
+  { columns, maxWidth, gap, origin }: WeaveGridGeometryOptions
+): WeaveArrangeMove[] {
   if (!boxes.length) return [];
 
   const from = origin ?? getEnclosingBox(boxes);
@@ -415,4 +416,33 @@ export function getGridMoves(
       ? []
       : [{ index, delta }];
   });
+}
+
+/**
+ * Where each size goes in a grid that starts at `origin`, filled from left to
+ * right and top to bottom. Without a positive number of columns there is one
+ * row.
+ */
+export function getGridPositions(
+  sizes: { width: number; height: number }[],
+  columns: number,
+  gap: number,
+  origin: Vector2d
+): Vector2d[] {
+  const boxes = sizes.map(({ width, height }) => ({
+    ...origin,
+    width,
+    height,
+  }));
+  const positions = boxes.map(() => ({ ...origin }));
+  const moves = getGridMoves(boxes, {
+    columns: columns > 0 ? columns : boxes.length,
+    gap,
+    origin,
+  });
+  for (const { index, delta } of moves) {
+    positions[index] = { x: origin.x + delta.x, y: origin.y + delta.y };
+  }
+
+  return positions;
 }

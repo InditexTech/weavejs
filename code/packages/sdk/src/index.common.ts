@@ -19,6 +19,17 @@ export { WeavePlugin } from './plugins/plugin';
 // Public utils
 export * from './utils/utils';
 export * from './utils/image';
+export {
+  getAlignMoves,
+  getDistributeMoves,
+  getEnclosingBox,
+  getGridMoves,
+  getGridPositions,
+  getReadingOrder,
+  type WeaveArrangeMove,
+  type WeaveDistributeGeometryOptions,
+  type WeaveGridGeometryOptions,
+} from './utils/arrange';
 
 // Types
 export * from './types';
