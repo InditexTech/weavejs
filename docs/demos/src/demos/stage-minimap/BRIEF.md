@@ -19,7 +19,7 @@ Beats (about 14 s):
 1. A small map in the bottom right corner outlines the visible part of a larger room.
 2. The cursor presses on the canvas and drags: the room moves under the cursor and the outline moves on the map.
 3. Release: the new view rests.
-4. Payoff (holds about 2.6 s).
+4. Payoff: the cursor clicks the map and the view jumps there (holds about 2.4 s).
 5. Reset with a cause: the cursor leaves and the view returns.
 
 ## Screen
@@ -38,4 +38,4 @@ The first frame of the loop (the start state, cursor at rest), exported with `?f
 
 ## Out of scope
 
-Clicking the map to move, resize with the container, compact (phone-column) layout.
+Dragging the outline on the map, resize with the container, compact (phone-column) layout.

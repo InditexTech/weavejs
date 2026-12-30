@@ -7,16 +7,18 @@ image::plugins/stage-minimap-poster-light.png[Dragging the canvas moves the visi
 
 == Introduction
 
-This plugin renders a minimap from the main stage, provides a scaled-down preview of the stage content,
-useful for quick navigation and orientation. It renders the entire stage (including padding) into a
-miniature view and overlays a viewport rectangle that indicates the currently visible region.
+This plugin shows a small map of the board, with an outline of the area the user is looking at. Users can move around
+the board from it.
 
 Features:
 
-* Displays the full stage content, always fitted and centered within the minimap.
-* Overlays a live viewport rectangle that updates as the user pans or zooms the stage.
+* Shows the content of the board. The grid, selection handles, comments, remote pointers, rulers and snapping guides are left out.
+* Outlines the visible area as the user pans or zooms. The map always covers both the content and that area, so the outline never gets lost.
+* Click the map to center the view there, or drag the outline to move it.
+* Has any size and shape, or follows the aspect ratio of the stage when no height is set.
 
-Use it to give users a bird’s-eye view of complex or zoomed-in canvases, making navigation more intuitive.
+The picture of the board is drawn at the size of the map, and is refreshed only while the board is not being panned,
+zoomed, dragged or drawn on, at most twice a second. Moving the view only moves the outline.
 
 === Import the Plugin
 Start by importing the plugin:
@@ -37,10 +39,11 @@ const instance = new Weave({
     ...,
     new WeaveStageMinimapPlugin({ // <.>
       config: { // <.>
-        getContainer: () => HTMLElement; // Function to define where to mount the minimap // <.>
-        id: string; // Id to identify the container of the minimap // <.>
-        width: number; // Width of the minimap // <.>
-        fitToContentPadding: number; // Sets a padding to the stage image generated, useful if you're setting a padding when fit to stage zooming // <.>
+        getContainer: () => HTMLElement, // Function to define where to mount the minimap // <.>
+        id: string, // Id to identify the container of the minimap // <.>
+        width: number, // Width of the minimap // <.>
+        height?: number, // Fixed height, without it the stage ratio is followed // <.>
+        fitToContentPadding: number, // Empty margin inside the map, in pixels // <.>
       } // <.>
     }), // <.>
   ]
@@ -54,6 +57,21 @@ const instance = new Weave({
 <.> Added in this step.
 <.> Added in this step.
 <.> Added in this step.
+<.> Added in this step.
 
 === Use the plugin
-Once the plugin is registered a minimap will be rendered on the provided container.
+Once the plugin is registered a minimap is rendered on the provided container. No other plugin is needed.
+
+=== Change the size
+
+Change the size at any time, for example when the map moves from a sidebar to a card in a corner:
+
+[source,ts]
+----
+const minimap = instance.getPlugin<WeaveStageMinimapPlugin>("stageMinimap");
+
+minimap?.setSize(320, 180); // exactly 320 x 180
+minimap?.setSize(240); // follows the aspect ratio of the stage again
+----
+
+Use `disable()` to hide the map and stop refreshing it, and `enable()` to show it again.

@@ -13,6 +13,8 @@ export type WeaveStageMinimapPluginConfig = {
   getContainer: () => HTMLElement;
   id: string;
   width: number;
+  /** Fixed height of the map. Without it the map follows the stage ratio. */
+  height?: number;
   fitToContentPadding: number;
   style: WeaveStageMinimapPluginStyle;
 };
@@ -20,7 +22,7 @@ export type WeaveStageMinimapPluginConfig = {
 export type WeaveStageMinimapPluginParams = {
   config: Pick<
     WeaveStageMinimapPluginConfig,
-    'getContainer' | 'id' | 'width' | 'fitToContentPadding'
+    'getContainer' | 'id' | 'width' | 'height' | 'fitToContentPadding'
   > &
     DeepPartial<Pick<WeaveStageMinimapPluginConfig, 'style'>>;
 };
