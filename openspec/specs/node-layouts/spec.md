@@ -1,7 +1,7 @@
 # node-layouts Specification
 
 ## Purpose
-TBD - created by archiving change arrange-grid. Update Purpose after archive.
+Defines how arranging nodes places them in a layout: which nodes move, where they end up, in what order, what is written and how it can be previewed.
 
 ## Requirements
 
