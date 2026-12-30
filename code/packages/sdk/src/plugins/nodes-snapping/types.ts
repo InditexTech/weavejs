@@ -98,6 +98,13 @@ export type SnapMatch = {
     }
 );
 
+/** A custom guide something is snapped to. */
+export type WeaveSnappedGuide = {
+  guideId: string;
+  orientation: GuideOrientation;
+  containerId: string;
+};
+
 export type SnapResult = {
   vertical?: SnapMatch;
   horizontal?: SnapMatch;

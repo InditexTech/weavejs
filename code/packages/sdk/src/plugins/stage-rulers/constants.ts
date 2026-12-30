@@ -59,7 +59,7 @@ export const WEAVE_STAGE_RULERS_DEFAULT_STYLE: WeaveStageRulersStyle = {
   inset: { top: 0, left: 0 },
   pins: {
     size: 6,
-    custom: { default: {}, selected: {} },
+    custom: { default: {}, selected: {}, snapped: {} },
     static: { default: {}, selected: {} },
   },
   tag: { padding: 3 },
