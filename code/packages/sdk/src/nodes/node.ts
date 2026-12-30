@@ -474,6 +474,14 @@ export abstract class WeaveNode implements WeaveNodeBase {
   }
 
   /**
+   * Whether align, distribute, match size and layouts may move or resize a node
+   * of this type. Types that do not implement it can be arranged.
+   *
+   * @param node - The node instance.
+   */
+  canBeArranged?(node: Konva.Node): boolean;
+
+  /**
    * The props that resize a node of this type by `scale`, along its own axes.
    * Only types that implement it can be resized by match size.
    *

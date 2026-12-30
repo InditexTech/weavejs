@@ -168,6 +168,10 @@ Spaces the selected nodes evenly or by an exact amount.
 .xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]
 Gives the selected nodes the same width, height or both.
 
+[card,subheader="Alignment"]
+.xref:main:build/actions/arrange-nodes-tool.adoc[Arrange Nodes Tool]
+Places the selected nodes in a grid or in wrapped rows.
+
 [card,subheader="Zooming"]
 .xref:main:build/actions/fit-to-screen-tool.adoc[Fit to Screen Tool]
 Automatically adjusts the zoom and position of the canvas to ensure all visible nodes fit neatly within the viewport.

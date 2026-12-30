@@ -18,9 +18,12 @@ Domain language for contributors. The user-facing counterparts are the docs glos
 
 **Stage**: The root node of the canvas tree that structures layers and elements.
 
-**Layout unit**: A node an arrange operation (align, distribute or match size) moves or resizes as one piece: a selected node, or a selected frame or group with everything in it. Connectors, measure lines, comments, locked or hidden nodes and nodes another user is editing are never layout units. The units of one operation share one container: the open board, one frame or one group, or are each directly inside a frame.
+**Layout unit**: A node an arrange operation (align, distribute, match size or a layout) moves or resizes as one piece: a selected node, or a selected frame or group with everything in it. Connectors, measure lines, comments, locked or hidden nodes and nodes another user is editing are never layout units. The units of one operation share one container: the open board, one frame or one group, or are each directly inside a frame.
 
 **Reference**: What an arrange operation places the layout units against: the box enclosing them, the frame of each one, a chosen unit that stays put, or a rectangle in board coordinates. Across frames, positions count from the top-left corner of each frame.
+
+**Layout**: An arrange operation that gives every layout unit a new place from a rule, such as a grid, rather than from a shared edge or spacing.
+**Reading order**: Rows from top to bottom and, in a row, left to right. A row holds the units in line with each other, taken from the top.
 
 **CRDT**: The conflict-free replicated data type model (Yjs) underlying real-time sync.
 

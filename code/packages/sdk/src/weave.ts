@@ -63,6 +63,10 @@ import {
   WeaveArrangeSizeManager,
   type WeaveMatchSizeNodesOptions,
 } from './managers/arrange-size';
+import {
+  WeaveArrangeLayoutManager,
+  type WeaveArrangeNodesOptions,
+} from './managers/arrange-layout';
 import { WeaveRegisterManager } from './managers/register';
 import { WeaveSetupManager } from './managers/setup';
 import { WeaveStageManager } from './managers/stage';
@@ -1490,6 +1494,53 @@ export class Weave {
     options: WeaveMatchSizeNodesOptions
   ): WeaveAlignPreview {
     return new WeaveArrangeSizeManager(this).previewMatchSizeNodes(
+      nodeIds,
+      options
+    );
+  }
+
+  /**
+   * Arranges nodes in a layout, as the arrange action does with a selection.
+   * It needs no selection plugin or registered action.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - The layout and its settings.
+   * @returns The nodes moved, the nodes skipped and, when nothing could be
+   *   done, why.
+   */
+  arrangeNodes(
+    nodeIds: string[],
+    options: WeaveArrangeNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeLayoutManager(this).arrangeNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `arrangeNodes` with these nodes and options could move one of them.
+   * Nothing is written.
+   */
+  canArrangeNodes(
+    nodeIds: string[],
+    options?: Partial<WeaveArrangeNodesOptions>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeLayoutManager(this).canArrangeNodes(
+      nodeIds,
+      options
+    );
+  }
+
+  /**
+   * What `arrangeNodes` would do with these nodes, to show it before doing it.
+   * The shared document is not changed.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - The layout and its settings.
+   */
+  previewArrangeNodes(
+    nodeIds: string[],
+    options: WeaveArrangeNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeLayoutManager(this).previewArrangeNodes(
       nodeIds,
       options
     );

@@ -1,0 +1,96 @@
+= WeaveArrangeNodesToolAction
+:description: Arrange the selected nodes in a layout
+:page-kind: reference
+:page-symbols: WeaveArrangeNodesToolAction
+:page-since: 5.19.0
+
+== Overview
+
+The https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/arrange-nodes-tool/arrange-nodes-tool.ts[WeaveArrangeNodesToolAction]
+class places the selected nodes in a layout.
+For which nodes move and how, see xref:main:build/actions/arrange-nodes-tool.adoc[Arrange Nodes Tool].
+
+The class extends the xref:sdk:api-reference/actions/action.adoc[WeaveAction] class.
+
+== Name
+
+This action `name` property value is `arrangeNodesTool`.
+
+== Import
+
+[source,ts]
+----
+import { WeaveArrangeNodesToolAction } from "@inditextech/weave-sdk";
+----
+
+== Instantiation
+
+[source,ts]
+----
+new WeaveArrangeNodesToolAction();
+----
+
+== TypeScript types
+
+[source,ts]
+----
+type WeaveArrangeNodesOptions = {
+  layout: "grid";
+  columns?: number;
+  maxWidth?: number;
+  gap?: number;
+  order?: "position" | "given";
+  reference?: "selection" | "parent";
+};
+
+type WeaveArrangeNodesToolActionTriggerParams = WeaveArrangeNodesOptions & {
+  triggerSelectionTool?: boolean;
+};
+----
+
+== Constants
+
+[source,ts]
+----
+const ARRANGE_NODES_LAYOUT = {
+  ["GRID"]: "grid",
+} as const;
+
+const ARRANGE_NODES_ORDER = {
+  ["POSITION"]: "position",
+  ["GIVEN"]: "given",
+} as const;
+
+const ARRANGE_NODES_DEFAULT_GAP = 20;
+----
+
+== Trigger function params
+
+[source,ts]
+----
+trigger(cancelAction: () => void, params?: WeaveArrangeNodesToolActionTriggerParams): void;
+----
+
+[cols="4*"]
+|===
+| Property | Type | Required | Description
+
+| mono:[layout] | mono:["grid"] | label:green[Required] | The layout. Without it, nothing changes.
+| mono:[columns] | mono:[number] | Optional | Columns of the grid. Defaults to the square root of the number of nodes, rounded up.
+| mono:[maxWidth] | mono:[number] | Optional | Width at which rows wrap, instead of columns.
+| mono:[gap] | mono:[number] | Optional | Space between columns and rows. Defaults to `20`.
+| mono:[order] | mono:["position" \\| "given"] | Optional | Current reading order (default) or the order the nodes are given in.
+| mono:[reference] | mono:["selection" \\| "parent"] | Optional | `"parent"` lays each node out inside its frame.
+| mono:[triggerSelectionTool] | mono:[boolean] | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`.
+|===
+
+== Methods
+
+=== canArrangeSelectedNodes
+
+[source,ts]
+----
+canArrangeSelectedNodes(options?: Partial<WeaveArrangeNodesOptions>): boolean;
+----
+
+Returns `true` when arranging with those options could move one of the selected nodes. Nodes already arranged count as movable.
