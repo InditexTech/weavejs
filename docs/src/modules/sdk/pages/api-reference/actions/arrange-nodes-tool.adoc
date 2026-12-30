@@ -2,7 +2,7 @@
 :description: Arrange the selected nodes in a layout
 :page-kind: reference
 :page-symbols: WeaveArrangeNodesToolAction
-:page-since: 5.19.0
+:page-since: 5.18.0
 
 == Overview
 

@@ -6,13 +6,9 @@ What changed for users in each release, and how to upgrade. Every release gets a
 [#v5x]
 == 5.x
 
-=== xref:main:release-notes/5.19.0.adoc[v5.19.0]
-
-_Not released yet_ — Arrange nodes in a grid or in wrapped rows.
-
 === xref:main:release-notes/5.18.0.adoc[v5.18.0]
 
-_December 30, 2026_ — Rulers with guides, a new guide look, distribute, match size, align references and a faster minimap.
+_Not released yet_ — Rulers with guides, a new guide look, distribute, match size, grids, align references and a faster minimap.
 
 === xref:main:release-notes/5.17.0.adoc[v5.17.0]
 

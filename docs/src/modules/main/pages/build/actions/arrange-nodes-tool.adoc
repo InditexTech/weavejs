@@ -2,7 +2,7 @@
 :description: Place the selected nodes in a grid or in wrapped rows
 :page-kind: guide
 :page-symbols: WeaveArrangeNodesToolAction
-:page-since: 5.19.0
+:page-since: 5.18.0
 
 == Introduction
 
