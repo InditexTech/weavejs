@@ -478,6 +478,42 @@ describe('WeaveGuideToolAction', () => {
     });
   });
 
+  describe('saving a placed guide', () => {
+    let preview: ReturnType<typeof getCreatedLine>;
+
+    const place = (guidesShown: boolean) => {
+      const manager = mockWeave._guidesManager;
+      manager.isCustomGuidesVisible.mockReturnValue(guidesShown);
+      mockWeave.getMousePointer.mockReturnValue({
+        mousePoint: { x: 100, y: 150 },
+        container: mockWeave._mainLayer,
+      });
+      triggerAction(GUIDE_ORIENTATION.VERTICAL);
+      manager.renderAllVisibleCustomGuides.mockClear();
+      preview = getCreatedLine();
+      (action as unknown as R)['state'] = GUIDE_TOOL_STATE.ADDED;
+      action.cleanup();
+      return manager;
+    };
+
+    it('draws it when the guides are already shown', () => {
+      const manager = place(true);
+
+      expect(manager.saveCustomGuide).toHaveBeenCalled();
+      expect(manager.renderAllVisibleCustomGuides).toHaveBeenCalled();
+      expect(manager.toggleCustomGuides).not.toHaveBeenCalled();
+      expect(preview.destroy.mock.invocationCallOrder[0]).toBeLessThan(
+        manager.renderAllVisibleCustomGuides.mock.invocationCallOrder[0]
+      );
+    });
+
+    it('shows the guides when they are hidden', () => {
+      const manager = place(false);
+
+      expect(manager.toggleCustomGuides).toHaveBeenCalled();
+    });
+  });
+
   // ── Suite 10: addGuide — VERTICAL ─────────────────────────────────────────
 
   describe('addGuide — VERTICAL', () => {

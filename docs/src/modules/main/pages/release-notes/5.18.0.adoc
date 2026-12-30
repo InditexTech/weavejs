@@ -97,6 +97,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 
 == Fixes
 
+* *A guide added with persistence disabled is drawn at once,* instead of on the next pan or zoom. (https://github.com/InditexTech/weavejs/issues/1498[#1498])
 * *Undoing a resize restores the picture of an image,* not only its box. (https://github.com/InditexTech/weavejs/issues/1487[#1487])
 * *Guides can be selected while a node is selected:* the selection box no longer covers them. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
 * *Client exports always settle:* they reject when they fail instead of staying pending. (https://github.com/InditexTech/weavejs/issues/1441[#1441])
