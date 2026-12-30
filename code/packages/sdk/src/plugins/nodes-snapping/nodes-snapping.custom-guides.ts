@@ -14,6 +14,7 @@ import type {
   WeaveNodesSnappingCustomGuidesConfig,
   VisibleWorldRect,
   GuideKindOnlyCustomOrStatic,
+  WeaveNodesSnappingOnCustomGuidesLockedChangeEvent,
 } from './types';
 import Konva from 'konva';
 import { nanoid } from 'nanoid';
@@ -28,6 +29,7 @@ import {
   updateStoredGuide,
 } from './nodes-snapping.guides-storage';
 import { WeaveNodesSnappingGuideDistanceToTargetInfo } from './nodes-snapping.guide-distance-to-target-info';
+import { WeaveNodesSnappingLockedGuides } from './nodes-snapping.locked-guides';
 import { roundNumber } from './utils';
 import type { Weave } from '@/weave';
 import type { WeaveNodesSelectionPlugin } from '../nodes-selection/nodes-selection';
@@ -59,6 +61,7 @@ export class WeaveNodesSnappingCustomGuides {
   private hoveredGuideId: string | null = null;
   private somethingDragged = false;
   private valueTag: Konva.Label | null = null;
+  private readonly lockedGuides: WeaveNodesSnappingLockedGuides;
   private readonly handleDragStart = (e: KonvaEventObject<DragEvent>) => {
     // a pan drags the stage itself
     if (e.target !== this.instance.getStage()) this.toggleDragging(true);
@@ -67,7 +70,9 @@ export class WeaveNodesSnappingCustomGuides {
   constructor(
     instance: Weave,
     layer: Konva.Layer,
-    config: WeaveNodesSnappingCustomGuidesConfig
+    config: WeaveNodesSnappingCustomGuidesConfig,
+    // shared with the plugin, which keeps it between managers
+    private readonly lock: { locked: boolean } = { locked: false }
   ) {
     this.instance = instance;
     this.config = config;
@@ -75,6 +80,10 @@ export class WeaveNodesSnappingCustomGuides {
     this.customGuides = {};
 
     this.guidesRenderLayer = layer;
+    this.lockedGuides = new WeaveNodesSnappingLockedGuides(instance, layer, {
+      isLocked: () => this.areCustomGuidesLocked(),
+      onHover: (guide) => this.hoverLockedGuide(guide),
+    });
 
     this.handlePointerClick = this.pointerClickHandler.bind(this);
     this.handleArrowKeys = this.arrowKeysHandler.bind(this);
@@ -479,6 +488,23 @@ export class WeaveNodesSnappingCustomGuides {
     this.guidesRenderLayer.add(label);
   }
 
+  private hoverLockedGuide(guide: Guide | null): void {
+    const id = guide?.guideId ?? null;
+    if (id === this.hoveredGuideId) return;
+
+    const previous = this.hoveredGuideId;
+    this.hoveredGuideId = id;
+    for (const guideId of [previous, id]) {
+      const node = guideId
+        ? this.guidesRenderLayer.findOne(`#${guideId}`)
+        : undefined;
+      if (!node) continue;
+      const current = node.getAttr('guide') as Guide;
+      node.setAttrs(this.getLineAttrs(current, this.getGuideState(current)));
+    }
+    this.updateValueTag();
+  }
+
   private setHoveredGuide(guide: Guide, hovered: boolean): void {
     if (guide.kind !== GUIDE_KIND.CUSTOM) return;
 
@@ -532,26 +558,25 @@ export class WeaveNodesSnappingCustomGuides {
     this.renderAllVisibleCustomGuides();
   }
 
+  // the value of a guide of a container is relative to it
+  private getWorldValue(guide: Guide): number {
+    if (guide.containerId === this.instance.getMainLayer()?.id()) {
+      return guide.value;
+    }
+
+    const stage = this.instance.getStage();
+    const containerNode = stage.findOne(`#${guide.containerId}`);
+    if (!containerNode) return guide.value;
+
+    const { x, y } = containerNode.getClientRect({ relativeTo: stage });
+    const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
+    return (vertical ? x : y) + guide.value;
+  }
+
   private renderGuide(guide: Guide, visible: VisibleWorldRect): void {
     const stage = this.instance.getStage();
 
-    let value = guide.value;
-    if (guide.containerId !== this.instance.getMainLayer()?.id()) {
-      const containerNode = stage.findOne(
-        `#${guide.containerId}`
-      ) as Konva.Node;
-      if (containerNode) {
-        const containerRect = containerNode.getClientRect({
-          relativeTo: stage,
-        });
-        if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
-          value = containerRect.x + guide.value;
-        }
-        if (guide.orientation === GUIDE_ORIENTATION.HORIZONTAL) {
-          value = containerRect.y + guide.value;
-        }
-      }
-    }
+    const value = this.getWorldValue(guide);
 
     let points: number[] = [];
     if (guide.orientation === GUIDE_ORIENTATION.VERTICAL) {
@@ -580,8 +605,8 @@ export class WeaveNodesSnappingCustomGuides {
         hitStrokeWidth: this.getHitWidth(guide),
         ...this.getLineAttrs(guide, this.getGuideState(guide)),
         guide,
-        draggable: guide.kind === GUIDE_KIND.CUSTOM,
-        listening: guide.kind === GUIDE_KIND.CUSTOM,
+        draggable: this.isInteractive(guide),
+        listening: this.isInteractive(guide),
       });
       // a pan or zoom would take it away from the pointer
       if (dragged) this.followPointer(guideNode);
@@ -759,6 +784,7 @@ export class WeaveNodesSnappingCustomGuides {
       stage.container().removeEventListener('keydown', this.handleArrowKeys);
       stage.off('pointerclick', this.handlePointerClick);
       stage.off('dragstart', this.handleDragStart);
+      this.lockedGuides.detach();
       this.instance.removeEventListener(
         'onNodesChange',
         this.handleOnNodesSelectedChange
@@ -776,6 +802,7 @@ export class WeaveNodesSnappingCustomGuides {
       });
       stage.on('pointerclick', this.handlePointerClick);
       stage.on('dragstart', this.handleDragStart);
+      this.lockedGuides.attach();
       this.instance.addEventListener(
         'onNodesChange',
         this.handleOnNodesSelectedChange
@@ -809,6 +836,59 @@ export class WeaveNodesSnappingCustomGuides {
   /** Makes a drag that starts with `Alt` move a copy of the guide. */
   setDuplicateOnAltDrag(enabled: boolean): void {
     this.duplicateOnAltDrag = enabled;
+  }
+
+  /**
+   * Locks or unlocks all custom guides for this user. Locked guides cannot be
+   * selected, dragged, moved or deleted by the user; calls from the
+   * application and changes from other users still apply. Locking clears the
+   * selected guide and cancels a drag in progress.
+   */
+  setCustomGuidesLocked(locked: boolean): void {
+    if (this.lock.locked === locked) return;
+    this.lock.locked = locked;
+
+    if (locked) {
+      this.releaseGuides();
+    } else {
+      this.lockedGuides.cancelAttempt();
+      this.hoverLockedGuide(null);
+    }
+    this.renderAllVisibleCustomGuides();
+
+    this.instance.emitEvent<WeaveNodesSnappingOnCustomGuidesLockedChangeEvent>(
+      'snappingManager:onCustomGuidesLockedChange',
+      { locked }
+    );
+  }
+
+  /** Whether the custom guides are locked. */
+  areCustomGuidesLocked(): boolean {
+    return this.lock.locked;
+  }
+
+  private isInteractive(guide: Guide): boolean {
+    return guide.kind === GUIDE_KIND.CUSTOM && !this.lock.locked;
+  }
+
+  // ends what the user was doing with a guide, without writing anything
+  private releaseGuides(): void {
+    for (const node of this.guidesRenderLayer.find('.custom-snap-guide')) {
+      if ((node.getAttr('guide') as Guide).kind !== GUIDE_KIND.CUSTOM) continue;
+      // a drag stopped like this has no pointer event, so it saves nothing
+      if (node.isDragging()) node.stopDrag();
+      node.draggable(false);
+    }
+    this.guideDistanceToTargetInfo?.cleanupTarget();
+    this.cleanupDistanceGuide();
+
+    const { style } = this.instance.getStage().container();
+    if (style.cursor === 'ew-resize' || style.cursor === 'ns-resize') {
+      style.cursor = 'default';
+    }
+
+    this.hoveredGuideId = null;
+    if (this.selectedGuide) this.selectGuide(null);
   }
 
   private handleSelectedGuideMovement(
@@ -930,6 +1010,8 @@ export class WeaveNodesSnappingCustomGuides {
   }
 
   selectGuide(guide: Guide | null): void {
+    if (this.lock.locked && guide?.kind === GUIDE_KIND.CUSTOM) return;
+
     this.selectedGuide = guide;
 
     const nodesSelectionPlugin = this.getNodesSelectionPlugin();
@@ -960,9 +1042,9 @@ export class WeaveNodesSnappingCustomGuides {
       hitStrokeWidth: this.getHitWidth(guide),
       ...this.getLineAttrs(guide, this.getGuideState(guide)),
       guide,
-      draggable: guide.kind === GUIDE_KIND.CUSTOM,
-      // static guides cannot be selected: clicks reach what is under them
-      listening: guide.kind === GUIDE_KIND.CUSTOM,
+      draggable: this.isInteractive(guide),
+      // static and locked guides cannot be selected: clicks reach what is under
+      listening: this.isInteractive(guide),
     });
 
     // the node's guide is newer than the one it was created with
@@ -1267,6 +1349,6 @@ export class WeaveNodesSnappingCustomGuides {
   }
 
   private cleanupDistanceGuide(): void {
-    this.guideDistanceToTargetInfo.cleanup();
+    this.guideDistanceToTargetInfo?.cleanup();
   }
 }

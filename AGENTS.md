@@ -294,9 +294,10 @@ Page metadata for agents: pages can declare `:page-kind:` (one of docouture's ki
 | sdk:api-reference/arrange-geometry.adoc and main:build/keyboard-shortcuts.adoc | `code/packages/sdk/src/utils/arrange.ts`, `code/packages/sdk/src/index.common.ts` | unreleased (5.18.0) |
 | sdk:api-reference/weave/index.adoc (`alignNodes`, `canAlignNodes`, `onNodesArranged`) | `code/packages/sdk/src/weave.ts`, `code/packages/sdk/src/managers/arrange.ts` | released in 5.18.0 |
 | sdk:api-reference/plugins/nodes-selection.adoc (`onNodesChange` for selections set from code) | `code/packages/sdk/src/plugins/nodes-selection/nodes-selection.ts` | released in 5.18.0 |
-| main:release-notes/5.18.0.adoc | hand-written from issues #1324, #1339, #1430, #1431, #1441, #1443, #1447, #1453, #1456, #1457, #1466, #1428, #1476, #1484, #1485 and #1487; date left as TODO | unreleased (5.18.0) |
+| main:release-notes/5.18.0.adoc | hand-written from issues #1324, #1339, #1430, #1431, #1441, #1443, #1447, #1453, #1456, #1457, #1466, #1428, #1476, #1484, #1485, #1487 and #1496; date left as TODO | unreleased (5.18.0) |
 | main:build/actions/measure-tool.adoc and sdk:api-reference/actions/measure-tool.adoc (`horizontal` and `vertical`, `Alt`, preview) | `code/packages/sdk/src/actions/measure-tool/{measure-tool,types}.ts` | released in 5.18.0 |
 | main:build/actions/measure-tool.adoc and sdk:api-reference/nodes/measure.adoc (tight separation) | `code/packages/sdk/src/nodes/measure/{geometry,measure}.ts` | released in 5.18.0 |
+| sdk:api-reference/plugins/nodes-snapping.adoc and main:build/plugins/stage-rulers.adoc (lock of the custom guides, its events) | `code/packages/sdk/src/plugins/nodes-snapping/{nodes-snapping,nodes-snapping.custom-guides,nodes-snapping.locked-guides,types}.ts` | unreleased (5.18.0) |
 | main:release-notes/5.17.0.adoc | hand-written from issues #1322, #1339, #1418, #1421 and #1422 | released in 5.17.0 |
 | main:build/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/*` | released in 5.18.0 |
 | sdk:api-reference/plugins/stage-rulers.adoc | `code/packages/sdk/src/plugins/stage-rulers/{constants,types,stage-rulers}.ts` | released in 5.18.0 |

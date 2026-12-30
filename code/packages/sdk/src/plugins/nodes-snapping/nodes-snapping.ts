@@ -15,6 +15,7 @@ import type {
   SnapMatch,
   WeavePointSnapGuide,
   WeaveSnappedGuide,
+  WeaveNodesSnappingOnCustomGuidesLockedChangeEvent,
   WeaveNodesSnappingPluginConfig,
   WeaveNodesSnappingPluginParams,
 } from './types';
@@ -35,6 +36,7 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
   config!: WeaveNodesSnappingPluginConfig;
   guidesRenderLayer!: Konva.Layer;
   snappingManagerCustomGuides!: WeaveNodesSnappingCustomGuides;
+  private readonly guidesLock = { locked: false };
   snappingManagerGuides!: WeaveNodesSnappingGuides;
   snappingManagerDistance!: WeaveNodesSnappingDistance;
   snappingGuides: Guide[] = [];
@@ -162,7 +164,8 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
         targetDistanceStyle: this.config.targetDistanceStyle,
         getStaticGuides: this.config.getStaticGuides,
         staticGuidesVisibility: this.config.staticGuidesVisibility,
-      }
+      },
+      this.guidesLock
     );
     this.snappingManagerCustomGuides.initialize();
 
@@ -192,6 +195,31 @@ export class WeaveNodesSnappingPlugin extends WeavePlugin {
 
   getGuidesManager(): WeaveNodesSnappingCustomGuides {
     return this.snappingManagerCustomGuides;
+  }
+
+  /**
+   * Locks or unlocks all custom guides for this user. It is not saved in the
+   * document and can be set before the instance starts.
+   *
+   * @param locked - Whether the custom guides are locked.
+   */
+  setCustomGuidesLocked(locked: boolean): void {
+    if (this.snappingManagerCustomGuides) {
+      this.snappingManagerCustomGuides.setCustomGuidesLocked(locked);
+      return;
+    }
+
+    if (this.guidesLock.locked === locked) return;
+    this.guidesLock.locked = locked;
+    this.instance?.emitEvent<WeaveNodesSnappingOnCustomGuidesLockedChangeEvent>(
+      'snappingManager:onCustomGuidesLockedChange',
+      { locked }
+    );
+  }
+
+  /** Whether the custom guides are locked. */
+  areCustomGuidesLocked(): boolean {
+    return this.guidesLock.locked;
   }
 
   private extractContainer(nodes: Konva.Node[]) {

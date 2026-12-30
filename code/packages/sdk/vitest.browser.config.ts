@@ -5,6 +5,10 @@
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
+import {
+  mouse,
+  touch,
+} from './src/plugins/nodes-snapping/__tests__/locking.commands';
 
 // Runs the tests that have to give the same result in every browser engine.
 // The unit tests run in Node with `vitest.config.ts`.
@@ -20,6 +24,8 @@ export default defineConfig({
       'emittery',
       'hookable',
       'konva',
+      'konva/lib/Stage',
+      'konva/lib/types',
       'lodash/isEmpty',
       'lodash/isEqual',
       'lodash/isEqualWith',
@@ -41,6 +47,7 @@ export default defineConfig({
       headless: true,
       provider: playwright(),
       screenshotFailures: false,
+      commands: { mouse, touch },
       instances: [{ browser: 'chromium' }, { browser: 'webkit' }],
     },
   },

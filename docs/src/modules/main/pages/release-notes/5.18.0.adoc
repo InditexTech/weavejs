@@ -23,6 +23,12 @@ See xref:main:build/plugins/stage-rulers.adoc[Stage Rulers].
 
 With the rulers enabled, drag a guide holding `Alt` to copy it. While something snaps to a custom guide, its mark on the ruler is lit. The snapping plugin reports those guides with `getSnappedGuides` and `snappingManager:onSnappedGuidesChange`. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
 
+=== Lock guides
+
+`setCustomGuidesLocked(true)` keeps the custom guides from being selected, moved or deleted by accident. They stay visible and things still snap to them. The lock is a setting of each user and is not saved in the document. The `snappingManager:onLockedGuideDragAttempt` event lets your app offer to unlock. (https://github.com/InditexTech/weavejs/issues/1496[#1496])
+
+See xref:sdk:api-reference/plugins/nodes-snapping.adoc[Nodes Snapping].
+
 === Guide look
 
 Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
