@@ -77,7 +77,7 @@
 - [v5.15.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.15.0.md): Image adjustments and recolour, several node locks and busy nodes, duplicateNode, board thumbnails and a round of capture, clipboard and server fixes.
 - [v5.16.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.16.0.md): Optional loading animations for images, idle WebSocket rooms are unloaded, and fixes that stop room content from being lost. Read the upgrade order.
 - [v5.17.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.17.0.md): Precise measures with snapping and a three-click mode, a safer align and fixes for edits made at the same moment.
-- [v5.18.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.18.0.md): Rulers with guides, a new guide look, distribute, and align to a frame, a chosen node or a rectangle.
+- [v5.18.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.18.0.md): Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.
 - [v5.2.1](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.1.md): Rectangle resize, crop cursor and ungroup resize fixes.
 - [v5.2.2](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.2.2.md): Dependency security upgrades.
 - [v5.3.0](https://inditextech.github.io/weavejs/prerelease/_agent/pages/main/release-notes/5.3.0.md): Opt-in "fully enclosed" drag-selection.
@@ -273,18 +273,18 @@
 - [WeaveStoreAzureWebPubsub](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/api-reference/client/weave-store-azure-web-pubsub.md): API reference for WeaveStoreAzureWebPubsub class
 - [WeaveAzureWebPubsubServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-azure-web-pubsub/api-reference/server/weave-azure-web-pubsub-server.md): API reference for the WeaveAzureWebPubsubServer class
 
+## Standalone Store
+
+- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/index.md): Getting started with Weave.js Standalone store
+- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/setup.md): Standalone Store API setup
+- [WeaveStoreStandalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/api-reference/index.md): API reference for the WeaveStoreStandalone class
+
 ## Websockets Store
 
 - [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/index.md): Getting started with Weave.js Websockets store
 - [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/setup.md): WebSockets Store API setup
 - [WeaveStoreWebsockets](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/client/weave-store-websockets.md): API reference for WeaveStoreWebsockets class
 - [WeaveWebsocketsServer](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-websockets/api-reference/server/weave-websockets-server.md): API reference for the WeaveWebsocketsServer class
-
-## Standalone Store
-
-- [Overview](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/index.md): Getting started with Weave.js Standalone store
-- [Setup](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/setup.md): Standalone Store API setup
-- [WeaveStoreStandalone](https://inditextech.github.io/weavejs/prerelease/_agent/pages/store-standalone/api-reference/index.md): API reference for the WeaveStoreStandalone class
 
 ## TypeScript Types
 

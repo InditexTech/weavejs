@@ -74,7 +74,7 @@
 
     <link rel="prev" href="../">
     <link rel="next" href="../5.17.0/">
-    <meta name="description" content="Rulers with guides, a new guide look, distribute, and align to a frame, a chosen node or a rectangle.">
+    <meta name="description" content="Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2021,7 +2021,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">v5.18.0</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">v5.18.0</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Rulers with guides, a new guide look, distribute, and align to a frame, a chosen node or a rectangle.</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Rulers with guides, a new guide look, distribute, align to a frame, a chosen node or a rectangle, and a faster minimap.</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -2047,7 +2047,7 @@
 <p><strong>Release date:</strong> December 30, 2026</p>
 </div>
 <div class="paragraph">
-<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to <code>onNodesChange</code>.</p>
+<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to <code>onNodesChange</code>.</p>
 </div>
 </div>
 </div>
@@ -2082,6 +2082,15 @@
 </div>
 <div class="paragraph">
 <p>See <a href="../../../sdk/api-reference/plugins/nodes-snapping/" class="xref page">Nodes Snapping</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="a-faster-minimap-you-can-navigate-with"><a class="anchor" href="#a-faster-minimap-you-can-navigate-with"></a>A faster minimap you can navigate with</h3>
+<div class="paragraph">
+<p>The stage minimap is drawn at its own size, so its cost no longer grows with the size of the board. Click it to jump, or drag the outline to move the view. Give it any size with the new <code>height</code> option or <code>setSize(width, height?)</code>, or let it follow the shape of the stage. (<a href="https://github.com/InditexTech/weavejs/issues/1428">#1428</a>)</p>
+</div>
+<div class="paragraph">
+<p>See <a href="../../build/plugins/stage-minimap/" class="xref page">Stage minimap</a>.</p>
 </div>
 </div>
 <div class="sect2">
@@ -2151,6 +2160,9 @@
 <li>
 <p><strong>Snap lines no longer stay on screen</strong> when a node is released outside the canvas. (<a href="https://github.com/InditexTech/weavejs/issues/1447">#1447</a>)</p>
 </li>
+<li>
+<p><strong>Minimap fixes:</strong> the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, <code>disable()</code> works, it no longer needs the zoom or resize plugin, and it cleans up after <code>destroy()</code> and <code>switchRoom()</code>. (<a href="https://github.com/InditexTech/weavejs/issues/1428">#1428</a>)</p>
+</li>
 </ul>
 </div>
 </div>
@@ -2160,6 +2172,12 @@
 <div class="sectionbody">
 <div class="ulist">
 <ul>
+<li>
+<p><strong>Minimap size and margin:</strong> without a <code>height</code> the map takes the aspect ratio of the stage instead of the window, and <code>fitToContentPadding</code> is now the empty margin inside the map, in pixels.</p>
+</li>
+<li>
+<p><strong>Minimap content:</strong> when the view is larger than the board or far from it, the map zooms out to show both.</p>
+</li>
 <li>
 <p><strong>Guides, snap lines and distance indicators are no longer in exported images or the minimap.</strong></p>
 </li>

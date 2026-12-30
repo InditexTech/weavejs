@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0.md)
 
-*December 30, 2026* — Rulers with guides, a new guide look, distribute, match size and align references.
+*December 30, 2026* — Rulers with guides, a new guide look, distribute, match size, align references and a faster minimap.
 
 ### [v5.17.0](5.17.0.md)
 

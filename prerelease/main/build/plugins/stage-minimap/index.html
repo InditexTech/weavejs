@@ -2050,9 +2050,8 @@
 <h2 id="introduction"><a class="anchor" href="#introduction"></a>Introduction</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This plugin renders a minimap from the main stage, provides a scaled-down preview of the stage content,
-useful for quick navigation and orientation. It renders the entire stage (including padding) into a
-miniature view and overlays a viewport rectangle that indicates the currently visible region.</p>
+<p>This plugin shows a small map of the board, with an outline of the area the user is looking at. Users can move around
+the board from it.</p>
 </div>
 <div class="paragraph">
 <p>Features:</p>
@@ -2060,15 +2059,22 @@ miniature view and overlays a viewport rectangle that indicates the currently vi
 <div class="ulist">
 <ul>
 <li>
-<p>Displays the full stage content, always fitted and centered within the minimap.</p>
+<p>Shows the content of the board. The grid, selection handles, comments, remote pointers, rulers and snapping guides are left out.</p>
 </li>
 <li>
-<p>Overlays a live viewport rectangle that updates as the user pans or zooms the stage.</p>
+<p>Outlines the visible area as the user pans or zooms. The map always covers both the content and that area, so the outline never gets lost.</p>
+</li>
+<li>
+<p>Click the map to center the view there, or drag the outline to move it.</p>
+</li>
+<li>
+<p>Has any size and shape, or follows the aspect ratio of the stage when no height is set.</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
-<p>Use it to give users a bird’s-eye view of complex or zoomed-in canvases, making navigation more intuitive.</p>
+<p>The picture of the board is drawn at the size of the map, and is refreshed only while the board is not being panned,
+zoomed, dragged or drawn on, at most twice a second. Moving the view only moves the outline.</p>
 </div>
 <div class="sect2">
 <h3 id="import-the-plugin"><a class="anchor" href="#import-the-plugin"></a>Import the Plugin</h3>
@@ -2094,12 +2100,13 @@ miniature view and overlays a viewport rectangle that indicates the currently vi
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    ...,</span></span>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">    new</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA"> WeaveStageMinimapPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">({ </span></span><i class="conum" data-value="1"></i><b>(1)</b>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">      config:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> { </span></span><i class="conum" data-value="2"></i><b>(2)</b>
-<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">        getContainer</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> () </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> HTMLElement</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Function to define where to mount the minimap </span></span><i class="conum" data-value="3"></i><b>(3)</b>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        id</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Id to identify the container of the minimap </span></span><i class="conum" data-value="4"></i><b>(4)</b>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        width</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Width of the minimap </span></span><i class="conum" data-value="5"></i><b>(5)</b>
-<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        fitToContentPadding</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">; </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Sets a padding to the stage image generated, useful if you're setting a padding when fit to stage zooming </span></span><i class="conum" data-value="6"></i><b>(6)</b>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      } </span></span><i class="conum" data-value="7"></i><b>(7)</b>
-<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }), </span></span><i class="conum" data-value="8"></i><b>(8)</b>
+<span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">        getContainer</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> () </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> HTMLElement</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Function to define where to mount the minimap </span></span><i class="conum" data-value="3"></i><b>(3)</b>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        id:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Id to identify the container of the minimap </span></span><i class="conum" data-value="4"></i><b>(4)</b>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        width:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Width of the minimap </span></span><i class="conum" data-value="5"></i><b>(5)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">        height?</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Fixed height, without it the stage ratio is followed </span></span><i class="conum" data-value="6"></i><b>(6)</b>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">        fitToContentPadding:</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE"> number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// Empty margin inside the map, in pixels </span></span><i class="conum" data-value="7"></i><b>(7)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">      } </span></span><i class="conum" data-value="8"></i><b>(8)</b>
+<span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">    }), </span></span><i class="conum" data-value="9"></i><b>(9)</b>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  ]</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">})</span></span></span></code></pre>
 </div>
@@ -2138,13 +2145,34 @@ miniature view and overlays a viewport rectangle that indicates the currently vi
 <td><i class="conum" data-value="8"></i><b>8</b></td>
 <td>Added in this step.</td>
 </tr>
+<tr>
+<td><i class="conum" data-value="9"></i><b>9</b></td>
+<td>Added in this step.</td>
+</tr>
 </table>
 </div>
 </div>
 <div class="sect2">
 <h3 id="use-the-plugin"><a class="anchor" href="#use-the-plugin"></a>Use the plugin</h3>
 <div class="paragraph">
-<p>Once the plugin is registered a minimap will be rendered on the provided container.</p>
+<p>Once the plugin is registered a minimap is rendered on the provided container. No other plugin is needed.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="change-the-size"><a class="anchor" href="#change-the-size"></a>Change the size</h3>
+<div class="paragraph">
+<p>Change the size at any time, for example when the map moves from a sidebar to a card in a corner:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">const</span><span style="--shiki-light:#4FC1FF;--shiki-dark:#4FC1FF"> minimap</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">instance</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">getPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveStageMinimapPlugin</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>(</span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"stageMinimap"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">);</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">minimap</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setSize</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8">320</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8">180</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// exactly 320 x 180</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">minimap</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?.</span><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setSize</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#B5CEA8;--shiki-dark:#B5CEA8">240</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">); </span><span style="--shiki-light:#6A9955;--shiki-dark:#6A9955">// follows the aspect ratio of the stage again</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use <code>disable()</code> to hide the map and stop refreshing it, and <code>enable()</code> to show it again.</p>
 </div>
 </div>
 </div>

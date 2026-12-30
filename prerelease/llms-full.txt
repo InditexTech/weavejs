@@ -1738,6 +1738,87 @@ npm install @inditextech/weave-store-azure-web-pubsub
 
 # Overview
 
+Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/
+
+The Standalone Store is a store for Weave.js with no network: it keeps a Room in memory and renders it. Use it as a local, single-user canvas in the browser, or on the server to render a saved room and export an image of it.
+
+## Usage in the browser
+
+Import it from the `client` entry and start with an empty room:
+
+```ts
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
+
+const store = new WeaveStoreStandalone(
+  { roomData: undefined },
+  { getUser: () => ({ id: "local-user", name: "Local user", email: "local@example.com" }) }
+);
+```
+
+See the [Standalone store guide](../main/build/stores/standalone-store/#browser) for the limits and for how to create it in React.
+
+## Usage on the server
+
+Use the store on a Weave instance on the server, to render a room.
+
+```ts
+import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/server";
+
+const roomData = "MyRoomBinaryData";
+
+const store = new WeaveStoreStandalone(
+  {
+    roomData,
+  },
+  {
+    getUser: () => {
+      return {
+        id: "user-dummy",
+        name: "User Dummy",
+        email: "user@mail.com",
+      };
+    },
+  }
+);
+```
+
+Explanation:
+
+- **`(1)`**: Import the Weave.js store dependencies.
+- **`(2)`**: Define the room data to load (normally a Yjs binary)
+- **`(3)`**: Instantiate the `WeaveStoreStandalone` class.
+
+---
+
+# Setup
+
+Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/setup/
+
+## Dependencies
+
+### External dependencies
+
+- [konva](https://www.npmjs.com/package/konva) package, pinned to one exact release by the Weave.js packages
+- [yjs](https://www.npmjs.com/package/yjs) package, pinned to one exact release by the Weave.js packages
+- [canvas](https://www.npmjs.com/package/canvas) or [skia-canvas](https://www.npmjs.com/package/skia-canvas) package, only to render on the server. The browser does not need them. See [Server-side rendering](../../main/build/server-side-rendering/).
+
+### Package dependencies
+
+This package is dependant on:
+
+- [Weave.js types](../../types/) package
+- [Weave.js SDK](../../sdk/) package
+
+## Installation
+
+```shell
+npm install @inditextech/weave-store-standalone
+```
+
+---
+
+# Overview
+
 Source: https://inditextech.github.io/weavejs/prerelease/store-websockets/
 
 The WebSocket Store is a store for Weave.js that uses the [WebSockets API](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API) as the transport layer to enable real-time collaboration over the internet. Built on top of Yjs’s y-websocket provider, it connects all clients to a central server that manages updates and syncs shared state almost instantly.
@@ -1943,87 +2024,6 @@ This package is dependant on:
 
 ```shell
 npm install @inditextech/weave-store-websockets
-```
-
----
-
-# Overview
-
-Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/
-
-The Standalone Store is a store for Weave.js with no network: it keeps a Room in memory and renders it. Use it as a local, single-user canvas in the browser, or on the server to render a saved room and export an image of it.
-
-## Usage in the browser
-
-Import it from the `client` entry and start with an empty room:
-
-```ts
-import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/client";
-
-const store = new WeaveStoreStandalone(
-  { roomData: undefined },
-  { getUser: () => ({ id: "local-user", name: "Local user", email: "local@example.com" }) }
-);
-```
-
-See the [Standalone store guide](../main/build/stores/standalone-store/#browser) for the limits and for how to create it in React.
-
-## Usage on the server
-
-Use the store on a Weave instance on the server, to render a room.
-
-```ts
-import { WeaveStoreStandalone } from "@inditextech/weave-store-standalone/server";
-
-const roomData = "MyRoomBinaryData";
-
-const store = new WeaveStoreStandalone(
-  {
-    roomData,
-  },
-  {
-    getUser: () => {
-      return {
-        id: "user-dummy",
-        name: "User Dummy",
-        email: "user@mail.com",
-      };
-    },
-  }
-);
-```
-
-Explanation:
-
-- **`(1)`**: Import the Weave.js store dependencies.
-- **`(2)`**: Define the room data to load (normally a Yjs binary)
-- **`(3)`**: Instantiate the `WeaveStoreStandalone` class.
-
----
-
-# Setup
-
-Source: https://inditextech.github.io/weavejs/prerelease/store-standalone/setup/
-
-## Dependencies
-
-### External dependencies
-
-- [konva](https://www.npmjs.com/package/konva) package, pinned to one exact release by the Weave.js packages
-- [yjs](https://www.npmjs.com/package/yjs) package, pinned to one exact release by the Weave.js packages
-- [canvas](https://www.npmjs.com/package/canvas) or [skia-canvas](https://www.npmjs.com/package/skia-canvas) package, only to render on the server. The browser does not need them. See [Server-side rendering](../../main/build/server-side-rendering/).
-
-### Package dependencies
-
-This package is dependant on:
-
-- [Weave.js types](../../types/) package
-- [Weave.js SDK](../../sdk/) package
-
-## Installation
-
-```shell
-npm install @inditextech/weave-store-standalone
 ```
 
 ---
@@ -6813,7 +6813,7 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/release-notes/5.18
 
 **Release date:** December 30, 2026
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to `onNodesChange`.
 
 ## Changes
 
@@ -6836,6 +6836,12 @@ With the rulers enabled, drag a guide holding `Alt` to copy it. While something 
 Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. ([#1453](https://github.com/InditexTech/weavejs/issues/1453))
 
 See [Nodes Snapping](../../../sdk/api-reference/plugins/nodes-snapping/).
+
+### A faster minimap you can navigate with
+
+The stage minimap is drawn at its own size, so its cost no longer grows with the size of the board. Click it to jump, or drag the outline to move the view. Give it any size with the new `height` option or `setSize(width, height?)`, or let it follow the shape of the stage. ([#1428](https://github.com/InditexTech/weavejs/issues/1428))
+
+See [Stage minimap](../../build/plugins/stage-minimap/).
 
 ### Distribute
 
@@ -6873,9 +6879,12 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 - **The multi-selection outline stays on its node:** it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. ([#1431](https://github.com/InditexTech/weavejs/issues/1431))
 - **Dragging a guide is no longer cut off** when the board changes, for example while other users edit. A drag that is interrupted no longer moves or deletes the guide. ([#1457](https://github.com/InditexTech/weavejs/issues/1457))
 - **Snap lines no longer stay on screen** when a node is released outside the canvas. ([#1447](https://github.com/InditexTech/weavejs/issues/1447))
+- **Minimap fixes:** the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, `disable()` works, it no longer needs the zoom or resize plugin, and it cleans up after `destroy()` and `switchRoom()`. ([#1428](https://github.com/InditexTech/weavejs/issues/1428))
 
 ## Behavior changes
 
+- **Minimap size and margin:** without a `height` the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
+- **Minimap content:** when the view is larger than the board or far from it, the map zooms out to show both.
 - **Guides, snap lines and distance indicators are no longer in exported images or the minimap.**
 - **New default guide colors.** Apps that use the snapping plugin without their own style change look. Overriding the `selected` style no longer changes snap lines: use `snap`.
 - **Static guides ignore the pointer.** They can’t be selected or dragged, so clicking one no longer emits `onCustomGuideSelected`.
@@ -7244,7 +7253,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0/)
 
-*December 30, 2026* — Rulers with guides, a new guide look, distribute, match size and align references.
+*December 30, 2026* — Rulers with guides, a new guide look, distribute, match size, align references and a faster minimap.
 
 ### [v5.17.0](5.17.0/)
 
@@ -13976,14 +13985,16 @@ Source: https://inditextech.github.io/weavejs/prerelease/main/build/plugins/stag
 
 ## Introduction
 
-This plugin renders a minimap from the main stage, provides a scaled-down preview of the stage content, useful for quick navigation and orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently visible region.
+This plugin shows a small map of the board, with an outline of the area the user is looking at. Users can move around the board from it.
 
 Features:
 
-- Displays the full stage content, always fitted and centered within the minimap.
-- Overlays a live viewport rectangle that updates as the user pans or zooms the stage.
+- Shows the content of the board. The grid, selection handles, comments, remote pointers, rulers and snapping guides are left out.
+- Outlines the visible area as the user pans or zooms. The map always covers both the content and that area, so the outline never gets lost.
+- Click the map to center the view there, or drag the outline to move it.
+- Has any size and shape, or follows the aspect ratio of the stage when no height is set.
 
-Use it to give users a bird’s-eye view of complex or zoomed-in canvases, making navigation more intuitive.
+The picture of the board is drawn at the size of the map, and is refreshed only while the board is not being panned, zoomed, dragged or drawn on, at most twice a second. Moving the view only moves the outline.
 
 ### Import the Plugin
 
@@ -14004,12 +14015,13 @@ const instance = new Weave({
     ...,
     new WeaveStageMinimapPlugin({ (1)
       config: { (2)
-        getContainer: () => HTMLElement; // Function to define where to mount the minimap (3)
-        id: string; // Id to identify the container of the minimap (4)
-        width: number; // Width of the minimap (5)
-        fitToContentPadding: number; // Sets a padding to the stage image generated, useful if you're setting a padding when fit to stage zooming (6)
-      } (7)
-    }), (8)
+        getContainer: () => HTMLElement, // Function to define where to mount the minimap (3)
+        id: string, // Id to identify the container of the minimap (4)
+        width: number, // Width of the minimap (5)
+        height?: number, // Fixed height, without it the stage ratio is followed (6)
+        fitToContentPadding: number, // Empty margin inside the map, in pixels (7)
+      } (8)
+    }), (9)
   ]
 })
 ```
@@ -14023,10 +14035,24 @@ const instance = new Weave({
 | **6** | Added in this step. |
 | **7** | Added in this step. |
 | **8** | Added in this step. |
+| **9** | Added in this step. |
 
 ### Use the plugin
 
-Once the plugin is registered a minimap will be rendered on the provided container.
+Once the plugin is registered a minimap is rendered on the provided container. No other plugin is needed.
+
+### Change the size
+
+Change the size at any time, for example when the map moves from a sidebar to a card in a corner:
+
+```ts
+const minimap = instance.getPlugin<WeaveStageMinimapPlugin>("stageMinimap");
+
+minimap?.setSize(320, 180); // exactly 320 x 180
+minimap?.setSize(240); // follows the aspect ratio of the stage again
+```
+
+Use `disable()` to hide the map and stop refreshing it, and `enable()` to show it again.
 
 ---
 
@@ -25036,7 +25062,13 @@ Source: https://inditextech.github.io/weavejs/prerelease/sdk/api-reference/plugi
 
 ## Overview
 
-The [WeaveStageMinimapPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-minimap/stage-minimap.ts) class represents a plugin that renders a scaled-down preview of the stage content on a specified DOM node, useful for quick navigation and orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently visible region.
+The [WeaveStageMinimapPlugin](https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-minimap/stage-minimap.ts) class renders a small map of the content of the main layer on a DOM node, with an outline of the visible area, and lets users move the view from it.
+
+- A click on the map centers the view there. Dragging moves the view; while the pointer is down the map keeps its scale. Moving the view from the map emits `onStageMove`.
+- The map covers both the content and the visible area, fitted inside it, centred and never stretched.
+- With a `height` the map has that fixed size. Without it, it follows the aspect ratio of the stage.
+- The picture is refreshed after the content changes or finishes loading, once the board is not being panned, zoomed, dragged or pressed, at most every 500 ms.
+- `disable()` hides the map and stops refreshing it, and `enable()` restores it.
 
 The class extends the [WeavePlugin](../plugin/) class
 
@@ -25067,6 +25099,7 @@ type WeaveStageMinimapPluginConfig = {
   getContainer: () => HTMLElement;
   id: string;
   width: number;
+  height?: number;
   fitToContentPadding: number;
   style: WeaveStageMinimapPluginStyle;
 };
@@ -25074,7 +25107,7 @@ type WeaveStageMinimapPluginConfig = {
 type WeaveStageMinimapPluginParams = {
   config: Pick<
     WeaveStageMinimapPluginConfig,
-    "getContainer" | "id" | "width" | "fitToContentPadding"
+    "getContainer" | "id" | "width" | "height" | "fitToContentPadding"
   > &
     DeepPartial<Pick<WeaveStageMinimapPluginConfig, "style">>;
 };
@@ -25093,10 +25126,21 @@ For `WeaveStageMinimapPluginConfig`:
 | Property | Type | Required | Description |
 | --- | --- | --- | --- |
 | `getContainer` | `() ⇒ HTMLElement` | Required | A function that determines the DOM node where to render the minimap. |
-| `id` | `string` | Required | The id of the Konva stage container for the minimap. |
-| `width` | `number` | Required | The width of the minimap, by default, the height is calculated based on the aspect ratio of the window. |
-| `fitToContentPadding` | `number` | Required | Padding to apply to the stage generated image in order to make a 1:1 if you fit to content when zooming. |
+| `id` | `string` | Required | The id of the DOM element of the minimap. It is created in the container when it does not exist. |
+| `width` | `number` | Required | The width of the minimap, in pixels. |
+| `height` | `number` |   | A fixed height, in pixels. Without it the height follows the aspect ratio of the stage. |
+| `fitToContentPadding` | `number` | Required | Empty margin inside the map, in pixels. |
 | `style` | `WeaveStageMinimapPluginStyle` |   | Style configuration for the minimap |
+
+## Methods
+
+### setSize
+
+```ts
+setSize(width: number, height?: number): void
+```
+
+Changes the size of the map and redraws it at once. Without a `height` the map follows the aspect ratio of the stage again. It can be called before the map is created. The call does nothing when a value is not finite and positive.
 
 ---
 
@@ -25183,6 +25227,14 @@ isPanning(): boolean
 ```
 
 Returns `true` while the stage is being panned.
+
+### getPerformanceConfig
+
+```ts
+getPerformanceConfig(): WeaveStagePanningPluginConfig["performance"]
+```
+
+Returns how the stage is drawn while it moves. The minimap plugin uses it so that moving the view from the map behaves like panning.
 
 ## Events
 

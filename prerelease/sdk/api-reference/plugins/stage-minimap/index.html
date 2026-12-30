@@ -1310,9 +1310,29 @@
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <a href="https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/plugins/stage-minimap/stage-minimap.ts">WeaveStageMinimapPlugin</a>
-class represents a plugin that renders a scaled-down preview of the stage content on a specified DOM node, useful for quick navigation and
-orientation. It renders the entire stage (including padding) into a miniature view and overlays a viewport rectangle that indicates the currently
-visible region.</p>
+class renders a small map of the content of the main layer on a DOM node, with an outline of the visible area, and lets
+users move the view from it.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A click on the map centers the view there. Dragging moves the view; while the pointer is down the map keeps its scale.
+Moving the view from the map emits <code>onStageMove</code>.</p>
+</li>
+<li>
+<p>The map covers both the content and the visible area, fitted inside it, centred and never stretched.</p>
+</li>
+<li>
+<p>With a <code>height</code> the map has that fixed size. Without it, it follows the aspect ratio of the stage.</p>
+</li>
+<li>
+<p>The picture is refreshed after the content changes or finishes loading, once the board is not being panned, zoomed,
+dragged or pressed, at most every 500 ms.</p>
+</li>
+<li>
+<p><code>disable()</code> hides the map and stops refreshing it, and <code>enable()</code> restores it.</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
 <p>The class extends the <a href="../plugin/" class="xref page">WeavePlugin</a> class</p>
@@ -1360,6 +1380,7 @@ visible region.</p>
 <span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">  getContainer</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: () </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">=></span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> HTMLElement</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  id</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">string</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  width</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
+<span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  height</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  fitToContentPadding</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  style</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveStageMinimapPluginStyle</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span>
@@ -1367,7 +1388,7 @@ visible region.</p>
 <span class="line"><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">type</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0"> WeaveStageMinimapPluginParams</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> = {</span></span>
 <span class="line"><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">  config</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Pick</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span></span>
 <span class="line"><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">    WeaveStageMinimapPluginConfig</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">,</span></span>
-<span class="line"><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">    "getContainer"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"id"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"width"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"fitToContentPadding"</span></span>
+<span class="line"><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">    "getContainer"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"id"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"width"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"height"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4"> | </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"fitToContentPadding"</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">  > &#x26;</span></span>
 <span class="line"><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">    DeepPartial</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">Pick</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">&#x3C;</span><span style="--shiki-light:#4EC9B0;--shiki-dark:#4EC9B0">WeaveStageMinimapPluginConfig</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#CE9178;--shiki-dark:#CE9178">"style"</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">>>;</span></span>
 <span class="line"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">};</span></span></span></code></pre>
@@ -1434,19 +1455,25 @@ visible region.</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">id</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">string</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="dt-label dt-label--green"><span class="dt-label__content">Required</span></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The id of the Konva stage container for the minimap.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The id of the DOM element of the minimap. It is created in the container when it does not exist.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">width</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="dt-label dt-label--green"><span class="dt-label__content">Required</span></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The width of the minimap, by default, the height is calculated based on the aspect ratio of the window.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The width of the minimap, in pixels.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">height</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A fixed height, in pixels. Without it the height follows the aspect ratio of the stage.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">fitToContentPadding</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">number</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><span class="dt-label dt-label--green"><span class="dt-label__content">Required</span></span></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Padding to apply to the stage generated image in order to make a 1:1 if you fit to content when zooming.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Empty margin inside the map, in pixels.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code class="dt-mono">style</code></p></td>
@@ -1456,6 +1483,23 @@ visible region.</p>
 </tr>
 </tbody>
 </table></div></div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="methods"><a class="anchor" href="#methods"></a>Methods</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="setsize"><a class="anchor" href="#setsize"></a>setSize</h3>
+<div class="listingblock">
+<div class="content">
+<pre class="shiki highlight"><code data-lang="ts"><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4;--shiki-light-bg:#1E1E1E;--shiki-dark-bg:#1E1E1E"><span class="line"><span style="--shiki-light:#DCDCAA;--shiki-dark:#DCDCAA">setSize</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">(</span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">width</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">, </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">height</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">?: </span><span style="--shiki-light:#9CDCFE;--shiki-dark:#9CDCFE">number</span><span style="--shiki-light:#D4D4D4;--shiki-dark:#D4D4D4">): </span><span style="--shiki-light:#569CD6;--shiki-dark:#569CD6">void</span></span></span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Changes the size of the map and redraws it at once. Without a <code>height</code> the map follows the aspect ratio of the stage
+again. It can be called before the map is created. The call does nothing when a value is not finite and positive.</p>
+</div>
+</div>
 </div>
 </div>
 </article>
