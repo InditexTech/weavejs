@@ -292,6 +292,10 @@ export function getReadingOrder(
   boxes: BoundingBox[],
   keys: string[] = []
 ): number[] {
+  return getRows(boxes, keys).flat();
+}
+
+function getRows(boxes: BoundingBox[], keys: string[]): number[][] {
   const byKey = (a: number, b: number) =>
     (keys[a] ?? '').localeCompare(keys[b] ?? '') || a - b;
   let left = boxes
@@ -300,7 +304,7 @@ export function getReadingOrder(
       (a, b) =>
         boxes[a].y - boxes[b].y || boxes[a].x - boxes[b].x || byKey(a, b)
     );
-  const order: number[] = [];
+  const rows: number[][] = [];
 
   while (left.length) {
     const row: number[] = [];
@@ -311,13 +315,11 @@ export function getReadingOrder(
         inSameRow(getBand(row.map((item) => boxes[item])), boxes[index]);
       (joins ? row : others).push(index);
     }
-    order.push(
-      ...row.toSorted((a, b) => boxes[a].x - boxes[b].x || byKey(a, b))
-    );
+    rows.push(row.toSorted((a, b) => boxes[a].x - boxes[b].x || byKey(a, b)));
     left = others;
   }
 
-  return order;
+  return rows;
 }
 
 export type WeaveGridGeometryOptions = {
@@ -445,4 +447,205 @@ export function getGridPositions(
   }
 
   return positions;
+}
+
+// sizes this close are the same: resized nodes carry rounding errors
+const SIZE_TOLERANCE = 0.01;
+
+const isNear = (a: number, b: number) => Math.abs(a - b) < SIZE_TOLERANCE;
+
+function getMedian(values: number[]): number {
+  return values.toSorted((a, b) => a - b)[Math.floor((values.length - 1) / 2)];
+}
+
+export type WeaveMasonryGeometryOptions = {
+  /** By default, the square root of the number of boxes, rounded up. */
+  columns?: number;
+  /** By default, the median width of the boxes. */
+  columnWidth?: number;
+  gap: number;
+  origin?: Vector2d;
+};
+
+/**
+ * Where boxes go, in the order given, in columns of one width: each one takes
+ * that width, keeps its proportions and goes to the shortest column.
+ *
+ * @returns The new box of each one.
+ */
+export function getMasonryBoxes(
+  boxes: BoundingBox[],
+  { columns, columnWidth, gap, origin }: WeaveMasonryGeometryOptions
+): BoundingBox[] {
+  if (!boxes.length) return [];
+
+  const from = origin ?? getEnclosingBox(boxes);
+  const width = columnWidth ?? getMedian(boxes.map((box) => box.width));
+  const bottoms = Array.from(
+    { length: columns ?? Math.ceil(Math.sqrt(boxes.length)) },
+    () => from.y
+  );
+
+  return boxes.map((box) => {
+    const column = bottoms.reduce(
+      (best, bottom, index) =>
+        bottom < bottoms[best] - SIZE_TOLERANCE ? index : best,
+      0
+    );
+    const placed = {
+      x: from.x + column * (width + gap),
+      y: bottoms[column],
+      width,
+      height: (box.height * width) / box.width,
+    };
+    bottoms[column] += placed.height + gap;
+
+    return placed;
+  });
+}
+
+/**
+ * The order to fill masonry columns with: the reading order, or, for boxes that
+ * already are in columns of one width, from top to bottom, which is the order
+ * they were placed in.
+ *
+ * @returns The positions the boxes have in the given list.
+ */
+export function getMasonryOrder(
+  boxes: BoundingBox[],
+  columns = Math.ceil(Math.sqrt(boxes.length)),
+  keys: string[] = []
+): number[] {
+  const lefts: number[] = [];
+  for (const box of boxes) {
+    if (!lefts.some((left) => isNear(left, box.x))) lefts.push(box.x);
+  }
+  const inColumns =
+    lefts.length <= columns &&
+    boxes.every((box) => isNear(box.width, boxes[0].width));
+  if (!inColumns) return getReadingOrder(boxes, keys);
+
+  return boxes
+    .map((_, index) => index)
+    .sort((a, b) =>
+      isNear(boxes[a].y, boxes[b].y)
+        ? boxes[a].x - boxes[b].x
+        : boxes[a].y - boxes[b].y
+    );
+}
+
+export type WeaveJustifiedGeometryOptions = {
+  /** By default, the median height of the boxes. */
+  rowHeight?: number;
+  /** Width the rows fill. By default, that of the box around the boxes. */
+  maxWidth?: number;
+  gap: number;
+  origin?: Vector2d;
+};
+
+// whether the boxes already are justified rows of that width
+function isJustified(
+  boxes: BoundingBox[],
+  width: number,
+  gap: number,
+  origin: Vector2d
+): boolean {
+  const rows = getRows(boxes, []);
+  let y = origin.y;
+
+  return rows.every((row, index) => {
+    const height = boxes[row[0]].height;
+    let x = origin.x;
+    const inLine = row.every((item) => {
+      const box = boxes[item];
+      const fits =
+        isNear(box.x, x) && isNear(box.y, y) && isNear(box.height, height);
+      x += box.width + gap;
+
+      return fits;
+    });
+    y += height + gap;
+    const filled = isNear(x - gap - origin.x, width);
+
+    return inLine && (filled || index === rows.length - 1);
+  });
+}
+
+// boxes in rows that fill the width at a height close to the wanted one
+function getJustifiedRows(
+  aspects: number[],
+  height: number,
+  width: number,
+  gap: number
+): { row: number[]; height: number }[] {
+  const fitted = (row: number[]) => {
+    const total = row.reduce((sum, item) => sum + aspects[item], 0);
+    const space = width - gap * (row.length - 1);
+
+    return space > 0 ? space / total : height;
+  };
+  const rows: { row: number[]; height: number }[] = [];
+  let row: number[] = [];
+  const close = () => {
+    rows.push({ row, height: fitted(row) });
+    row = [];
+  };
+
+  aspects.forEach((_, index) => {
+    const longer = [...row, index];
+    if (fitted(longer) >= height - SIZE_TOLERANCE) {
+      row = longer;
+      return;
+    }
+    // shrink the row with this box, or stretch it without: whichever is closer
+    if (!row.length || height / fitted(longer) <= fitted(row) / height) {
+      row = longer;
+      close();
+    } else {
+      close();
+      row = [index];
+      if (fitted(row) < height) close();
+    }
+  });
+  if (row.length) {
+    rows.push({ row, height: Math.min(height, fitted(row)) });
+  }
+
+  return rows;
+}
+
+/**
+ * Where boxes go, in the order given, in rows of one height each that fill a
+ * width, keeping their proportions. The last row is not stretched. Without a
+ * `rowHeight`, boxes already in justified rows stay.
+ *
+ * @returns The new box of each one.
+ */
+export function getJustifiedBoxes(
+  boxes: BoundingBox[],
+  { rowHeight, maxWidth, gap, origin }: WeaveJustifiedGeometryOptions
+): BoundingBox[] {
+  if (!boxes.length) return [];
+
+  const enclosing = getEnclosingBox(boxes);
+  const from = origin ?? enclosing;
+  const width = maxWidth ?? enclosing.width;
+  if (rowHeight === undefined && isJustified(boxes, width, gap, from)) {
+    return boxes;
+  }
+
+  const aspects = boxes.map((box) => box.width / box.height);
+  const placed: BoundingBox[] = [];
+  let y = from.y;
+  const target = rowHeight ?? getMedian(boxes.map((box) => box.height));
+  for (const { row, height } of getJustifiedRows(aspects, target, width, gap)) {
+    let x = from.x;
+    for (const index of row) {
+      placed[index] = { x, y, width: aspects[index] * height, height };
+      x += placed[index].width + gap;
+    }
+    y += height + gap;
+  }
+
+  return placed;
 }

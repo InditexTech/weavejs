@@ -25,10 +25,15 @@ export {
   getEnclosingBox,
   getGridMoves,
   getGridPositions,
+  getJustifiedBoxes,
+  getMasonryBoxes,
+  getMasonryOrder,
   getReadingOrder,
   type WeaveArrangeMove,
   type WeaveDistributeGeometryOptions,
   type WeaveGridGeometryOptions,
+  type WeaveJustifiedGeometryOptions,
+  type WeaveMasonryGeometryOptions,
 } from './utils/arrange';
 
 // Types

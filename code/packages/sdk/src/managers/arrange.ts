@@ -167,7 +167,11 @@ export type WeaveArrangeMeasured = {
   space: Konva.Container;
 };
 
-export type WeaveArrangeNodeMove = WeaveArrangeMeasured & { delta: Vector2d };
+export type WeaveArrangeNodeMove = WeaveArrangeMeasured & {
+  delta: Vector2d;
+  /** The box the node ends with, when it is also resized. */
+  resized?: BoundingBox;
+};
 
 export type WeaveArrangeTarget = Omit<WeaveAlignPreviewTarget, 'corners'> & {
   box: BoundingBox;
@@ -451,11 +455,11 @@ export class WeaveArrangeManager {
     skipped: WeaveArrangeSkipped[]
   ): WeaveAlignPreview {
     return {
-      moves: moves.map(({ node, delta, box, space }) => ({
+      moves: moves.map(({ node, delta, box, space, resized }) => ({
         id: node.getAttrs().id ?? '',
         from: this.getCorners(box, space),
         to: this.getCorners(
-          { ...box, x: box.x + delta.x, y: box.y + delta.y },
+          resized ?? { ...box, x: box.x + delta.x, y: box.y + delta.y },
           space
         ),
       })),
@@ -516,7 +520,8 @@ export class WeaveArrangeManager {
     selectedNodes: Konva.Node[],
     reference: string,
     needed: number,
-    invalid?: WeaveArrangeRefusal
+    invalid?: WeaveArrangeRefusal,
+    canResize?: (node: Konva.Node) => boolean
   ): WeaveArrangeGroupPlan {
     const plan: WeaveArrangeGroupPlan = {
       skipped: [],
@@ -528,8 +533,21 @@ export class WeaveArrangeManager {
     if (!selected) return { ...plan, reason: 'busy' };
     if (invalid) return { ...plan, reason: invalid };
 
-    const { units, skipped } = this.splitSkipped(selected);
-    plan.skipped = skipped;
+    const split = this.splitSkipped(selected);
+    plan.skipped = split.skipped;
+    let { units } = split;
+    if (canResize) {
+      const resizable = units.filter(canResize);
+      plan.skipped.push(
+        ...units
+          .filter((node) => !resizable.includes(node))
+          .map((node) => ({
+            id: node.getAttrs().id ?? '',
+            reason: 'not-resizable' as const,
+          }))
+      );
+      units = resizable;
+    }
     if (units.length < needed) return { ...plan, reason: 'not-enough-nodes' };
 
     const inFrames = units.every((node) => this.getFrame(node));
