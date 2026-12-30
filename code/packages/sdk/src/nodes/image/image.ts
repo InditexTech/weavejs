@@ -1363,6 +1363,14 @@ export class WeaveImageNode extends WeaveNode {
         : { cropSize: undefined }),
     });
 
+    // The node keeps an uncropped size the state may not have. Without a crop
+    // it is the size of the node: a stale one, left by undoing a resize, would
+    // be what is drawn.
+    const { uncroppedImage, cropInfo, width, height } = nextProps;
+    if (!uncroppedImage && !cropInfo && width && height) {
+      nodeInstance.setAttrs({ uncroppedImage: { width, height } });
+    }
+
     // setAttrs only adds: props that left the state (undo of the first Apply,
     // Reset, a remote update) must leave the node, or the next move or resize
     // would write them back
