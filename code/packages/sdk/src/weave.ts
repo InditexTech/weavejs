@@ -57,6 +57,7 @@ import {
   type WeaveArrangeReference,
   type WeaveArrangeRefusal,
   type WeaveArrangeResult,
+  type WeaveDistributeNodesOptions,
 } from './managers/arrange';
 import { WeaveRegisterManager } from './managers/register';
 import { WeaveSetupManager } from './managers/setup';
@@ -1392,6 +1393,50 @@ export class Weave {
     options: WeaveAlignNodesOptions
   ): WeaveAlignPreview {
     return new WeaveArrangeManager(this).previewAlignNodes(nodeIds, options);
+  }
+
+  /**
+   * Distributes nodes by id, as the distribute action does with a selection. It
+   * needs no selection plugin or registered action.
+   *
+   * @param nodeIds - Ids of the nodes to distribute.
+   * @param options - Axis, mode, gap and reference.
+   * @returns The nodes moved, the nodes skipped and, when nothing could be done,
+   *   why.
+   */
+  distributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveArrangeResult {
+    return new WeaveArrangeManager(this).distributeNodes(nodeIds, options);
+  }
+
+  /**
+   * Whether `distributeNodes` with these nodes and options could move one of
+   * them. Nothing is written.
+   */
+  canDistributeNodes(
+    nodeIds: string[],
+    options?: Pick<WeaveDistributeNodesOptions, 'reference' | 'gap'>
+  ): { ok: boolean; reason?: WeaveArrangeRefusal } {
+    return new WeaveArrangeManager(this).canDistributeNodes(nodeIds, options);
+  }
+
+  /**
+   * What `distributeNodes` would do with these nodes, to show it before doing
+   * it. The shared document is not changed.
+   *
+   * @param nodeIds - Ids of the nodes.
+   * @param options - Axis, mode, gap and reference.
+   */
+  previewDistributeNodes(
+    nodeIds: string[],
+    options: WeaveDistributeNodesOptions
+  ): WeaveAlignPreview {
+    return new WeaveArrangeManager(this).previewDistributeNodes(
+      nodeIds,
+      options
+    );
   }
 
   /**

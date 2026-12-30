@@ -1,11 +1,11 @@
 = v5.18.0
-:description: Rulers with guides, a new guide look, and align to a frame, a chosen node or a rectangle.
+:description: Rulers with guides, a new guide look, distribute, and align to a frame, a chosen node or a rectangle.
 
-== Rulers, guides and align references
+== Rulers, guides, distribute and align references
 
 *Release date:* TODO
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute action spaces nodes evenly or by an exact amount. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, calls align or listens to `onNodesChange`.
 
 == Changes
 
@@ -28,6 +28,10 @@ With the rulers enabled, drag a guide holding `Alt` to copy it. While something 
 Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New `hover` and `snap` styles set them, and `staticGuidesVisibility: 'while-dragging'` shows static guides only while something is dragged. (https://github.com/InditexTech/weavejs/issues/1453[#1453])
 
 See xref:sdk:api-reference/plugins/nodes-snapping.adoc[Nodes Snapping].
+
+=== Distribute
+
+The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
 
 === Align references
 
@@ -65,6 +69,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 * *One node selected in a frame aligns to the frame.* Before, nothing moved.
 * *Nodes in different frames align to the same position inside their frames.* Before, nothing moved.
 * *`canAlignSelectedNodes()` returns `false`* with nothing selected, and with one node that is not in a frame. Before, `true`.
+* *`onNodesArranged` also reports distributes.* Check `operation` before assuming an align.
 * *`onNodesChange` is also emitted when the app sets the selection.* Check listeners that assume only the user changes it.
 * *Measures with little or no separation draw their label and ticks outward,* including the ones already on a board. The measure line and the saved data do not change.
 

@@ -1,0 +1,96 @@
+= WeaveDistributeNodesToolAction
+:description: Distribute selected nodes tool
+:page-kind: reference
+:page-symbols: WeaveDistributeNodesToolAction
+:page-since: 5.18.0
+
+== Overview
+
+The https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/distribute-nodes-tool/distribute-nodes-tool.ts[WeaveDistributeNodesToolAction]
+class spaces the selected nodes horizontally or vertically.
+For which nodes move and where they go, see xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool].
+
+The class extends the xref:sdk:api-reference/actions/action.adoc[WeaveAction] class.
+
+== Name
+
+This action `name` property value is `distributeNodesTool`.
+
+== Import
+
+[source,ts]
+----
+import { WeaveDistributeNodesToolAction } from "@inditextech/weave-sdk";
+----
+
+== Instantiation
+
+[source,ts]
+----
+new WeaveDistributeNodesToolAction();
+----
+
+== TypeScript types
+
+[source,ts]
+----
+type WeaveDistributeNodesOptions = {
+  axis: "horizontal" | "vertical";
+  mode?: "gaps" | "centers" | "starts" | "ends";
+  gap?: number;
+  reference?: "selection" | "parent";
+};
+
+type WeaveDistributeNodesToolActionTriggerParams = WeaveDistributeNodesOptions & {
+  triggerSelectionTool?: boolean;
+};
+----
+
+== Constants
+
+[source,ts]
+----
+const DISTRIBUTE_NODES_AXIS = {
+  ["HORIZONTAL"]: "horizontal",
+  ["VERTICAL"]: "vertical",
+} as const;
+
+const DISTRIBUTE_NODES_MODE = {
+  ["GAPS"]: "gaps",
+  ["CENTERS"]: "centers",
+  ["STARTS"]: "starts",
+  ["ENDS"]: "ends",
+} as const;
+----
+
+== Trigger function params
+
+[source,ts]
+----
+trigger(cancelAction: () => void, params?: WeaveDistributeNodesToolActionTriggerParams): void;
+----
+
+[cols="4*"]
+|===
+| Property | Type | Required | Description
+
+| mono:[axis] | mono:["horizontal" \| "vertical"] | label:green[Required] | The axis nodes are spaced along. Without it, nothing moves.
+| mono:[mode] | mono:["gaps" \| "centers" \| "starts" \| "ends"] | Optional | What is made equal. Defaults to `"gaps"`.
+| mono:[gap] | mono:[number] | Optional | Exact distance between neighbors: the space between them with `"gaps"`, otherwise from center to center or edge to edge. See xref:main:build/actions/distribute-nodes-tool.adoc#exact-gap[Exact gap].
+| mono:[reference] | mono:["selection" \| "parent"] | Optional | What the nodes are spread over. Defaults to `"selection"`.
+| mono:[triggerSelectionTool] | mono:[boolean] | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`.
+|===
+
+== Methods
+
+=== canDistributeSelectedNodes
+
+[source,ts]
+----
+canDistributeSelectedNodes(options?: {
+  reference?: "selection" | "parent";
+  gap?: number;
+}): boolean;
+----
+
+Returns `true` when distribute with those options could move one of the selected nodes. Nodes that are already distributed count as movable.
