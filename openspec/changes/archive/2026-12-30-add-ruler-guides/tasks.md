@@ -28,7 +28,7 @@
 
 - [x] 5.1 Update the rulers build and API pages: setup, gestures, linked visibility, style table; `docouture build` passes
 - [x] 5.2 Update the rulers demo (drag a guide out, pin, tag, delete); rehearsal gate passes light and dark, posters exported
-- [ ] 5.3 Add rulers and the export change to the release notes of the shipping version, and update the `AGENTS.md` ledger
+- [x] 5.3 Add rulers and the export change to the release notes of the shipping version, and update the `AGENTS.md` ledger
 
 ## 6. Integration
 
