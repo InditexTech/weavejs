@@ -126,6 +126,18 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
     return plan;
   }
 
+  // tidy up takes its rows and order from where the nodes are
+  private getTidyConflict({
+    columns,
+    maxWidth,
+    order,
+  }: Partial<WeaveArrangeNodesOptions>): WeaveArrangeRefusal | undefined {
+    if (order !== ARRANGE_NODES_ORDER.POSITION) return 'invalid-order';
+    if (columns !== undefined) return 'invalid-columns';
+
+    return maxWidth === undefined ? undefined : 'invalid-size';
+  }
+
   private getInvalidLayout({
     layout,
     columns,
@@ -140,11 +152,9 @@ export class WeaveArrangeLayoutManager extends WeaveArrangeManager {
     if (!Object.values(ARRANGE_NODES_ORDER).includes(order)) {
       return 'invalid-order';
     }
-    // tidy up takes its rows and order from where the nodes are
     if (layout === ARRANGE_NODES_LAYOUT.TIDY) {
-      if (order !== ARRANGE_NODES_ORDER.POSITION) return 'invalid-order';
-      if (columns !== undefined) return 'invalid-columns';
-      if (maxWidth !== undefined) return 'invalid-size';
+      const conflict = this.getTidyConflict({ columns, maxWidth, order });
+      if (conflict) return conflict;
     }
     // a negative gap would change the rows the next time they are read
     if (!Number.isFinite(gap) || gap < 0) return 'invalid-gap';
