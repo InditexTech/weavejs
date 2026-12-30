@@ -34,6 +34,11 @@ import type { WeaveNodesSelectionPlugin } from '../nodes-selection/nodes-selecti
 import { WEAVE_NODES_SELECTION_KEY } from '../nodes-selection/constants';
 import { WEAVE_FRAME_NODE_TYPE } from '@/nodes/frame/constants';
 
+// set on a node dragged as a copy, whose guide is in no list until dropped
+const UNSAVED_COPY_ATTR = 'unsavedCopy';
+// distance from the pointer to the guide where it was pressed
+const GRAB_OFFSET_ATTR = 'grabOffset';
+
 export class WeaveNodesSnappingCustomGuides {
   instance!: Weave;
   config!: WeaveNodesSnappingCustomGuidesConfig;
@@ -130,9 +135,16 @@ export class WeaveNodesSnappingCustomGuides {
       return localGuides;
     }
 
-    return localGuides.filter(
-      (guide) => this.instance.findNodeById(tree, guide.containerId).node
+    return localGuides.filter((guide) =>
+      this.containerExists(guide.containerId)
     );
+  }
+
+  private containerExists(containerId: string): boolean {
+    const tree = this.instance.getStore().getState().weave as WeaveStateElement;
+
+    // there is no tree until the room is loaded
+    return !tree.props || !!this.instance.findNodeById(tree, containerId).node;
   }
 
   private loadGuides(): void {
@@ -170,7 +182,7 @@ export class WeaveNodesSnappingCustomGuides {
       this.instance.addEventListener('onStateMetadataChange', () => {
         this.loadGuides();
 
-        this.hideAllCustomGuides();
+        // emitted on every change: destroying the guides would end a drag
         this.renderAllVisibleCustomGuides();
       });
     }
@@ -424,6 +436,9 @@ export class WeaveNodesSnappingCustomGuides {
     this.valueTag?.destroy();
     this.valueTag = null;
 
+    // the rulers show the value of a dragged guide
+    if (this.isDragging) return;
+
     const stage = this.instance.getStage();
     const id = this.hoveredGuideId ?? this.selectedGuide?.guideId;
     const node = id
@@ -547,11 +562,20 @@ export class WeaveNodesSnappingCustomGuides {
     }
 
     let createGuide = true;
-    const guideNode = stage.findOne(`#${guide.guideId}`);
+    const guideNode = stage.findOne(`#${guide.guideId}`) as
+      | Konva.Line
+      | undefined;
     if (guideNode) {
+      const dragged = guideNode.isDragging();
+      // the pointer owns the position of a dragged guide: only its length changes
+      if (dragged) {
+        const current = guideNode.points();
+        const across = guide.orientation === GUIDE_ORIENTATION.VERTICAL ? 0 : 1;
+        points[across] = current[across];
+        points[across + 2] = current[across + 2];
+      }
       guideNode.setAttrs({
-        x: 0,
-        y: 0,
+        ...(!dragged && { x: 0, y: 0 }),
         points,
         hitStrokeWidth: this.getHitWidth(guide),
         ...this.getLineAttrs(guide, this.getGuideState(guide)),
@@ -559,12 +583,41 @@ export class WeaveNodesSnappingCustomGuides {
         draggable: guide.kind === GUIDE_KIND.CUSTOM,
         listening: guide.kind === GUIDE_KIND.CUSTOM,
       });
+      // a pan or zoom would take it away from the pointer
+      if (dragged) this.followPointer(guideNode);
       createGuide = false;
     }
 
     if (createGuide) {
       this.createGuideNode(guide, points);
     }
+  }
+
+  private getPointerOn(guideNode: Konva.Line): number | undefined {
+    const pointer = this.instance.getStage().getRelativePointerPosition?.();
+    const guide = guideNode.getAttr('guide') as Guide;
+
+    return guide.orientation === GUIDE_ORIENTATION.VERTICAL
+      ? pointer?.x
+      : pointer?.y;
+  }
+
+  // Konva keeps the pressed offset in screen pixels, which a zoom makes wrong
+  private followPointer(guideNode: Konva.Line): void {
+    const offset = guideNode.getAttr(GRAB_OFFSET_ATTR) as number | undefined;
+    if (offset === undefined) return;
+
+    const pointer = this.getPointerOn(guideNode);
+    if (pointer === undefined) return;
+
+    const guide = guideNode.getAttr('guide') as Guide;
+    const vertical = guide.orientation === GUIDE_ORIENTATION.VERTICAL;
+    const position = roundNumber(
+      pointer + offset - guideNode.points()[vertical ? 0 : 1]
+    );
+
+    if (vertical) guideNode.x(position);
+    else guideNode.y(position);
   }
 
   renderCustomGuides(containerId: string): void {
@@ -584,14 +637,40 @@ export class WeaveNodesSnappingCustomGuides {
       this.guidesRenderLayer.listening(true);
     }
 
-    this.renderGuides(
-      containerId,
-      [...(this.customGuides?.[containerId] ?? []), ...staticGuides].filter(
-        (guide) =>
-          guide.kind !== GUIDE_KIND.STATIC || this.areStaticGuidesShown()
-      )
+    const guides = [
+      ...(this.customGuides?.[containerId] ?? []),
+      ...staticGuides,
+    ].filter(
+      (guide) => guide.kind !== GUIDE_KIND.STATIC || this.areStaticGuidesShown()
     );
+
+    this.removeStaleGuideNodes(containerId, guides);
+    this.renderGuides(containerId, guides);
     this.updateValueTag();
+  }
+
+  // Nodes are kept between renders, as destroying a pressed or dragged one ends
+  // its drag: only those whose guide is gone are removed
+  private removeStaleGuideNodes(containerId: string, guides: Guide[]): void {
+    const ids = new Set(guides.map((guide) => guide.guideId));
+
+    for (const node of this.guidesRenderLayer.find('.custom-snap-guide')) {
+      const guide = node.getAttr('guide') as Guide | undefined;
+      if (guide?.containerId !== containerId || ids.has(guide.guideId)) {
+        continue;
+      }
+      if (
+        node.getAttr(UNSAVED_COPY_ATTR) &&
+        this.containerExists(containerId)
+      ) {
+        continue;
+      }
+
+      if (this.hoveredGuideId === guide.guideId) {
+        this.hoveredGuideId = null;
+      }
+      node.destroy();
+    }
   }
 
   private renderGuides(containerId: string, guides: Guide[]): void {
@@ -970,6 +1049,13 @@ export class WeaveNodesSnappingCustomGuides {
         stage.container().style.cursor = 'ns-resize';
       }
     });
+    guideNode.on('mousedown touchstart', () => {
+      const pointer = this.getPointerOn(guideNode);
+      if (pointer === undefined) return;
+
+      const across = guide.orientation === GUIDE_ORIENTATION.VERTICAL ? 0 : 1;
+      guideNode.setAttr(GRAB_OFFSET_ATTR, guideNode.points()[across] - pointer);
+    });
     let fixedAxisValue = 0;
     guideNode.on('dragstart', (e) => {
       this.isDragging = true;
@@ -998,6 +1084,7 @@ export class WeaveNodesSnappingCustomGuides {
         guideNode.x(fixedAxisValue);
         guideNode.y(roundNumber(guideNode.y()));
       }
+      this.followPointer(guideNode);
 
       const isOptionAltPressed = e.evt.altKey;
 
@@ -1010,10 +1097,21 @@ export class WeaveNodesSnappingCustomGuides {
 
       this.cleanupDistanceGuide();
 
+      // destroying a dragged node ends its drag without a pointer event
+      const released = !!e?.evt && e.evt.type !== 'touchcancel';
+      if (!released) {
+        this.guideDistanceToTargetInfo.cleanupTarget();
+      }
+
       if (duplicated) {
-        // without a pointer event the node was destroyed mid-drag
-        this.endDuplicate(guideNode, duplicated, !e?.evt);
+        this.endDuplicate(guideNode, duplicated, !released);
         duplicated = null;
+        return;
+      }
+
+      if (!released) {
+        // back to where it was, when the node is not being destroyed
+        if (e?.evt) this.renderAllVisibleCustomGuides();
         return;
       }
 
@@ -1065,7 +1163,11 @@ export class WeaveNodesSnappingCustomGuides {
       guideId: nanoid(10),
     };
 
-    guideNode.setAttrs({ id: copy.guideId, guide: copy });
+    guideNode.setAttrs({
+      id: copy.guideId,
+      guide: copy,
+      [UNSAVED_COPY_ATTR]: true,
+    });
     this.hoveredGuideId = null;
     this.selectedGuide = copy;
     this.renderAllVisibleCustomGuides();

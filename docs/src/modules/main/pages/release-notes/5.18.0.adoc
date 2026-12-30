@@ -59,6 +59,7 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 * *Client exports always settle:* they reject when they fail instead of staying pending. (https://github.com/InditexTech/weavejs/issues/1441[#1441])
 * *`exportArea` returns the content of the area,* not only the background color. (https://github.com/InditexTech/weavejs/issues/1443[#1443])
 * *The multi-selection outline stays on its node:* it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. (https://github.com/InditexTech/weavejs/issues/1431[#1431])
+* *Dragging a guide is no longer cut off* when the board changes, for example while other users edit. A drag that is interrupted no longer moves or deletes the guide. (https://github.com/InditexTech/weavejs/issues/1457[#1457])
 * *Snap lines no longer stay on screen* when a node is released outside the canvas. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
 
 == Behavior changes
