@@ -1,0 +1,89 @@
+= WeaveMatchSizeNodesToolAction
+:description: Match the size of the selected nodes
+:page-kind: reference
+:page-symbols: WeaveMatchSizeNodesToolAction
+:page-since: 5.18.0
+
+== Overview
+
+The https://github.com/InditexTech/weavejs/blob/main/code/packages/sdk/src/actions/match-size-nodes-tool/match-size-nodes-tool.ts[WeaveMatchSizeNodesToolAction]
+class gives the selected nodes the same width, height or both.
+For which nodes are resized and how, see xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool].
+
+The class extends the xref:sdk:api-reference/actions/action.adoc[WeaveAction] class.
+
+== Name
+
+This action `name` property value is `matchSizeNodesTool`.
+
+== Import
+
+[source,ts]
+----
+import { WeaveMatchSizeNodesToolAction } from "@inditextech/weave-sdk";
+----
+
+== Instantiation
+
+[source,ts]
+----
+new WeaveMatchSizeNodesToolAction();
+----
+
+== TypeScript types
+
+[source,ts]
+----
+type WeaveMatchSizeNodesOptions = {
+  dimension: "width" | "height" | "both";
+  to?: WeaveMatchSizeTarget;
+};
+
+type WeaveMatchSizeTarget =
+  | "largest"
+  | "smallest"
+  | { nodeId: string }
+  | { width?: number; height?: number };
+
+type WeaveMatchSizeNodesToolActionTriggerParams = WeaveMatchSizeNodesOptions & {
+  triggerSelectionTool?: boolean;
+};
+----
+
+== Constants
+
+[source,ts]
+----
+const MATCH_SIZE_NODES_DIMENSION = {
+  ["WIDTH"]: "width",
+  ["HEIGHT"]: "height",
+  ["BOTH"]: "both",
+} as const;
+----
+
+== Trigger function params
+
+[source,ts]
+----
+trigger(cancelAction: () => void, params?: WeaveMatchSizeNodesToolActionTriggerParams): void;
+----
+
+[cols="4*"]
+|===
+| Property | Type | Required | Description
+
+| mono:[dimension] | mono:["width" \| "height" \| "both"] | label:green[Required] | What is matched. Without it, nothing changes.
+| mono:[to] | mono:[WeaveMatchSizeTarget] | Optional | The size the nodes take. Defaults to `"largest"`.
+| mono:[triggerSelectionTool] | mono:[boolean] | Optional | Whether the selection tool is triggered when the action finishes. Defaults to `true`.
+|===
+
+== Methods
+
+=== canMatchSizeSelectedNodes
+
+[source,ts]
+----
+canMatchSizeSelectedNodes(options?: { to?: WeaveMatchSizeTarget }): boolean;
+----
+
+Returns `true` when match size with that target could resize one of the selected nodes. Nodes already of that size count as resizable.

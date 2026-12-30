@@ -119,6 +119,10 @@ export class WeaveRegularPolygonNode extends WeaveNode {
     return regularPolygon;
   }
 
+  getResizedProps(node: Konva.Node, scale: Konva.Vector2d) {
+    return { radius: node.getAttrs().radius * scale.x };
+  }
+
   onUpdate(
     nodeInstance: WeaveElementInstance,
     nextProps: WeaveElementAttributes
