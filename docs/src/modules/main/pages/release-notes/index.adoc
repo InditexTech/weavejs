@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 === xref:main:release-notes/5.18.0.adoc[v5.18.0]
 
-_Not released yet_ — Distribute nodes, and align to a frame, a chosen node or a rectangle, across frames and by node id.
+_Not released yet_ — Rulers with guides, a new guide look, distribute and align references.
 
 === xref:main:release-notes/5.17.0.adoc[v5.17.0]
 
