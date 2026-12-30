@@ -16,5 +16,5 @@
 - [x] 3.1 Add the build guide and API pages with navigation and index entries, update the instance API page, the align opt-out note, `CONTEXT.md` and the `AGENTS.md` ledger; verify the docs build
 - [x] 3.2 Add the release notes page of the next version; verify the docs build
 - [x] 3.3 Run both renderers in a real browser: columns, wrap, in a frame, undo, and time 300 nodes
-- [ ] 3.4 Try a local build in the showcase and confirm no lockfile mentions `localhost`
-- [ ] 3.5 Propose an agent eval run (never run it without confirmation) and open a PR that closes #1476 without a release label
+- [x] 3.4 Try a local build in the showcase and confirm no lockfile mentions `localhost`
+- [x] 3.5 Propose an agent eval run (never run it without confirmation) and open a PR that closes #1476 without a release label
