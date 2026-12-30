@@ -190,6 +190,18 @@ export type WeaveNodesSnappingCustomGuidesConfig = {
   staticGuidesVisibility?: StaticGuidesVisibility;
 };
 
+export type WeaveNodesSnappingOnCustomGuidesLockedChangeEvent = {
+  locked: boolean;
+};
+
+export type WeaveNodesSnappingOnLockedGuideDragAttemptEvent = {
+  guideId: string;
+  /** The canvas or frame of the guide. */
+  containerId: string;
+  /** Position of the pointer, in pixels from the top left of the canvas element. */
+  position: { x: number; y: number };
+};
+
 export type GuideDistanceToTargetInfoParams = {
   config: GuideDistanceToTargetInfoConfig;
 };

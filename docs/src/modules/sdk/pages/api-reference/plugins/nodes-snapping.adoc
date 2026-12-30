@@ -76,6 +76,39 @@ Returns the custom guides something is snapped to: those whose snap line is show
 `snappingManager:onSnappedGuidesChange` event is emitted with `{ guides }` when they change,
 not on every move.
 
+=== setCustomGuidesLocked
+
+[source,ts]
+----
+setCustomGuidesLocked(locked: boolean): void
+areCustomGuidesLocked(): boolean
+----
+
+Locks or unlocks all custom guides for this user. The lock is off by default. It is not saved
+in the document or sent to other users, and it can be set before the instance starts. It is
+kept by the plugin: a new plugin starts unlocked. Both methods are also available on the
+<<guides-manager,guides manager>>.
+
+While locked, custom guides stay visible, things still snap to them and hovering one shows
+its position, but the user cannot select, drag, move, delete or duplicate them, and clicks and
+drags reach what is under them. Guides can still be added, and are locked at once. Calls such
+as `saveCustomGuide`, `editCustomGuide` and `deleteGuide`, a paste and changes from other
+users still apply. `selectGuide` ignores custom guides. Static guides are not affected.
+Locking clears the selected guide and cancels a drag in progress without saving it.
+
+== Events
+
+`snappingManager:onCustomGuidesLockedChange`::
+Emitted with `{ locked }` when the lock changes.
+
+`snappingManager:onLockedGuideDragAttempt`::
+Emitted with `{ guideId, containerId, position }` when the user drags a locked guide, so the
+application can offer to unlock. `position` is the pointer, in pixels from the top left of the
+canvas element. It is emitted once per gesture, for a drag that starts on empty canvas, or on
+the empty area of a frame, with the selection tool or no tool. A click, a pan or a drag on an
+element does not emit it. The drag still selects an area.
+
+[#guides-manager]
 == Guides manager
 
 `getGuidesManager()` returns the manager of the custom guides.
