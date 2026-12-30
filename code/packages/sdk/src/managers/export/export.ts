@@ -56,7 +56,7 @@ export class WeaveExportManager {
       this.getNodesSelectionPlugin()?.isEnabled();
     const nodesStageGridPluginPrev = this.getStageGridPlugin()?.isEnabled();
     this.getNodesSelectionPlugin()?.disable();
-    this.getStageGridPlugin()?.disable();
+    this.getStageGridPlugin()?.disable({ silent: true });
     return { nodesSelectionPluginPrev, nodesStageGridPluginPrev };
   }
 
@@ -68,7 +68,7 @@ export class WeaveExportManager {
       this.getNodesSelectionPlugin()?.enable();
     }
     if (nodesStageGridPluginPrev) {
-      this.getStageGridPlugin()?.enable();
+      this.getStageGridPlugin()?.enable({ silent: true });
     }
   }
 

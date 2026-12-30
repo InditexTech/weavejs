@@ -1,11 +1,11 @@
 = v5.18.0
-:description: Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, and a faster minimap.
+:description: Rulers with guides, a new guide look, distribute, grids, align to a frame, a chosen node or a rectangle, a faster minimap and a new stage grid.
 
 == Rulers, guides and arranging nodes
 
-*Release date:* TODO
+*Release date:* December 30, 2026
 
-The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. The new distribute and match size actions space nodes and give them the same size, and arrange places them in a grid. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. Read the behavior changes if your app uses guides or exports, uses the minimap, calls align or listens to `onNodesChange`.
+The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look and can be locked. The new distribute and match size actions space nodes and give them the same size, and arrange places them in a grid, wrapped rows, masonry columns or justified rows. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. The stage minimap stays fast on large boards and users can move around from it. Measures can be fixed to the width or the height and no longer cover what they measure. The stage grid is quieter, much faster to draw and can be restyled at runtime. Read the behavior changes if your app uses guides, exports or the grid, uses the minimap, calls align or listens to `onNodesChange`.
 
 == Changes
 
@@ -41,13 +41,19 @@ The stage minimap is drawn at its own size, so its cost no longer grows with the
 
 See xref:main:build/plugins/stage-minimap.adoc[Stage minimap].
 
+=== Stage grid
+
+The grid is drawn with a single shape, so panning costs a fraction of what it did and the grid stays sharp while the board moves. It can be drawn as `crosses`, has a `dark` theme, can follow the ruler ticks with `spacingMode: 'rulers'`, and apps can change it at runtime with `setStyle`, `setTheme`, `setGridSize` and `toggle`, listening to `onStageGridChange`. (https://github.com/InditexTech/weavejs/issues/1490[#1490], https://github.com/InditexTech/weavejs/issues/1491[#1491], https://github.com/InditexTech/weavejs/issues/1492[#1492])
+
+See xref:sdk:api-reference/plugins/stage-grid.adoc[WeaveStageGridPlugin].
+
 === Distribute
 
-The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+The new `distributeNodesTool` action spaces nodes horizontally or vertically: equal gaps, centers or edges, at an exact `gap` in any of them if wanted, over the selection or each frame. `instance.distributeNodes`, `canDistributeNodes` and `previewDistributeNodes` work by node id. See xref:main:build/actions/distribute-nodes-tool.adoc[Distribute Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1451[#1451])
 
 === Match size
 
-The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos and frames the same width, height or both: the largest, the smallest, that of a chosen node or exact numbers. `instance.matchSizeNodes`, `canMatchSizeNodes` and `previewMatchSizeNodes` work by node id. Frames now redraw when their size changes. See xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+The new `matchSizeNodesTool` action gives shapes, sticky notes, images, videos and frames the same width, height or both: the largest, the smallest, that of a chosen node or exact numbers. `instance.matchSizeNodes`, `canMatchSizeNodes` and `previewMatchSizeNodes` work by node id. Frames now redraw when their size changes. See xref:main:build/actions/match-size-nodes-tool.adoc[Match Size Nodes Tool]. (https://github.com/InditexTech/weavejs/issues/1466[#1466])
 
 === Grid and wrapped rows
 
@@ -71,19 +77,19 @@ A custom node type can implement `canBeArranged()` to stay out of align, distrib
 
 === Align references
 
-The align action takes a `reference`: the selection, each node's frame, a chosen node or a rectangle. (https://github.com/InditexTech/weavejs/issues/1339[#1339])
+The align action takes a `reference`: the selection, each node's frame, a chosen node or a rectangle. (https://github.com/InditexTech/weavejs/issues/1440[#1440])
 
 === Move as a block
 
-With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to the frame, the chosen node or the rectangle, and they keep their layout. The default, `'each'`, aligns every node on its own.
+With `moveAs: 'block'` the nodes are aligned as one: the box around them goes to the frame, the chosen node or the rectangle, and they keep their layout. The default, `'each'`, aligns every node on its own. (https://github.com/InditexTech/weavejs/issues/1440[#1440])
 
 === Align by node id
 
-`instance.alignNodes(ids, options)` and `instance.canAlignNodes(ids, options)` work without a selection, also server-side. The new `onNodesArranged` event reports what moved and what was skipped, and why.
+`instance.alignNodes(ids, options)` and `instance.canAlignNodes(ids, options)` work without a selection, also server-side. The new `onNodesArranged` event reports what moved and what was skipped, and why. (https://github.com/InditexTech/weavejs/issues/1440[#1440])
 
 === Align preview
 
-`instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed.
+`instance.previewAlignNodes(ids, options)` returns what an align would do, before doing it: where each node would land, what it would line up with and what would stay in place, in board coordinates. Nothing is changed. (https://github.com/InditexTech/weavejs/issues/1440[#1440])
 
 === Width or height measures
 
@@ -100,13 +106,15 @@ The measure tool `direction` also accepts `horizontal` and `vertical`. With `lin
 * *Dragging a guide is no longer cut off* when the board changes, for example while other users edit. A drag that is interrupted no longer moves or deletes the guide. (https://github.com/InditexTech/weavejs/issues/1457[#1457])
 * *Snap lines no longer stay on screen* when a node is released outside the canvas. (https://github.com/InditexTech/weavejs/issues/1447[#1447])
 * *Minimap fixes:* the outline lines up with the picture, semi-transparent and shadowed shapes no longer disappear from it, it updates when images load or the board is emptied, `disable()` works, it no longer needs the zoom or resize plugin, and it cleans up after `destroy()` and `switchRoom()`. (https://github.com/InditexTech/weavejs/issues/1428[#1428])
+* *Stage grid fixes:* it is drawn when a board opens, covers the whole board after a resize, keeps the origin on top, spaces dots like lines, does not take pointer input, and warns when the room has no `gridLayer`. (https://github.com/InditexTech/weavejs/issues/1489[#1489])
 
 == Behavior changes
 
+* *The grid looks quieter* unless your app sets its colors. Dots are further apart and no longer highlight whole rows and columns, and a finer level fades in on zoom.
+* *`initLayer()` of the grid plugin was removed.* The layer comes from the room data.
 * *Several images are placed in columns,* each as wide as its widest image. Before, each image followed the previous one in its row.
 * *Minimap size and margin:* without a `height` the map takes the aspect ratio of the stage instead of the window, and `fitToContentPadding` is now the empty margin inside the map, in pixels.
 * *Minimap content:* when the view is larger than the board or far from it, the map zooms out to show both.
-
 * *Guides, snap lines and distance indicators are no longer in exported images or the minimap.*
 * *New default guide colors.* Apps that use the snapping plugin without their own style change look. Overriding the `selected` style no longer changes snap lines: use `snap`.
 * *Static guides ignore the pointer.* They can't be selected or dragged, so clicking one no longer emits `onCustomGuideSelected`.
