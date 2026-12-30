@@ -74,7 +74,7 @@
 
     <link rel="prev" href="../">
     <link rel="next" href="../5.17.0/">
-    <meta name="description" content="Align to a frame, a chosen node or a rectangle, across frames and by node id.">
+    <meta name="description" content="Rulers with guides, a new guide look, and align to a frame, a chosen node or a rectangle.">
     <meta name="generator" content="Antora 3.2.0">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2003,7 +2003,7 @@
   <div class="dt-breadcrumb-item dt-breadcrumb-item--active" aria-current="page"><span class="dt-breadcrumb-item__content">v5.18.0</span></div>
 </nav>
         <h1 class="hero__title dt-text dt-text--title-xl">v5.18.0</h1>
-        <p class="hero__excerpt dt-text dt-text--body-l">Align to a frame, a chosen node or a rectangle, across frames and by node id.</p>
+        <p class="hero__excerpt dt-text dt-text--body-l">Rulers with guides, a new guide look, and align to a frame, a chosen node or a rectangle.</p>
       </div>
       <div class="hero__aside">
         <button class="dt-button dt-button--ghost dt-button--icon-only toc-toggle" type="button" aria-controls="on-this-page" aria-expanded="true" hidden>
@@ -2023,19 +2023,43 @@
 
 <article class="doc">
 <div class="sect1">
-<h2 id="align-to-more-than-the-selection"><a class="anchor" href="#align-to-more-than-the-selection"></a>Align to more than the selection</h2>
+<h2 id="rulers-guides-and-align-references"><a class="anchor" href="#rulers-guides-and-align-references"></a>Rulers, guides and align references</h2>
 <div class="sectionbody">
 <div class="paragraph">
 <p><strong>Release date:</strong> TODO</p>
 </div>
 <div class="paragraph">
-<p>Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app calls align or listens to <code>onNodesChange</code>.</p>
+<p>The new rulers plugin shows the scale of the canvas and creates, marks and deletes guides. Guides have a new look. Align can now place nodes against their frame, a chosen node or a rectangle, give them the same position across frames, run by node id for apps and agents, and be previewed. Read the behavior changes if your app uses guides or exports, calls align or listens to <code>onNodesChange</code>.</p>
 </div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="changes"><a class="anchor" href="#changes"></a>Changes</h2>
 <div class="sectionbody">
+<div class="sect2">
+<h3 id="rulers"><a class="anchor" href="#rulers"></a>Rulers</h3>
+<div class="paragraph">
+<p><code>WeaveStageRulersPlugin</code> draws rulers along the top and left edges of the canvas, with the extent of the selection and the pointer position. It is disabled by default. (<a href="https://github.com/InditexTech/weavejs/issues/1430">#1430</a>)</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="guides-from-the-rulers"><a class="anchor" href="#guides-from-the-rulers"></a>Guides from the rulers</h3>
+<div class="paragraph">
+<p>With the nodes snapping plugin and the guide tool registered, drag or click a ruler to create a guide, and drop a guide on a ruler to delete it. The rulers mark the guides and show the value of the one being placed. (<a href="https://github.com/InditexTech/weavejs/issues/1324">#1324</a>)</p>
+</div>
+<div class="paragraph">
+<p>See <a href="../../build/plugins/stage-rulers/" class="xref page">Stage Rulers</a>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="guide-look"><a class="anchor" href="#guide-look"></a>Guide look</h3>
+<div class="paragraph">
+<p>Your guides are violet, thicker on hover or selection, and show their value. Static guides are gray dots, and snap and distance lines are pink. New <code>hover</code> and <code>snap</code> styles set them, and <code>staticGuidesVisibility: 'while-dragging'</code> shows static guides only while something is dragged. (<a href="https://github.com/InditexTech/weavejs/issues/1453">#1453</a>)</p>
+</div>
+<div class="paragraph">
+<p>See <a href="../../../sdk/api-reference/plugins/nodes-snapping/" class="xref page">Nodes Snapping</a>.</p>
+</div>
+</div>
 <div class="sect2">
 <h3 id="align-references"><a class="anchor" href="#align-references"></a>Align references</h3>
 <div class="paragraph">
@@ -2068,6 +2092,15 @@
 <div class="ulist">
 <ul>
 <li>
+<p><strong>Guides can be selected while a node is selected:</strong> the selection box no longer covers them. (<a href="https://github.com/InditexTech/weavejs/issues/1453">#1453</a>)</p>
+</li>
+<li>
+<p><strong>Client exports always settle:</strong> they reject when they fail instead of staying pending. (<a href="https://github.com/InditexTech/weavejs/issues/1441">#1441</a>)</p>
+</li>
+<li>
+<p><strong><code>exportArea</code> returns the content of the area,</strong> not only the background color. (<a href="https://github.com/InditexTech/weavejs/issues/1443">#1443</a>)</p>
+</li>
+<li>
 <p><strong>The multi-selection outline stays on its node:</strong> it follows align, undo and other users' changes, and is right inside rotated, scaled or moved groups. (<a href="https://github.com/InditexTech/weavejs/issues/1431">#1431</a>)</p>
 </li>
 </ul>
@@ -2079,6 +2112,15 @@
 <div class="sectionbody">
 <div class="ulist">
 <ul>
+<li>
+<p><strong>Guides, snap lines and distance indicators are no longer in exported images or the minimap.</strong></p>
+</li>
+<li>
+<p><strong>New default guide colors.</strong> Apps that use the snapping plugin without their own style change look. Overriding the <code>selected</code> style no longer changes snap lines: use <code>snap</code>.</p>
+</li>
+<li>
+<p><strong>Static guides ignore the pointer.</strong> They can&#8217;t be selected or dragged, so clicking one no longer emits <code>onCustomGuideSelected</code>.</p>
+</li>
 <li>
 <p><strong>One node selected in a frame aligns to the frame.</strong> Before, nothing moved.</p>
 </li>

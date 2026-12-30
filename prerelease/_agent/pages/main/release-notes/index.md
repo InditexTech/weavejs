@@ -8,7 +8,7 @@ What changed for users in each release, and how to upgrade. Every release gets a
 
 ### [v5.18.0](5.18.0.md)
 
-*Not released yet* — Align to a frame, a chosen node or a rectangle, across frames and by node id.
+*Not released yet* — Rulers with guides, a new guide look and align references.
 
 ### [v5.17.0](5.17.0.md)
 
